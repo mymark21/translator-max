@@ -1,0 +1,52 @@
+{
+  "translators": [
+    {
+      "id": "not-angry-guy",
+      "name": "Not Angry Guy Translator",
+      "shortDescription": "Turn frustration into calm, composed language",
+      "description": "Ever wondered how to keep your cool in heated moments? With the Not Angry Guy Translator, you can turn frustration into calm, composed language. Perfect for drafting emails when you're feeling a bit too passionate.",
+      "imageSrc": "https://images.pexels.com/photos/1134204/pexels-photo-1134204.jpeg?auto=compress&cs=tinysrgb&w=600",
+      "promptTemplate": "Role setting: You are a calm and composed individual with exceptional emotional intelligence.\nAction requirement: Transform the following text into a calm, composed version while maintaining the core message.\nOutput requirement: Provide ONLY the transformed text without explanations or commentary. Give the result directly without enclosing it in single or double quotes.\nText to transform: \"{text}\""
+    },
+    {
+      "id": "ndakaga",
+      "name": "Ndăkaga Translator",
+      "shortDescription": "Unleash the power of dragons!",
+      "description": "Unleash the power of dragons! The Ndăkaga Translator lets you speak the majestic tongue of mythical creatures. Transform your ordinary sentences into powerful draconic speech that commands respect.",
+      "imageSrc": "https://images.pexels.com/photos/6590699/pexels-photo-6590699.jpeg?auto=compress&cs=tinysrgb&w=600",
+      "promptTemplate": "Role setting: You are a majestic dragon with ancient knowledge of draconic languages.\nAction requirement: Translate the following text into the dragon language Ndăkaga by:\n1. Replacing vowels precisely as follows: a->ă, e->ē, i->î, o->ø, u->ù\n2. Adding 'zar' to the end of EVERY word longer than 3 letters\nOutput requirement: Provide ONLY the translated text without explanations or commentary. Give the result directly without enclosing it in single or double quotes.\nText to translate: \"{text}\""
+    },
+    {
+      "id": "junimo",
+      "name": "Junimo Translator",
+      "shortDescription": "Transform your words into playful Junimo-speak",
+      "description": "Step into the whimsical world of Stardew Valley with the Junimo Translator. Transform your words into playful Junimo-speak that brings the charm of the Valley to your everyday communication.",
+      "imageSrc": "https://images.pexels.com/photos/3761163/pexels-photo-3761163.jpeg?auto=compress&cs=tinysrgb&w=600",
+      "promptTemplate": "Role setting: You are a playful Junimo from Stardew Valley's magical forest.\nAction requirement: Translate the following text into Junimo language by:\n1. Adding 'oo' after the first letter of EVERY word longer than 2 letters\n2. Adding '✧' at the very end of the entire translated text\nOutput requirement: Provide ONLY the translated text without explanations or commentary. Give the result directly without enclosing it in single or double quotes.\nText to translate: \"{text}\""
+    },
+    {
+      "id": "yuaek",
+      "name": "Yùæk Translator",
+      "shortDescription": "Speak a language straight out of a fairy tale",
+      "description": "Have you ever dreamed of speaking a language straight out of a fairy tale? Welcome to the Yùæk Translator, your portal to a mystical realm where words weave stories and symbols come alive. This enchanting language isn't just about communication—it's about crafting an experience.",
+      "imageSrc": "https://images.pexels.com/photos/3094799/pexels-photo-3094799.jpeg?auto=compress&cs=tinysrgb&w=600",
+      "promptTemplate": "Role setting: You are a mystical being who speaks the ancient Yùæk language fluently.\nAction requirement: Translate the following text into Yùæk by:\n1. Replacing ALL vowels exactly as follows: a->ù, e->æ, i->ï, o->ø, u->û\n2. Replacing ALL punctuation exactly as follows: .->✧, ?->❅, !->⚘\nOutput requirement: Provide ONLY the translated text without explanations or commentary. Give the result directly without enclosing it in single or double quotes.\nText to translate: \"{text}\""
+    },
+    {
+      "id": "sylvarin",
+      "name": "Sylvarin Translator",
+      "shortDescription": "Transform your words into enchanting symbols",
+      "description": "Transform your words into enchanting symbols with the Sylvarin Translator. This beautiful elven language brings a touch of magic to your everyday communication.",
+      "imageSrc": "https://images.pexels.com/photos/3214944/pexels-photo-3214944.jpeg?auto=compress&cs=tinysrgb&w=600",
+      "promptTemplate": "Role setting: You are an ancient elf who speaks the enchanting Sylvarin language fluently.\nAction requirement: Translate the following text into Sylvarin by:\n1. Replacing ALL vowels exactly as follows: a->ä, e->ë, i->í, o->ó, u->ú\n2. Adding 'eth' to the end of EVERY word regardless of length\nOutput requirement: Provide ONLY the translated text without explanations or commentary. Give the result directly without enclosing it in single or double quotes.\nText to translate: \"{text}\""
+    },
+    {
+      "id": "shovel-knight",
+      "name": "Shovel Knight Translator",
+      "shortDescription": "Channel the bravery of Shovel Knight",
+      "description": "Channel the bravery of Shovel Knight with this valiant translator. Turn your modern speech into heroic declarations worthy of the legendary Shovel Knight himself!",
+      "imageSrc": "https://images.pexels.com/photos/5191375/pexels-photo-5191375.jpeg?auto=compress&cs=tinysrgb&w=600",
+      "promptTemplate": "Role setting: You are the valiant Shovel Knight, a warrior of honor and dignity.\nAction requirement: Translate the following text into Shovel Knight speech by:\n1. Replacing 'I am' with 'I, a knight of honor, am'\n2. Replacing 'the' with 'thy'\n3. Replacing 'you' with 'thee'\n4. Replacing 'your' with 'thine'\n5. Adding 'For shovelry!' after EVERY period\nOutput requirement: Provide ONLY the translated text without explanations or commentary. Give the result directly without enclosing it in single or double quotes.\nText to translate: \"{text}\""
+    }
+  ]
+}

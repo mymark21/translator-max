@@ -1,0 +1,107 @@
+'use client';
+
+import React, { useState } from 'react';
+import { useAuth } from '../contexts/AuthContext';
+import LoginButton from './auth/LoginButton';
+import { canSubmit, recordSubmit } from '../utils/rateLimit';
+
+const CommentSection: React.FC = () => {
+  const { user } = useAuth();
+  const [comment, setComment] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setError(null);
+    setSubmitted(false);
+
+    // 限制每小时最多 3 次
+    if (!canSubmit('comment')) {
+      setIsSubmitting(false);
+      setError('Your account has been rate limited. Please try again later.');
+      return;
+    }
+
+    if (!user) {
+      setError('User not found. Please sign in again.');
+      setIsSubmitting(false);
+      return;
+    }
+    try {
+      const res = await fetch('/api/reply', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: user.email,
+          reply_content: comment,
+          from_url: typeof window !== 'undefined' ? window.location.href : '',
+        })
+      });
+      if (!res.ok) throw new Error('Failed to submit comment.');
+      recordSubmit('comment'); // 记录本次提交
+      setIsSubmitting(false);
+      setSubmitted(true);
+      setComment('');
+      setTimeout(() => {
+        setSubmitted(false);
+      }, 5000);
+    } catch (err) {
+      setIsSubmitting(false);
+      setError('Failed to submit comment. Please try again.');
+    }
+  };
+
+  return (
+    <div className="bg-white rounded-lg shadow-md p-6 mt-12">
+      <h3 className="text-2xl font-bold text-gray-800 mb-6">Leave a Reply</h3>
+      {!user ? (
+        <div className="mb-6 p-4 bg-yellow-50 text-yellow-800 rounded-md text-center">
+          Please sign in to leave a comment. We look forward to hearing your thoughts!
+          <div className="mt-4 flex justify-center"><LoginButton /></div>
+        </div>
+      ) : (
+        <>
+          {submitted && (
+            <div className="mb-6 p-4 bg-green-100 text-green-800 rounded-md">
+              Your comment has been submitted successfully and is awaiting moderation.
+            </div>
+          )}
+          {error && (
+            <div className="flex items-center justify-center text-red-500 text-sm mb-4">
+              {error}
+            </div>
+          )}
+          <form onSubmit={handleSubmit}>
+            <div className="mb-6">
+              <label htmlFor="comment" className="block text-gray-700 mb-2">
+                Your Comment:
+              </label>
+              <textarea
+                id="comment"
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                className="w-full min-h-32 p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                placeholder="Share your thoughts or ask a question..."
+                required
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="bg-indigo-600 text-white px-6 py-3 rounded-md hover:bg-indigo-700 transition-colors duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed"
+            >
+              {isSubmitting ? 'Submitting...' : 'Post Comment'}
+            </button>
+          </form>
+        </>
+      )}
+    </div>
+  );
+};
+
+export default CommentSection;

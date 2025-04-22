@@ -1,0 +1,117 @@
+'use client';
+
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { Menu, X, Languages } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
+import LoginButton from './auth/LoginButton';
+import UserProfile from './auth/UserProfile';
+
+const Navbar: React.FC = () => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { user } = useAuth();
+
+  const toggleMenu = () => {
+    setIsMenuOpen(!isMenuOpen);
+  };
+
+  return (
+    <nav className="bg-indigo-600 text-white shadow-md">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between h-16">
+          <div className="flex items-center">
+            <Link href="/" className="flex items-center space-x-2">
+              <Languages size={28} className="text-white" />
+              <span className="text-xl font-bold">Translator Max</span>
+            </Link>
+          </div>
+
+          <div className="hidden md:flex items-center space-x-8">
+            <Link href="/" className="text-white hover:text-indigo-200 transition-colors duration-200">
+              Home
+            </Link>
+            <Link href="/translators" className="text-white hover:text-indigo-200 transition-colors duration-200">
+              All Translators
+            </Link>
+            <Link href="/create" className="text-white hover:text-indigo-200 transition-colors duration-200">
+              Create Your Own
+            </Link>
+            <Link href="/search" className="text-white hover:text-indigo-200 transition-colors duration-200">
+              Search
+            </Link>
+            {user && (
+              <Link href="/profile" className="text-white hover:text-indigo-200 transition-colors duration-200">
+                Profile
+              </Link>
+            )}
+          </div>
+
+          <div className="hidden md:flex items-center ml-4">
+            {user ? <UserProfile /> : <LoginButton />}
+          </div>
+
+          <div className="md:hidden flex items-center">
+            <button
+              onClick={toggleMenu}
+              className="text-white p-2 rounded-md hover:bg-indigo-700 focus:outline-none"
+            >
+              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile menu */}
+      {isMenuOpen && (
+        <div className="md:hidden bg-indigo-700">
+          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+            <Link
+              href="/"
+              className="block px-3 py-2 rounded-md text-white hover:bg-indigo-600"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Home
+            </Link>
+            <Link
+              href="/translators"
+              className="block px-3 py-2 rounded-md text-white hover:bg-indigo-600"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              All Translators
+            </Link>
+            <Link
+              href="/create"
+              className="block px-3 py-2 rounded-md text-white hover:bg-indigo-600"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Create Your Own
+            </Link>
+            <Link
+              href="/search"
+              className="block px-3 py-2 rounded-md text-white hover:bg-indigo-600"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Search
+            </Link>
+
+            {user && (
+              <Link
+                href="/profile"
+                className="block px-3 py-2 rounded-md text-white hover:bg-indigo-600"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Profile
+              </Link>
+            )}
+
+            <div className="px-3 py-2">
+              {user ? <UserProfile /> : <LoginButton />}
+            </div>
+          </div>
+        </div>
+      )}
+    </nav>
+  );
+};
+
+export default Navbar;
