@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 export async function POST(req: NextRequest) {
   try {
     const { email, title, description, rules, is_pass } = await req.json();
-    const apiUrl = `${process.env.NEXT_PUBLIC_API_BASE_URL || ''}/api/v2/tables/mfxs5e70utzlxwu/records`;
+    const apiUrl = `${process.env.NEXT_PUBLIC_NOCODB_API_URL || ''}/api/v2/tables/mfxs5e70utzlxwu/records`;
     
     const res = await fetch(apiUrl, {
       method: 'POST',
