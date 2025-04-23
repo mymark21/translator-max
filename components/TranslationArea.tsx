@@ -3,12 +3,16 @@
 import React, { useState } from 'react';
 import { Copy, Loader2, AlertCircle } from 'lucide-react';
 import { performTranslation } from '../utils/translationUtils';
+import { useAuth } from '../contexts/AuthContext';
+import { canSubmit, recordSubmit } from '../utils/rateLimit';
+import LoginButton from '../components/auth/LoginButton';
 
 interface TranslationAreaProps {
   translatorId: string;
 }
 
 const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
+  const { user } = useAuth();
   const [inputText, setInputText] = useState('');
   const [translatedText, setTranslatedText] = useState('');
   const [isTranslating, setIsTranslating] = useState(false);
@@ -27,6 +31,17 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
 
   const handleTranslate = async () => {
     if (!inputText.trim()) return;
+    
+    // 根据登录状态设置不同的频率限制
+    const maxPerHour = user ? 30 : 3;
+    
+    // 检查是否达到提交频率限制
+    if (!canSubmit('translate', maxPerHour)) {
+      setError(user 
+        ? 'You have reached the limit. Please take a break and come back later.' 
+        : 'You have reached the limit. Please take a break and come back later. Login to unlock more quota.');
+      return;
+    }
 
     setIsTranslating(true);
     setTranslatedText('');
@@ -40,6 +55,9 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
           setTranslatedText(prev => prev + chunk);
         }
       );
+
+      // 记录本次翻译
+      recordSubmit('translate');
 
       // 检查翻译结果是否包含错误信息
       if (result.translated.includes('Translation failed')) {
@@ -115,9 +133,18 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
         <h3 className="text-lg font-medium text-gray-700 mb-2">Translation:</h3>
 
         {error && (
-          <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md flex items-start">
-            <AlertCircle size={20} className="text-red-500 mr-2 mt-0.5 flex-shrink-0" />
-            <p className="text-red-700">{error}</p>
+          <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md flex flex-col items-start">
+            <div className="flex items-start">
+              <AlertCircle size={20} className="text-red-500 mr-2 mt-0.5 flex-shrink-0" />
+              <p className="text-red-700">{error}</p>
+            </div>
+            
+            {!user && error.includes('Login to unlock more quota') && (
+              <div className="mt-3 ml-7">
+                <p className="text-sm text-gray-600 mb-2">Sign in to get higher translation limits:</p>
+                <LoginButton />
+              </div>
+            )}
           </div>
         )}
 
