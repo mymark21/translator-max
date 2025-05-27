@@ -3,7 +3,7 @@ export interface Translator {
   name: string;
   description: string;
   shortDescription: string;
-  imageSrc: string;
+  imageSrc?: string; // 可选字段，因为使用 geopattern 动态生成
   promptTemplate?: string;
 }
 
@@ -14,4 +14,10 @@ export interface TranslationResult {
 
 export interface TranslatorSettings {
   translators: Translator[];
+  metadata?: {
+    lastUpdated: string;
+    source: string;
+    version: string;
+    totalCount: number;
+  };
 }
