@@ -15,17 +15,23 @@ const TranslatorCard: React.FC<TranslatorCardProps> = ({ translator }) => {
 
   return (
     <div className="bg-white rounded-lg shadow-md overflow-hidden transform transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-      <div className="h-48 overflow-hidden relative">
-        <Image
-          src={patternUrl}
-          alt={`${translator.name} - Translator`}
-          fill
-          className="object-cover"
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-        />
-      </div>
+      <Link href={`/translator/${translator.id}`} className="block">
+        <div className="h-32 overflow-hidden relative cursor-pointer group">
+          <Image
+            src={patternUrl}
+            alt={`${translator.name} - Translator`}
+            fill
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          />
+          {/* Enhanced glass morphism overlay for entire image */}
+          <div className="absolute inset-0 bg-white bg-opacity-30 backdrop-blur-md border border-white border-opacity-40"></div>
+          <div className="absolute inset-0 flex items-center justify-center p-4">
+            <h3 className="text-2xl font-black text-white drop-shadow-2xl text-center">{translator.name}</h3>
+          </div>
+        </div>
+      </Link>
       <div className="p-6">
-        <h3 className="text-xl font-bold text-indigo-800 mb-2">{translator.name}</h3>
         <p className="text-gray-600 mb-4">{translator.shortDescription}</p>
         <Link
           href={`/translator/${translator.id}`}

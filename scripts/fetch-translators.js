@@ -31,16 +31,23 @@ function validateEnvironmentVariables() {
 
 const OUTPUT_FILE = path.join(__dirname, '../data/translators-setting.json');
 const BACKUP_FILE = path.join(__dirname, '../data/translators-setting.backup.json');
+const RAW_DATA_DUMP_FILE = path.join(__dirname, '../data/raw-nocodb-translators.temp.json'); // 新增：临时原始数据文件路径
 
 // 将NocoDBRecord转换为Translator格式
 function mapNocoDBRecordToTranslator(record) {
+  // 跳过关键字段为null的记录
+  if (!record.slug || !record.name || !record.description) {
+    console.log(`⚠️  Skipping record with missing fields: slug=${record.slug}, name=${record.name}, description=${record.description ? 'present' : 'null'}`);
+    return null;
+  }
+
   return {
     id: record.slug,
     name: record.name,
     description: record.description,
-    shortDescription: record.shortdescription,
+    shortDescription: record.shortdescription || '',
     // 不需要 imageSrc，因为使用 geopattern 动态生成
-    promptTemplate: record.prompttemplate
+    promptTemplate: record.prompttemplate || ''
   };
 }
 
@@ -61,7 +68,7 @@ function validateTranslatorData(translators) {
 
 // 从API获取单页数据
 async function fetchTranslatorsPage(offset, limit) {
-  const url = `${CONFIG.NOCODB_API_BASE}/tables/${CONFIG.TRANSLATORS_TABLE_ID}/records?offset=${offset}&limit=${limit}&where=&viewId=${CONFIG.TRANSLATORS_VIEW_ID}`;
+  const url = `${CONFIG.NOCODB_API_BASE}/tables/${CONFIG.TRANSLATORS_TABLE_ID}/records?offset=${offset}&limit=${limit}&viewId=${CONFIG.TRANSLATORS_VIEW_ID}`;
   
   const fetch = (await import('node-fetch')).default;
   const response = await fetch(url, {
@@ -85,7 +92,7 @@ async function fetchTranslatorsFromAPI() {
   
   const pageSize = 100; // 每页获取数量
   let offset = 0;
-  let allTranslators = [];
+  let allRawNocoDBRecords = []; // 收集原始NocoDB记录
   let totalFetched = 0;
   let pageCount = 0;
 
@@ -101,9 +108,8 @@ async function fetchTranslatorsFromAPI() {
         break;
       }
 
-      // 转换并添加到结果数组
-      const translators = data.list.map(mapNocoDBRecordToTranslator);
-      allTranslators = allTranslators.concat(translators);
+      // 直接将获取到的原始记录添加到数组
+      allRawNocoDBRecords = allRawNocoDBRecords.concat(data.list);
       totalFetched += data.list.length;
 
       console.log(`✅ Page ${pageCount}: fetched ${data.list.length} records (total: ${totalFetched})`);
@@ -132,11 +138,39 @@ async function fetchTranslatorsFromAPI() {
       await new Promise(resolve => setTimeout(resolve, 100));
     }
 
-    console.log(`🎉 Successfully fetched ${totalFetched} translators from ${pageCount} pages`);
+    console.log(`🎉 Successfully fetched ${totalFetched} raw records from ${pageCount} pages`);
+
+    // 新增：保存原始数据到临时文件
+    try {
+      console.log(`💾 Saving ${allRawNocoDBRecords.length} raw NocoDB records to ${RAW_DATA_DUMP_FILE}...`);
+      fs.writeFileSync(RAW_DATA_DUMP_FILE, JSON.stringify(allRawNocoDBRecords, null, 2), 'utf8');
+      console.log(`✅ Successfully saved raw data to ${RAW_DATA_DUMP_FILE}`);
+    } catch (writeError) {
+      console.error(`❌ Failed to write raw data to ${RAW_DATA_DUMP_FILE}:`, writeError.message);
+      // 即使写入失败，也尝试继续处理，但告知用户
+    }
+
+    // 现在进行映射
+    const allTranslators = allRawNocoDBRecords.map(mapNocoDBRecordToTranslator).filter(translator => translator !== null);
+    
+    console.log(`🔍 Filtering results: ${allRawNocoDBRecords.length} raw records → ${allTranslators.length} valid translators`);
+    console.log(`⚠️  Skipped ${allRawNocoDBRecords.length - allTranslators.length} records with missing required fields`);
+    
     return allTranslators;
     
   } catch (error) {
     console.error('❌ Failed to fetch from API:', error.message);
+    
+    // 如果API获取失败，尝试保存已获取的部分原始数据
+    if (allRawNocoDBRecords.length > 0) {
+      try {
+        console.log(`💾 Saving ${allRawNocoDBRecords.length} partially fetched raw NocoDB records to ${RAW_DATA_DUMP_FILE} due to earlier API error...`);
+        fs.writeFileSync(RAW_DATA_DUMP_FILE, JSON.stringify(allRawNocoDBRecords, null, 2), 'utf8');
+        console.log(`✅ Successfully saved partial raw data to ${RAW_DATA_DUMP_FILE}`);
+      } catch (writeError) {
+        console.error(`❌ Failed to write partial raw data to ${RAW_DATA_DUMP_FILE}:`, writeError.message);
+      }
+    }
     throw error;
   }
 }
@@ -212,6 +246,9 @@ async function main() {
     
     // 恢复备份
     restoreBackup();
+    
+    // 提示用户检查原始数据转储文件
+    console.log(`ℹ️  Please check the raw data dump file for debugging: ${RAW_DATA_DUMP_FILE}`);
     
     // 检查是否是构建过程
     if (process.env.CI || process.env.VERCEL) {
