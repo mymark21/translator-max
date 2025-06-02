@@ -68,7 +68,7 @@ function validateTranslatorData(translators) {
 
 // 从API获取单页数据
 async function fetchTranslatorsPage(offset, limit) {
-  const url = `${CONFIG.NOCODB_API_BASE}/tables/${CONFIG.TRANSLATORS_TABLE_ID}/records?offset=${offset}&limit=${limit}&viewId=${CONFIG.TRANSLATORS_VIEW_ID}`;
+  const url = `${CONFIG.NOCODB_API_BASE}/tables/${CONFIG.TRANSLATORS_TABLE_ID}/records?offset=${offset}&limit=${limit}&where=&viewId=${CONFIG.TRANSLATORS_VIEW_ID}`;
   
   const fetch = (await import('node-fetch')).default;
   const response = await fetch(url, {
@@ -80,6 +80,8 @@ async function fetchTranslatorsPage(offset, limit) {
   });
 
   if (!response.ok) {
+    const errorBody = await response.text();
+    console.error('Error Body:', errorBody);
     throw new Error(`API request failed: ${response.status} ${response.statusText}`);
   }
 
@@ -90,7 +92,7 @@ async function fetchTranslatorsPage(offset, limit) {
 async function fetchTranslatorsFromAPI() {
   console.log('🔄 Starting full data fetch from NocoDB API...');
   
-  const pageSize = 100; // 每页获取数量
+  const pageSize = 50; // 每页获取数量，从100改为50
   let offset = 0;
   let allRawNocoDBRecords = []; // 收集原始NocoDB记录
   let totalFetched = 0;
