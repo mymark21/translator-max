@@ -4,12 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/fetch-translators.js",
+    "prebuild": "node scripts/fetch-translators.js && node scripts/generate-sitemap.js",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
     "update-translators": "node scripts/fetch-translators.js",
-    "build-skip-fetch": "SKIP_TRANSLATOR_FETCH=true npm run build"
+    "build-skip-fetch": "SKIP_TRANSLATOR_FETCH=true npm run build",
+    "generate-sitemap": "node scripts/generate-sitemap.js",
+    "test-sitemap": "node scripts/test-sitemap.js"
   },
   "dependencies": {
     "dotenv": "^16.5.0",

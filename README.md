@@ -20,6 +20,34 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Sitemap Generation
+
+This project includes an automated sitemap generation system that scans all routes and pages to create comprehensive sitemaps for SEO.
+
+### Usage
+
+```bash
+# Generate sitemap manually
+npm run generate-sitemap
+
+# Test sitemap generation
+npm run test-sitemap
+
+# Sitemap is automatically generated during build
+npm run build
+```
+
+### Generated Files
+- `public/sitemap.xml` - XML sitemap for search engines
+- `public/sitemap.txt` - Text sitemap
+- `public/robots.txt` - Robots.txt with sitemap reference
+
+### API Routes
+- `/sitemap.xml` - Dynamic XML sitemap
+- `/robots.txt` - Dynamic robots.txt
+
+For detailed documentation, see [SITEMAP_GENERATION.md](./SITEMAP_GENERATION.md).
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
