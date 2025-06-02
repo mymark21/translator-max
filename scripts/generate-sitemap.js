@@ -167,31 +167,14 @@ function generateSitemap() {
   }
   
   try {
-    // 生成 XML sitemap
-    const xmlSitemap = generateXMLSitemap(sortedRoutes);
-    fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), xmlSitemap);
-    console.log('✅ 成功生成 /public/sitemap.xml');
-    
-    // 生成 TXT sitemap
+    // 生成 TXT sitemap (静态文件)
     const txtSitemap = generateTXTSitemap(sortedRoutes);
     fs.writeFileSync(path.join(publicDir, 'sitemap.txt'), txtSitemap);
     console.log('✅ 成功生成 /public/sitemap.txt');
     
-    // 生成 robots.txt 并包含 sitemap 引用
-    const robotsTxt = `User-agent: *
-Allow: /
-
-# Sitemaps
-Sitemap: ${baseUrl}/sitemap.xml
-
-# 禁止访问 API 路由
-Disallow: /api/
-Disallow: /_next/
-Disallow: /admin/
-`;
-    
-    fs.writeFileSync(path.join(publicDir, 'robots.txt'), robotsTxt);
-    console.log('✅ 成功生成 /public/robots.txt');
+    console.log('ℹ️  XML sitemap 和 robots.txt 通过动态 API 路由提供:');
+    console.log('   - /sitemap.xml (动态生成)');
+    console.log('   - /robots.txt (动态生成)');
     
     console.log(`🎉 站点地图生成完成！包含 ${sortedRoutes.length} 个页面`);
     

@@ -23,13 +23,20 @@
 
 ## 生成的文件
 
-运行脚本后会在 `public/` 目录下生成以下文件：
+### 静态文件
+运行脚本后会在 `public/` 目录下生成：
 
 ```
 public/
-├── sitemap.xml      # XML 格式站点地图
-├── sitemap.txt      # 文本格式站点地图  
-└── robots.txt       # 搜索引擎爬虫协议
+└── sitemap.txt      # 文本格式站点地图
+```
+
+### 动态 API 路由
+XML sitemap 和 robots.txt 通过动态 API 路由提供，确保始终是最新的：
+
+```
+/sitemap.xml         # 动态生成的 XML 站点地图
+/robots.txt          # 动态生成的 robots.txt
 ```
 
 ## 使用方法
@@ -45,10 +52,12 @@ npm run generate-sitemap
 npm run build
 ```
 
-### 3. API 路由访问
-系统还提供动态 API 路由：
+### 3. 动态 API 路由访问
+主要的 SEO 文件通过动态 API 路由提供，确保始终是最新的：
 - `https://yoursite.com/sitemap.xml` - 动态生成的 XML sitemap
 - `https://yoursite.com/robots.txt` - 动态生成的 robots.txt
+
+**优势**: 动态路由确保数据始终是最新的，无需重新部署即可反映数据变化。
 
 ## 路由类型与优先级
 
@@ -136,10 +145,14 @@ if (route === '/') {
 
 ## 搜索引擎优化
 
-生成的站点地图文件会：
-1. 自动包含在 robots.txt 中
-2. 提供给搜索引擎完整的网站结构
-3. 帮助搜索引擎更好地索引网站内容
-4. 支持大型网站的分层 sitemap 结构
+### SEO 优势
+1. **动态更新**: XML sitemap 和 robots.txt 动态生成，始终反映最新内容
+2. **标准兼容**: 完全符合 [sitemaps.org](https://www.sitemaps.org/) 标准
+3. **智能优先级**: 根据页面类型自动设置搜索引擎优先级
+4. **缓存优化**: API 路由包含适当的缓存头，提高性能
+5. **避免冲突**: 使用动态路由避免了静态文件与 Next.js 路由的冲突
 
-生成的站点地图完全符合 [sitemaps.org](https://www.sitemaps.org/) 标准。 
+### 搜索引擎发现
+- `robots.txt` 自动引用 `sitemap.xml`
+- 搜索引擎可以直接访问 `/sitemap.xml` 获取最新站点地图
+- 支持大型网站的完整索引（当前 695+ 页面） 

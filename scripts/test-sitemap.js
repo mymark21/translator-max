@@ -3,12 +3,12 @@ const path = require('path');
 
 console.log('🧪 测试站点地图生成系统...\n');
 
-// 测试 1: 检查生成的文件是否存在
-console.log('📁 检查生成的文件:');
+// 测试 1: 检查生成的静态文件是否存在
+console.log('📁 检查生成的静态文件:');
 const publicDir = path.join(process.cwd(), 'public');
-const files = ['sitemap.xml', 'sitemap.txt', 'robots.txt'];
+const staticFiles = ['sitemap.txt'];
 
-files.forEach(file => {
+staticFiles.forEach(file => {
   const filePath = path.join(publicDir, file);
   if (fs.existsSync(filePath)) {
     const stats = fs.statSync(filePath);
@@ -18,60 +18,11 @@ files.forEach(file => {
   }
 });
 
-// 测试 2: 验证 XML sitemap 格式
-console.log('\n🔍 验证 XML sitemap:');
-try {
-  const xmlContent = fs.readFileSync(path.join(publicDir, 'sitemap.xml'), 'utf8');
-  
-  // 检查基本 XML 结构
-  if (xmlContent.includes('<?xml version="1.0" encoding="UTF-8"?>')) {
-    console.log('   ✅ XML 声明正确');
-  }
-  
-  if (xmlContent.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')) {
-    console.log('   ✅ XML 命名空间正确');
-  }
-  
-  // 统计 URL 数量
-  const urlCount = (xmlContent.match(/<url>/g) || []).length;
-  console.log(`   ✅ 包含 ${urlCount} 个 URL`);
-  
-  // 检查关键页面
-  const keyPages = ['/', '/translators', '/create'];
-  keyPages.forEach(page => {
-    if (xmlContent.includes(`<loc>https://translatormax.com${page}</loc>`)) {
-      console.log(`   ✅ 包含关键页面: ${page}`);
-    } else {
-      console.log(`   ⚠️  缺少关键页面: ${page}`);
-    }
-  });
-  
-} catch (error) {
-  console.log(`   ❌ XML 解析错误: ${error.message}`);
-}
+console.log('\n📡 动态 API 路由:');
+console.log('   ℹ️  /sitemap.xml - 通过 app/sitemap.xml/route.ts 提供');
+console.log('   ℹ️  /robots.txt - 通过 app/robots.txt/route.ts 提供');
 
-// 测试 3: 验证 robots.txt
-console.log('\n🤖 验证 robots.txt:');
-try {
-  const robotsContent = fs.readFileSync(path.join(publicDir, 'robots.txt'), 'utf8');
-  
-  if (robotsContent.includes('User-agent: *')) {
-    console.log('   ✅ User-agent 声明正确');
-  }
-  
-  if (robotsContent.includes('Sitemap: https://translatormax.com/sitemap.xml')) {
-    console.log('   ✅ Sitemap 引用正确');
-  }
-  
-  if (robotsContent.includes('Disallow: /api/')) {
-    console.log('   ✅ API 路由禁用正确');
-  }
-  
-} catch (error) {
-  console.log(`   ❌ robots.txt 读取错误: ${error.message}`);
-}
-
-// 测试 4: 验证 TXT sitemap
+// 测试 2: 验证 TXT sitemap
 console.log('\n📄 验证 TXT sitemap:');
 try {
   const txtContent = fs.readFileSync(path.join(publicDir, 'sitemap.txt'), 'utf8');
@@ -89,6 +40,7 @@ try {
 
 console.log('\n🎉 测试完成！');
 console.log('\n💡 提示:');
-console.log('   - 要重新生成站点地图，运行: npm run generate-sitemap');
+console.log('   - 要重新生成 TXT sitemap，运行: npm run generate-sitemap');
 console.log('   - 构建时会自动生成: npm run build');
-console.log('   - 动态 API 路由: /sitemap.xml 和 /robots.txt'); 
+console.log('   - 访问动态 API 路由: http://localhost:3000/sitemap.xml 和 http://localhost:3000/robots.txt');
+console.log('   - XML sitemap 和 robots.txt 始终保持最新（动态生成）'); 

@@ -38,13 +38,11 @@ npm run build
 ```
 
 ### Generated Files
-- `public/sitemap.xml` - XML sitemap for search engines
-- `public/sitemap.txt` - Text sitemap
-- `public/robots.txt` - Robots.txt with sitemap reference
+- `public/sitemap.txt` - Text sitemap for reference
 
-### API Routes
-- `/sitemap.xml` - Dynamic XML sitemap
-- `/robots.txt` - Dynamic robots.txt
+### Dynamic API Routes
+- `/sitemap.xml` - Dynamic XML sitemap (always up-to-date)
+- `/robots.txt` - Dynamic robots.txt (always up-to-date)
 
 For detailed documentation, see [SITEMAP_GENERATION.md](./SITEMAP_GENERATION.md).
 
