@@ -58,7 +58,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators }: C
         
         <section className="mt-12">
           <div className="max-w-4xl mx-auto">
-            <h2 className="text-xl font-medium text-gray-600 mb-6 tracking-wide">Introduction</h2>
+            <h2 className="text-xl font-medium text-gray-600 mb-6 tracking-wide">About this Translator</h2>
             <div className="prose prose-lg max-w-4xl text-gray-700">
               <ReactMarkdown 
                 remarkPlugins={[remarkGfm]}
