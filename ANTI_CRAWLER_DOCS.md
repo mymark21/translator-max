@@ -8,7 +8,8 @@
 2. [核心组件](#核心组件)
 3. [配置选项](#配置选项)
 4. [谷歌爬虫优化](#谷歌爬虫优化)
-5. [维护与扩展](#维护与扩展)
+5. [数据保护措施](#数据保护措施)
+6. [维护与扩展](#维护与扩展)
 
 ## 总体架构
 
@@ -114,6 +115,46 @@ const GOOGLE_CRAWLER_KEYWORDS = [
 3. **优化响应头**：
    - `X-Robots-Tag: all` - 明确告诉爬虫可以索引所有内容
    - `Cache-Control: public, max-age=3600` - 允许缓存，减少重复爬取
+
+## 数据保护措施
+
+为了保护核心数据（特别是`translators-setting.json`文件）不被直接访问或批量抓取，我们实施了以下保护措施：
+
+### 1. 直接访问阻止
+
+中间件会拦截并阻止任何对`data`目录下JSON文件的直接访问尝试：
+
+```typescript
+// 阻止任何对data目录下JSON文件的直接访问
+if (url.includes('/data/') && url.endsWith('.json')) {
+  return new NextResponse('Not Found', { status: 404 });
+}
+```
+
+### 2. 分页API
+
+我们创建了分页API，限制了一次性获取的数据量：
+
+- `/api/translators` - 支持分页，每页最多返回20条记录
+- 返回的数据不包含完整的promptTemplate，只有摘要
+
+### 3. 敏感数据保护
+
+核心的promptTemplate数据受到特殊保护：
+
+- 普通API只返回promptTemplate的摘要
+- 完整的promptTemplate通过单独的API提供：`/api/translators/[id]/prompt`
+- 此API有严格的来源验证和限流措施
+
+### 4. 数据获取验证
+
+获取完整promptTemplate需要满足以下条件：
+
+- 请求必须来自同一域名（Referer检查）
+- 符合限流规则
+- API响应设置不允许缓存，防止长期存储
+
+这些措施共同确保了translator数据不会被一次性批量抓取，同时不影响正常用户使用。
 
 ## 维护与扩展
 

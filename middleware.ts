@@ -10,10 +10,24 @@ import { isCrawler } from './utils/crawlerDetection';
  * 1. 爬虫检测 - 识别并处理可疑请求
  * 2. 请求限流 - 防止单一IP发送过多请求
  * 3. 谷歌爬虫优化 - 确保谷歌爬虫可以顺畅访问
+ * 4. 核心数据保护 - 阻止对敏感JSON文件的直接访问
  * 
  * @param request - Next.js请求对象
  */
 export function middleware(request: NextRequest) {
+  const url = request.nextUrl.pathname;
+
+  // 阻止任何对data目录下JSON文件的直接访问
+  // 特别是阻止对translators-setting.json的访问
+  if (url.includes('/data/') && url.endsWith('.json')) {
+    return new NextResponse('Not Found', {
+      status: 404,
+      headers: {
+        'Content-Type': 'text/plain',
+      },
+    });
+  }
+  
   // 步骤1: 爬虫检测
   const crawlerCheck = isCrawler(request);
   
