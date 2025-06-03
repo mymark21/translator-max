@@ -20,6 +20,82 @@ const robotoMono = Roboto_Mono({
 export const metadata: Metadata = {
   title: "Translator Max - Your Gateway to Endless Language Adventures",
   description: "Transform ordinary words into extraordinary expressions with Translator Max. Explore creative language translators for fun and entertainment.",
+  keywords: "translator, language, translation, creative translation, language learning, text transformation",
+  authors: [{ name: "Translator Max Team" }],
+  creator: "Translator Max",
+  publisher: "Translator Max",
+  
+  // Open Graph / Facebook
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "https://translatormax.com",
+    title: "Translator Max - Your Gateway to Endless Language Adventures",
+    description: "Transform ordinary words into extraordinary expressions with Translator Max. Explore creative language translators for fun and entertainment.",
+    siteName: "Translator Max",
+    images: [
+      {
+        url: "/android-chrome-512x512.png",
+        width: 512,
+        height: 512,
+        alt: "Translator Max Logo",
+      },
+    ],
+  },
+  
+  // Twitter
+  twitter: {
+    card: "summary_large_image",
+    title: "Translator Max - Your Gateway to Endless Language Adventures",
+    description: "Transform ordinary words into extraordinary expressions with Translator Max. Explore creative language translators for fun and entertainment.",
+    images: ["/android-chrome-512x512.png"],
+    creator: "@translatormax",
+  },
+  
+  // Icons and favicons
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+    other: [
+      {
+        rel: "mask-icon",
+        url: "/favicon.svg",
+        color: "#1E90FF",
+      },
+    ],
+  },
+  
+  // Web App Manifest
+  manifest: "/site.webmanifest",
+  
+  // Theme color for mobile browsers
+  themeColor: "#1E90FF",
+  
+  // Viewport
+  viewport: {
+    width: "device-width",
+    initialScale: 1,
+    maximumScale: 5,
+  },
+  
+  // Robots
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
 };
 
 export default function RootLayout({
