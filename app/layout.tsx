@@ -28,6 +28,11 @@ export const metadata: Metadata = {
   creator: "Translator Max",
   publisher: "Translator Max",
   
+  // Google Search Console verification
+  verification: {
+    google: "eJyditJ05HdG2T6hxBdg50MjlUkdY10v0VB7Xbmd5F4",
+  },
+  
   // Open Graph / Facebook
   openGraph: {
     type: "website",
