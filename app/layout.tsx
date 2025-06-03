@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Roboto_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "../components/Navbar";
@@ -74,16 +74,6 @@ export const metadata: Metadata = {
   // Web App Manifest
   manifest: "/site.webmanifest",
   
-  // Theme color for mobile browsers
-  themeColor: "#1E90FF",
-  
-  // Viewport
-  viewport: {
-    width: "device-width",
-    initialScale: 1,
-    maximumScale: 5,
-  },
-  
   // Robots
   robots: {
     index: true,
@@ -96,6 +86,13 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  themeColor: "#1E90FF",
 };
 
 export default function RootLayout({
