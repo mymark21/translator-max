@@ -2,10 +2,11 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Menu, X, Languages } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import LoginButton from './auth/LoginButton';
 import UserProfile from './auth/UserProfile';
+import TranslatorMaxIcon from './TranslatorMaxIcon';
 
 const Navbar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -21,7 +22,7 @@ const Navbar: React.FC = () => {
         <div className="flex justify-between h-16">
           <div className="flex items-center">
             <Link href="/" className="flex items-center space-x-2">
-              <Languages size={28} className="text-white" />
+              <TranslatorMaxIcon size={28} className="text-white" />
               <span className="text-xl font-bold">Translator Max</span>
             </Link>
           </div>
