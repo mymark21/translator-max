@@ -123,6 +123,7 @@ export default function RootLayout({
           </main>
           <Footer />
         </AuthProvider>
+        <script src="https://images.dmca.com/Badges/DMCABadgeHelper.min.js"> </script>
       </body>
     </html>
   );

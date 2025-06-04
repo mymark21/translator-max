@@ -88,6 +88,9 @@ const Footer: React.FC = () => {
         
         <div className="mt-8 pt-8 border-t border-gray-700 text-center">
           <p>Copyright © 2025 Translator Max</p>
+          <div className="mt-4">
+            <a href="//www.dmca.com/Protection/Status.aspx?ID=91c5c181-a9e7-4baf-b2a9-edba5bda7c14" title="DMCA.com Protection Status" className="dmca-badge"> <img src ="https://images.dmca.com/Badges/dmca_protected_sml_120l.png?ID=91c5c181-a9e7-4baf-b2a9-edba5bda7c14"  alt="DMCA.com Protection Status" /></a>
+          </div>
         </div>
       </div>
     </footer>
