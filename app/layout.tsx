@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     siteName: "Translator Max",
     images: [
       {
-        url: "/android-chrome-512x512.png",
+        url: "https://translatormax.com/android-chrome-512x512.png",
         width: 512,
         height: 512,
         alt: "Translator Max Logo",
@@ -56,25 +56,25 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Translator Max - Your Gateway to Endless Language Adventures",
     description: "Transform ordinary words into extraordinary expressions with Translator Max. Explore creative language translators for fun and entertainment.",
-    images: ["/android-chrome-512x512.png"],
+    images: ["https://translatormax.com/android-chrome-512x512.png"],
     creator: "@translatormax",
   },
   
   // Icons and favicons
   icons: {
     icon: [
-      { url: "/favicon.ico", type: "image/x-icon" },
-      { url: "/favicon.svg", type: "image/svg+xml" },
-      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "https://translatormax.com/favicon.ico", type: "image/x-icon" },
+      { url: "https://translatormax.com/favicon.svg", type: "image/svg+xml" },
+      { url: "https://translatormax.com/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "https://translatormax.com/favicon-16x16.png", sizes: "16x16", type: "image/png" },
     ],
     apple: [
-      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+      { url: "https://translatormax.com/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
     ],
     other: [
       {
         rel: "mask-icon",
-        url: "/favicon.svg",
+        url: "https://translatormax.com/favicon.svg",
         color: "#1E90FF",
       },
     ],
@@ -114,7 +114,7 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+        <link rel="icon" type="image/x-icon" href="https://translatormax.com/favicon.ico" />
       </head>
       <body className={`${inter.variable} ${robotoMono.variable} antialiased flex flex-col min-h-screen font-sans`}>
         <FontLoader />
