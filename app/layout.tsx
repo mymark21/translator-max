@@ -63,6 +63,7 @@ export const metadata: Metadata = {
   // Icons and favicons
   icons: {
     icon: [
+      { url: "/favicon.ico", type: "image/x-icon" },
       { url: "/favicon.svg", type: "image/svg+xml" },
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
       { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
@@ -113,6 +114,7 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="icon" type="image/x-icon" href="/favicon.ico" />
       </head>
       <body className={`${inter.variable} ${robotoMono.variable} antialiased flex flex-col min-h-screen font-sans`}>
         <FontLoader />
