@@ -13,19 +13,63 @@ interface PageProps {
 export function generateMetadata({ params }: PageProps): Metadata {
   const letter = params.letter.toLowerCase();
   const isValidLetter = /^[a-z]$/.test(letter) || letter === 'special';
-  
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://translatormax.com'; // Added for canonical URL
+
   if (!isValidLetter) {
+    const title = 'Page Not Found - Translator Max';
+    const description = 'The requested page does not exist.';
     return {
-      title: 'Not Found - Translator Max',
-      description: 'The requested page does not exist.'
+      title,
+      description,
+      openGraph: {
+        title,
+        description,
+        type: 'website',
+        url: `${baseUrl}/translators/startwith/${letter}`, // Use actual letter in URL even for not found
+        siteName: 'Translator Max', // Corrected: site_name to siteName
+        images: [{ url: `${baseUrl}/og-default.png` }], // Default OG image
+      },
     };
   }
-  
+
   const displayLetter = letter === 'special' ? '#' : letter.toUpperCase();
-  
+  const title = `Translators Starting with ${displayLetter} - Translator Max`;
+  const description = `Browse all translators starting with the letter ${displayLetter}. Find fun and unique ways to express yourself.`;
+  const canonicalUrl = `${baseUrl}/translators/startwith/${letter}`;
+
   return {
-    title: `${displayLetter} Translators - Translator Max`,
-    description: `Browse all translators starting with ${displayLetter}.`,
+    title,
+    description,
+    alternates: { // Added for SEO
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      title,
+      description,
+      url: canonicalUrl,
+      siteName: 'Translator Max', // Corrected: site_name to siteName
+      images: [
+        {
+          url: `${baseUrl}/og-image-letter-${letter}.png`, // Suggesting a dynamic or specific image per letter
+          width: 1200,
+          height: 630,
+          alt: `Translators starting with ${displayLetter}`,
+        },
+        {
+          url: `${baseUrl}/og-default.png`, // Fallback default image
+          width: 1200,
+          height: 630,
+          alt: 'Translator Max',
+        }
+      ],
+      type: 'website',
+    },
+    twitter: { // Added for Twitter Card support
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [`${baseUrl}/og-image-letter-${letter}.png`], // Use the same image as og:image
+    },
   };
 }
 
