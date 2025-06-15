@@ -21,80 +21,68 @@ export default function AboutPage() {
         </Link>
 
         <div className="bg-white rounded-lg shadow-md p-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-6">About Us</h1>
+          <h1 className="text-3xl font-bold text-gray-900 mb-8 text-center">About Us</h1>
           
-          <div className="prose max-w-none">
-            <section className="mb-12">
-              <h2 className="text-2xl font-semibold text-gray-800 mb-4">Our Story</h2>
-              <p className="text-gray-700 mb-6">
-                Translator Max began with a simple idea: make language exploration fun and accessible to everyone. 
-                What started as a passion project has grown into a vibrant community of language enthusiasts, 
-                creative writers, and curious minds from around the world.
-              </p>
-            </section>
-
-            <section className="mb-12">
-              <h2 className="text-2xl font-semibold text-gray-800 mb-4">Our Mission</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div className="text-center">
-                  <div className="w-12 h-12 mx-auto mb-4 bg-indigo-100 rounded-full flex items-center justify-center">
-                    <Languages className="w-6 h-6 text-indigo-600" />
-                  </div>
-                  <h3 className="font-semibold text-gray-800 mb-2">Inspire Creativity</h3>
-                  <p className="text-gray-600">Transform ordinary communication into extraordinary expressions</p>
-                </div>
-                
-                <div className="text-center">
-                  <div className="w-12 h-12 mx-auto mb-4 bg-pink-100 rounded-full flex items-center justify-center">
-                    <Heart className="w-6 h-6 text-pink-600" />
-                  </div>
-                  <h3 className="font-semibold text-gray-800 mb-2">Foster Community</h3>
-                  <p className="text-gray-600">Build connections through shared language experiences</p>
-                </div>
-                
-                <div className="text-center">
-                  <div className="w-12 h-12 mx-auto mb-4 bg-purple-100 rounded-full flex items-center justify-center">
-                    <Users className="w-6 h-6 text-purple-600" />
-                  </div>
-                  <h3 className="font-semibold text-gray-800 mb-2">Empower Users</h3>
-                  <p className="text-gray-600">Enable everyone to create and share their unique voice</p>
-                </div>
+          <div className="space-y-8">
+            {/* Section 1 */}
+            <div className="flex items-start space-x-4">
+              <div className="flex-shrink-0 bg-indigo-100 p-3 rounded-full">
+                <svg className="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
               </div>
-            </section>
-
-            <section className="mb-12">
-              <h2 className="text-2xl font-semibold text-gray-800 mb-4">Our Values</h2>
-              <ul className="space-y-4 text-gray-700">
-                <li className="flex items-start">
-                  <span className="font-semibold mr-2">Creativity First:</span>
-                  We believe in the power of creative expression and its ability to bring people together.
-                </li>
-                <li className="flex items-start">
-                  <span className="font-semibold mr-2">Community Driven:</span>
-                  Our platform grows and evolves based on our users' ideas and feedback.
-                </li>
-                <li className="flex items-start">
-                  <span className="font-semibold mr-2">Inclusive Design:</span>
-                  We strive to make our tools accessible and enjoyable for everyone.
-                </li>
-              </ul>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-semibold text-gray-800 mb-4">Contact Us</h2>
-              <p className="text-gray-700 mb-4">
-                Have questions or suggestions? We'd love to hear from you! Reach out to us at{' '}
-                <a href="mailto:hello@translatormax.com" className="text-indigo-600 hover:text-indigo-800">
-                  hello@translatormax.com
-                </a>
-              </p>
-              <p className="text-gray-700">
-                Visit us at{' '}
-                <a href="https://translatormax.com" className="text-indigo-600 hover:text-indigo-800">
-                  translatormax.com
-                </a>
-              </p>
-            </section>
+              <div>
+                <h2 className="text-xl font-semibold text-gray-800 mb-2">Creative Language Playground</h2>
+                <p className="text-gray-700">
+                  Welcome to TranslatorMax, where language meets creativity and fun! We're not your average translation site. 
+                  While traditional translation helps you understand different languages, TranslatorMax is designed to help you 
+                  play with language.
+                </p>
+              </div>
+            </div>
+            
+            {/* Section 2 */}
+            <div className="flex items-start space-x-4">
+              <div className="flex-shrink-0 bg-pink-100 p-3 rounded-full">
+                <svg className="h-6 w-6 text-pink-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                </svg>
+              </div>
+              <div>
+                <h2 className="text-xl font-semibold text-gray-800 mb-2">Our Mission</h2>
+                <p className="text-gray-700">
+                  Our mission is to make online communication more engaging, creative, and personal. We believe that language 
+                  is a vibrant, living thing, and there's immense joy in bending the rules, exploring different styles, and 
+                  adding your own unique flair to messages.
+                </p>
+              </div>
+            </div>
+            
+            {/* Section 3 */}
+            <div className="flex items-start space-x-4">
+              <div className="flex-shrink-0 bg-purple-100 p-3 rounded-full">
+                <svg className="h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+              </div>
+              <div>
+                <h2 className="text-xl font-semibold text-gray-800 mb-2">Community Powered</h2>
+                <p className="text-gray-700">
+                  TranslatorMax is built on the power of community. We encourage users to dive in, experiment with the existing tools, 
+                  and even create and share their own custom translators. Join us and discover a new dimension of online expression!
+                </p>
+              </div>
+            </div>
+            
+            {/* Call to Action */}
+            <div className="mt-12 text-center">
+              <a 
+                href="http://localhost:3000/translators" 
+                className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700"
+              >
+                Explore All Translators
+              </a>
+            </div>
           </div>
         </div>
       </div>
