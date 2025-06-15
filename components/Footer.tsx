@@ -72,10 +72,7 @@ const Footer: React.FC = () => {
                 </svg>
               </a>
               <a href="https://medium.com/@seoKong" className="text-gray-300 hover:text-white transition-colors duration-200">
-                <span className="sr-only">Medium</span>
-                <svg className="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M7.5 6.75V0h9v6.75h-9zm9 3.75H24V24H0V10.5h7.5v12h9v-12z" />
-                </svg>
+                Medium
               </a>
             </div>
             <p className="mt-4 text-sm">
