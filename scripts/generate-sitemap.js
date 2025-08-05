@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const matter = require('gray-matter');
 
 // 读取配置
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://translatormax.com';
@@ -16,8 +17,55 @@ const staticRoutes = [
   '/privacy-policy',
   '/disclaimers',
   '/feature-requests',
-  '/sitemap'
+  '/sitemap',
+  '/blog'
 ];
+
+// 扫描博客文章路由
+function scanBlogRoutes() {
+  const routes = [];
+  const blogDir = path.join(process.cwd(), 'content/blog');
+  
+  try {
+    if (!fs.existsSync(blogDir)) {
+      console.log('ℹ️  博客目录不存在，跳过博客路由扫描');
+      return routes;
+    }
+    
+    const blogFiles = fs.readdirSync(blogDir);
+    const categories = new Set();
+    
+    blogFiles.forEach(file => {
+      if (path.extname(file) === '.md') {
+        const slug = path.basename(file, '.md');
+        const filePath = path.join(blogDir, file);
+        const fileContent = fs.readFileSync(filePath, 'utf8');
+        const { data } = matter(fileContent);
+        
+        // 添加博客文章路由
+        routes.push(`/blog/${slug}`);
+        
+        // 收集分类信息
+        if (data.category) {
+          categories.add(data.category.toLowerCase());
+        }
+      }
+    });
+    
+    // 添加分类页面路由
+    categories.forEach(category => {
+      routes.push(`/blog/category/${category}`);
+    });
+    
+    console.log(`✅ 扫描到 ${blogFiles.filter(f => f.endsWith('.md')).length} 个博客文章`);
+    console.log(`✅ 扫描到 ${categories.size} 个博客分类页面`);
+    
+  } catch (error) {
+    console.error('❌ 扫描博客路由时出错:', error.message);
+  }
+  
+  return routes;
+}
 
 // 动态路由扫描函数
 function scanDynamicRoutes() {
@@ -103,11 +151,14 @@ function generateXMLSitemap(routes) {
     if (route === '/') {
       priority = '1.0';
       changefreq = 'daily';
-    } else if (route === '/translators' || route === '/create') {
+    } else if (route === '/translators' || route === '/create' || route === '/blog') {
       priority = '0.8';
       changefreq = 'daily';
     } else if (route.startsWith('/translator/')) {
       priority = '0.7';
+      changefreq = 'weekly';
+    } else if (route.startsWith('/blog/')) {
+      priority = '0.6';
       changefreq = 'weekly';
     } else if (route.includes('/terms') || route.includes('/privacy') || route.includes('/disclaimers')) {
       priority = '0.3';
@@ -149,6 +200,11 @@ function generateSitemap() {
   const dynamicRoutes = scanDynamicRoutes();
   dynamicRoutes.forEach(route => allRoutes.add(route));
   console.log(`✅ 添加了 ${dynamicRoutes.length} 个动态路由`);
+  
+  // 添加博客路由
+  const blogRoutes = scanBlogRoutes();
+  blogRoutes.forEach(route => allRoutes.add(route));
+  console.log(`✅ 添加了 ${blogRoutes.length} 个博客路由`);
   
   // 扫描 app 目录（作为备份验证）
   const appRoutes = scanAppDirectory();

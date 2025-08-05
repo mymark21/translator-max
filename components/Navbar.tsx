@@ -40,6 +40,9 @@ const Navbar: React.FC = () => {
             <Link href="/search" className="text-white hover:text-indigo-200 transition-colors duration-200">
               Search
             </Link>
+            <Link href="/blog" className="text-white hover:text-indigo-200 transition-colors duration-200">
+              Blog
+            </Link>
             {user && (
               <Link href="/profile" className="text-white hover:text-indigo-200 transition-colors duration-200">
                 Profile
@@ -93,6 +96,13 @@ const Navbar: React.FC = () => {
               onClick={() => setIsMenuOpen(false)}
             >
               Search
+            </Link>
+            <Link
+              href="/blog"
+              className="block px-3 py-2 rounded-md text-white hover:bg-indigo-600"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Blog
             </Link>
 
             {user && (
