@@ -1,8 +1,16 @@
 https://translatormax.com/
 https://translatormax.com/about
+https://translatormax.com/blog
+https://translatormax.com/blog/category/technology
+https://translatormax.com/blog/category/tips
+https://translatormax.com/blog/category/tutorial
+https://translatormax.com/blog/common-translation-mistakes
+https://translatormax.com/blog/future-of-translation-technology
+https://translatormax.com/blog/getting-started-with-ai-translation
 https://translatormax.com/create
 https://translatormax.com/disclaimers
 https://translatormax.com/feature-requests
+https://translatormax.com/font-test
 https://translatormax.com/privacy-policy
 https://translatormax.com/profile
 https://translatormax.com/search
