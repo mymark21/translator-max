@@ -14,6 +14,7 @@ export default function Home() {
   return (
     <div className="bg-gray-50">
       <HeroSection />
+      <AllTranslatorsPreview />
       <AboutSection />
       <FeaturesSection />
       <TranslationTypesSection />
@@ -23,7 +24,6 @@ export default function Home() {
       <BlogSection />
       <TechnicalFeaturesSection />
       <CTASection />
-      <AllTranslatorsPreview />
     </div>
   );
 }
