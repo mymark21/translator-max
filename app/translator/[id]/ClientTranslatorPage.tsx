@@ -7,6 +7,7 @@ import TranslationArea from '../../../components/TranslationArea';
 import TranslatorCard from '../../../components/TranslatorCard';
 import CommentSection from '../../../components/CommentSection';
 import MarkdownRenderer from '../../../components/MarkdownRenderer';
+import ProductRecommendation from '../../../components/ProductRecommendation';
 import { Translator } from '../../../types';
 
 interface ClientTranslatorPageProps {
@@ -46,6 +47,8 @@ export default function ClientTranslatorPage({ translator, otherTranslators }: C
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <TranslationArea translatorId={translator.id} />
+        
+        <ProductRecommendation />
         
         <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 mt-8 text-sm text-yellow-800">
           <p>

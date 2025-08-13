@@ -147,6 +147,26 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
           </div>
         </div>
 
+        {/* Mobile Action Bar (between input and output) */}
+        <div className="p-4 border-t border-b border-gray-200 bg-gray-50 lg:hidden">
+          <div className="flex justify-center">
+            <button
+              onClick={handleTranslate}
+              disabled={isTranslating || !inputText.trim()}
+              className="px-8 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center space-x-2 font-medium"
+            >
+              {isTranslating ? (
+                <>
+                  <Loader2 size={20} className="animate-spin" />
+                  <span>Translating...</span>
+                </>
+              ) : (
+                <span>Click to Start Translate</span>
+              )}
+            </button>
+          </div>
+        </div>
+
         {/* Output Section */}
         <div className="flex-1 flex flex-col bg-gray-50 relative min-h-[400px] lg:min-h-0">
           <div className="flex items-center justify-between p-4 border-b border-gray-200">
@@ -205,8 +225,8 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
         </div>
       </div>
 
-      {/* Action Bar */}
-      <div className="p-6 border-t border-gray-200 bg-gray-50 rounded-b-lg">
+      {/* Desktop Action Bar */}
+      <div className="p-6 border-t border-gray-200 bg-gray-50 rounded-b-lg hidden lg:block">
         <div className="flex justify-center">
           <button
             onClick={handleTranslate}
@@ -219,7 +239,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
                 <span>Translating...</span>
               </>
             ) : (
-              <span>Translate</span>
+              <span>Click to Start Translate</span>
             )}
           </button>
         </div>
