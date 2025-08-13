@@ -12,8 +12,13 @@ export default function ProductRecommendation({ className = '' }: ProductRecomme
 
   return (
     <div className={`w-full my-8 relative ${className}`}>
-      {/* Mobile CTA Above Image */}
-      <div className="md:hidden mb-3">
+      {/* Mobile CTA Card */}
+      <a 
+        href="https://amzn.to/4mGqlRx" 
+        target="_blank" 
+        rel="noopener noreferrer"
+        className="md:hidden block mb-3"
+      >
         <div className="bg-black/90 text-white p-3 rounded-lg shadow-xl w-full text-center">
           <div className="text-xs font-medium text-yellow-300 mb-1">
             ⭐ Editor's Pick
@@ -28,13 +33,31 @@ export default function ProductRecommendation({ className = '' }: ProductRecomme
             TAP TO BUY NOW
           </div>
         </div>
-      </div>
+      </a>
+
+      {/* Mobile Image (same as desktop banner), placed below CTA, not overlapping */}
+      <a
+        href="https://amzn.to/4mGqlRx"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="md:hidden block"
+      >
+        <Image
+          src="/images/products/product-recommendation-banner.webp"
+          alt="Editor's Pick - Available on Amazon"
+          width={1200}
+          height={200}
+          className="w-full h-auto rounded-lg shadow-sm"
+          loading="lazy"
+          sizes="100vw"
+        />
+      </a>
       
       <a 
         href="https://amzn.to/4mGqlRx" 
         target="_blank" 
         rel="noopener noreferrer"
-        className="block transition-all duration-300 hover:opacity-95 hover:scale-[1.02] relative"
+        className="hidden md:block transition-all duration-300 hover:opacity-95 hover:scale-[1.02] relative"
         onMouseEnter={() => setShowTooltip(true)}
         onMouseLeave={() => setShowTooltip(false)}
       >
@@ -60,9 +83,15 @@ export default function ProductRecommendation({ className = '' }: ProductRecomme
             <div className="text-xs text-blue-200 mb-3">
               Fastest AI translator in your pocket!
             </div>
-            <div className="text-lg font-bold text-white bg-orange-600 px-4 py-2 rounded-md">
+            <a 
+              href="https://amzn.to/4mGqlRx" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="inline-block text-lg font-bold text-white bg-orange-600 px-4 py-2 rounded-md hover:bg-orange-700 transition-colors"
+              onClick={(e) => e.stopPropagation()}
+            >
               CLICK TO BUY NOW
-            </div>
+            </a>
           </div>
         )}
       </a>
