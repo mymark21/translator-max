@@ -1,0 +1,567 @@
+'use client';
+
+import React, { useState, useRef, useEffect } from 'react';
+import { Loader2, AlertCircle, ArrowLeftRight, ChevronDown, Search } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
+import { canSubmit, recordSubmit } from '../utils/rateLimit';
+import LoginButton from '../components/auth/LoginButton';
+import languages from '../data/languages.json';
+import OpenAI from 'openai';
+
+interface Language {
+  code: string;
+  name: string;
+}
+
+const LanguageTranslator: React.FC = () => {
+  const { user } = useAuth();
+  const [inputText, setInputText] = useState('');
+  const [translatedText, setTranslatedText] = useState('');
+  const [isHydrated, setIsHydrated] = useState(false);
+  
+  // Default languages for SSR - always consistent
+  const defaultSourceLanguage: Language = {code: 'auto', name: 'Auto Detect'};
+  const defaultTargetLanguage: Language = languages.languages[0]; // English
+  
+  const [sourceLanguage, setSourceLanguage] = useState<Language>(defaultSourceLanguage);
+  const [targetLanguage, setTargetLanguage] = useState<Language>(defaultTargetLanguage);
+  const [isTranslating, setIsTranslating] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const MAX_CHARS = 1500;
+
+  // Searchable dropdown states
+  const [sourceDropdownOpen, setSourceDropdownOpen] = useState(false);
+  const [targetDropdownOpen, setTargetDropdownOpen] = useState(false);
+  const [sourceSearchTerm, setSourceSearchTerm] = useState('');
+  const [targetSearchTerm, setTargetSearchTerm] = useState('');
+  const sourceDropdownRef = useRef<HTMLDivElement>(null);
+  const targetDropdownRef = useRef<HTMLDivElement>(null);
+  const sourceSearchInputRef = useRef<HTMLInputElement>(null);
+  const targetSearchInputRef = useRef<HTMLInputElement>(null);
+
+  const openai = new OpenAI({
+    apiKey: process.env.NEXT_PUBLIC_DEEPSEEK_API_KEY,
+    baseURL: process.env.NEXT_PUBLIC_AI_API_URL || 'https://api.deepseek.com/v1',
+    dangerouslyAllowBrowser: true,
+  });
+
+  // Check if source and target languages are the same
+  const isSameLanguage = sourceLanguage.code !== 'auto' && sourceLanguage.code === targetLanguage.code;
+
+  // Filter languages based on search term
+  const getFilteredLanguages = (searchTerm: string) => {
+    if (!searchTerm) return languages.languages;
+    return languages.languages.filter(lang =>
+      lang.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      lang.code.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  };
+
+  // Save language preferences to localStorage
+  const saveLanguagePreferences = (source: Language, target: Language) => {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('translatorSourceLanguage', JSON.stringify(source));
+        localStorage.setItem('translatorTargetLanguage', JSON.stringify(target));
+      } catch (e) {
+        console.warn('Failed to save language preferences to localStorage');
+      }
+    }
+  };
+
+  // Close dropdowns when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (sourceDropdownRef.current && !sourceDropdownRef.current.contains(event.target as Node)) {
+        setSourceDropdownOpen(false);
+        setSourceSearchTerm('');
+      }
+      if (targetDropdownRef.current && !targetDropdownRef.current.contains(event.target as Node)) {
+        setTargetDropdownOpen(false);
+        setTargetSearchTerm('');
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Handle client-side hydration and load saved preferences
+  useEffect(() => {
+    setIsHydrated(true);
+    
+    // Load saved preferences after hydration
+    const loadSavedPreferences = () => {
+      try {
+        const savedSource = localStorage.getItem('translatorSourceLanguage');
+        const savedTarget = localStorage.getItem('translatorTargetLanguage');
+        
+        if (savedSource) {
+          const parsedSource = JSON.parse(savedSource);
+          if (parsedSource.code === 'auto' || 
+              languages.languages.some(lang => lang.code === parsedSource.code)) {
+            setSourceLanguage(parsedSource);
+          }
+        }
+        
+        if (savedTarget) {
+          const parsedTarget = JSON.parse(savedTarget);
+          if (languages.languages.some(lang => lang.code === parsedTarget.code)) {
+            setTargetLanguage(parsedTarget);
+          }
+        }
+      } catch (e) {
+        console.warn('Failed to load saved language preferences');
+      }
+    };
+    
+    loadSavedPreferences();
+  }, []);
+
+  // Save preferences whenever languages change (only after hydration)
+  useEffect(() => {
+    if (isHydrated) {
+      saveLanguagePreferences(sourceLanguage, targetLanguage);
+    }
+  }, [sourceLanguage, targetLanguage, isHydrated]);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const text = e.target.value;
+    if (text.length > MAX_CHARS) {
+      setInputText(text.slice(0, MAX_CHARS));
+    } else {
+      setInputText(text);
+    }
+  };
+
+  const handleLanguageSwap = () => {
+    if (sourceLanguage.code === 'auto') {
+      // If source is Auto Detect, move target to source and reset source to first language
+      setSourceLanguage(targetLanguage);
+      setTargetLanguage(languages.languages[0]); // Reset target to English (first language)
+    } else {
+      // Normal swap for specific languages
+      setSourceLanguage(targetLanguage);
+      setTargetLanguage(sourceLanguage);
+    }
+    setInputText(translatedText);
+    setTranslatedText('');
+    setError(null);
+  };
+
+  const handleTranslate = async () => {
+    if (!inputText.trim()) return;
+    
+    const maxPerHour = user ? 30 : 3;
+    
+    if (!canSubmit('translate', maxPerHour)) {
+      setError(user 
+        ? 'You have reached the limit. Please take a break and come back later.' 
+        : 'You have reached the limit. Please take a break and come back later. Login to unlock more quota.');
+      return;
+    }
+
+    setIsTranslating(true);
+    setTranslatedText('');
+    setError(null);
+
+    if (!process.env.NEXT_PUBLIC_DEEPSEEK_API_KEY) {
+      setError('Translation failed: API key is missing. Please check your environment variables.');
+      setIsTranslating(false);
+      return;
+    }
+
+    try {
+      const prompt = sourceLanguage.code === 'auto' 
+        ? `Detect the language and translate the following text to ${targetLanguage.name}. Please provide only the translation without any additional explanations or quotes:
+
+${inputText}`
+        : `Translate the following text from ${sourceLanguage.name} to ${targetLanguage.name}. Please provide only the translation without any additional explanations or quotes:
+
+${inputText}`;
+
+      const stream = await openai.chat.completions.create({
+        model: 'deepseek-chat',
+        messages: [
+          { role: 'system', content: 'You are a professional translator. Provide accurate translations without additional commentary.' },
+          { role: 'user', content: prompt }
+        ],
+        stream: true,
+        temperature: 0.3,
+        max_tokens: 1000
+      });
+
+      let result = '';
+      for await (const chunk of stream) {
+        const content = chunk.choices[0]?.delta?.content || '';
+        if (content) {
+          result += content;
+          setTranslatedText(prev => prev + content);
+        }
+      }
+
+      recordSubmit('translate');
+
+      if (result.includes('Translation failed')) {
+        setError(result);
+      }
+    } catch (error) {
+      console.error('Translation error:', error);
+      setError('An unexpected error occurred. Please try again later.');
+    } finally {
+      setIsTranslating(false);
+    }
+  };
+
+  const handleCopy = () => {
+    if (!translatedText) return;
+    navigator.clipboard.writeText(translatedText);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleClearInput = () => {
+    setInputText('');
+    setTranslatedText('');
+    setError(null);
+  };
+
+  // SVG Icons
+  const ClearIcon = () => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 6h18" />
+      <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+      <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+      <line x1="10" y1="11" x2="10" y2="17" />
+      <line x1="14" y1="11" x2="14" y2="17" />
+    </svg>
+  );
+
+  const CopyIcon = () => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </svg>
+  );
+
+  const CheckIcon = () => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="20,6 9,17 4,12" />
+    </svg>
+  );
+
+  // Searchable Dropdown Component
+  const SearchableDropdown = ({ 
+    label, 
+    selectedLanguage, 
+    onLanguageSelect, 
+    isOpen, 
+    setIsOpen, 
+    searchTerm, 
+    setSearchTerm, 
+    dropdownRef, 
+    searchInputRef,
+    includeAutoDetect = false 
+  }: {
+    label: string;
+    selectedLanguage: Language;
+    onLanguageSelect: (language: Language) => void;
+    isOpen: boolean;
+    setIsOpen: (open: boolean) => void;
+    searchTerm: string;
+    setSearchTerm: (term: string) => void;
+    dropdownRef: React.RefObject<HTMLDivElement>;
+    searchInputRef: React.RefObject<HTMLInputElement>;
+    includeAutoDetect?: boolean;
+  }) => {
+    const filteredLanguages = getFilteredLanguages(searchTerm);
+    
+    // Auto-focus search input when dropdown opens
+    useEffect(() => {
+      if (isOpen && searchInputRef.current) {
+        // Use setTimeout to ensure the input is rendered before focusing
+        setTimeout(() => {
+          searchInputRef.current?.focus();
+        }, 0);
+      }
+    }, [isOpen, searchInputRef]);
+    
+    return (
+      <div className="flex-1" ref={dropdownRef}>
+        <label className="block text-sm font-medium text-gray-700 mb-2">{label}</label>
+        <div className="relative">
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white text-left flex items-center justify-between"
+          >
+            <span>{selectedLanguage.name}</span>
+            <ChevronDown size={16} className={`transform transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+          </button>
+          
+          {isOpen && (
+            <div className="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-hidden">
+              {/* Search Input */}
+              <div className="p-2 border-b border-gray-200">
+                <div className="relative">
+                  <Search size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                  <input
+                    ref={searchInputRef}
+                    type="text"
+                    placeholder="Search languages..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full pl-10 pr-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+                    onClick={(e) => e.stopPropagation()}
+                    onFocus={(e) => e.stopPropagation()}
+                    autoComplete="off"
+                  />
+                </div>
+              </div>
+              
+              {/* Options List */}
+              <div className="max-h-48 overflow-y-auto">
+                {includeAutoDetect && (
+                  <button
+                    onClick={() => {
+                      onLanguageSelect({code: 'auto', name: 'Auto Detect'});
+                      setIsOpen(false);
+                      setSearchTerm('');
+                    }}
+                    className="w-full px-3 py-2 text-left hover:bg-indigo-50 flex items-center text-sm"
+                  >
+                    <span className="font-medium text-indigo-600">Auto Detect</span>
+                  </button>
+                )}
+                
+                {filteredLanguages.map((lang) => (
+                  <button
+                    key={lang.code}
+                    onClick={() => {
+                      onLanguageSelect(lang);
+                      setIsOpen(false);
+                      setSearchTerm('');
+                    }}
+                    className="w-full px-3 py-2 text-left hover:bg-indigo-50 flex items-center justify-between text-sm"
+                  >
+                    <span>{lang.name}</span>
+                    <span className="text-gray-400 text-xs">{lang.code}</span>
+                  </button>
+                ))}
+                
+                {filteredLanguages.length === 0 && (
+                  <div className="px-3 py-2 text-gray-500 text-sm">
+                    No languages found
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="bg-white rounded-lg shadow-lg border border-gray-200">
+      {/* Language Selection Header */}
+      <div className="p-4 border-b border-gray-200 bg-gray-50">
+        <div className="flex items-center justify-between max-w-2xl mx-auto">
+          {/* Source Language */}
+          <SearchableDropdown
+            label="From"
+            selectedLanguage={sourceLanguage}
+            onLanguageSelect={setSourceLanguage}
+            isOpen={sourceDropdownOpen}
+            setIsOpen={setSourceDropdownOpen}
+            searchTerm={sourceSearchTerm}
+            setSearchTerm={setSourceSearchTerm}
+            dropdownRef={sourceDropdownRef}
+            searchInputRef={sourceSearchInputRef}
+            includeAutoDetect={true}
+          />
+
+          {/* Swap Button */}
+          <div className="mx-4 mt-6">
+            <button
+              onClick={handleLanguageSwap}
+              className="p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-full transition-colors duration-200"
+              title={sourceLanguage.code === 'auto' ? 'Move target language to source and reset target' : 'Swap languages'}
+            >
+              <ArrowLeftRight size={20} />
+            </button>
+          </div>
+
+          {/* Target Language */}
+          <SearchableDropdown
+            label="To"
+            selectedLanguage={targetLanguage}
+            onLanguageSelect={setTargetLanguage}
+            isOpen={targetDropdownOpen}
+            setIsOpen={setTargetDropdownOpen}
+            searchTerm={targetSearchTerm}
+            setSearchTerm={setTargetSearchTerm}
+            dropdownRef={targetDropdownRef}
+            searchInputRef={targetSearchInputRef}
+            includeAutoDetect={false}
+          />
+        </div>
+        
+        {/* Same Language Warning */}
+        {isSameLanguage && (
+          <div className="mx-auto max-w-2xl mt-3 p-3 bg-amber-50 border border-amber-200 rounded-md">
+            <div className="flex items-center">
+              <AlertCircle size={16} className="text-amber-500 mr-2 flex-shrink-0" />
+              <p className="text-sm text-amber-700">
+                Please select different languages for translation. Both source and target languages cannot be the same.
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Main Translation Areas */}
+      <div className="flex flex-col lg:flex-row min-h-[500px]">
+        {/* Input Section */}
+        <div className="flex-1 flex flex-col border-r-0 lg:border-r border-gray-200 relative">
+          <div className="flex items-center justify-between p-4 border-b border-gray-200">
+            <span className="text-lg font-medium text-gray-700">Enter text to translate</span>
+          </div>
+
+          <div className="flex-1 p-4 flex flex-col relative">
+            <textarea
+              id="inputText"
+              value={inputText}
+              onChange={handleInputChange}
+              className="flex-1 w-full p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed placeholder-gray-400"
+              placeholder="Type your text here..."
+              style={{ minHeight: '300px' }}
+            />
+            <div className="flex justify-between items-center mt-2 pt-2">
+              <div className="text-sm text-gray-500">
+                {inputText.length}/{MAX_CHARS} characters
+              </div>
+              {inputText.length >= MAX_CHARS && (
+                <span className="text-sm text-red-500">Maximum limit reached</span>
+              )}
+            </div>
+            
+            {/* Clear Button - Right Bottom Corner */}
+            <button
+              onClick={handleClearInput}
+              disabled={!inputText}
+              className="absolute bottom-4 right-4 w-12 h-12 bg-gray-400 bg-opacity-30 hover:bg-indigo-600 disabled:bg-gray-300 disabled:bg-opacity-50 text-gray-600 hover:text-white disabled:text-gray-400 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group disabled:cursor-not-allowed"
+              title="Clear all text"
+            >
+              <ClearIcon />
+              <span className="absolute bottom-14 right-0 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
+                Clear all
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Action Bar (between input and output) */}
+        <div className="p-4 border-t border-b border-gray-200 bg-gray-50 lg:hidden">
+          <div className="flex justify-center">
+            <button
+              onClick={handleTranslate}
+              disabled={isTranslating || !inputText.trim() || isSameLanguage}
+              className="px-8 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center space-x-2 font-medium"
+              title={isSameLanguage ? 'Please select different languages' : ''}
+            >
+              {isTranslating ? (
+                <>
+                  <Loader2 size={20} className="animate-spin" />
+                  <span>Translating...</span>
+                </>
+              ) : (
+                <span>{isSameLanguage ? 'Select Different Languages' : 'Click to Start Translate'}</span>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Output Section */}
+        <div className="flex-1 flex flex-col bg-gray-50 relative min-h-[400px] lg:min-h-0">
+          <div className="flex items-center justify-between p-4 border-b border-gray-200">
+            <span className="text-lg font-medium text-gray-700">Translation</span>
+          </div>
+
+          <div className="flex-1 p-4 relative min-h-[300px] lg:min-h-0">
+            {error && (
+              <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md flex flex-col items-start">
+                <div className="flex items-start">
+                  <AlertCircle size={20} className="text-red-500 mr-2 mt-0.5 flex-shrink-0" />
+                  <p className="text-red-700">{error}</p>
+                </div>
+                
+                {!user && error.includes('Login to unlock more quota') && (
+                  <div className="mt-3 ml-7">
+                    <p className="text-sm text-gray-600 mb-2">Sign in to get higher translation limits:</p>
+                    <LoginButton />
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="h-full flex flex-col">
+              {isTranslating && !translatedText ? (
+                <div className="flex-1 flex justify-center items-center">
+                  <div className="flex items-center space-x-3">
+                    <Loader2 size={24} className="animate-spin text-indigo-600" />
+                    <span className="text-gray-600">Translating...</span>
+                  </div>
+                </div>
+              ) : translatedText ? (
+                <div className="flex-1 overflow-y-auto">
+                  <p className="text-lg leading-relaxed whitespace-pre-wrap p-4 pb-16">{translatedText}</p>
+                </div>
+              ) : (
+                <div className="flex-1 flex items-center justify-center">
+                  <p className="text-gray-400 italic text-lg">Translation will appear here...</p>
+                </div>
+              )}
+            </div>
+
+            {/* Copy Button - Right Bottom Corner */}
+            <button
+              onClick={handleCopy}
+              disabled={!translatedText}
+              className="absolute bottom-4 right-4 w-12 h-12 bg-gray-400 bg-opacity-30 hover:bg-green-500 disabled:bg-gray-300 disabled:bg-opacity-50 text-gray-600 hover:text-white disabled:text-gray-400 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group disabled:cursor-not-allowed"
+              title="Copy translation"
+            >
+              {copied ? <CheckIcon /> : <CopyIcon />}
+              <span className="absolute bottom-14 right-0 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
+                {copied ? 'Copied!' : 'Copy text'}
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop Action Bar */}
+      <div className="p-6 border-t border-gray-200 bg-gray-50 rounded-b-lg hidden lg:block">
+        <div className="flex justify-center">
+          <button
+            onClick={handleTranslate}
+            disabled={isTranslating || !inputText.trim() || isSameLanguage}
+            className="px-12 py-4 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center space-x-3 font-medium text-lg shadow-md"
+            title={isSameLanguage ? 'Please select different languages' : ''}
+          >
+            {isTranslating ? (
+              <>
+                <Loader2 size={22} className="animate-spin" />
+                <span>Translating...</span>
+              </>
+            ) : (
+              <span>{isSameLanguage ? 'Select Different Languages' : 'Click to Start Translate'}</span>
+            )}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default LanguageTranslator;
