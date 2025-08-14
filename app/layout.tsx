@@ -21,8 +21,8 @@ const robotoMono = Roboto_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Translator Max - Your Gateway to Endless Language Adventures",
-  description: "Transform ordinary words into extraordinary expressions with Translator Max. Explore creative language translators for fun and entertainment.",
+  title: "AI Translator - Fast & Accurate Language Translation | Translator Max",
+  description: "Free AI translator with instant, accurate translations between 60+ languages. Auto-detect source language or choose manually. Fast, reliable AI-powered translation tool.",
   keywords: "translator, language, translation, creative translation, language learning, text transformation",
   authors: [{ name: "Translator Max Team" }],
   creator: "Translator Max",
@@ -38,8 +38,8 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "https://translatormax.com",
-    title: "Translator Max - Your Gateway to Endless Language Adventures",
-    description: "Transform ordinary words into extraordinary expressions with Translator Max. Explore creative language translators for fun and entertainment.",
+    title: "AI Translator - Fast & Accurate Language Translation | Translator Max",
+    description: "Free AI translator with instant, accurate translations between 60+ languages. Auto-detect source language or choose manually. Fast, reliable AI-powered translation tool.",
     siteName: "Translator Max",
     images: [
       {
@@ -54,8 +54,8 @@ export const metadata: Metadata = {
   // Twitter
   twitter: {
     card: "summary_large_image",
-    title: "Translator Max - Your Gateway to Endless Language Adventures",
-    description: "Transform ordinary words into extraordinary expressions with Translator Max. Explore creative language translators for fun and entertainment.",
+    title: "AI Translator - Fast & Accurate Language Translation | Translator Max",
+    description: "Free AI translator with instant, accurate translations between 60+ languages. Auto-detect source language or choose manually. Fast, reliable AI-powered translation tool.",
     images: ["https://translatormax.com/android-chrome-512x512.png"],
     creator: "@translatormax",
   },

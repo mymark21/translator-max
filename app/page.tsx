@@ -21,11 +21,11 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-gray-900 mb-4">
-              Universal Language Translator
+              AI Translator - Free Online Translation Tool
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Translate between any languages instantly with our AI-powered translation tool. 
-              Auto-detect source languages or choose from over 60 supported languages.
+              Our advanced AI translator provides instant, accurate translations between 60+ languages. 
+              Smart auto-detection and reliable AI-powered translation technology for all your needs.
             </p>
           </div>
           <LanguageTranslator />

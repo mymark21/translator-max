@@ -3,17 +3,18 @@ export default function AboutSection() {
     <section className="py-16 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
-          <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">What is Translator Max?</h2>
+          <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">Advanced AI Translator Platform</h2>
           <div className="prose prose-lg max-w-none text-gray-700">
             <p className="mb-6">
-              Translator Max is a comprehensive collection of specialized text transformation tools that go far beyond traditional language translation. 
-              Our platform features over 100+ unique translators designed to convert regular text into creative formats, codes, symbols, and stylized expressions.
+              Translator Max combines powerful AI translator technology with creative text transformation tools. Our advanced AI translator 
+              provides instant, accurate translations between 60+ languages, while our platform features 100+ specialized tools for creative 
+              text conversion, encoding, and stylization.
             </p>
             <p className="mb-6">
-              Unlike conventional translation services that focus solely on converting between human languages, Translator Max specializes in 
-              transforming text into various creative formats including emoji sequences, binary code, morse code, ASCII art, stylized fonts, 
-              fictional languages, and much more. Whether you're looking to encode a secret message, create eye-catching social media content, 
-              or simply have fun with text transformation, our tools provide instant, accurate results.
+              Our AI translator uses cutting-edge machine learning to deliver precise language translations with auto-detection capabilities. 
+              Beyond traditional language translation, we offer unique text transformation tools including emoji sequences, binary code, morse code, 
+              ASCII art, stylized fonts, and fictional languages. Whether you need professional AI translation services or creative text tools, 
+              our platform provides instant, reliable results.
             </p>
             <p className="mb-6">
               Each translator on our platform is carefully crafted with specific algorithms and character mappings to ensure consistent, 

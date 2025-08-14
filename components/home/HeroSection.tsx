@@ -6,11 +6,11 @@ export default function HeroSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto">
           <h1 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">
-            Your Gateway to Endless Language Adventures
+            Free AI Translator - Instant & Accurate Translation
           </h1>
           <p className="text-xl mb-8 text-indigo-100">
-            At Translator Max, we transform ordinary words into extraordinary expressions.
-            Dive into a world where creativity meets language—explore, create, and share your unique voice.
+            Experience the power of our advanced AI translator with instant, accurate translations across 60+ languages. 
+            Auto-detect source languages and get reliable results in seconds.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
             <Link
