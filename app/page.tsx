@@ -10,6 +10,7 @@ import BlogSection from "@/components/home/BlogSection";
 import TechnicalFeaturesSection from "@/components/home/TechnicalFeaturesSection";
 import CTASection from "@/components/home/CTASection";
 import AllTranslatorsPreview from "@/components/home/AllTranslatorsPreview";
+import PopularLanguagePairs from "@/components/home/PopularLanguagePairs";
 
 export default function Home() {
   return (
@@ -32,6 +33,7 @@ export default function Home() {
         </div>
       </section>
       
+      <PopularLanguagePairs />
       <AllTranslatorsPreview />
       <AboutSection />
       <FeaturesSection />

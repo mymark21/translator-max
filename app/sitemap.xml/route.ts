@@ -7,6 +7,7 @@ const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://translatormax.com';
 const staticRoutes = [
   '/',
   '/translators',
+  '/all-languages',
   '/create',
   '/search',
   '/profile',
@@ -53,7 +54,7 @@ export async function GET(request: NextRequest) {
       if (route === '/') {
         priority = '1.0';
         changefreq = 'daily';
-      } else if (route === '/translators' || route === '/create') {
+      } else if (route === '/translators' || route === '/create' || route === '/all-languages') {
         priority = '0.8';
         changefreq = 'daily';
       } else if (route.startsWith('/translator/')) {

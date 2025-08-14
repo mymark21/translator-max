@@ -13,18 +13,23 @@ interface Language {
   name: string;
 }
 
-const LanguageTranslator: React.FC = () => {
+interface LanguageTranslatorProps {
+  defaultSource?: Language;
+  defaultTarget?: Language;
+}
+
+const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({ defaultSource, defaultTarget }) => {
   const { user } = useAuth();
   const [inputText, setInputText] = useState('');
   const [translatedText, setTranslatedText] = useState('');
   const [isHydrated, setIsHydrated] = useState(false);
   
   // Default languages for SSR - always consistent
-  const defaultSourceLanguage: Language = {code: 'auto', name: 'Auto Detect'};
-  const defaultTargetLanguage: Language = languages.languages[0]; // English
+  const fallbackSourceLanguage: Language = {code: 'auto', name: 'Auto Detect'};
+  const fallbackTargetLanguage: Language = languages.languages[0]; // English
   
-  const [sourceLanguage, setSourceLanguage] = useState<Language>(defaultSourceLanguage);
-  const [targetLanguage, setTargetLanguage] = useState<Language>(defaultTargetLanguage);
+  const [sourceLanguage, setSourceLanguage] = useState<Language>(defaultSource || fallbackSourceLanguage);
+  const [targetLanguage, setTargetLanguage] = useState<Language>(defaultTarget || fallbackTargetLanguage);
   const [isTranslating, setIsTranslating] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -91,33 +96,35 @@ const LanguageTranslator: React.FC = () => {
   useEffect(() => {
     setIsHydrated(true);
     
-    // Load saved preferences after hydration
-    const loadSavedPreferences = () => {
-      try {
-        const savedSource = localStorage.getItem('translatorSourceLanguage');
-        const savedTarget = localStorage.getItem('translatorTargetLanguage');
-        
-        if (savedSource) {
-          const parsedSource = JSON.parse(savedSource);
-          if (parsedSource.code === 'auto' || 
-              languages.languages.some(lang => lang.code === parsedSource.code)) {
-            setSourceLanguage(parsedSource);
+    // Only load saved preferences if no default languages are provided
+    if (!defaultSource && !defaultTarget) {
+      const loadSavedPreferences = () => {
+        try {
+          const savedSource = localStorage.getItem('translatorSourceLanguage');
+          const savedTarget = localStorage.getItem('translatorTargetLanguage');
+          
+          if (savedSource && !defaultSource) {
+            const parsedSource = JSON.parse(savedSource);
+            if (parsedSource.code === 'auto' || 
+                languages.languages.some(lang => lang.code === parsedSource.code)) {
+              setSourceLanguage(parsedSource);
+            }
           }
-        }
-        
-        if (savedTarget) {
-          const parsedTarget = JSON.parse(savedTarget);
-          if (languages.languages.some(lang => lang.code === parsedTarget.code)) {
-            setTargetLanguage(parsedTarget);
+          
+          if (savedTarget && !defaultTarget) {
+            const parsedTarget = JSON.parse(savedTarget);
+            if (languages.languages.some(lang => lang.code === parsedTarget.code)) {
+              setTargetLanguage(parsedTarget);
+            }
           }
+        } catch (e) {
+          console.warn('Failed to load saved language preferences');
         }
-      } catch (e) {
-        console.warn('Failed to load saved language preferences');
-      }
-    };
-    
-    loadSavedPreferences();
-  }, []);
+      };
+      
+      loadSavedPreferences();
+    }
+  }, [defaultSource, defaultTarget]);
 
   // Save preferences whenever languages change (only after hydration)
   useEffect(() => {

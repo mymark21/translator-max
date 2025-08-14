@@ -34,6 +34,9 @@ const Navbar: React.FC = () => {
             <Link href="/translators" className="text-white hover:text-indigo-200 transition-colors duration-200">
               All Translators
             </Link>
+            <Link href="/all-languages" className="text-white hover:text-indigo-200 transition-colors duration-200">
+              All Languages
+            </Link>
             <Link href="/create" className="text-white hover:text-indigo-200 transition-colors duration-200">
               Create Your Own
             </Link>
@@ -82,6 +85,13 @@ const Navbar: React.FC = () => {
               onClick={() => setIsMenuOpen(false)}
             >
               All Translators
+            </Link>
+            <Link
+              href="/all-languages"
+              className="block px-3 py-2 rounded-md text-white hover:bg-indigo-600"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              All Languages
             </Link>
             <Link
               href="/create"
