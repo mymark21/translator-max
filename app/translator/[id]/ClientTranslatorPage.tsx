@@ -8,6 +8,7 @@ import TranslatorCard from '../../../components/TranslatorCard';
 import CommentSection from '../../../components/CommentSection';
 import MarkdownRenderer from '../../../components/MarkdownRenderer';
 import ProductRecommendation from '../../../components/ProductRecommendation';
+import AdBlockDetector from '../../../components/AdBlockDetector';
 import { Translator } from '../../../types';
 
 interface ClientTranslatorPageProps {
@@ -78,6 +79,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators }: C
         
         <CommentSection />
       </div>
+      <AdBlockDetector />
     </div>
   );
 } 

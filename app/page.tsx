@@ -11,6 +11,7 @@ import TechnicalFeaturesSection from "@/components/home/TechnicalFeaturesSection
 import CTASection from "@/components/home/CTASection";
 import AllTranslatorsPreview from "@/components/home/AllTranslatorsPreview";
 import PopularLanguagePairs from "@/components/home/PopularLanguagePairs";
+import AdBlockDetector from "@/components/AdBlockDetector";
 
 export default function Home() {
   return (
@@ -44,6 +45,7 @@ export default function Home() {
       <BlogSection />
       <TechnicalFeaturesSection />
       <CTASection />
+      <AdBlockDetector />
     </div>
   );
 }
