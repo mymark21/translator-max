@@ -12,8 +12,14 @@ export default function ProductRecommendation({ className = '' }: ProductRecomme
 
   return (
     <div className={`w-full my-8 relative ${className}`}>
-      {/* Mobile CTA Card */}
-      <a 
+      {/* 
+        Product recommendation component temporarily disabled to improve user experience
+        and reduce advertising clutter. This preserves the component structure for future use.
+        Both mobile and desktop versions have been commented out but can be manually re-enabled.
+      */}
+      
+      {/* Mobile CTA Card - Temporarily disabled for better UX */}
+      {/* <a 
         href="https://amzn.to/4mGqlRx" 
         target="_blank" 
         rel="noopener noreferrer"
@@ -33,10 +39,10 @@ export default function ProductRecommendation({ className = '' }: ProductRecomme
             TAP TO BUY NOW
           </div>
         </div>
-      </a>
+      </a> */}
 
-      {/* Mobile Image (same as desktop banner), placed below CTA, not overlapping */}
-      <a
+      {/* Mobile Image (same as desktop banner) - Temporarily disabled for better UX */}
+      {/* <a
         href="https://amzn.to/4mGqlRx"
         target="_blank"
         rel="noopener noreferrer"
@@ -51,9 +57,10 @@ export default function ProductRecommendation({ className = '' }: ProductRecomme
           loading="lazy"
           sizes="100vw"
         />
-      </a>
+      </a> */}
       
-      <a 
+      {/* Desktop Banner with Hover Tooltip - Temporarily disabled for better UX */}
+      {/* <a 
         href="https://amzn.to/4mGqlRx" 
         target="_blank" 
         rel="noopener noreferrer"
@@ -71,7 +78,6 @@ export default function ProductRecommendation({ className = '' }: ProductRecomme
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 100vw, 1200px"
         />
         
-        {/* Desktop Hover Tooltip */}
         {showTooltip && (
           <div className="hidden md:block absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black/90 text-white p-4 rounded-lg shadow-xl z-10 min-w-[300px] text-center">
             <div className="text-sm font-medium text-yellow-300 mb-1">
@@ -94,7 +100,7 @@ export default function ProductRecommendation({ className = '' }: ProductRecomme
             </a>
           </div>
         )}
-      </a>
+      </a> */}
     </div>
   );
 }

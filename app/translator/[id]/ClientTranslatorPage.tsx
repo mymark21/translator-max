@@ -48,7 +48,9 @@ export default function ClientTranslatorPage({ translator, otherTranslators }: C
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <TranslationArea translatorId={translator.id} />
         
-        <ProductRecommendation />
+        {/* ProductRecommendation temporarily disabled to improve user experience 
+            and reduce advertising clutter. Can be manually re-enabled in the future if needed. */}
+        {/* <ProductRecommendation /> */}
         
         <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 mt-8 text-sm text-yellow-800">
           <p>
