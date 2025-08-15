@@ -44,16 +44,18 @@ export default function PopularLanguagePairs() {
           ))}
         </div>
 
-        <div className="text-center space-y-4">
-          <Link 
-            href="/all-languages"
-            className="inline-flex items-center px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 font-medium shadow-md hover:shadow-lg"
-          >
-            <Languages size={20} className="mr-2" />
-            View All {languages.languages.length} Languages
-            <ArrowRight size={16} className="ml-2" />
-          </Link>
-          <div className="inline-flex items-center space-x-2 text-indigo-600 font-medium">
+        <div className="text-center space-y-6">
+          <div>
+            <Link 
+              href="/all-languages"
+              className="inline-flex items-center px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 font-medium shadow-md hover:shadow-lg"
+            >
+              <Languages size={20} className="mr-2" />
+              View All {languages.languages.length} Languages
+              <ArrowRight size={16} className="ml-2" />
+            </Link>
+          </div>
+          <div className="flex items-center justify-center space-x-2 text-indigo-600 font-medium">
             <Languages size={20} />
             <span>60+ languages supported with AI-powered accuracy</span>
           </div>

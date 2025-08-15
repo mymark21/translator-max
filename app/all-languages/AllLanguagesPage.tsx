@@ -439,12 +439,12 @@ export default function AllLanguagesPage() {
                   );
                 })}
               </div>
+              
+              {/* Fade overlay when collapsed */}
+              {!seoLinksExpanded && (
+                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white to-transparent pointer-events-none"></div>
+              )}
             </div>
-            
-            {/* Fade overlay when collapsed */}
-            {!seoLinksExpanded && (
-              <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white to-transparent pointer-events-none"></div>
-            )}
 
             {/* SEO Footer Text */}
             <div className="mt-12 pt-8 border-t border-gray-200">
