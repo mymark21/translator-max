@@ -9,6 +9,7 @@ import CommentSection from '../../../components/CommentSection';
 import MarkdownRenderer from '../../../components/MarkdownRenderer';
 import ProductRecommendation from '../../../components/ProductRecommendation';
 import AdBlockDetector from '../../../components/AdBlockDetector';
+import HyperTranslator from '../../../components/HyperTranslator';
 import { Translator } from '../../../types';
 
 interface ClientTranslatorPageProps {
@@ -27,19 +28,19 @@ export default function ClientTranslatorPage({ translator, otherTranslators }: C
 
   return (
     <div className="bg-gray-50 pb-16">
-      <section className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-16">
+      <section className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-4">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Link 
             href="/" 
-            className="inline-flex items-center text-white/80 hover:text-white mb-6"
+            className="inline-flex items-center text-white/80 hover:text-white mb-2"
           >
             <ArrowLeft size={16} className="mr-2" />
             Back to home
           </Link>
           
-          <div className="max-w-3xl">
-            <h1 className="text-3xl md:text-4xl font-bold mb-4">{translator.name}</h1>
-            <p className="text-xl text-indigo-100 mb-2">
+          <div className="w-full">
+            <h1 className="text-2xl md:text-3xl font-bold mb-1">{translator.name}</h1>
+            <p className="text-sm text-indigo-100 mb-2">
               {translator.shortDescription}
             </p>
           </div>
@@ -47,6 +48,18 @@ export default function ClientTranslatorPage({ translator, otherTranslators }: C
       </section>
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        {translator.id === 'google-translated-100-times-translator' && (
+          <div className="mb-8">
+            <HyperTranslator />
+            {/* 
+              Note for future programmers:
+              - There are multiple translator areas on this page by design
+              - The hyper translator only shows under specific conditions (translator.id === 'google-translated-100-times-translator')
+              - The hyper translator and original translator area work in parallel and do not affect each other
+              - This is intentional functionality, not a bug
+            */}
+          </div>
+        )}
         <TranslationArea translatorId={translator.id} />
         
         {/* ProductRecommendation temporarily disabled to improve user experience 
