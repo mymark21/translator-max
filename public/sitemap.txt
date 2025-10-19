@@ -1,5 +1,6 @@
 https://translatormax.com/
 https://translatormax.com/about
+https://translatormax.com/all-languages
 https://translatormax.com/blog
 https://translatormax.com/blog/category/technology
 https://translatormax.com/blog/category/tips
@@ -16,6 +17,7 @@ https://translatormax.com/profile
 https://translatormax.com/search
 https://translatormax.com/sitemap
 https://translatormax.com/terms
+https://translatormax.com/test/test-page
 https://translatormax.com/translator/1-million-times-translator
 https://translatormax.com/translator/100-times-translator
 https://translatormax.com/translator/18-fictional-languages-translator

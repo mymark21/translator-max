@@ -254,10 +254,10 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
                 alignItems: 'center',
                 justifyContent: 'center'
               }}
-              onMouseOver={(e) => e.target.style.color = 'white'}
-              onMouseOut={(e) => e.target.style.color = 'rgba(255, 255, 255, 0.8)'}
-              onTouchStart={(e) => e.target.style.color = 'white'} // Touch feedback
-              onTouchEnd={(e) => e.target.style.color = 'rgba(255, 255, 255, 0.8)'}
+              onMouseOver={(e) => (e.target as HTMLElement).style.color = 'white'}
+              onMouseOut={(e) => (e.target as HTMLElement).style.color = 'rgba(255, 255, 255, 0.8)'}
+              onTouchStart={(e) => (e.target as HTMLElement).style.color = 'white'} // Touch feedback
+              onTouchEnd={(e) => (e.target as HTMLElement).style.color = 'rgba(255, 255, 255, 0.8)'}
             >
               ✕
             </button>
@@ -385,18 +385,18 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
                   justifyContent: 'center'
                 }}
                 onMouseOver={(e) => {
-                  e.target.style.transform = 'scale(1.02)';
-                  e.target.style.background = 'linear-gradient(to right, #1d4ed8, #7c3aed)';
+                  (e.target as HTMLElement).style.transform = 'scale(1.02)';
+                  (e.target as HTMLElement).style.background = 'linear-gradient(to right, #1d4ed8, #7c3aed)';
                 }}
                 onMouseOut={(e) => {
-                  e.target.style.transform = 'scale(1)';
-                  e.target.style.background = 'linear-gradient(to right, #2563eb, #9333ea)';
+                  (e.target as HTMLElement).style.transform = 'scale(1)';
+                  (e.target as HTMLElement).style.background = 'linear-gradient(to right, #2563eb, #9333ea)';
                 }}
                 onTouchStart={(e) => {
-                  e.target.style.background = 'linear-gradient(to right, #1d4ed8, #7c3aed)';
+                  (e.target as HTMLElement).style.background = 'linear-gradient(to right, #1d4ed8, #7c3aed)';
                 }}
                 onTouchEnd={(e) => {
-                  e.target.style.background = 'linear-gradient(to right, #2563eb, #9333ea)';
+                  (e.target as HTMLElement).style.background = 'linear-gradient(to right, #2563eb, #9333ea)';
                 }}
               >
                 ✅ I Have Disabled AdBlocker
@@ -421,16 +421,16 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
                   justifyContent: 'center'
                 }}
                 onMouseOver={(e) => {
-                  e.target.style.backgroundColor = '#f3f4f6';
+                  (e.target as HTMLElement).style.backgroundColor = '#f3f4f6';
                 }}
                 onMouseOut={(e) => {
-                  e.target.style.backgroundColor = '#f9fafb';
+                  (e.target as HTMLElement).style.backgroundColor = '#f9fafb';
                 }}
                 onTouchStart={(e) => {
-                  e.target.style.backgroundColor = '#f3f4f6';
+                  (e.target as HTMLElement).style.backgroundColor = '#f3f4f6';
                 }}
                 onTouchEnd={(e) => {
-                  e.target.style.backgroundColor = '#f9fafb';
+                  (e.target as HTMLElement).style.backgroundColor = '#f9fafb';
                 }}
               >
                 Continue with AdBlocker (Not Recommended)
