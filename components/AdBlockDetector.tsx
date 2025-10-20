@@ -192,262 +192,55 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
 
   return (
     <>
-      {/* Anti-AdBlock Bypass: Use non-standard class names and inline styles to avoid detection */}
-      <div 
-        style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.5)',
-          backdropFilter: 'blur(4px)',
-          zIndex: 9999,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '16px'
-        }}
-        data-component="user-notice"
-      >
-        {/* Modal with anti-detection styling and mobile optimization */}
-        <div 
-          style={{
-            backgroundColor: 'white',
-            borderRadius: '16px',
-            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-            maxWidth: window.innerWidth <= 768 ? '90vw' : '520px',  // Narrower on desktop
-            maxHeight: '85vh', // Prevent overflow on small screens
-            width: '100%',
-            margin: '0 16px',
-            overflow: 'auto',  // Allow scrolling if content is too tall
-            animation: 'fadeIn 0.3s ease-in-out'
-          }}
-          data-role="notice-content"
-        >
-          {/* Header with inline styles to prevent blocking */}
-          <div 
-            style={{
-              background: 'linear-gradient(to right, #2563eb, #9333ea)',
-              color: 'white',
-              padding: window.innerWidth <= 768 ? '20px 16px' : '24px', // Responsive padding
-              textAlign: 'center',
-              position: 'relative'
-            }}
-          >
+      <style>
+        {`
+          @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+          }
+          .animate-fadeIn {
+            animation: fadeIn 0.3s ease-out forwards;
+          }
+        `}
+      </style>
+      <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
+        <div className="bg-white rounded-2xl shadow-2xl w-[90%] max-w-md text-center p-6 space-y-4 animate-fadeIn">
+          <div className="flex justify-center">
+            <div className="bg-gradient-to-r from-indigo-500 to-purple-500 p-3 rounded-full">
+              <svg xmlns="http://www.w3.org/2000/svg" className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6l4 2m5 4V6a2 2 0 00-2-2H5a2 2 0 00-2 2v16l9-4 9 4z" />
+              </svg>
+            </div>
+          </div>
+
+          <h2 className="text-xl font-bold text-gray-800">Ad Blocker Detected</h2>
+          <p className="text-gray-600 text-sm">
+            It looks like you're using an ad blocker.<br />
+            To keep our free translation service running, we rely on small, relevant ads.
+          </p>
+
+          <div className="bg-gray-50 p-3 rounded-lg text-sm text-gray-600">
+            Please disable your ad blocker for this site, then click below to continue.
+          </div>
+
+          <div className="space-y-2">
+            <button
+              onClick={handleUserConfirm}
+              className="w-full bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-medium py-2 rounded-lg hover:opacity-90 transition"
+            >
+              🔄 I've disabled AdBlock — Check again
+            </button>
             <button
               onClick={handleDismiss}
-              style={{
-                position: 'absolute',
-                top: window.innerWidth <= 768 ? '12px' : '16px',
-                right: window.innerWidth <= 768 ? '12px' : '16px',
-                color: 'rgba(255, 255, 255, 0.8)',
-                backgroundColor: 'transparent',
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: window.innerWidth <= 768 ? '20px' : '18px', // Larger touch target on mobile
-                lineHeight: '1',
-                padding: window.innerWidth <= 768 ? '8px' : '4px', // Larger touch area on mobile
-                minWidth: window.innerWidth <= 768 ? '44px' : 'auto', // iOS touch target minimum
-                minHeight: window.innerWidth <= 768 ? '44px' : 'auto',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}
-              onMouseOver={(e) => (e.target as HTMLElement).style.color = 'white'}
-              onMouseOut={(e) => (e.target as HTMLElement).style.color = 'rgba(255, 255, 255, 0.8)'}
-              onTouchStart={(e) => (e.target as HTMLElement).style.color = 'white'} // Touch feedback
-              onTouchEnd={(e) => (e.target as HTMLElement).style.color = 'rgba(255, 255, 255, 0.8)'}
+              className="w-full border border-gray-300 text-gray-700 font-medium py-2 rounded-lg hover:bg-gray-50 transition"
             >
-              ✕
+              🚀 Continue without disabling (limited experience)
             </button>
-            <div style={{ 
-              fontSize: window.innerWidth <= 768 ? '40px' : '48px', 
-              marginBottom: '12px' 
-            }}>🛡️</div>
-            <h2 style={{ 
-              fontSize: window.innerWidth <= 768 ? '18px' : '20px', 
-              fontWeight: 'bold', 
-              marginBottom: '8px', 
-              margin: 0,
-              lineHeight: '1.3' // Better readability on mobile
-            }}>
-              AdBlocker Detected
-            </h2>
-            <p style={{ 
-              color: '#dbeafe', 
-              fontSize: window.innerWidth <= 768 ? '13px' : '14px', 
-              margin: 0,
-              lineHeight: '1.4'
-            }}>
-              We detected that you are using an ad blocker
-            </p>
           </div>
 
-          {/* Content with inline styles to prevent blocking */}
-          <div style={{ padding: window.innerWidth <= 768 ? '20px 16px' : '24px' }}>
-            <div style={{ textAlign: 'center', marginBottom: window.innerWidth <= 768 ? '20px' : '24px' }}>
-              <div style={{ 
-                fontSize: window.innerWidth <= 768 ? '28px' : '32px', 
-                marginBottom: '12px' 
-              }}>❤️</div>
-              <h3 style={{ 
-                fontSize: window.innerWidth <= 768 ? '16px' : '18px', 
-                fontWeight: '600', 
-                color: '#1f2937', 
-                marginBottom: '12px',
-                margin: 0,
-                lineHeight: '1.3'
-              }}>
-                Support Free Translation Tools
-              </h3>
-              <p style={{ 
-                color: '#4b5563', 
-                fontSize: window.innerWidth <= 768 ? '13px' : '14px', 
-                lineHeight: '1.5', 
-                marginBottom: '16px',
-                margin: '0 0 16px 0'
-              }}>
-                Our AI translation service is completely free and depends on ad revenue to cover server costs and development. 
-                Please disable your ad blocker for this site, then click the button below to continue.
-              </p>
-              
-              <div style={{ 
-                backgroundColor: '#fff3cd', 
-                border: '1px solid #ffeaa7', 
-                borderRadius: '8px', 
-                padding: '12px', 
-                marginBottom: '16px',
-                fontSize: window.innerWidth <= 768 ? '12px' : '13px'
-              }}>
-                <p style={{ 
-                  color: '#856404', 
-                  fontWeight: '500',
-                  margin: '0 0 8px 0',
-                  fontSize: window.innerWidth <= 768 ? '12px' : '13px'
-                }}>
-                  📍 Common ad blockers detected:
-                </p>
-                <ul style={{ 
-                  color: '#6c5ce7',
-                  margin: 0, 
-                  paddingLeft: '16px',
-                  lineHeight: '1.4'
-                }}>
-                  <li>uBlock Origin</li>
-                  <li>Adblock Plus</li>
-                  <li>AdGuard</li>
-                  <li>Ghostery</li>
-                  <li>Privacy Badger</li>
-                </ul>
-              </div>
-              <div style={{ 
-                backgroundColor: '#eff6ff', 
-                border: '1px solid #dbeafe', 
-                borderRadius: '8px', 
-                padding: '12px', 
-                marginBottom: '16px' 
-              }}>
-                <p style={{ 
-                  color: '#1e40af', 
-                  fontSize: window.innerWidth <= 768 ? '11px' : '12px', 
-                  fontWeight: '500',
-                  margin: 0 
-                }}>
-                  ✨ We only show relevant, non-intrusive ads
-                </p>
-              </div>
-            </div>
-
-            {/* Action Buttons with inline styles and mobile optimization */}
-            <div style={{ 
-              display: 'flex', 
-              flexDirection: 'column', 
-              gap: window.innerWidth <= 768 ? '16px' : '12px' 
-            }}>
-              <button
-                onClick={handleUserConfirm}
-                style={{
-                  width: '100%',
-                  background: 'linear-gradient(to right, #2563eb, #9333ea)',
-                  color: 'white',
-                  padding: window.innerWidth <= 768 ? '16px 20px' : '12px 16px', // Larger touch target
-                  borderRadius: '8px',
-                  fontWeight: '600',
-                  border: 'none',
-                  cursor: 'pointer',
-                  fontSize: window.innerWidth <= 768 ? '15px' : '14px',
-                  transition: 'all 0.2s',
-                  transform: 'scale(1)',
-                  minHeight: window.innerWidth <= 768 ? '48px' : 'auto', // iOS minimum touch target
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}
-                onMouseOver={(e) => {
-                  (e.target as HTMLElement).style.transform = 'scale(1.02)';
-                  (e.target as HTMLElement).style.background = 'linear-gradient(to right, #1d4ed8, #7c3aed)';
-                }}
-                onMouseOut={(e) => {
-                  (e.target as HTMLElement).style.transform = 'scale(1)';
-                  (e.target as HTMLElement).style.background = 'linear-gradient(to right, #2563eb, #9333ea)';
-                }}
-                onTouchStart={(e) => {
-                  (e.target as HTMLElement).style.background = 'linear-gradient(to right, #1d4ed8, #7c3aed)';
-                }}
-                onTouchEnd={(e) => {
-                  (e.target as HTMLElement).style.background = 'linear-gradient(to right, #2563eb, #9333ea)';
-                }}
-              >
-                ✅ I Have Disabled AdBlocker
-              </button>
-              
-              <button
-                onClick={handleDismiss}
-                style={{
-                  width: '100%',
-                  backgroundColor: '#f9fafb',
-                  color: '#374151',
-                  padding: window.innerWidth <= 768 ? '12px 20px' : '8px 16px',
-                  borderRadius: '8px',
-                  fontWeight: '500',
-                  border: 'none',
-                  cursor: 'pointer',
-                  fontSize: window.innerWidth <= 768 ? '14px' : '14px',
-                  transition: 'background-color 0.2s',
-                  minHeight: window.innerWidth <= 768 ? '44px' : 'auto',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}
-                onMouseOver={(e) => {
-                  (e.target as HTMLElement).style.backgroundColor = '#f3f4f6';
-                }}
-                onMouseOut={(e) => {
-                  (e.target as HTMLElement).style.backgroundColor = '#f9fafb';
-                }}
-                onTouchStart={(e) => {
-                  (e.target as HTMLElement).style.backgroundColor = '#f3f4f6';
-                }}
-                onTouchEnd={(e) => {
-                  (e.target as HTMLElement).style.backgroundColor = '#f9fafb';
-                }}
-              >
-                Continue with AdBlocker (Not Recommended)
-              </button>
-            </div>
-
-            {/* Footer Note */}
-            <p style={{ 
-              fontSize: '12px', 
-              color: '#6b7280', 
-              textAlign: 'center', 
-              marginTop: '16px',
-              margin: '16px 0 0 0'
-            }}>
-              Thank you for supporting free AI translation tools! 🙏
-            </p>
-          </div>
+          <p className="text-xs text-gray-500 mt-4">
+            Thank you for supporting free AI translation tools! 🙏
+          </p>
         </div>
       </div>
     </>
