@@ -32,15 +32,15 @@ export async function generateMetadata(
   // const previousImages = (await parent).openGraph?.images || []
 
   return {
-    title: `${translator.name} - Translator Max`,
+    title: `${translator.name} | Free & AI-Powered`,
     description: translator.shortDescription,
     openGraph: {
-      title: `${translator.name} - Translator Max`,
+      title: `${translator.name} | Free & AI-Powered`,
       description: translator.shortDescription,
       // images: ['/some-specific-page-image.jpg', ...previousImages], // Add specific images if any
     },
     twitter: {
-      title: `${translator.name} - Translator Max`,
+      title: `${translator.name} | Free & AI-Powered`,
       description: translator.shortDescription,
       // images: ['/some-specific-page-image.jpg'], // Add specific images if any
     },
