@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import TranslationArea from '../../../components/TranslationArea';
 import TranslatorCard from '../../../components/TranslatorCard';
-import CommentSection from '../../../components/CommentSection';
+import GoogleFormComment from '../../../components/GoogleFormComment';
 import MarkdownRenderer from '../../../components/MarkdownRenderer';
 import ProductRecommendation from '../../../components/ProductRecommendation';
 import AdBlockDetector from '../../../components/AdBlockDetector';
@@ -73,6 +73,8 @@ export default function ClientTranslatorPage({ translator, otherTranslators }: C
           </p>
         </div>
         
+        <GoogleFormComment />
+        
         <section className="mt-12">
           <div className="max-w-4xl mx-auto">
             <h2 className="text-xl font-medium text-gray-600 mb-6 tracking-wide">About this Translator</h2>
@@ -89,8 +91,6 @@ export default function ClientTranslatorPage({ translator, otherTranslators }: C
             ))}
           </div>
         </section>
-        
-        <CommentSection />
       </div>
       <AdBlockDetector />
     </div>
