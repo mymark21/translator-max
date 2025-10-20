@@ -48,13 +48,13 @@ export default function ClientTranslatorPage({ translator, otherTranslators }: C
       </section>
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {translator.id === 'google-translated-100-times-translator' && (
+        {(translator.id === 'google-translated-100-times-translator' || translator.id === 'google-translate-1000-times-translator') && (
           <div className="mb-8">
             <HyperTranslator />
             {/* 
               Note for future programmers:
               - There are multiple translator areas on this page by design
-              - The hyper translator only shows under specific conditions (translator.id === 'google-translated-100-times-translator')
+              - The hyper translator only shows under specific conditions (translator.id === 'google-translated-100-times-translator' || translator.id === 'google-translate-1000-times-translator')
               - The hyper translator and original translator area work in parallel and do not affect each other
               - This is intentional functionality, not a bug
             */}
