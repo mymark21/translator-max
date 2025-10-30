@@ -152,6 +152,54 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
           }
         };
 
+        // Secondary verification to reduce false positives
+        const secondaryVerify = (): Promise<boolean> => {
+          return new Promise((resolve) => {
+            let s = 0, e = 0, n = 0;
+
+            // quick element check
+            const el = document.createElement('div');
+            el.className = 'adsbox adsbygoogle';
+            el.style.position = 'absolute';
+            el.style.left = '-9999px';
+            el.style.height = '1px';
+            el.style.width = '1px';
+            document.body.appendChild(el);
+            setTimeout(() => {
+              const blocked = el.offsetHeight === 0 || el.offsetWidth === 0 || window.getComputedStyle(el).display === 'none';
+              if (document.body.contains(el)) document.body.removeChild(el);
+              if (blocked) e++;
+            }, 150);
+
+            // quick script check
+            const sEl = document.createElement('script');
+            sEl.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?_v=' + Date.now();
+            sEl.onerror = () => { s++; if (document.head.contains(sEl)) document.head.removeChild(sEl); };
+            sEl.onload = () => { if (document.head.contains(sEl)) document.head.removeChild(sEl); };
+            document.head.appendChild(sEl);
+
+            // quick network check
+            try {
+              const xhr = new XMLHttpRequest();
+              xhr.open('GET', 'https://doubleclick.net/favicon.ico', true);
+              xhr.timeout = 800;
+              xhr.onreadystatechange = () => {
+                if (xhr.readyState === 4 && xhr.status === 0) n++;
+              };
+              xhr.onerror = () => { n++; };
+              xhr.send();
+            } catch (err) {
+              n++;
+            }
+
+            setTimeout(() => {
+              const combo = (s >= 1) && (e >= 1 || n >= 1);
+              const aggregate = (s + e + n) >= 2; // stricter than single signal
+              resolve(combo || aggregate);
+            }, 1200);
+          });
+        };
+
         const checkDetectionResults = () => {
           // Reduce false positives: require script blocking + (element or network),
           // otherwise fall back to a higher aggregate threshold.
@@ -159,11 +207,16 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
           const comboHit = (scriptBlockedCount >= 1) && (elementBlockedCount >= 1 || networkBlockedCount >= 1);
           
           if (comboHit || detectionResults >= aggregateThreshold) {
-            setIsAdBlockDetected(true);
-            // Show modal after 10+ seconds to not impact initial user experience
-            // Slightly longer delay on mobile for better UX
-            const delay = fastRecheckFlag ? 1500 : (isMobile ? 14000 : 12000);
-            setTimeout(() => setShowModal(true), delay);
+            const verifyDelay = fastRecheckFlag ? 800 : 2000;
+            setTimeout(() => {
+              secondaryVerify().then((confirmed) => {
+                if (confirmed) {
+                  setIsAdBlockDetected(true);
+                  const delay = fastRecheckFlag ? 1500 : (isMobile ? 14000 : 12000);
+                  setTimeout(() => setShowModal(true), delay);
+                }
+              });
+            }, verifyDelay);
           }
         };
 
@@ -180,12 +233,42 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
 
     // Check if AdBlock has been verified as disabled in this session
     const isAdBlockVerifiedDisabled = sessionStorage.getItem('adblock-disabled-verified');
-    
-    // Check if user has dismissed the modal for current page only (using URL as key)
+
+    // Global snooze window
+    const now = Date.now();
+    const snoozeRaw = sessionStorage.getItem('adblock-modal-snooze-until');
+    let isSnoozed = false;
+    if (snoozeRaw) {
+      const until = parseInt(snoozeRaw, 10);
+      if (!isNaN(until)) {
+        if (now < until) {
+          isSnoozed = true;
+        } else {
+          sessionStorage.removeItem('adblock-modal-snooze-until');
+        }
+      }
+    }
+
+    // Per-page dismissal cooldown (1 hour)
     const currentPageKey = `adblock-modal-dismissed-${window.location.pathname}`;
-    const hasBeenDismissedForCurrentPage = sessionStorage.getItem(currentPageKey);
-    
-    if (!isAdBlockVerifiedDisabled && (!hasBeenDismissedForCurrentPage || fastRecheckFlag)) {
+    const dismissedRaw = sessionStorage.getItem(currentPageKey);
+    let dismissedWithinCooldown = false;
+    if (dismissedRaw) {
+      const ts = parseInt(dismissedRaw, 10);
+      if (!isNaN(ts)) {
+        if (now - ts < 60 * 60 * 1000) {
+          dismissedWithinCooldown = true;
+        } else {
+          sessionStorage.removeItem(currentPageKey);
+        }
+      } else {
+        // Backward compatibility: previous boolean value, treat as no cooldown
+        sessionStorage.removeItem(currentPageKey);
+      }
+    }
+
+    const shouldDetect = !isAdBlockVerifiedDisabled && (fastRecheckFlag || (!dismissedWithinCooldown && !isSnoozed));
+    if (shouldDetect) {
       // Fast path: after user-confirmed reload, start detection immediately
       const startDelay = fastRecheckFlag ? 0 : 10000;
       setTimeout(() => {
@@ -197,9 +280,11 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
   const handleDismiss = () => {
     setShowModal(false);
     setDismissed(true);
-    // Only dismiss for current page, not globally - user will see modal again on new pages/refresh
+    // Dismiss for current page for 1 hour and add global snooze for 1 hour
+    const now = Date.now();
     const currentPageKey = `adblock-modal-dismissed-${window.location.pathname}`;
-    sessionStorage.setItem(currentPageKey, 'true');
+    sessionStorage.setItem(currentPageKey, String(now));
+    sessionStorage.setItem('adblock-modal-snooze-until', String(now + 60 * 60 * 1000));
   };
 
   const handleUserConfirm = () => {
