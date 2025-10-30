@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { performTranslation } from '../utils/translationUtils';
 import { useAuth } from '../contexts/AuthContext';
@@ -19,6 +19,31 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const MAX_CHARS = 1500;
+
+  // Persist input text per translator to localStorage
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(`translatorMax:input:${translatorId}`);
+      if (saved) {
+        setInputText(saved);
+      }
+    } catch (e) {
+      // ignore storage read errors
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [translatorId]);
+
+  useEffect(() => {
+    try {
+      if (inputText) {
+        localStorage.setItem(`translatorMax:input:${translatorId}`, inputText);
+      } else {
+        localStorage.removeItem(`translatorMax:input:${translatorId}`);
+      }
+    } catch (e) {
+      // ignore storage write errors
+    }
+  }, [inputText, translatorId]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const text = e.target.value;
@@ -78,6 +103,11 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
     setInputText('');
     setTranslatedText('');
     setError(null);
+    try {
+      localStorage.removeItem(`translatorMax:input:${translatorId}`);
+    } catch (e) {
+      // ignore
+    }
   };
 
   // SVG Icons

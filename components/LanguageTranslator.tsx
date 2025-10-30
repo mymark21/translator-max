@@ -35,6 +35,28 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({ defaultSource, 
   const [error, setError] = useState<string | null>(null);
   const MAX_CHARS = 1500;
 
+  // Persist home page input to localStorage
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('translatorMax:home:input');
+      if (saved) setInputText(saved);
+    } catch (e) {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      if (inputText) {
+        localStorage.setItem('translatorMax:home:input', inputText);
+      } else {
+        localStorage.removeItem('translatorMax:home:input');
+      }
+    } catch (e) {
+      // ignore
+    }
+  }, [inputText]);
+
   // Searchable dropdown states
   const [sourceDropdownOpen, setSourceDropdownOpen] = useState(false);
   const [targetDropdownOpen, setTargetDropdownOpen] = useState(false);
@@ -232,6 +254,11 @@ ${inputText}`;
     setInputText('');
     setTranslatedText('');
     setError(null);
+    try {
+      localStorage.removeItem('translatorMax:home:input');
+    } catch (e) {
+      // ignore
+    }
   };
 
   // SVG Icons

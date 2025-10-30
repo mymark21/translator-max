@@ -13,6 +13,13 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
+    // Check if we should do a fast recheck after user-confirmed reload
+    const fastRecheckFlag = sessionStorage.getItem('adblock-fast-recheck') === 'true';
+    if (fastRecheckFlag) {
+      // Consume the flag so it's only used once
+      sessionStorage.removeItem('adblock-fast-recheck');
+    }
+
     const detectAdBlock = async () => {
       try {
         // Skip detection for search engine crawlers
@@ -138,7 +145,7 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
             setIsAdBlockDetected(true);
             // Show modal after 10+ seconds to not impact initial user experience
             // Slightly longer delay on mobile for better UX
-            const delay = isMobile ? 14000 : 12000;
+            const delay = fastRecheckFlag ? 1500 : (isMobile ? 14000 : 12000);
             setTimeout(() => setShowModal(true), delay);
           }
         };
@@ -147,7 +154,7 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
         setTimeout(checkNetworkBlocking, 300);
         
         // Final check after all methods complete
-        setTimeout(checkDetectionResults, 3000);
+        setTimeout(checkDetectionResults, fastRecheckFlag ? 1000 : 3000);
 
       } catch (error) {
         console.log('AdBlock detection error:', error);
@@ -161,11 +168,12 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
     const currentPageKey = `adblock-modal-dismissed-${window.location.pathname}`;
     const hasBeenDismissedForCurrentPage = sessionStorage.getItem(currentPageKey);
     
-    if (!isAdBlockVerifiedDisabled && !hasBeenDismissedForCurrentPage) {
-      // Wait 10 seconds before starting detection to ensure good initial UX
+    if (!isAdBlockVerifiedDisabled && (!hasBeenDismissedForCurrentPage || fastRecheckFlag)) {
+      // Fast path: after user-confirmed reload, start detection immediately
+      const startDelay = fastRecheckFlag ? 0 : 10000;
       setTimeout(() => {
         detectAdBlock();
-      }, 10000);
+      }, startDelay);
     }
   }, []);
 
@@ -178,12 +186,17 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
   };
 
   const handleUserConfirm = () => {
-    // Trust the user - gentleman's agreement
-    setIsAdBlockDetected(false);
-    setShowModal(false);
-    setDismissed(true);
-    // Mark as permanently resolved for this session
-    sessionStorage.setItem('adblock-disabled-verified', 'true');
+    // Reload the page to let ads load if AdBlock is disabled
+    try {
+      // Mark a fast recheck so detection runs quickly post-reload
+      sessionStorage.setItem('adblock-fast-recheck', 'true');
+      window.location.reload();
+    } catch (e) {
+      // Fallback: close modal if reload fails
+      setIsAdBlockDetected(false);
+      setShowModal(false);
+      setDismissed(true);
+    }
   };
 
   if (!isAdBlockDetected || !showModal || dismissed) {
