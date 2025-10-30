@@ -30,8 +30,18 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
           return;
         }
 
+        // Early verification: if Google Ads script is loaded, consider AdBlock disabled
+        // Many blockers prevent this variable; presence is a strong OK signal
+        if ((window as any).adsbygoogle && Array.isArray((window as any).adsbygoogle)) {
+          sessionStorage.setItem('adblock-disabled-verified', 'true');
+          return;
+        }
+
         // Enhanced Multi-Method AdBlock Detection with Mobile Support
-        let detectionResults = 0;
+        let detectionResults = 0; // legacy aggregate
+        let elementBlockedCount = 0;
+        let scriptBlockedCount = 0;
+        let networkBlockedCount = 0;
         const totalMethods = 4;
         const isMobile = window.innerWidth <= 768 || /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 
@@ -74,6 +84,7 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
             
             if (isBlocked) {
               detectionResults++;
+              elementBlockedCount++;
             }
 
             // Check if this is the last element test
@@ -96,6 +107,7 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
           
           testScript.onerror = () => {
             detectionResults++;
+            scriptBlockedCount++;
             if (document.head.contains(testScript)) {
               document.head.removeChild(testScript);
             }
@@ -126,22 +138,27 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
             xhr.onreadystatechange = () => {
               if (xhr.readyState === 4 && xhr.status === 0) {
                 detectionResults++;
+                networkBlockedCount++;
               }
             };
             xhr.onerror = () => {
               detectionResults++;
+              networkBlockedCount++;
             };
             xhr.send();
           } catch (e) {
             detectionResults++;
+            networkBlockedCount++;
           }
         };
 
         const checkDetectionResults = () => {
-          // Adjust threshold for mobile devices (more lenient due to different ad blocking behavior)
-          const threshold = isMobile ? 2 : 2;
+          // Reduce false positives: require script blocking + (element or network),
+          // otherwise fall back to a higher aggregate threshold.
+          const aggregateThreshold = isMobile ? 3 : 3;
+          const comboHit = (scriptBlockedCount >= 1) && (elementBlockedCount >= 1 || networkBlockedCount >= 1);
           
-          if (detectionResults >= threshold) {
+          if (comboHit || detectionResults >= aggregateThreshold) {
             setIsAdBlockDetected(true);
             // Show modal after 10+ seconds to not impact initial user experience
             // Slightly longer delay on mobile for better UX
