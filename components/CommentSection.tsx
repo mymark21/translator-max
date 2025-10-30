@@ -58,7 +58,7 @@ const CommentSection: React.FC = () => {
 
   return (
     <div className="bg-white rounded-lg shadow-md p-6 mt-12">
-      <h3 className="text-2xl font-bold text-gray-800 mb-6">Leave a Reply</h3>
+      <h3 className="text-2xl font-bold text-gray-800 mb-6">Leave a Comment</h3>
       {!user ? (
         <div className="mb-6 p-4 bg-yellow-50 text-yellow-800 rounded-md text-center">
           Please sign in to leave a comment. We look forward to hearing your thoughts!
