@@ -1,3 +1,11 @@
+import type { TranslatorLocale } from '../lib/translatorLocales';
+
+export interface TranslatorLocalizedCopy {
+  name?: string;
+  shortDescription?: string;
+  description?: string;
+}
+
 export interface Translator {
   id: string;
   name: string;
@@ -5,6 +13,7 @@ export interface Translator {
   shortDescription: string;
   imageSrc?: string; // 可选字段，因为使用 geopattern 动态生成
   promptTemplate?: string;
+  localized?: Partial<Record<TranslatorLocale, TranslatorLocalizedCopy>>;
 }
 
 export interface TranslationResult {

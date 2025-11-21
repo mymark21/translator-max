@@ -1,0 +1,152 @@
+{
+  "common": {
+    "siteName": "Translator Max",
+    "backToHome": "Retour à l’accueil"
+  },
+  "localeSwitcher": {
+    "label": "Langue de l’interface",
+    "hint": "Choisis la langue d’affichage de cette page",
+    "options": {
+      "en": "English",
+      "es": "Español",
+      "zh-tw": "繁體中文",
+      "de": "Deutsch",
+      "fr": "Français"
+    }
+  },
+  "translatorPage": {
+    "entertainmentNotice": "Cet outil est conçu pour l’inspiration et le divertissement. La précision linguistique n’est pas garantie. Pour des missions professionnelles, contacte des traducteurs certifiés.",
+    "aboutHeading": "À propos de ce traducteur",
+    "otherHeading": "Autres traducteurs susceptibles de te plaire"
+  },
+  "translationArea": {
+    "labels": {
+      "from": "Langue source",
+      "to": "Langue cible",
+      "input": "Texte à traduire",
+      "output": "Résultat"
+    },
+    "placeholders": {
+      "input": "Saisis ton texte ici…",
+      "output": "La traduction s’affichera ici…",
+      "search": "Rechercher une langue…"
+    },
+    "autoDetect": "Détection auto",
+    "noResults": "Aucune langue trouvée",
+    "sameLanguageWarning": "Merci de choisir deux langues différentes : la source et la cible ne peuvent pas être identiques.",
+    "sameLanguageTitle": "Choisis d’autres langues",
+    "charCount": "{{count}}/{{max}} caractères",
+    "charLimitReached": "Limite atteinte",
+    "clearAll": "Effacer tout",
+    "clearTooltip": "Tout effacer",
+    "copyTooltip": "Copier la traduction",
+    "copyIdle": "Copier le texte",
+    "copySuccess": "Copié !",
+    "buttons": {
+      "idle": "Lancer la traduction",
+      "disabled": "Choisis deux langues différentes",
+      "working": "Traduction en cours…"
+    },
+    "errors": {
+      "quotaSignedIn": "Tu as atteint la limite. Fais une pause puis réessaie plus tard.",
+      "quotaGuest": "Limite atteinte. Fais une pause et reviens plus tard. Connecte-toi pour profiter d’un quota plus élevé.",
+      "missingKey": "Impossible de traduire : la clé API est manquante. Vérifie les variables d’environnement.",
+      "unexpected": "Un imprévu s’est produit. Merci de réessayer plus tard."
+    },
+    "loginPrompt": "Connecte-toi pour débloquer plus de traductions :",
+    "swapTitle": "Inverser les langues",
+    "swapTitleAuto": "Mettre la langue de destination en source et réinitialiser la cible",
+    "emptyState": "La traduction s’affichera ici…"
+  },
+  "googleForm": {
+    "title": "Commentaire",
+    "open": "Laisser un message",
+    "close": "Masquer le formulaire"
+  },
+  "hyperTranslator": {
+    "title": "HyperTranslator",
+    "usageWarningTitle": "On dirait que tu adores HyperTranslator !",
+    "usageWarningBody": "Connecte-toi pour l’utiliser sans limite.",
+    "withheldTooltip": "Connexion requise",
+    "fields": {
+      "original": "Texte d’origine",
+      "result": "Version hyper-traduite",
+      "steps": "Niveau de chaos (étapes)",
+      "language": "Langue finale"
+    },
+    "placeholders": {
+      "input": "Saisis ou colle ton texte ici…",
+      "output": "Les résultats délirants s’afficheront ici…"
+    },
+    "buttons": {
+      "start": "Démarrer l’hyper-traduction",
+      "working": "Création du chaos…",
+      "copyTitle": "Copier dans le presse-papiers"
+    },
+    "alerts": {
+      "login": "Merci de te connecter d’abord",
+      "missingText": "Entre un texte à traduire",
+      "missingLanguage": "Choisis une langue finale",
+      "stepsRange": "Le nombre d’étapes doit être compris entre 1 et 20"
+    },
+    "progress": {
+      "step": "Étape {{current}}/{{total}} : traduction vers {{language}}…",
+      "final": "Dernier passage vers {{language}}…",
+      "finalStep": "Étape finale : {{from}} → {{to}}",
+      "complete": "Traduction terminée !",
+      "failed": "Échec de la traduction : {{message}}"
+    },
+    "logs": {
+      "step": "Étape {{step}} : {{from}} → {{to}}",
+      "result": "Résultat : {{snippet}}",
+      "error": "Erreur à l’étape {{step}} : {{message}}",
+      "success": "Hyper-traduction réussie !"
+    },
+    "info": {
+      "overviewTitle": "🌍 HyperTranslator – faire tourner Google Translate plusieurs fois en un clic",
+      "overview": [
+        {
+          "title": "1. Niveau de chaos :",
+          "body": "Plus il y a d’étapes, plus les résultats deviennent délirants – et un peu plus longs à générer."
+        },
+        {
+          "title": "2. 100 % de vraies traductions :",
+          "body": "Rien n’est simulé : chaque étape déclenche un vrai appel à Google Translate. 100 étapes = 100 requêtes."
+        },
+        {
+          "title": "3. Utilise-le avec modération :",
+          "body": "Des rafales trop intenses peuvent activer la protection anti-abus de Google et bloquer ton IP un moment. Dose l’expérience."
+        },
+        {
+          "title": "4. Gratuit et sans piège :",
+          "body": "Connecte-toi pour lever les limites. Le service reste entièrement gratuit, sans frais cachés."
+        }
+      ],
+      "nextTitle": "👇👇👇 À quoi servent les autres traducteurs ? 👇👇👇",
+      "next": [
+        {
+          "title": "HyperTranslator indisponible ?",
+          "body": "Si une restriction IP ou autre t’empêche de l’utiliser – ou si tu veux un chaos différent – les traducteurs ci-dessous prennent le relais."
+        },
+        {
+          "title": "🤖 Fun propulsé par l’IA :",
+          "body": "Une IA avancée pour des textes vraiment cocasses."
+        },
+        {
+          "title": "💰 100 % gratuit :",
+          "body": "Pas de frais, pas de limites artificielles – juste du fun."
+        },
+        {
+          "title": "⚡ Ultra-rapide :",
+          "body": "Résultats immédiats sans patienter à travers 100 passages."
+        }
+      ]
+    }
+  },
+  "translatorCard": {
+    "cta": "Essayer maintenant"
+  },
+  "localeUnavailable": "Cette langue n’est pas encore disponible pour ce traducteur. Affichage en anglais.",
+  "localeSwitcherMessage": "Chaque traducteur dispose de sa propre liste de langues prises en charge."
+}
+

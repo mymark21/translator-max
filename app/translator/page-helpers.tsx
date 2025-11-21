@@ -4,6 +4,7 @@ import ClientTranslatorPage from './[id]/ClientTranslatorPage';
 import { getTranslatorById, featuredTranslators } from '../../data/translators';
 import { TranslatorI18nProvider } from '../../components/translator/TranslatorI18nProvider';
 import { getTranslatorMessages } from '../../lib/translatorI18n';
+import { getLocalizedTranslator } from '../../lib/translatorContent';
 import {
   buildTranslatorUrl,
   DEFAULT_TRANSLATOR_LOCALE,
@@ -19,6 +20,8 @@ const localeMap: Record<TranslatorLocale, string> = {
   en: 'en_US',
   es: 'es_ES',
   'zh-tw': 'zh_TW',
+  de: 'de_DE',
+  fr: 'fr_FR',
 };
 
 export async function renderTranslatorPage(translatorId: string, locale: TranslatorLocale) {
@@ -32,6 +35,8 @@ export async function renderTranslatorPage(translatorId: string, locale: Transla
     redirect(buildTranslatorUrl(translatorId, DEFAULT_TRANSLATOR_LOCALE));
   }
 
+  const { translator: localizedTranslator } = getLocalizedTranslator(translator, locale);
+
   const messages = await getTranslatorMessages(locale);
 
   const otherTranslators = featuredTranslators
@@ -44,7 +49,7 @@ export async function renderTranslatorPage(translatorId: string, locale: Transla
   return (
     <TranslatorI18nProvider locale={locale} messages={messages}>
       <ClientTranslatorPage
-        translator={translator}
+        translator={localizedTranslator}
         otherTranslators={otherTranslators}
         availableLocales={availableLocales}
       />
@@ -74,8 +79,10 @@ export function buildTranslatorMetadata(translatorId: string, locale: Translator
     };
   }
 
-  const title = `${translator.name} | Free & AI-Powered`;
-  const description = translator.shortDescription;
+  const { translator: localizedTranslator } = getLocalizedTranslator(translator, locale);
+
+  const title = `${localizedTranslator.name} | Free & AI-Powered`;
+  const description = localizedTranslator.shortDescription;
   const url = `${SITE_URL}${path}`;
   const canonical = `${SITE_URL}${buildTranslatorUrl(translatorId, DEFAULT_TRANSLATOR_LOCALE)}`;
 

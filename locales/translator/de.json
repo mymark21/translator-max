@@ -1,0 +1,152 @@
+{
+  "common": {
+    "siteName": "Translator Max",
+    "backToHome": "Zur Startseite"
+  },
+  "localeSwitcher": {
+    "label": "Seitensprache",
+    "hint": "Wähle, in welcher Sprache diese Seite angezeigt wird",
+    "options": {
+      "en": "English",
+      "es": "Español",
+      "zh-tw": "繁體中文",
+      "de": "Deutsch",
+      "fr": "Français"
+    }
+  },
+  "translatorPage": {
+    "entertainmentNotice": "Dieses Tool dient der Unterhaltung und kreativen Inspiration. Sprachliche Präzision ist nicht garantiert. Für professionelle Aufträge bitte zertifizierte Übersetzer:innen beauftragen.",
+    "aboutHeading": "Über diesen Übersetzer",
+    "otherHeading": "Weitere Übersetzer, die dir gefallen könnten"
+  },
+  "translationArea": {
+    "labels": {
+      "from": "Ausgangssprache",
+      "to": "Zielsprache",
+      "input": "Text zum Übersetzen",
+      "output": "Übersetzung"
+    },
+    "placeholders": {
+      "input": "Schreibe deinen Text hier hinein...",
+      "output": "Hier erscheint deine Übersetzung...",
+      "search": "Sprachen suchen..."
+    },
+    "autoDetect": "Automatisch erkennen",
+    "noResults": "Keine Sprache gefunden",
+    "sameLanguageWarning": "Bitte unterschiedliche Sprachen wählen – Ausgangs- und Zielsprache dürfen nicht identisch sein.",
+    "sameLanguageTitle": "Sprachen ändern",
+    "charCount": "{{count}}/{{max}} Zeichen",
+    "charLimitReached": "Zeichenlimit erreicht",
+    "clearAll": "Gesamten Text löschen",
+    "clearTooltip": "Löschen",
+    "copyTooltip": "Übersetzung kopieren",
+    "copyIdle": "Text kopieren",
+    "copySuccess": "Kopiert!",
+    "buttons": {
+      "idle": "Übersetzen starten",
+      "disabled": "Bitte unterschiedliche Sprachen wählen",
+      "working": "Übersetze..."
+    },
+    "errors": {
+      "quotaSignedIn": "Du hast dein Limit erreicht. Gönn dir eine Pause und versuch es später erneut.",
+      "quotaGuest": "Du hast dein Limit erreicht. Mach kurz Pause und versuch es später erneut. Mit Login erhältst du mehr Kontingent.",
+      "missingKey": "Übersetzung fehlgeschlagen: API-Schlüssel fehlt. Bitte die Umgebungsvariablen prüfen.",
+      "unexpected": "Es ist ein unerwarteter Fehler aufgetreten. Bitte versuche es später erneut."
+    },
+    "loginPrompt": "Melde dich an, um mehr Übersetzungen pro Stunde zu erhalten:",
+    "swapTitle": "Sprachen tauschen",
+    "swapTitleAuto": "Zielsprache nach oben verschieben und Ziel zurücksetzen",
+    "emptyState": "Hier erscheint deine Übersetzung..."
+  },
+  "googleForm": {
+    "title": "Feedback",
+    "open": "Feedback geben",
+    "close": "Formular ausblenden"
+  },
+  "hyperTranslator": {
+    "title": "HyperTranslator",
+    "usageWarningTitle": "Wow, du liebst den HyperTranslator!",
+    "usageWarningBody": "Melde dich kurz an und nutze ihn ohne Limit.",
+    "withheldTooltip": "Bitte zuerst anmelden",
+    "fields": {
+      "original": "Originaltext",
+      "result": "Hyper-Übersetzung",
+      "steps": "Chaos-Level (Schritte)",
+      "language": "Zielsprache"
+    },
+    "placeholders": {
+      "input": "Tippe oder füge deinen Text hier ein...",
+      "output": "Hier landen die herrlich chaotischen Ergebnisse..."
+    },
+    "buttons": {
+      "start": "Hyper-Translation starten",
+      "working": "Wirbeln Chaos an...",
+      "copyTitle": "In die Zwischenablage kopieren"
+    },
+    "alerts": {
+      "login": "Bitte zuerst anmelden",
+      "missingText": "Gib einen Text ein, den wir verwirbeln sollen",
+      "missingLanguage": "Bitte eine Zielsprache wählen",
+      "stepsRange": "Die Schrittanzahl muss zwischen 1 und 20 liegen"
+    },
+    "progress": {
+      "step": "Schritt {{current}}/{{total}}: Übersetze ins {{language}}...",
+      "final": "Letzter Durchlauf nach {{language}}...",
+      "finalStep": "Finaler Schritt: {{from}} → {{to}}",
+      "complete": "Fertig übersetzt!",
+      "failed": "Übersetzung fehlgeschlagen: {{message}}"
+    },
+    "logs": {
+      "step": "Schritt {{step}}: {{from}} → {{to}}",
+      "result": "Ergebnis: {{snippet}}",
+      "error": "Fehler in Schritt {{step}}: {{message}}",
+      "success": "Hyper-Translation abgeschlossen!"
+    },
+    "info": {
+      "overviewTitle": "🌍 HyperTranslator – Google Translate mehrfach mit nur einem Klick",
+      "overview": [
+        {
+          "title": "1. Chaos-Level:",
+          "body": "Je mehr Schritte du auswählst, desto absurder – aber auch lustiger – werden die Ergebnisse. Mehr Chaos braucht allerdings mehr Zeit."
+        },
+        {
+          "title": "2. 100 % echte Übersetzungen:",
+          "body": "Hier wird nichts simuliert: Jeder Schritt ist ein echter Google-Translate-Aufruf. 100 Schritte = 100 API-Requests. Keine Tricks, nur pures Sprachchaos."
+        },
+        {
+          "title": "3. Bitte verantwortungsvoll nutzen:",
+          "body": "Zu viele Durchläufe hintereinander können Googles Missbrauchsschutz triggern und deine IP kurzzeitig blockieren. Also lieber mit Gefühl dosieren."
+        },
+        {
+          "title": "4. Kostenlos und ohne Limit:",
+          "body": "Mit Login hebst du dein Nutzungslimit an. Das Tool bleibt komplett gratis – ohne versteckte Kosten."
+        }
+      ],
+      "nextTitle": "👇👇👇 Was können die anderen Übersetzer? 👇👇👇",
+      "next": [
+        {
+          "title": "HyperTranslator gesperrt?",
+          "body": "Wenn IP-Sperren oder andere Hürden dich ausbremsen – oder du ein anderes Chaos-Level brauchst – warten die Übersetzer unten auf deinen Einsatz."
+        },
+        {
+          "title": "🤖 KI-Spaß:",
+          "body": "Fortschrittliche KI sorgt für herrlich verrückte Texte mit Charakter."
+        },
+        {
+          "title": "💰 Komplett gratis:",
+          "body": "Keine Gebühren, keine Limits – einfach nur Unterhaltung."
+        },
+        {
+          "title": "⚡ Blitzschnell:",
+          "body": "Du bekommst Ergebnisse sofort, ohne 100 Zwischenschritte abwarten zu müssen."
+        }
+      ]
+    }
+  },
+  "translatorCard": {
+    "cta": "Jetzt ausprobieren"
+  },
+  "localeUnavailable": "Diese Sprache ist für diesen Übersetzer noch nicht verfügbar. Es wird die englische Version angezeigt.",
+  "localeSwitcherMessage": "Welche Sprachen verfügbar sind, variiert je nach Übersetzer."
+}
+

@@ -9,7 +9,9 @@
     "options": {
       "en": "English",
       "es": "Español",
-      "zh-tw": "繁體中文"
+      "zh-tw": "繁體中文",
+      "de": "Deutsch",
+      "fr": "Français"
     }
   },
   "translatorPage": {

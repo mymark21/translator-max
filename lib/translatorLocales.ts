@@ -1,6 +1,6 @@
 import translatorLocales from '../data/translator-locales.json';
 
-export const SUPPORTED_TRANSLATOR_LOCALES = ['en', 'es', 'zh-tw'] as const;
+export const SUPPORTED_TRANSLATOR_LOCALES = ['en', 'es', 'zh-tw', 'de', 'fr'] as const;
 export type TranslatorLocale = typeof SUPPORTED_TRANSLATOR_LOCALES[number];
 
 export const DEFAULT_TRANSLATOR_LOCALE: TranslatorLocale = 'en';
