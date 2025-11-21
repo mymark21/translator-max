@@ -11,20 +11,28 @@ import ProductRecommendation from '../../../components/ProductRecommendation';
 import AdBlockDetector from '../../../components/AdBlockDetector';
 import HyperTranslator from '../../../components/HyperTranslator';
 import { Translator } from '../../../types';
+import { useTranslatorI18n } from '../../../components/translator/TranslatorI18nProvider';
+import TranslatorLocaleSwitcher from '../../../components/translator/TranslatorLocaleSwitcher';
+import { DEFAULT_TRANSLATOR_LOCALE, isLocaleEnabledForTranslator, TranslatorLocale } from '../../../lib/translatorLocales';
 
 interface ClientTranslatorPageProps {
   translator: Translator;
   otherTranslators: Translator[];
+  availableLocales: TranslatorLocale[];
 }
 
-export default function ClientTranslatorPage({ translator, otherTranslators }: ClientTranslatorPageProps) {
+export default function ClientTranslatorPage({ translator, otherTranslators, availableLocales }: ClientTranslatorPageProps) {
+  const { t, locale } = useTranslatorI18n();
+
   useEffect(() => {
-    document.title = `${translator.name} | Translator Max`;
+    document.title = `${translator.name} | ${t('common.siteName')}`;
+    document.documentElement.lang = locale === 'en' ? 'en' : locale;
     
     return () => {
-      document.title = 'Translator Max';
+      document.title = t('common.siteName');
+      document.documentElement.lang = 'en';
     };
-  }, [translator.name]);
+  }, [translator.name, t, locale]);
 
   return (
     <div className="bg-gray-50 pb-16">
@@ -35,7 +43,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators }: C
             className="inline-flex items-center text-white/80 hover:text-white mb-2"
           >
             <ArrowLeft size={16} className="mr-2" />
-            Back to home
+            {t('common.backToHome')}
           </Link>
           
           <div className="w-full">
@@ -44,6 +52,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators }: C
               {translator.shortDescription}
             </p>
           </div>
+          <TranslatorLocaleSwitcher translatorId={translator.id} availableLocales={availableLocales} />
         </div>
       </section>
       
@@ -67,28 +76,33 @@ export default function ClientTranslatorPage({ translator, otherTranslators }: C
         {/* <ProductRecommendation /> */}
         
         <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 mt-8 text-sm text-yellow-800">
-          <p>
-            This tool is designed for entertainment and creative exploration. It may not be linguistically accurate. 
-            For professional needs, consult certified translators.
-          </p>
+          <p>{t('translatorPage.entertainmentNotice')}</p>
         </div>
         
         <GoogleFormComment />
         
         <section className="mt-12">
           <div className="max-w-4xl mx-auto">
-            <h2 className="text-xl font-medium text-gray-600 mb-6 tracking-wide">About this Translator</h2>
+            <h2 className="text-xl font-medium text-gray-600 mb-6 tracking-wide">{t('translatorPage.aboutHeading')}</h2>
             <MarkdownRenderer content={translator.description} />
           </div>
         </section>
         
         <section className="mt-16">
-          <h2 className="text-2xl font-bold text-gray-900 mb-8">Other Translators You Might Like</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-8">{t('translatorPage.otherHeading')}</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {otherTranslators.map((t) => (
-              <TranslatorCard key={t.id} translator={t} />
-            ))}
+            {otherTranslators.map((item) => {
+              const targetLocale = isLocaleEnabledForTranslator(item.id, locale) ? locale : DEFAULT_TRANSLATOR_LOCALE;
+              return (
+                <TranslatorCard
+                  key={item.id}
+                  translator={item}
+                  locale={targetLocale}
+                  ctaLabel={t('translatorCard.cta')}
+                />
+              );
+            })}
           </div>
         </section>
       </div>

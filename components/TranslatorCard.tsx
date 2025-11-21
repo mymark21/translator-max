@@ -3,19 +3,26 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Translator } from '../types';
 import geopattern from 'geopattern';
+import { buildTranslatorUrl, DEFAULT_TRANSLATOR_LOCALE, isLocaleEnabledForTranslator, TranslatorLocale } from '../lib/translatorLocales';
 
 interface TranslatorCardProps {
   translator: Translator;
+  locale?: TranslatorLocale;
+  ctaLabel?: string;
 }
 
-const TranslatorCard: React.FC<TranslatorCardProps> = ({ translator }) => {
+const TranslatorCard: React.FC<TranslatorCardProps> = ({ translator, locale, ctaLabel }) => {
   // Generate geo pattern based on translator's name
   const rawDataUrl = geopattern.generate(translator.name).toDataUrl();
   const patternUrl = rawDataUrl.slice(5, -2); // Remove url('') wrapper
+  const targetLocale = locale && isLocaleEnabledForTranslator(translator.id, locale)
+    ? locale
+    : DEFAULT_TRANSLATOR_LOCALE;
+  const href = buildTranslatorUrl(translator.id, targetLocale);
 
   return (
     <div className="bg-white rounded-lg shadow-md overflow-hidden transform transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-      <Link href={`/translator/${translator.id}`} className="block">
+      <Link href={href} className="block">
         <div className="h-32 overflow-hidden relative cursor-pointer group">
           <Image
             src={patternUrl}
@@ -34,10 +41,10 @@ const TranslatorCard: React.FC<TranslatorCardProps> = ({ translator }) => {
       <div className="p-6">
         <p className="text-gray-600 mb-4">{translator.shortDescription}</p>
         <Link
-          href={`/translator/${translator.id}`}
+          href={href}
           className="inline-block bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition-colors duration-200"
         >
-          Try it out
+          {ctaLabel || 'Try it out'}
         </Link>
       </div>
     </div>

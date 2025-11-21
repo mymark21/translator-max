@@ -1,0 +1,149 @@
+{
+  "common": {
+    "siteName": "Translator Max",
+    "backToHome": "Volver al inicio"
+  },
+  "localeSwitcher": {
+    "label": "Idioma de la interfaz",
+    "hint": "Elige cómo quieres ver esta página",
+    "options": {
+      "en": "English",
+      "es": "Español",
+      "zh-tw": "Chino tradicional"
+    }
+  },
+  "translatorPage": {
+    "entertainmentNotice": "Esta herramienta está pensada para el entretenimiento y la exploración creativa. Puede que no sea lingüísticamente precisa. Para trabajos profesionales, consulta a traductores certificados.",
+    "aboutHeading": "Acerca de este traductor",
+    "otherHeading": "Otros traductores que podrían gustarte"
+  },
+  "translationArea": {
+    "labels": {
+      "from": "De",
+      "to": "A",
+      "input": "Ingresa el texto que quieres traducir",
+      "output": "Traducción"
+    },
+    "placeholders": {
+      "input": "Escribe tu texto aquí...",
+      "output": "La traducción aparecerá aquí...",
+      "search": "Buscar idiomas..."
+    },
+    "autoDetect": "Detección automática",
+    "noResults": "No se encontraron idiomas",
+    "sameLanguageWarning": "Selecciona idiomas diferentes para traducir. El idioma de origen y el de destino no pueden ser el mismo.",
+    "sameLanguageTitle": "Elige idiomas distintos",
+    "charCount": "{{count}}/{{max}} caracteres",
+    "charLimitReached": "Se alcanzó el límite",
+    "clearAll": "Borrar todo el texto",
+    "clearTooltip": "Limpiar",
+    "copyTooltip": "Copiar traducción",
+    "copyIdle": "Copiar texto",
+    "copySuccess": "¡Copiado!",
+    "buttons": {
+      "idle": "Haz clic para empezar",
+      "disabled": "Selecciona idiomas distintos",
+      "working": "Traduciendo..."
+    },
+    "errors": {
+      "quotaSignedIn": "Alcanzaste el límite. Tómate un descanso y vuelve más tarde.",
+      "quotaGuest": "Alcanzaste el límite. Tómate un descanso y vuelve más tarde. Inicia sesión para obtener más cuota.",
+      "missingKey": "La traducción falló: falta la clave del API. Revisa tus variables de entorno.",
+      "unexpected": "Ocurrió un error inesperado. Vuelve a intentarlo más tarde."
+    },
+    "loginPrompt": "Inicia sesión para obtener un límite de traducciones más alto:",
+    "swapTitle": "Intercambiar idiomas",
+    "swapTitleAuto": "Mover el idioma de destino al origen y restablecer el destino",
+    "emptyState": "La traducción aparecerá aquí..."
+  },
+  "googleForm": {
+    "title": "Comentario",
+    "open": "Haz clic para comentar",
+    "close": "Ocultar formulario"
+  },
+  "hyperTranslator": {
+    "title": "HyperTranslator",
+    "usageWarningTitle": "¡Sabemos que te encanta HyperTranslator!",
+    "usageWarningBody": "Haz clic en Iniciar sesión para usarlo sin límites.",
+    "withheldTooltip": "Necesitas iniciar sesión",
+    "fields": {
+      "original": "Texto original",
+      "result": "Texto hiper traducido",
+      "steps": "Nivel de caos (pasos)",
+      "language": "Idioma final"
+    },
+    "placeholders": {
+      "input": "Escribe o pega tu texto aquí...",
+      "output": "Tu texto caóticamente traducido aparecerá aquí..."
+    },
+    "buttons": {
+      "start": "Iniciar Hyper-Traducción",
+      "working": "Generando caos...",
+      "copyTitle": "Copiar al portapapeles"
+    },
+    "alerts": {
+      "login": "Inicia sesión, por favor",
+      "missingText": "Ingresa un texto para traducir",
+      "missingLanguage": "Elige un idioma de destino",
+      "stepsRange": "El número de pasos debe estar entre 1 y 20"
+    },
+    "progress": {
+      "step": "Paso {{current}}/{{total}}: traduciendo a {{language}}...",
+      "final": "Traducción final a {{language}}...",
+      "finalStep": "Último paso: {{from}} → {{to}}",
+      "complete": "¡Traducción finalizada!",
+      "failed": "La traducción falló: {{message}}"
+    },
+    "logs": {
+      "step": "Paso {{step}}: {{from}} → {{to}}",
+      "result": "Resultado: {{snippet}}",
+      "error": "Error en el paso {{step}}: {{message}}",
+      "success": "¡Traducción completada con éxito!"
+    },
+    "info": {
+      "overviewTitle": "🌍 HyperTranslator - Google Translate muchas veces con un solo clic",
+      "overview": [
+        {
+          "title": "1. Nivel de caos:",
+          "body": "Cuantos más pasos, más divertido e impredecible será el resultado. Más caos = más risas, pero también más tiempo."
+        },
+        {
+          "title": "2. Traducciones 100% reales:",
+          "body": "No es un simulador. Cada paso envía una solicitud real a Google Translate. Si eliges 100 pasos, son 100 llamadas auténticas. Sin trucos: puro caos lingüístico."
+        },
+        {
+          "title": "3. Úsalo con responsabilidad:",
+          "body": "Demasiados pasos seguidos pueden activar las protecciones antiabuso de Google y bloquear tu IP temporalmente. Usa un ritmo razonable."
+        },
+        {
+          "title": "4. Ilimitado y gratis:",
+          "body": "Inicia sesión para desbloquear límites más altos. La herramienta es gratuita, sin cargos ocultos ni bloqueos artificiales."
+        }
+      ],
+      "nextTitle": "👇👇👇 ¿Para qué sirve el siguiente traductor? 👇👇👇",
+      "next": [
+        {
+          "title": "¿No puedes usar HyperTranslator?",
+          "body": "Si las restricciones de IP u otros problemas no te dejan usarlo, o si no obtuviste el nivel de caos que querías, estos traductores siempre están disponibles."
+        },
+        {
+          "title": "🤖 Diversión con IA:",
+          "body": "Usan IA avanzada para generar traducciones realmente graciosas y caóticas."
+        },
+        {
+          "title": "💰 Totalmente gratis:",
+          "body": "Sin costos ni límites: puro entretenimiento."
+        },
+        {
+          "title": "⚡ Súper rápidos:",
+          "body": "Obtén resultados al instante sin esperar a 100 pasos de traducción."
+        }
+      ]
+    }
+  },
+  "translatorCard": {
+    "cta": "Probar"
+  },
+  "localeUnavailable": "Este idioma aún no está listo para este traductor. Mostramos la versión en inglés.",
+  "localeSwitcherMessage": "La disponibilidad depende de cada traductor."
+}

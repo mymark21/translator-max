@@ -1,0 +1,149 @@
+{
+  "common": {
+    "siteName": "Translator Max",
+    "backToHome": "返回首頁"
+  },
+  "localeSwitcher": {
+    "label": "介面語言",
+    "hint": "選擇此頁面的顯示語言",
+    "options": {
+      "en": "English",
+      "es": "西班牙文",
+      "zh-tw": "繁體中文"
+    }
+  },
+  "translatorPage": {
+    "entertainmentNotice": "此工具用於娛樂與創意探索，結果不一定完全精準。若有專業需求，請洽持證譯者。",
+    "aboutHeading": "關於此翻譯器",
+    "otherHeading": "你可能也會喜歡的翻譯器"
+  },
+  "translationArea": {
+    "labels": {
+      "from": "來源",
+      "to": "目標",
+      "input": "輸入欲翻譯的文字",
+      "output": "翻譯結果"
+    },
+    "placeholders": {
+      "input": "請在此輸入文字...",
+      "output": "翻譯內容將顯示在這裡...",
+      "search": "搜尋語言..."
+    },
+    "autoDetect": "自動偵測",
+    "noResults": "找不到語言",
+    "sameLanguageWarning": "請選擇不同的語言，來源與目標不可相同。",
+    "sameLanguageTitle": "請選擇不同語言",
+    "charCount": "{{count}}/{{max}} 字元",
+    "charLimitReached": "已達上限",
+    "clearAll": "清除全部文字",
+    "clearTooltip": "清除",
+    "copyTooltip": "複製翻譯",
+    "copyIdle": "複製文字",
+    "copySuccess": "已複製！",
+    "buttons": {
+      "idle": "開始翻譯",
+      "disabled": "請選擇不同語言",
+      "working": "翻譯中..."
+    },
+    "errors": {
+      "quotaSignedIn": "你已達到上限，稍作休息後再試。",
+      "quotaGuest": "你已達到上限，稍作休息後再試。登入即可獲得更高額度。",
+      "missingKey": "翻譯失敗：缺少 API 金鑰，請檢查環境變數。",
+      "unexpected": "發生未知錯誤，請稍後再試。"
+    },
+    "loginPrompt": "登入即可提升翻譯額度：",
+    "swapTitle": "交換語言",
+    "swapTitleAuto": "將目標語言移到來源並重設目標",
+    "emptyState": "翻譯內容將顯示在這裡..."
+  },
+  "googleForm": {
+    "title": "留言",
+    "open": "我要留言",
+    "close": "隱藏表單"
+  },
+  "hyperTranslator": {
+    "title": "HyperTranslator",
+    "usageWarningTitle": "你真的很愛 HyperTranslator！",
+    "usageWarningBody": "請先登入，就能無限次使用。",
+    "withheldTooltip": "請先登入",
+    "fields": {
+      "original": "原始文字",
+      "result": "超狂翻譯",
+      "steps": "混亂等級（步驟）",
+      "language": "最終語言"
+    },
+    "placeholders": {
+      "input": "請輸入或貼上文字...",
+      "output": "瘋狂又好笑的結果會顯示在這裡..."
+    },
+    "buttons": {
+      "start": "開始 Hyper-Translation",
+      "working": "正在製造混亂...",
+      "copyTitle": "複製到剪貼簿"
+    },
+    "alerts": {
+      "login": "請先登入",
+      "missingText": "請輸入要翻譯的內容",
+      "missingLanguage": "請選擇最終語言",
+      "stepsRange": "步驟數需介於 1 到 20 之間"
+    },
+    "progress": {
+      "step": "第 {{current}}/{{total}} 步：翻成 {{language}}...",
+      "final": "最後翻成 {{language}}...",
+      "finalStep": "最終步驟：{{from}} → {{to}}",
+      "complete": "翻譯完成！",
+      "failed": "翻譯失敗：{{message}}"
+    },
+    "logs": {
+      "step": "步驟 {{step}}：{{from}} → {{to}}",
+      "result": "結果：{{snippet}}",
+      "error": "第 {{step}} 步發生錯誤：{{message}}",
+      "success": "翻譯成功完成！"
+    },
+    "info": {
+      "overviewTitle": "🌍 HyperTranslator - 一鍵重複使用 Google Translate",
+      "overview": [
+        {
+          "title": "1. 混亂等級：",
+          "body": "步驟愈多，結果愈荒謬有趣，但也會花更多時間。"
+        },
+        {
+          "title": "2. 100% 真實翻譯：",
+          "body": "不是模擬器，每一步都真的送到 Google Translate。選 100 步就是 100 次 API 呼叫，絕不偷工減料。"
+        },
+        {
+          "title": "3. 請理性使用：",
+          "body": "太激烈可能觸發 Google 的防濫用機制並暫時封鎖 IP，請留意節奏。"
+        },
+        {
+          "title": "4. 免費無上限：",
+          "body": "登入即可解鎖更高使用量。完全免費，沒有暗藏費用。"
+        }
+      ],
+      "nextTitle": "👇👇👇 接下來的翻譯器可以做什麼？👇👇👇",
+      "next": [
+        {
+          "title": "無法使用 HyperTranslator？",
+          "body": "若因 IP 限制或其他原因無法使用，或是想要不同的混亂等級，底下的翻譯器隨時待命。"
+        },
+        {
+          "title": "🤖 AI 樂趣：",
+          "body": "運用進階 AI，帶來真正爆笑的翻譯體驗。"
+        },
+        {
+          "title": "💰 完全免費：",
+          "body": "沒有費用、沒有額度，純粹好玩。"
+        },
+        {
+          "title": "⚡ 極速輸出：",
+          "body": "不必等待 100 次翻譯，立刻取得結果。"
+        }
+      ]
+    }
+  },
+  "translatorCard": {
+    "cta": "立即體驗"
+  },
+  "localeUnavailable": "此語言尚未提供此翻譯器，已顯示英文版。",
+  "localeSwitcherMessage": "每個翻譯器的語言支援情況不同。"
+}

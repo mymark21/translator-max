@@ -6,6 +6,7 @@ import { performTranslation } from '../utils/translationUtils';
 import { useAuth } from '../contexts/AuthContext';
 import { canSubmit, recordSubmit } from '../utils/rateLimit';
 import LoginButton from '../components/auth/LoginButton';
+import { useTranslatorI18n } from './translator/TranslatorI18nProvider';
 
 interface TranslationAreaProps {
   translatorId: string;
@@ -13,11 +14,13 @@ interface TranslationAreaProps {
 
 const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
   const { user } = useAuth();
+  const { t } = useTranslatorI18n();
   const [inputText, setInputText] = useState('');
   const [translatedText, setTranslatedText] = useState('');
   const [isTranslating, setIsTranslating] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorKey, setErrorKey] = useState<string | null>(null);
   const MAX_CHARS = 1500;
 
   // Persist input text per translator to localStorage
@@ -60,15 +63,16 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
     const maxPerHour = user ? 30 : 3;
     
     if (!canSubmit('translate', maxPerHour)) {
-      setError(user 
-        ? 'You have reached the limit. Please take a break and come back later.' 
-        : 'You have reached the limit. Please take a break and come back later. Login to unlock more quota.');
+      const quotaKey = user ? 'quotaSignedIn' : 'quotaGuest';
+      setErrorKey(quotaKey);
+      setErrorMessage(t(`translationArea.errors.${quotaKey}`));
       return;
     }
 
     setIsTranslating(true);
     setTranslatedText('');
-    setError(null);
+    setErrorKey(null);
+    setErrorMessage(null);
 
     try {
       const result = await performTranslation(
@@ -82,11 +86,13 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
       recordSubmit('translate');
 
       if (result.translated.includes('Translation failed')) {
-        setError(result.translated);
+        setErrorKey(null);
+        setErrorMessage(result.translated);
       }
     } catch (error) {
       console.error('Translation error:', error);
-      setError('An unexpected error occurred. Please try again later.');
+      setErrorKey('unexpected');
+      setErrorMessage(t('translationArea.errors.unexpected'));
     } finally {
       setIsTranslating(false);
     }
@@ -102,7 +108,8 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
   const handleClearInput = () => {
     setInputText('');
     setTranslatedText('');
-    setError(null);
+    setErrorKey(null);
+    setErrorMessage(null);
     try {
       localStorage.removeItem(`translatorMax:input:${translatorId}`);
     } catch (e) {
@@ -134,6 +141,8 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
     </svg>
   );
 
+  const showLoginPrompt = !user && errorKey === 'quotaGuest';
+
   return (
     <div id="translator" className="bg-white rounded-lg shadow-lg border border-gray-200">
       {/* Main Translation Areas */}
@@ -141,7 +150,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
         {/* Input Section */}
         <div className="flex-1 flex flex-col border-r-0 lg:border-r border-gray-200 relative">
           <div className="flex items-center justify-between p-4 border-b border-gray-200">
-            <span className="text-lg font-medium text-gray-700">Enter text to translate</span>
+            <span className="text-lg font-medium text-gray-700">{t('translationArea.labels.input')}</span>
           </div>
 
           <div className="flex-1 p-4 flex flex-col relative">
@@ -150,15 +159,15 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
               value={inputText}
               onChange={handleInputChange}
               className="flex-1 w-full p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed placeholder-gray-400"
-              placeholder="Type your text here..."
+              placeholder={t('translationArea.placeholders.input')}
               style={{ minHeight: '300px' }}
             />
             <div className="flex justify-between items-center mt-2 pt-2">
               <div className="text-sm text-gray-500">
-                {inputText.length}/{MAX_CHARS} characters
+                {t('translationArea.charCount', { count: inputText.length, max: MAX_CHARS })}
               </div>
               {inputText.length >= MAX_CHARS && (
-                <span className="text-sm text-red-500">Maximum limit reached</span>
+                <span className="text-sm text-red-500">{t('translationArea.charLimitReached')}</span>
               )}
             </div>
             
@@ -167,11 +176,11 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
               onClick={handleClearInput}
               disabled={!inputText}
               className="absolute bottom-4 right-4 w-12 h-12 bg-gray-400 bg-opacity-30 hover:bg-indigo-600 disabled:bg-gray-300 disabled:bg-opacity-50 text-gray-600 hover:text-white disabled:text-gray-400 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group disabled:cursor-not-allowed"
-              title="Clear all text"
+              title={t('translationArea.clearAll')}
             >
               <ClearIcon />
               <span className="absolute bottom-14 right-0 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
-                Clear all
+                {t('translationArea.clearTooltip')}
               </span>
             </button>
           </div>
@@ -188,10 +197,10 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
               {isTranslating ? (
                 <>
                   <Loader2 size={20} className="animate-spin" />
-                  <span>Translating...</span>
+                  <span>{t('translationArea.buttons.working')}</span>
                 </>
               ) : (
-                <span>Click to Start Translate</span>
+                <span>{t('translationArea.buttons.idle')}</span>
               )}
             </button>
           </div>
@@ -200,20 +209,20 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
         {/* Output Section */}
         <div className="flex-1 flex flex-col bg-gray-50 relative min-h-[400px] lg:min-h-0">
           <div className="flex items-center justify-between p-4 border-b border-gray-200">
-            <span className="text-lg font-medium text-gray-700">Translation</span>
+            <span className="text-lg font-medium text-gray-700">{t('translationArea.labels.output')}</span>
           </div>
 
           <div className="flex-1 p-4 relative min-h-[300px] lg:min-h-0">
-            {error && (
+            {errorMessage && (
               <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md flex flex-col items-start">
                 <div className="flex items-start">
                   <AlertCircle size={20} className="text-red-500 mr-2 mt-0.5 flex-shrink-0" />
-                  <p className="text-red-700">{error}</p>
+                  <p className="text-red-700">{errorMessage}</p>
                 </div>
                 
-                {!user && error.includes('Login to unlock more quota') && (
+                {showLoginPrompt && (
                   <div className="mt-3 ml-7">
-                    <p className="text-sm text-gray-600 mb-2">Sign in to get higher translation limits:</p>
+                    <p className="text-sm text-gray-600 mb-2">{t('translationArea.loginPrompt')}</p>
                     <LoginButton />
                   </div>
                 )}
@@ -225,7 +234,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
                 <div className="flex-1 flex justify-center items-center">
                   <div className="flex items-center space-x-3">
                     <Loader2 size={24} className="animate-spin text-indigo-600" />
-                    <span className="text-gray-600">Translating...</span>
+                    <span className="text-gray-600">{t('translationArea.buttons.working')}</span>
                   </div>
                 </div>
               ) : translatedText ? (
@@ -234,7 +243,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
                 </div>
               ) : (
                 <div className="flex-1 flex items-center justify-center">
-                  <p className="text-gray-400 italic text-lg">Translation will appear here...</p>
+                  <p className="text-gray-400 italic text-lg">{t('translationArea.emptyState')}</p>
                 </div>
               )}
             </div>
@@ -244,11 +253,11 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
               onClick={handleCopy}
               disabled={!translatedText}
               className="absolute bottom-4 right-4 w-12 h-12 bg-gray-400 bg-opacity-30 hover:bg-green-500 disabled:bg-gray-300 disabled:bg-opacity-50 text-gray-600 hover:text-white disabled:text-gray-400 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group disabled:cursor-not-allowed"
-              title="Copy translation"
+              title={t('translationArea.copyTooltip')}
             >
               {copied ? <CheckIcon /> : <CopyIcon />}
               <span className="absolute bottom-14 right-0 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
-                {copied ? 'Copied!' : 'Copy text'}
+                {copied ? t('translationArea.copySuccess') : t('translationArea.copyIdle')}
               </span>
             </button>
           </div>
@@ -266,10 +275,10 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
             {isTranslating ? (
               <>
                 <Loader2 size={22} className="animate-spin" />
-                <span>Translating...</span>
+                <span>{t('translationArea.buttons.working')}</span>
               </>
             ) : (
-              <span>Click to Start Translate</span>
+              <span>{t('translationArea.buttons.idle')}</span>
             )}
           </button>
         </div>

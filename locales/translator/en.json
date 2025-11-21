@@ -1,0 +1,149 @@
+{
+  "common": {
+    "siteName": "Translator Max",
+    "backToHome": "Back to home"
+  },
+  "localeSwitcher": {
+    "label": "Interface language",
+    "hint": "Choose how this page is displayed",
+    "options": {
+      "en": "English",
+      "es": "Español",
+      "zh-tw": "繁體中文"
+    }
+  },
+  "translatorPage": {
+    "entertainmentNotice": "This tool is designed for entertainment and creative exploration. It may not be linguistically accurate. For professional needs, consult certified translators.",
+    "aboutHeading": "About this Translator",
+    "otherHeading": "Other Translators You Might Like"
+  },
+  "translationArea": {
+    "labels": {
+      "from": "From",
+      "to": "To",
+      "input": "Enter text to translate",
+      "output": "Translation"
+    },
+    "placeholders": {
+      "input": "Type your text here...",
+      "output": "Translation will appear here...",
+      "search": "Search languages..."
+    },
+    "autoDetect": "Auto Detect",
+    "noResults": "No languages found",
+    "sameLanguageWarning": "Please select different languages for translation. Both source and target languages cannot be the same.",
+    "sameLanguageTitle": "Please select different languages",
+    "charCount": "{{count}}/{{max}} characters",
+    "charLimitReached": "Maximum limit reached",
+    "clearAll": "Clear all text",
+    "clearTooltip": "Clear all",
+    "copyTooltip": "Copy translation",
+    "copyIdle": "Copy text",
+    "copySuccess": "Copied!",
+    "buttons": {
+      "idle": "Click to Start Translate",
+      "disabled": "Select Different Languages",
+      "working": "Translating..."
+    },
+    "errors": {
+      "quotaSignedIn": "You have reached the limit. Please take a break and come back later.",
+      "quotaGuest": "You have reached the limit. Please take a break and come back later. Login to unlock more quota.",
+      "missingKey": "Translation failed: API key is missing. Please check your environment variables.",
+      "unexpected": "An unexpected error occurred. Please try again later."
+    },
+    "loginPrompt": "Sign in to get higher translation limits:",
+    "swapTitle": "Swap languages",
+    "swapTitleAuto": "Move target language to source and reset target",
+    "emptyState": "Translation will appear here..."
+  },
+  "googleForm": {
+    "title": "Comment",
+    "open": "Click to Comment",
+    "close": "Hide Comment Form"
+  },
+  "hyperTranslator": {
+    "title": "HyperTranslator",
+    "usageWarningTitle": "Looks like you love using HyperTranslator!",
+    "usageWarningBody": "Click Sign in, then you can use it unlimited.",
+    "withheldTooltip": "You need to Login",
+    "fields": {
+      "original": "Original Text",
+      "result": "Hyper-Translated",
+      "steps": "Chaos Level (Steps)",
+      "language": "Final Language"
+    },
+    "placeholders": {
+      "input": "Type or paste your text here...",
+      "output": "Your hilariously transformed text will appear here..."
+    },
+    "buttons": {
+      "start": "Start Hyper-Translation!",
+      "working": "Creating Chaos...",
+      "copyTitle": "Copy to clipboard"
+    },
+    "alerts": {
+      "login": "Please login",
+      "missingText": "Please enter text to translate",
+      "missingLanguage": "Please select a target language",
+      "stepsRange": "Translate times must be between 1 and 20"
+    },
+    "progress": {
+      "step": "Step {{current}}/{{total}}: Translating to {{language}}...",
+      "final": "Final translation to {{language}}...",
+      "finalStep": "Final step: {{from}} → {{to}}",
+      "complete": "Translation complete!",
+      "failed": "Translation failed: {{message}}"
+    },
+    "logs": {
+      "step": "Step {{step}}: {{from}} → {{to}}",
+      "result": "Result: {{snippet}}",
+      "error": "Error at step {{step}}: {{message}}",
+      "success": "Translation completed successfully!"
+    },
+    "info": {
+      "overviewTitle": "🌍 HyperTranslator - Google Translate Multiple Times with One Click",
+      "overview": [
+        {
+          "title": "1. Chaos Level:",
+          "body": "The higher the steps, the more hilarious and unpredictable your results become. More chaos = more fun, but it takes longer!"
+        },
+        {
+          "title": "2. 100% Real Translations:",
+          "body": "Unlike fake simulators, this tool performs ACTUAL Google Translate submissions. Set it to 100 steps? That's 100 real API calls. No tricks, no shortcuts - just pure linguistic chaos."
+        },
+        {
+          "title": "3. Use Responsibly:",
+          "body": "Excessive steps may trigger Google's anti-abuse protection and temporarily block your IP. Keep it reasonable to avoid interruptions."
+        },
+        {
+          "title": "4. Unlimited & Free:",
+          "body": "Sign in to unlock higher usage limits. This tool is completely free with no hidden charges or artificial restrictions."
+        }
+      ],
+      "nextTitle": "👇👇👇 What's the next translator for? 👇👇👇",
+      "next": [
+        {
+          "title": "Can't use HyperTranslator?",
+          "body": "If IP restrictions or other issues prevent you from using the HyperTranslator, or if you didn't get the chaos level you wanted, the translators below are always here for you!"
+        },
+        {
+          "title": "🤖 AI-Powered Fun:",
+          "body": "Uses advanced AI technology to deliver genuinely hilarious and chaotic translations"
+        },
+        {
+          "title": "💰 Completely Free:",
+          "body": "No charges, no limits - just pure translation entertainment"
+        },
+        {
+          "title": "⚡ Lightning Fast:",
+          "body": "Get instant results without waiting through 100 translation steps"
+        }
+      ]
+    }
+  },
+  "translatorCard": {
+    "cta": "Try it out"
+  },
+  "localeUnavailable": "This language isn't ready yet for this translator. Showing English instead.",
+  "localeSwitcherMessage": "Language availability may vary by translator."
+}

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { useTranslatorI18n } from './translator/TranslatorI18nProvider';
 
 interface TranslationResult {
   text: string;
@@ -15,6 +16,7 @@ interface LogItem {
 
 const HyperTranslator: React.FC = () => {
   const { user } = useAuth();
+  const { t, get } = useTranslatorI18n();
   const [inputText, setInputText] = useState('');
   const [outputText, setOutputText] = useState('');
   const [endLang, setEndLang] = useState('en');
@@ -26,6 +28,9 @@ const HyperTranslator: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const [showProgress, setShowProgress] = useState(false);
   const [hyperClickCount, setHyperClickCount] = useState(0);
+  type InfoItem = { title: string; body: string };
+  const overviewItems = get<InfoItem[]>('hyperTranslator.info.overview') || [];
+  const nextItems = get<InfoItem[]>('hyperTranslator.info.next') || [];
 
   // Language weight configuration
   const LANG_WEIGHTS: Record<string, number> = {
@@ -153,7 +158,7 @@ const HyperTranslator: React.FC = () => {
 
     // Check if user is blocked due to usage limit
     if (!user && hyperClickCount >= 3) {
-      alert('Please login');
+      alert(t('hyperTranslator.alerts.login'));
       return;
     }
 
@@ -162,17 +167,17 @@ const HyperTranslator: React.FC = () => {
     const times = parseInt(translateTimes.toString());
 
     if (!text) {
-      alert('Please enter text to translate');
+      alert(t('hyperTranslator.alerts.missingText'));
       return;
     }
 
     if (!endLang) {
-      alert('Please select a target language');
+      alert(t('hyperTranslator.alerts.missingLanguage'));
       return;
     }
 
     if (times < 1 || times > 20) {
-      alert('Translate times must be between 1 and 20');
+      alert(t('hyperTranslator.alerts.stepsRange'));
       return;
     }
 
@@ -194,39 +199,67 @@ const HyperTranslator: React.FC = () => {
     try {
       for (let i = 0; i < times; i++) {
         const randomLang = getWeightedRandomLang();
+        const languageName = getLanguageName(randomLang);
+        const fromName = getLanguageName(currentLang);
 
-        updateProgress((i / times) * 100, `Step ${i + 1}/${times}: Translating to ${getLanguageName(randomLang)}...`);
-        addLog(`Step ${i + 1}: ${getLanguageName(currentLang)} → ${getLanguageName(randomLang)}`);
+        updateProgress(
+          (i / times) * 100,
+          t('hyperTranslator.progress.step', {
+            current: i + 1,
+            total: times,
+            language: languageName,
+          })
+        );
+        addLog(
+          t('hyperTranslator.logs.step', {
+            step: i + 1,
+            from: fromName,
+            to: languageName,
+          })
+        );
 
         try {
           const result = await translate(currentText, currentLang, randomLang);
           currentText = result.text;
           currentLang = randomLang;
-          addLog(`Result: ${currentText.substring(0, 100)}${currentText.length > 100 ? '...' : ''}`);
+          const snippet = `${currentText.substring(0, 100)}${currentText.length > 100 ? '...' : ''}`;
+          addLog(t('hyperTranslator.logs.result', { snippet }));
         } catch (error) {
-          addLog(`Error at step ${i + 1}: ${(error as Error).message}`, true);
+          addLog(
+            t('hyperTranslator.logs.error', {
+              step: i + 1,
+              message: (error as Error).message,
+            }),
+            true
+          );
           throw error;
         }
       }
 
-      updateProgress(95, `Final translation to ${getLanguageName(endLang)}...`);
-      addLog(`Final step: ${getLanguageName(currentLang)} → ${getLanguageName(endLang)}`);
+      updateProgress(95, t('hyperTranslator.progress.final', { language: getLanguageName(endLang) }));
+      addLog(
+        t('hyperTranslator.progress.finalStep', {
+          from: getLanguageName(currentLang),
+          to: getLanguageName(endLang),
+        })
+      );
 
       const finalResult = await translate(currentText, currentLang, endLang);
       currentText = finalResult.text;
       setOutputText(currentText);
 
-      updateProgress(100, 'Translation complete!');
-      addLog('Translation completed successfully!');
+      updateProgress(100, t('hyperTranslator.progress.complete'));
+      addLog(t('hyperTranslator.logs.success'));
 
       setTimeout(() => {
         setShowProgress(false);
       }, 2000);
 
     } catch (error) {
-      updateProgress(0, 'Translation failed: ' + (error as Error).message);
-      addLog(`Translation failed: ${(error as Error).message}`, true);
-      alert('Translation failed: ' + (error as Error).message);
+      const message = t('hyperTranslator.progress.failed', { message: (error as Error).message });
+      updateProgress(0, message);
+      addLog(message, true);
+      alert(message);
     } finally {
       setIsTranslating(false);
     }
@@ -234,7 +267,7 @@ const HyperTranslator: React.FC = () => {
 
   return (
     <div className="bg-white rounded-lg shadow-lg border border-gray-200 p-6">
-      <h3 className="text-xl font-bold text-gray-900 mb-6">HyperTranslator</h3>
+      <h3 className="text-xl font-bold text-gray-900 mb-6">{t('hyperTranslator.title')}</h3>
       
       {/* Warning for non-logged-in users after 3+ uses */}
       {!user && hyperClickCount >= 3 && (
@@ -244,9 +277,9 @@ const HyperTranslator: React.FC = () => {
               <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
             </svg>
             <div>
-              <p className="text-red-800 font-medium">Looks like you love using HyperTranslator!</p>
-<p className="text-red-700 text-sm mt-1">
-                Click Sign in, then you can use it unlimited.
+              <p className="text-red-800 font-medium">{t('hyperTranslator.usageWarningTitle')}</p>
+              <p className="text-red-700 text-sm mt-1">
+                {t('hyperTranslator.usageWarningBody')}
               </p>
             </div>
           </div>
@@ -255,29 +288,29 @@ const HyperTranslator: React.FC = () => {
       
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <div>
-          <h4 className="text-lg font-medium text-gray-700 mb-3">Original Text</h4>
+          <h4 className="text-lg font-medium text-gray-700 mb-3">{t('hyperTranslator.fields.original')}</h4>
           <textarea
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
-            placeholder="Type or paste your text here..."
+            placeholder={t('hyperTranslator.placeholders.input')}
             className="w-full h-64 p-4 border-2 border-gray-300 rounded-lg resize-none focus:outline-none focus:border-blue-500 transition-colors"
           />
         </div>
         
         <div>
-          <h4 className="text-lg font-medium text-gray-700 mb-3">Hyper-Translated</h4>
+          <h4 className="text-lg font-medium text-gray-700 mb-3">{t('hyperTranslator.fields.result')}</h4>
           <div className="relative">
             <textarea
               value={outputText}
               readOnly
-              placeholder="Your hilariously transformed text will appear here..."
+              placeholder={t('hyperTranslator.placeholders.output')}
               className="w-full h-64 p-4 border-2 border-gray-300 rounded-lg resize-none bg-gray-50"
             />
             <button
               onClick={copyResult}
               disabled={!outputText}
               className="absolute bottom-3 right-3 p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              title="Copy to clipboard"
+              title={t('hyperTranslator.buttons.copyTitle')}
             >
               {copied ? (
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -296,16 +329,16 @@ const HyperTranslator: React.FC = () => {
 
       <div className="flex justify-center mb-6">
         <div className="relative group">
-          <button
-            onClick={startTranslation}
-            disabled={isTranslating || (!user && hyperClickCount >= 3)}
-            className="px-8 py-3 bg-blue-500 text-white font-semibold rounded-lg hover:bg-blue-600 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
-          >
-            {isTranslating ? 'Creating Chaos...' : 'Start Hyper-Translation!'}
+            <button
+              onClick={startTranslation}
+              disabled={isTranslating || (!user && hyperClickCount >= 3)}
+              className="px-8 py-3 bg-blue-500 text-white font-semibold rounded-lg hover:bg-blue-600 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+            >
+            {isTranslating ? t('hyperTranslator.buttons.working') : t('hyperTranslator.buttons.start')}
           </button>
           {!user && hyperClickCount >= 3 && (
             <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-1 bg-gray-800 text-white text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap pointer-events-none">
-              You need to Login
+              {t('hyperTranslator.withheldTooltip')}
               <div className="absolute top-full left-1/2 transform -translate-x-1/2 -mt-1">
                 <div className="border-4 border-transparent border-t-gray-800"></div>
               </div>
@@ -316,7 +349,7 @@ const HyperTranslator: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Chaos Level (Steps)</label>
+          <label className="block text-sm font-medium text-gray-700 mb-2">{t('hyperTranslator.fields.steps')}</label>
           <input
             type="number"
             value={translateTimes}
@@ -328,7 +361,7 @@ const HyperTranslator: React.FC = () => {
         </div>
         
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Final Language</label>
+          <label className="block text-sm font-medium text-gray-700 mb-2">{t('hyperTranslator.fields.language')}</label>
           <select
             value={endLang}
             onChange={(e) => setEndLang(e.target.value)}
@@ -404,22 +437,24 @@ const HyperTranslator: React.FC = () => {
       )}
 
       <div className="mt-6 p-4 bg-blue-50 rounded-lg">
-        <h4 className="font-semibold text-gray-900 mb-3">🌍 HyperTranslator - Google Translate Multiple Times with One Click</h4>
+        <h4 className="font-semibold text-gray-900 mb-3">{t('hyperTranslator.info.overviewTitle')}</h4>
         <div className="text-sm text-gray-700 space-y-2">
-          <p><strong>1. Chaos Level:</strong> The higher the steps, the more hilarious and unpredictable your results become. More chaos = more fun, but it takes longer!</p>
-          <p><strong>2. 100% Real Translations:</strong> Unlike fake simulators, this tool performs ACTUAL Google Translate submissions. Set it to 100 steps? That's 100 real API calls. No tricks, no shortcuts - just pure linguistic chaos.</p>
-          <p><strong>3. Use Responsibly:</strong> Excessive steps may trigger Google's anti-abuse protection and temporarily block your IP. Keep it reasonable to avoid interruptions.</p>
-          <p><strong>4. Unlimited & Free:</strong> Sign in to unlock higher usage limits. This tool is completely free with no hidden charges or artificial restrictions.</p>
+          {overviewItems.map((item, index) => (
+            <p key={`${item.title}-${index}`}>
+              <strong>{item.title}</strong> {item.body}
+            </p>
+          ))}
         </div>
       </div>
       
       <div className="mt-6 p-4 bg-pink-50 rounded-lg">
-        <h4 className="font-semibold text-gray-900 mb-3">👇👇👇 What's the next translator for? 👇👇👇</h4>
+        <h4 className="font-semibold text-gray-900 mb-3">{t('hyperTranslator.info.nextTitle')}</h4>
         <div className="text-sm text-gray-700 space-y-2">
-          <p><strong>Can't use HyperTranslator?</strong> If IP restrictions or other issues prevent you from using the HyperTranslator, or if you didn't get the chaos level you wanted, the translators below are always here for you!</p>
-          <p><strong>🤖 AI-Powered Fun:</strong> Uses advanced AI technology to deliver genuinely hilarious and chaotic translations</p>
-          <p><strong>💰 Completely Free:</strong> No charges, no limits - just pure translation entertainment</p>
-          <p><strong>⚡ Lightning Fast:</strong> Get instant results without waiting through 100 translation steps</p>
+          {nextItems.map((item, index) => (
+            <p key={`${item.title}-${index}`}>
+              <strong>{item.title}</strong> {item.body}
+            </p>
+          ))}
         </div>
       </div>
     </div>
