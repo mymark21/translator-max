@@ -5,7 +5,7 @@ export type TranslatorLocale = typeof SUPPORTED_TRANSLATOR_LOCALES[number];
 
 export const DEFAULT_TRANSLATOR_LOCALE: TranslatorLocale = 'en';
 
-export const PUBLIC_TRANSLATOR_LOCALES: TranslatorLocale[] = SUPPORTED_TRANSLATOR_LOCALES;
+export const PUBLIC_TRANSLATOR_LOCALES: TranslatorLocale[] = [...SUPPORTED_TRANSLATOR_LOCALES];
 
 const translatorLocaleMap: Record<string, TranslatorLocale[]> = translatorLocales as Record<string, TranslatorLocale[]>;
 
