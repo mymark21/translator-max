@@ -1,3 +1,4 @@
 {
-  "khuzdul-translator": ["es", "zh-tw", "de", "fr"]
+  "khuzdul-translator": ["es", "zh-tw", "de", "fr"],
+  "google-translated-100-times-translator": ["es", "zh-tw", "de", "fr"]
 }
