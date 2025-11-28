@@ -31,9 +31,9 @@ const localeMap: Record<TranslatorLocale, string> = {
 };
 
 export async function renderTranslatorPage(translatorId: string, locale: TranslatorLocale) {
-  const translator = APP_CONFIG.USE_TEMP_TRANSLATOR_DATA
-    ? await getTranslatorByIdTemp(translatorId, locale)
-    : getTranslatorById(translatorId);
+  // Prefer temp-based source when available; fallback to static bundled data
+  const temp = await getTranslatorByIdTemp(translatorId, locale);
+  const translator = temp ?? getTranslatorById(translatorId);
 
   if (!translator) {
     notFound();
