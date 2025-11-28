@@ -1,4 +1,4 @@
-export const SUPPORTED_TRANSLATOR_LOCALES = ['en', 'es', 'zh-tw', 'de', 'fr'] as const;
+export const SUPPORTED_TRANSLATOR_LOCALES = ['en', 'es', 'zh-tw', 'de', 'fr', 'it', 'pt', 'ja', 'ko'] as const;
 export type TranslatorLocale = typeof SUPPORTED_TRANSLATOR_LOCALES[number];
 
 export const DEFAULT_TRANSLATOR_LOCALE: TranslatorLocale = 'en';
@@ -21,4 +21,3 @@ export function buildTranslatorUrl(translatorId: string, locale: TranslatorLocal
     ? `/translator/${translatorId}`
     : `/translator/${locale}/${translatorId}`;
 }
-

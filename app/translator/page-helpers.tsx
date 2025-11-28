@@ -24,6 +24,10 @@ const localeMap: Record<TranslatorLocale, string> = {
   'zh-tw': 'zh_TW',
   de: 'de_DE',
   fr: 'fr_FR',
+  it: 'it_IT',
+  pt: 'pt_PT',
+  ja: 'ja_JP',
+  ko: 'ko_KR',
 };
 
 export async function renderTranslatorPage(translatorId: string, locale: TranslatorLocale) {
