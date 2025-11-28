@@ -26,10 +26,11 @@ export type { TranslatorLocale } from './translatorLocalesCore';
 const translatorLocaleMap: Record<string, any> = translatorLocales as Record<string, any>;
 
 export function getTranslatorLocales(translatorId: string) {
-  if (APP_CONFIG.USE_TEMP_TRANSLATOR_DATA) {
-    try {
-      const dir = path.join(process.cwd(), 'migrate_temp', 'translator_data', translatorId);
-      const files = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
+  // Prefer file presence under migrate_temp as source of truth when available
+  try {
+    const dir = path.join(process.cwd(), 'migrate_temp', 'translator_data', translatorId);
+    if (fs.existsSync(dir)) {
+      const files = fs.readdirSync(dir);
       const locales = new Set<string>([DEFAULT_TRANSLATOR_LOCALE]);
       files.forEach((file) => {
         const m = file.match(/^(.*)\.json$/i);
@@ -40,10 +41,8 @@ export function getTranslatorLocales(translatorId: string) {
         }
       });
       return Array.from(locales) as any[];
-    } catch {
-      return [DEFAULT_TRANSLATOR_LOCALE];
     }
-  }
+  } catch {}
 
   const configured = translatorLocaleMap[translatorId] || [];
   const unique = new Set([DEFAULT_TRANSLATOR_LOCALE, ...configured]);
@@ -52,15 +51,11 @@ export function getTranslatorLocales(translatorId: string) {
 
 export function isLocaleEnabledForTranslator(translatorId: string, locale: any): boolean {
   if (locale === DEFAULT_TRANSLATOR_LOCALE) return true;
-  if (APP_CONFIG.USE_TEMP_TRANSLATOR_DATA) {
-    const dir = path.join(process.cwd(), 'migrate_temp', 'translator_data', translatorId);
-    const file = path.join(dir, `${locale}.json`);
-    try {
-      return fs.existsSync(file);
-    } catch {
-      return false;
-    }
-  }
+  const dir = path.join(process.cwd(), 'migrate_temp', 'translator_data', translatorId);
+  const file = path.join(dir, `${locale}.json`);
+  try {
+    if (fs.existsSync(file)) return true;
+  } catch {}
   const configured = translatorLocaleMap[translatorId] || [];
   return configured.includes(locale);
 }
@@ -68,34 +63,33 @@ export function isLocaleEnabledForTranslator(translatorId: string, locale: any):
 export function getAllLocalizedTranslatorParams() {
   const entries: { locale: any; id: string }[] = [];
 
-  if (APP_CONFIG.USE_TEMP_TRANSLATOR_DATA) {
-    featuredTranslators.forEach((t) => {
-      const dir = path.join(process.cwd(), 'migrate_temp', 'translator_data', t.id);
-      let files: string[] = [];
-      try {
-        files = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
-      } catch {
-        files = [];
+  featuredTranslators.forEach((t) => {
+    const dir = path.join(process.cwd(), 'migrate_temp', 'translator_data', t.id);
+    let usedFileBased = false;
+    try {
+      if (fs.existsSync(dir)) {
+        const files = fs.readdirSync(dir);
+        files.forEach((file) => {
+          const m = file.match(/^(.*)\.json$/i);
+          if (!m) return;
+          const loc = m[1].toLowerCase();
+          if (isTranslatorLocale(loc) && loc !== DEFAULT_TRANSLATOR_LOCALE) {
+            entries.push({ id: t.id, locale: loc });
+            usedFileBased = true;
+          }
+        });
       }
-      files.forEach((file) => {
-        const m = file.match(/^(.*)\.json$/i);
-        if (!m) return;
-        const loc = m[1].toLowerCase();
-        if (isTranslatorLocale(loc) && loc !== DEFAULT_TRANSLATOR_LOCALE) {
-          entries.push({ id: t.id, locale: loc });
+    } catch {}
+
+    if (!usedFileBased) {
+      const configured = translatorLocaleMap[t.id] || [];
+      (configured as any[]).forEach((locale) => {
+        if (isTranslatorLocale(locale)) {
+          entries.push({ id: t.id, locale });
         }
       });
-    });
-    return entries;
-  }
-
-  Object.entries(translatorLocaleMap).forEach(([id, locales]) => {
-    (locales as any[]).forEach((locale) => {
-      if (isTranslatorLocale(locale)) {
-        entries.push({ id, locale });
-      }
-    });
+    }
   });
+
   return entries;
 }
-
