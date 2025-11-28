@@ -10,9 +10,11 @@ import time
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 import logging
-import requests
 from datetime import datetime
 import sys
+import threading
+from translate_with_env import JSONTranslatorWithEnv
+import requests
 
 # Configure logging
 logging.basicConfig(
@@ -37,22 +39,130 @@ LANGUAGES = {
     'ko': 'Korean'
 }
 
-# MyMemory API configuration
-MYMEMORY_EMAIL = os.getenv('MYMEMORY_EMAIL', 'your-email@example.com')
-MYMEMORY_URL = "https://api.mymemory.translated.net/get"
+# Translation will use API settings from migrate_temp/.env
 
 class TranslationManager:
     """Manages the translation process with progress tracking"""
 
     def __init__(self, data_dir: str = "translator_data", progress_file: str = "processing.csv"):
-        self.data_dir = Path(data_dir)
-        self.progress_file = Path(progress_file)
+        script_dir = Path(__file__).parent
+        # Resolve data_dir: prefer script directory to avoid CWD confusion
+        dd = Path(data_dir)
+        if not dd.is_absolute():
+            dd_script = script_dir / dd
+            dd_cwd = Path.cwd() / dd
+            if dd_script.exists():
+                dd = dd_script
+            else:
+                dd = dd_cwd
+        self.data_dir = dd
+
+        # Resolve progress_file similarly (prefer script dir)
+        pf = Path(progress_file)
+        if not pf.is_absolute():
+            pf_script = script_dir / pf
+            pf = pf_script
+        self.progress_file = pf
         self.translators = []
         self.current_language = None
         self.translated_count = 0
         self.error_count = 0
         self.start_time = None
         self.total_pending = 0
+        # CSV ordering (rows and columns)
+        self.csv_translator_order: List[str] = []
+        self.csv_lang_order: List[str] = list(LANGUAGES.keys())
+        # Heartbeat / runtime tracking
+        self.run_start_time = None
+        self._heartbeat_stop = threading.Event()
+        self._heartbeat_thread = None
+        # Shared translator (initialized at run)
+        self.env_translator: Optional[JSONTranslatorWithEnv] = None
+        # Optional per-language item limit for smoke testing
+        self.limit_per_language: Optional[int] = None
+        # API configuration (loaded from .env)
+        self.api_base_url: Optional[str] = None
+        self.api_key: Optional[str] = None
+        self.api_model: Optional[str] = None
+        # Estimated progress bar control
+        self._est_progress_stop = threading.Event()
+        self._est_progress_thread: Optional[threading.Thread] = None
+        self._est_progress_started_at: Optional[float] = None
+        self._est_progress_label: str = ""
+
+    def _heartbeat_worker(self, interval: int = 10):
+        """Background heartbeat: reassure the process is running"""
+        while not self._heartbeat_stop.is_set():
+            if self.run_start_time is not None:
+                elapsed = int(time.time() - self.run_start_time)
+                msg = f"⏱️ 已运行 {elapsed} 秒：程序未冻结，正常进行中..."
+                # Print a newline to avoid colliding with progress bar output
+                print(f"\n{msg}", flush=True)
+                logger.info(msg)
+            # Sleep with interruptibility
+            self._heartbeat_stop.wait(interval)
+
+    def start_heartbeat(self, interval: int = 10):
+        if self._heartbeat_thread and self._heartbeat_thread.is_alive():
+            return
+        if self.run_start_time is None:
+            self.run_start_time = time.time()
+        self._heartbeat_stop.clear()
+        self._heartbeat_thread = threading.Thread(target=self._heartbeat_worker, args=(interval,), daemon=True)
+        self._heartbeat_thread.start()
+        logger.info("Heartbeat thread started")
+
+    def stop_heartbeat(self):
+        self._heartbeat_stop.set()
+        if self._heartbeat_thread and self._heartbeat_thread.is_alive():
+            self._heartbeat_thread.join(timeout=2)
+        logger.info("Heartbeat thread stopped")
+        
+    def _estimated_progress_worker(self, estimate_seconds: int = 200, bar_length: int = 30):
+        """Background worker to display a time-based estimated progress bar.
+        Progress percent = elapsed / estimate_seconds * 100, allowed to overflow 100%.
+        """
+        # Ensure a fresh line before we begin
+        print("", flush=True)
+        while not self._est_progress_stop.is_set():
+            if self._est_progress_started_at is None:
+                break
+            elapsed = time.time() - self._est_progress_started_at
+            percent = (elapsed / max(1, estimate_seconds)) * 100.0
+            # Cap the bar fill to the bar length, but percent can overflow
+            filled = int(min(bar_length, (percent / 100.0) * bar_length))
+            bar = '█' * filled + '-' * (bar_length - filled)
+            # Render a single updating line
+            sys.stdout.write('\r' + f"⏳ {self._est_progress_label} |{bar}| 估算进度 {percent:6.1f}%  已用时 {int(elapsed):3d}s")
+            sys.stdout.flush()
+            # Wait up to 1 second or until asked to stop
+            self._est_progress_stop.wait(1.0)
+        # Finish line to avoid overwriting
+        sys.stdout.write('\n')
+        sys.stdout.flush()
+
+    def start_estimated_progress(self, label: str, estimate_seconds: int = 200):
+        """Start the estimated progress bar thread.
+        label: short text like "翻译中 translator/lang".
+        """
+        # If already running, stop and restart
+        self.stop_estimated_progress()
+        self._est_progress_label = label
+        self._est_progress_started_at = time.time()
+        self._est_progress_stop.clear()
+        self._est_progress_thread = threading.Thread(
+            target=self._estimated_progress_worker, args=(estimate_seconds,), daemon=True
+        )
+        self._est_progress_thread.start()
+
+    def stop_estimated_progress(self):
+        """Stop the estimated progress bar thread if running."""
+        self._est_progress_stop.set()
+        if self._est_progress_thread and self._est_progress_thread.is_alive():
+            self._est_progress_thread.join(timeout=2)
+        self._est_progress_thread = None
+        self._est_progress_started_at = None
+        self._est_progress_label = ""
 
     def load_translators(self) -> bool:
         """Load all translator directories"""
@@ -66,21 +176,34 @@ class TranslationManager:
         return True
 
     def read_progress(self) -> Dict[str, Dict[str, str]]:
-        """Read existing progress from CSV file"""
+        """Read existing progress from CSV file and capture CSV order"""
         progress = {}
 
         if not self.progress_file.exists():
             logger.info("No existing progress file found. Starting fresh.")
+            # Ensure CSV order falls back to default
+            self.csv_translator_order = []
+            self.csv_lang_order = list(LANGUAGES.keys())
             return progress
 
         try:
             with open(self.progress_file, 'r', encoding='utf-8') as f:
                 reader = csv.DictReader(f)
+                # Capture language order from CSV header (filter to supported)
+                if reader.fieldnames:
+                    self.csv_lang_order = [c for c in reader.fieldnames if c != 'main_id' and c in LANGUAGES]
+                    if not self.csv_lang_order:
+                        self.csv_lang_order = list(LANGUAGES.keys())
+
+                self.csv_translator_order = []
                 for row in reader:
-                    translator_id = row['main_id']
+                    translator_id = row.get('main_id')
+                    if not translator_id:
+                        continue
+                    self.csv_translator_order.append(translator_id)
                     progress[translator_id] = {}
                     for lang in LANGUAGES.keys():
-                        status = row.get(lang, '').strip()
+                        status = (row.get(lang, '') or '').strip()
                         progress[translator_id][lang] = status if status else None
 
             logger.info(f"Loaded progress for {len(progress)} translators")
@@ -100,20 +223,25 @@ class TranslationManager:
 
             # Write new progress
             with open(self.progress_file, 'w', newline='', encoding='utf-8') as f:
-                fieldnames = ['main_id'] + list(LANGUAGES.keys())
+                # Preserve CSV language column order if available
+                lang_cols = self.csv_lang_order if self.csv_lang_order else list(LANGUAGES.keys())
+                fieldnames = ['main_id'] + lang_cols
                 writer = csv.DictWriter(f, fieldnames=fieldnames)
                 writer.writeheader()
 
-                # Get all translator IDs
-                all_translators = set(self.translators) | set(progress.keys())
+                # Determine row order: existing CSV order first, then any new translators
+                seen = set(self.csv_translator_order)
+                # Gather all possible translators from filesystem and progress keys
+                fs_ids = [p.name for p in self.translators]
+                remaining = sorted([tid for tid in set(list(progress.keys()) + fs_ids) if tid not in seen])
 
-                for translator_dir in sorted(all_translators):
-                    translator_id = translator_dir.name if isinstance(translator_dir, Path) else translator_dir
+                ordered_ids = list(self.csv_translator_order) + remaining
 
+                for translator_id in ordered_ids:
                     row = {'main_id': translator_id}
                     translator_progress = progress.get(translator_id, {})
 
-                    for lang in LANGUAGES.keys():
+                    for lang in lang_cols:
                         row[lang] = translator_progress.get(lang, '')
 
                     writer.writerow(row)
@@ -124,20 +252,26 @@ class TranslationManager:
             logger.error(f"Error writing progress file: {e}")
 
     def get_pending_translations(self, progress: Dict[str, Dict[str, str]], language: str) -> List[Path]:
-        """Get list of translators that need translation for a specific language"""
-        pending = []
+        """Get list of translators needing translation for a language, ordered by CSV rows"""
+        pending: List[Path] = []
 
-        for translator_dir in self.translators:
-            translator_id = translator_dir.name
+        # Build an ordered list of translator IDs: prefer CSV order, else filesystem order
+        if self.csv_translator_order:
+            ordered_ids = self.csv_translator_order
+        else:
+            ordered_ids = [d.name for d in self.translators]
 
-            # Check if already done
+        for translator_id in ordered_ids:
+            # Only trust CSV: if marked done, skip; otherwise consider pending
             if progress.get(translator_id, {}).get(language) == 'done':
                 continue
 
-            # Check if file exists
-            target_file = translator_dir / f"{language}.json"
-            if not target_file.exists():
-                pending.append(translator_dir)
+            translator_dir = self.data_dir / translator_id
+            if not translator_dir.exists() or not translator_dir.is_dir():
+                logger.warning(f"Translator directory missing: {translator_dir}")
+                continue
+
+            pending.append(translator_dir)
 
         logger.info(f"Found {len(pending)} pending translations for {language}")
         return pending
@@ -158,89 +292,118 @@ class TranslationManager:
             logger.error(f"Error loading {en_file}: {e}")
             return None
 
-    def translate_text(self, text: str, target_lang: str, max_retries: int = 3) -> Optional[str]:
-        """Translate text using MyMemory API with retry logic"""
+    def _load_api_config(self) -> bool:
+        """Load API settings from .env next to this script (migrate_temp/.env)."""
+        env_path = Path(__file__).with_name('.env')
+        env_vars: Dict[str, str] = {}
+        if env_path.exists():
+            for line in env_path.read_text(encoding='utf-8').splitlines():
+                line = line.strip()
+                if not line or line.startswith('#'):
+                    continue
+                if '=' in line:
+                    k, v = line.split('=', 1)
+                    env_vars[k.strip()] = v.strip()
+        elif Path('.env').exists():
+            for line in Path('.env').read_text(encoding='utf-8').splitlines():
+                line = line.strip()
+                if not line or line.startswith('#'):
+                    continue
+                if '=' in line:
+                    k, v = line.split('=', 1)
+                    env_vars[k.strip()] = v.strip()
+
+        self.api_base_url = env_vars.get('API_BASE_URL')
+        self.api_key = env_vars.get('API_KEY')
+        self.api_model = env_vars.get('API_MODEL')
+
+        ok = all([self.api_base_url, self.api_key, self.api_model])
+        if not ok:
+            logger.error('Missing API config in .env (API_BASE_URL/API_KEY/API_MODEL)')
+            return False
+        logger.info('Loaded API configuration from .env')
+        return True
+
+    def _call_ai(self, text: str, target_lang: str, temperature: float = 0.2, timeout: int = 45) -> Optional[str]:
+        if not (self.api_base_url and self.api_key and self.api_model):
+            return None
+        url = self.api_base_url.rstrip('/') + '/v1/chat/completions'
+        headers = {
+            'Authorization': f'Bearer {self.api_key}',
+            'Content-Type': 'application/json',
+        }
+        system_prompt = (
+            'You are a professional translator. Translate the user\'s text into the specified target language. '
+            'Preserve tone, meaning, Markdown formatting, code blocks, and placeholders. '
+            'Return only the translated text without extra commentary.'
+        )
+        user_prompt = f"Target language: {LANGUAGES.get(target_lang, target_lang)} ({target_lang}).\n\n{text}"
+        payload = {
+            'model': self.api_model,
+            'messages': [
+                {'role': 'system', 'content': system_prompt},
+                {'role': 'user', 'content': user_prompt}
+            ],
+            'temperature': temperature
+        }
+        try:
+            resp = requests.post(url, headers=headers, json=payload, timeout=timeout)
+            resp.raise_for_status()
+            data = resp.json()
+            choices = data.get('choices') or []
+            if choices:
+                first = choices[0]
+                if 'message' in first and isinstance(first['message'], dict):
+                    content = (first['message'].get('content') or '').strip()
+                else:
+                    content = (first.get('text') or '').strip()
+                return content or None
+            logger.warning('AI response contains no choices')
+            return None
+        except Exception as e:
+            logger.warning(f'AI call failed: {e}')
+            return None
+
+    def translate_text(self, text: str, target_lang: str, max_retries: int = 2) -> Optional[str]:
+        """Translate via configured AI provider (DeepSeek/OpenAI-compatible)."""
         if not text or not text.strip():
             return text
-
+        # No chunking: always send full text, with simple retry
         for attempt in range(max_retries):
-            try:
-                params = {
-                    'q': text,
-                    'langpair': f'en|{target_lang}',
-                    'de': MYMEMORY_EMAIL
-                }
-
-                response = requests.get(MYMEMORY_URL, params=params, timeout=10)
-                response.raise_for_status()
-
-                data = response.json()
-
-                if data.get('responseStatus') == 200:
-                    translated = data['responseData']['translatedText']
-                    if translated and translated != text:
-                        return translated
-
-                logger.warning(f"Translation failed for text: {text[:50]}...")
-
-            except Exception as e:
-                logger.warning(f"Translation attempt {attempt + 1} failed: {e}")
-                if attempt < max_retries - 1:
-                    time.sleep(2 ** attempt)  # Exponential backoff
-
+            translated = self._call_ai(text, target_lang)
+            if translated:
+                return translated
+            if attempt < max_retries - 1:
+                time.sleep(1 + attempt)
         return None
 
     def translate_translator(self, translator_dir: Path, target_lang: str) -> bool:
-        """Translate all content for a single translator"""
-        en_data = self.load_english_data(translator_dir)
-        if not en_data:
+        """Translate entire JSON using JSONTranslatorWithEnv and write target file"""
+        input_file = translator_dir / "en.json"
+        output_file = translator_dir / f"{target_lang}.json"
+
+        if not input_file.exists():
+            logger.error(f"No en.json found in {translator_dir}")
+            self.error_count += 1
             return False
 
-        translated_data = {}
-        success = True
-
-        # Translate description
-        if 'description' in en_data:
-            logger.info(f"Translating description for {translator_dir.name}")
-            translated_desc = self.translate_text(en_data['description'], target_lang)
-            if translated_desc:
-                translated_data['description'] = translated_desc
-            else:
-                logger.error(f"Failed to translate description for {translator_dir.name}")
-                success = False
-
-        # Translate examples
-        if 'examples' in en_data:
-            translated_data['examples'] = {}
-            for example_name, example_text in en_data['examples'].items():
-                logger.info(f"Translating example: {example_name}")
-                translated_example = self.translate_text(example_text, target_lang)
-                if translated_example:
-                    translated_data['examples'][example_name] = translated_example
-                else:
-                    logger.error(f"Failed to translate example {example_name} for {translator_dir.name}")
-                    success = False
-
-        # Copy other fields
-        for key, value in en_data.items():
-            if key not in ['description', 'examples']:
-                translated_data[key] = value
-
-        # Save translated data
-        if success:
-            target_file = translator_dir / f"{target_lang}.json"
-            try:
-                with open(target_file, 'w', encoding='utf-8') as f:
-                    json.dump(translated_data, f, ensure_ascii=False, indent=2)
-                logger.info(f"Saved translation to {target_file}")
+        try:
+            # Use a single translator instance per run for prompt reuse and less noise
+            if self.env_translator is None:
+                env_path = Path(__file__).with_name('.env')
+                env_file = str(env_path) if env_path.exists() else '.env'
+                self.env_translator = JSONTranslatorWithEnv(env_file=env_file)
+            ok = self.env_translator.translate_json_file(str(input_file), str(output_file), target_lang)
+            if ok:
+                logger.info(f"Saved translation to {output_file}")
                 self.translated_count += 1
                 return True
-
-            except Exception as e:
-                logger.error(f"Error saving translation to {target_file}: {e}")
+            else:
+                logger.error(f"Translation failed for {translator_dir.name} -> {target_lang}")
                 self.error_count += 1
                 return False
-        else:
+        except Exception as e:
+            logger.error(f"Error translating {translator_dir.name} -> {target_lang}: {e}")
             self.error_count += 1
             return False
 
@@ -296,6 +459,11 @@ class TranslationManager:
 
         # Get pending translations
         pending = self.get_pending_translations(progress, language)
+        # Apply optional limit for smoke testing
+        if isinstance(self.limit_per_language, int) and self.limit_per_language > 0:
+            original_len = len(pending)
+            pending = pending[: self.limit_per_language]
+            logger.info(f"Applying limit: processing first {len(pending)}/{original_len} items for {language}")
 
         if not pending:
             logger.info(f"All translators already have {language} translations!")
@@ -314,6 +482,11 @@ class TranslationManager:
             translator_id = translator_dir.name
             processed_count = i
 
+            # Start marker per translator
+            start_msg = f"🟢 开始翻译: {translator_id}（语言: {language} - {LANGUAGES[language]}）"
+            print(f"\n{start_msg}")
+            logger.info(start_msg)
+
             # Print detailed progress every 5 translators or on first/last
             if i % 5 == 1 or i == len(pending):
                 self.print_detailed_progress(i - 1, len(pending), translator_id, language)
@@ -330,7 +503,10 @@ class TranslationManager:
 
                 # Update progress immediately after checking existing translation
                 self.write_progress(progress)
-
+                # End marker for already-existing case
+                end_msg = f"🔵 结束翻译: {translator_id}（语言: {language} - {LANGUAGES[language]}） - 状态: 已存在，跳过"
+                print(end_msg)
+                logger.info(end_msg)
                 continue
 
             # Translate
@@ -351,6 +527,12 @@ class TranslationManager:
 
             # Print current status after each translation
             print(f"\r⏳ Current: [{i}/{len(pending)}] - {translator_id} - {'✅ Success' if success else '❌ Failed'}", end='', flush=True)
+
+            # End marker per translator with result
+            result_text = '成功' if success else '失败'
+            end_msg = f"\n🔵 结束翻译: {translator_id}（语言: {language} - {LANGUAGES[language]}） - 结果: {result_text}"
+            print(end_msg)
+            logger.info(end_msg)
 
             # Small delay to avoid rate limiting
             time.sleep(0.5)
@@ -406,51 +588,135 @@ class TranslationManager:
 
         # Print initial progress overview
         print(f"📈 CURRENT TRANSLATION OVERVIEW:")
-        for lang, lang_name in LANGUAGES.items():
+        overview_langs = [c for c in self.csv_lang_order if c in LANGUAGES]
+        if not overview_langs:
+            overview_langs = list(LANGUAGES.keys())
+        for lang in overview_langs:
+            lang_name = LANGUAGES[lang]
             completed = sum(1 for p in progress.values() if p.get(lang) == 'done')
             percentage = (completed / len(self.translators) * 100) if len(self.translators) > 0 else 0
             status = "✅" if percentage == 100 else f"📊 {percentage:.1f}%"
             print(f"  {lang_name:20} ({lang}): {completed:3d}/{len(self.translators):3d} {status}")
 
-        # Determine languages to process
-        languages_to_process = target_languages or list(LANGUAGES.keys())
+        # Determine languages to process (use CSV column order if no CLI args)
+        if target_languages:
+            languages_to_process = target_languages
+        else:
+            # Respect CSV left-to-right order, filtered to supported languages
+            languages_to_process = [c for c in self.csv_lang_order if c in LANGUAGES]
+            if not languages_to_process:
+                languages_to_process = list(LANGUAGES.keys())
 
         print(f"\n🎯 Languages to process: {[LANGUAGES[lang] for lang in languages_to_process]}")
         print(f"⚡ Starting translation process...\n")
+        # Ensure API configuration is loaded
+        if not self._load_api_config():
+            print("❌ 未找到 API 配置。请在 migrate_temp/.env 配置 API_BASE_URL、API_KEY、API_MODEL 后重试。")
+            return
+        # Start global timer and heartbeat
+        self.run_start_time = time.time()
+        logger.info(f"Run started at {datetime.fromtimestamp(self.run_start_time).isoformat()}")
+        self.start_heartbeat(interval=10)
 
-        # Process each language
-        for idx, language in enumerate(languages_to_process, 1):
-            if language not in LANGUAGES:
-                logger.warning(f"Unknown language: {language}")
-                continue
+        # Process by translator (row-major): for each translator id, iterate languages
+        try:
+            # Build ordered list of translator IDs from CSV or filesystem
+            if self.csv_translator_order:
+                ordered_ids = self.csv_translator_order
+            else:
+                ordered_ids = [p.name for p in self.translators]
 
-            print(f"\n📍 [{idx}/{len(languages_to_process)}] Processing {LANGUAGES[language]} ({language})")
+            # Optional limit for smoke testing applies to number of translators
+            max_items = self.limit_per_language if (isinstance(self.limit_per_language, int) and self.limit_per_language > 0) else None
+            total_translators = len(ordered_ids) if max_items is None else min(len(ordered_ids), max_items)
+            if max_items is not None:
+                ordered_ids = ordered_ids[:max_items]
+                logger.info(f"Applying translator limit: processing first {len(ordered_ids)} translators")
 
-            try:
-                success = self.process_language(language, progress)
-                if success:
-                    print(f"✅ Successfully completed {LANGUAGES[language]} translations!")
-                    logger.info(f"✓ Completed {language} translations")
-                else:
-                    print(f"⚠️ Completed {LANGUAGES[language]} translations with some errors")
-                    logger.warning(f"⚠ Completed {language} translations with errors")
+            print(f"\n🧭 Processing order: By translator (row-major), {total_translators} translators")
 
-            except KeyboardInterrupt:
-                print(f"\n\n⏸️ Translation interrupted by user")
-                print(f"💾 Progress has been saved to {self.progress_file}")
-                print(f"🔄 Run the script again to resume from where you left off")
-                logger.info(f"\nTranslation interrupted by user")
-                logger.info(f"Progress has been saved to {self.progress_file}")
-                logger.info(f"Run the script again to resume from where you left off")
-                self.write_progress(progress)
-                break
+            for t_idx, translator_id in enumerate(ordered_ids, 1):
+                translator_dir = self.data_dir / translator_id
+                if not translator_dir.exists() or not translator_dir.is_dir():
+                    logger.warning(f"Translator directory missing: {translator_dir}")
+                    continue
 
-            except Exception as e:
-                print(f"❌ Error processing {LANGUAGES[language]}: {e}")
-                logger.error(f"Error processing {language}: {e}")
-                continue
+                print(f"\n🗂️  [{t_idx}/{total_translators}] Translator: {translator_id}")
 
+                for l_idx, language in enumerate(languages_to_process, 1):
+                    # Start marker
+                    start_msg = f"🟢 开始翻译: {translator_id}（语言: {language} - {LANGUAGES[language]}）"
+                    print(start_msg)
+                    logger.info(start_msg)
+
+                    # Only trust CSV for completion state
+                    if progress.get(translator_id, {}).get(language) == 'done':
+                        if translator_id not in progress:
+                            progress[translator_id] = {}
+                        # Already done per CSV; ensure file is not regenerated and move on
+                        self.write_progress(progress)
+                        end_msg = f"🔵 结束翻译: {translator_id}（语言: {language} - {LANGUAGES[language]}） - 状态: CSV已标记完成，跳过"
+                        print(end_msg)
+                        logger.info(end_msg)
+                        continue
+
+                    # Start estimated progress bar (200s baseline per translation)
+                    self.start_estimated_progress(
+                        label=f"翻译中 {translator_id} -> {language}", estimate_seconds=200
+                    )
+                    ok = False
+                    try:
+                        ok = self.translate_translator(translator_dir, language)
+                    finally:
+                        # Stop the estimated progress bar regardless of success/failure
+                        self.stop_estimated_progress()
+                    if translator_id not in progress:
+                        progress[translator_id] = {}
+                    if ok:
+                        progress[translator_id][language] = 'done'
+                        logger.info(f"✓ Successfully translated {translator_id} -> {language}")
+                    else:
+                        logger.warning(f"⚠ Failed to translate {translator_id} -> {language}")
+
+                    # Persist progress after each language
+                    self.write_progress(progress)
+
+                    # End marker per language
+                    result_text = '成功' if ok else '失败'
+                    end_msg = f"🔵 结束翻译: {translator_id}（语言: {language} - {LANGUAGES[language]}） - 结果: {result_text}"
+                    print(end_msg)
+                    logger.info(end_msg)
+
+                # Periodic summary progress for translators
+                if (t_idx % 5) == 0 or t_idx == total_translators:
+                    done_counts = {lang: sum(1 for p in progress.values() if p.get(lang) == 'done') for lang in languages_to_process}
+                    print(f"📈 Progress after {t_idx}/{total_translators} translators: " + 
+                          ", ".join([f"{LANGUAGES[lang]} {done_counts[lang]}" for lang in languages_to_process]))
+
+        except KeyboardInterrupt:
+            print(f"\n\n⏸️ Translation interrupted by user")
+            print(f"💾 Progress has been saved to {self.progress_file}")
+            print(f"🔄 Run the script again to resume from where you left off")
+            logger.info(f"\nTranslation interrupted by user")
+            logger.info(f"Progress has been saved to {self.progress_file}")
+            logger.info(f"Run the script again to resume from where you left off")
+            self.write_progress(progress)
+            # Stop heartbeat on interruption
+            self.stop_heartbeat()
+            return
+        except Exception as e:
+            print(f"❌ Error during by-translator processing: {e}")
+            logger.error(f"Error during by-translator processing: {e}")
+
+        # Stop heartbeat and print final runtime
+        self.stop_heartbeat()
         print(f"\n🎊 Translation process completed!")
+        if self.run_start_time is not None:
+            total_seconds = int(time.time() - self.run_start_time)
+        else:
+            total_seconds = 0
+        logger.info(f"Run finished (duration: {total_seconds}s)")
+        print(f"⏱️ 本次翻译完成一共用时 {total_seconds} 秒，感谢耐心等待。")
         self.print_final_stats()
 
     def print_final_stats(self):
@@ -473,17 +739,20 @@ class TranslationManager:
 
 def main():
     """Main entry point"""
-    import sys
+    import argparse
 
-    # Parse command line arguments
-    target_languages = None
+    parser = argparse.ArgumentParser(description='Comprehensive Translation Manager')
+    parser.add_argument('--limit', type=int, default=None, help='Process only first N items per language')
+    parser.add_argument('languages', nargs='*', help='Target language codes (default: from CSV order)')
+    args = parser.parse_args()
 
-    if len(sys.argv) > 1:
-        target_languages = sys.argv[1:]
+    target_languages = args.languages if args.languages else None
+    if target_languages:
         logger.info(f"Target languages from command line: {target_languages}")
 
     # Create and run translation manager
     manager = TranslationManager()
+    manager.limit_per_language = args.limit
 
     try:
         manager.run(target_languages)

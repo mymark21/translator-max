@@ -131,3 +131,22 @@ python comprehensive_translation_manager.py de
 2. MyMemory API有每日配额限制（建议设置邮箱）
 3. 大量翻译可能需要较长时间，建议分批处理
 4. 定期检查 `translation.log` 了解详细进度
+
+## 归档（archive）
+
+为保持目录整洁、避免与主脚本混淆，以下探索/迭代或测试类脚本已移至 `migrate_temp/archive/`，它们不影响主流程运行，需要时可从归档目录使用：
+
+- analyze_json.py
+- count_translators.py
+- split_translators.py
+- translate_json.py
+- translate_json_v2.py
+- test_progress_display.py
+- test_env_translation.py
+- test_json_format.py
+- test_translate.py
+- test_translate_v2.py
+- test_translate_v3.py
+- test_translate_native.py
+
+提示：主流程依赖的文件包括 `comprehensive_translation_manager.py`、`translate_with_env.py`、`.env`、`processing.csv`、`translator_data/`、`translation.log`，请勿移动或删除。

@@ -1,0 +1,6 @@
+2025-11-28 12:50:37,645 - INFO - Starting translation manager
+2025-11-28 12:50:37,645 - INFO - Target languages: ['es', 'fr', 'de', 'zh-tw', 'it', 'pt', 'ja', 'ko']
+2025-11-28 12:50:37,645 - ERROR - Data directory translator_data not found!
+2025-11-28 12:51:19,947 - INFO - Starting translation manager
+2025-11-28 12:51:19,947 - INFO - Target languages: ['es', 'fr', 'de', 'zh-tw', 'it', 'pt', 'ja', 'ko']
+2025-11-28 12:51:19,947 - ERROR - Data directory translator_data not found!
