@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
     const slim = filtered.slice(0, Math.max(1, Math.min(limit, 1000))).map((t) => ({
       id: t.id,
       name: t.name,
-      shortDescription: t.shortDescription,
+      shortDescription: (t.shortDescription || '').slice(0, 160),
       imageSrc: t.imageSrc,
     }));
 

@@ -2,7 +2,6 @@ import translatorLocales from '../data/translator-locales.json';
 import { APP_CONFIG } from './config';
 import fs from 'fs';
 import path from 'path';
-import { featuredTranslators } from '../data/translators';
 import {
   buildTranslatorUrl,
   DEFAULT_TRANSLATOR_LOCALE,
@@ -62,34 +61,24 @@ export function isLocaleEnabledForTranslator(translatorId: string, locale: any):
 
 export function getAllLocalizedTranslatorParams() {
   const entries: { locale: any; id: string }[] = [];
-
-  featuredTranslators.forEach((t) => {
-    const dir = path.join(process.cwd(), 'migrate_temp', 'translator_data', t.id);
-    let usedFileBased = false;
-    try {
-      if (fs.existsSync(dir)) {
-        const files = fs.readdirSync(dir);
-        files.forEach((file) => {
-          const m = file.match(/^(.*)\.json$/i);
-          if (!m) return;
-          const loc = m[1].toLowerCase();
-          if (isTranslatorLocale(loc) && loc !== DEFAULT_TRANSLATOR_LOCALE) {
-            entries.push({ id: t.id, locale: loc });
-            usedFileBased = true;
-          }
-        });
-      }
-    } catch {}
-
-    if (!usedFileBased) {
-      const configured = translatorLocaleMap[t.id] || [];
-      (configured as any[]).forEach((locale) => {
-        if (isTranslatorLocale(locale)) {
-          entries.push({ id: t.id, locale });
+  const baseDir = path.join(process.cwd(), 'migrate_temp', 'translator_data');
+  try {
+    if (!fs.existsSync(baseDir)) return entries;
+    const ids = fs.readdirSync(baseDir, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => d.name);
+    ids.forEach((id) => {
+      const dir = path.join(baseDir, id);
+      const files = fs.readdirSync(dir);
+      files.forEach((file) => {
+        const m = file.match(/^(.*)\.json$/i);
+        if (!m) return;
+        const loc = m[1].toLowerCase();
+        if (isTranslatorLocale(loc) && loc !== DEFAULT_TRANSLATOR_LOCALE) {
+          entries.push({ id, locale: loc });
         }
       });
-    }
-  });
-
+    });
+  } catch {}
   return entries;
 }

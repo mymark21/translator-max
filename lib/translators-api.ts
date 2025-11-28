@@ -1,4 +1,4 @@
-import { Translator, TranslatorSettings } from '../types';
+import { Translator } from '../types';
 import { API_CONFIG, CACHE_CONFIG, APP_CONFIG } from './config';
 
 // 验证API配置
@@ -116,10 +116,30 @@ async function fetchTranslatorsFromAPI(): Promise<Translator[]> {
 
 // 获取后备静态数据
 async function getFallbackTranslators(): Promise<Translator[]> {
+  // 使用本地 temp 目录作为后备
   try {
-    // 导入静态数据作为后备
-    const { featuredTranslators } = await import('../data/translators');
-    return featuredTranslators;
+    const fs = await import('fs');
+    const path = await import('path');
+    const baseDir = path.join(process.cwd(), 'migrate_temp', 'translator_data');
+    if (!fs.existsSync(baseDir)) return [];
+    const ids = fs.readdirSync(baseDir, { withFileTypes: true })
+      .filter((d: any) => d.isDirectory())
+      .map((d: any) => d.name);
+    const list: Translator[] = [];
+    ids.forEach((id: string) => {
+      try {
+        const enPath = path.join(baseDir, id, 'en.json');
+        if (!fs.existsSync(enPath)) return;
+        const en = JSON.parse(fs.readFileSync(enPath, 'utf-8')) as any;
+        list.push({
+          id: en.id || id,
+          name: en.name || id,
+          shortDescription: en.shortDescription || '',
+          description: en.description || '',
+        } as Translator);
+      } catch {}
+    });
+    return list;
   } catch (error) {
     console.error('Failed to load fallback data:', error);
     return [];

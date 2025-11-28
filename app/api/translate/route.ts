@@ -10,6 +10,9 @@ export async function POST(req: NextRequest) {
     if (!text || !translatorId) {
       return new Response('Bad Request', { status: 400 });
     }
+    if (typeof text !== 'string' || text.length > 1500) {
+      return new Response('Payload too large. Max 1500 characters.', { status: 413 });
+    }
 
     const promptTemplate = await getPromptTemplateTemp(translatorId);
     if (!promptTemplate) {

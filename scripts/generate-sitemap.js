@@ -72,14 +72,31 @@ function scanDynamicRoutes() {
   const routes = [];
   
   try {
-    // 读取译者数据
-    const translatorsData = JSON.parse(fs.readFileSync('data/translators-setting.json', 'utf8'));
-    const translators = translatorsData.translators || [];
-    
-    // 为每个译者生成路由
-    translators.forEach(translator => {
-      routes.push(`/translator/${translator.id}`);
-    });
+    // 优先使用 temp 目录生成译者路由
+    if (process.env.USE_TEMP_TRANSLATOR_DATA === 'true') {
+      const baseDir = path.join(process.cwd(), 'migrate_temp', 'translator_data');
+      let count = 0;
+      if (fs.existsSync(baseDir)) {
+        const ids = fs.readdirSync(baseDir, { withFileTypes: true })
+          .filter(d => d.isDirectory())
+          .map(d => d.name);
+        ids.forEach(id => {
+          routes.push(`/translator/${id}`);
+          count++;
+        });
+        console.log(`✅ 扫描到 ${count} 个译者页面`);
+      } else {
+        console.log('ℹ️  temp 目录不存在，跳过译者页面扫描');
+      }
+    } else {
+      // 读取大型 JSON（兼容旧流程）
+      const translatorsData = JSON.parse(fs.readFileSync('data/translators-setting.json', 'utf8'));
+      const translators = translatorsData.translators || [];
+      translators.forEach(translator => {
+        routes.push(`/translator/${translator.id}`);
+      });
+      console.log(`✅ 扫描到 ${translators.length} 个译者页面`);
+    }
     
     // 生成字母过滤页面路由 (a-z 和 special)
     const letters = 'abcdefghijklmnopqrstuvwxyz'.split('');
@@ -88,7 +105,6 @@ function scanDynamicRoutes() {
     });
     routes.push('/translators/startwith/special');
     
-    console.log(`✅ 扫描到 ${translators.length} 个译者页面`);
     console.log(`✅ 扫描到 ${letters.length + 1} 个字母过滤页面`);
     
   } catch (error) {
@@ -227,11 +243,28 @@ function generateSitemap() {
     const txtSitemap = generateTXTSitemap(sortedRoutes);
     fs.writeFileSync(path.join(publicDir, 'sitemap.txt'), txtSitemap);
     console.log('✅ 成功生成 /public/sitemap.txt');
-    
-    console.log('ℹ️  XML sitemap 和 robots.txt 通过动态 API 路由提供:');
-    console.log('   - /sitemap.xml (动态生成)');
-    console.log('   - /robots.txt (动态生成)');
-    
+
+    // 生成 main-sitemap.xml (静态 URL 列表)
+    const mainXml = generateXMLSitemap(sortedRoutes);
+    fs.writeFileSync(path.join(publicDir, 'main-sitemap.xml'), mainXml);
+    console.log('✅ 成功生成 /public/main-sitemap.xml');
+
+    // 生成 sitemap.xml (Sitemap Index，引用 main 与 lang-sitemap)
+    const now = new Date().toISOString();
+    const indexXml = `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>${baseUrl}/main-sitemap.xml</loc>
+    <lastmod>${now}</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>${baseUrl}/lang-sitemap.xml</loc>
+    <lastmod>${now}</lastmod>
+  </sitemap>
+</sitemapindex>`;
+    fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), indexXml);
+    console.log('✅ 成功生成 /public/sitemap.xml (sitemap index)');
+
     console.log(`🎉 站点地图生成完成！包含 ${sortedRoutes.length} 个页面`);
     
     // 显示一些示例路由

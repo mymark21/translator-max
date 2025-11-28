@@ -11,6 +11,9 @@ export async function POST(req: NextRequest) {
     if (!text || !targetLanguage) {
       return new Response('Bad Request', { status: 400 });
     }
+    if (typeof text !== 'string' || text.length > 1500) {
+      return new Response('Payload too large. Max 1500 characters.', { status: 413 });
+    }
 
     const apiKey = process.env.DEEPSEEK_API_KEY;
     if (!apiKey) {
@@ -66,4 +69,3 @@ export async function POST(req: NextRequest) {
     return new Response(err?.message || 'Internal Server Error', { status: 500 });
   }
 }
-
