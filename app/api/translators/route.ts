@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
     }));
     
     // 返回分页数据和元信息
-    return NextResponse.json({
+    const res = NextResponse.json({
       translators: safeTranslators,
       pagination: {
         page,
@@ -42,6 +42,8 @@ export async function GET(req: NextRequest) {
         hasMore: endIndex < allTranslators.length
       }
     });
+    res.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
+    return res;
   } catch (error: any) {
     return NextResponse.json(
       { error: error.message || 'Failed to fetch translators' },

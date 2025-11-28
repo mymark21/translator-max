@@ -14,7 +14,8 @@ export default function SearchPage() {
   // Server-side search; avoid loading a huge list on client
 
   useEffect(() => {
-    if (searchTerm.trim() === '') {
+    const q = searchTerm.trim();
+    if (q === '' || q.length < 2) {
       setResults([]);
       setIsSearching(false); // Immediately set isSearching to false when input is empty
       return;
@@ -25,7 +26,7 @@ export default function SearchPage() {
     const controller = new AbortController();
     const timeoutId = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/translators/search?q=${encodeURIComponent(searchTerm)}&limit=60`, {
+        const res = await fetch(`/api/translators/search?q=${encodeURIComponent(q)}&limit=60`, {
           signal: controller.signal,
         });
         const data = await res.json();

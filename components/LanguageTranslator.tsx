@@ -194,6 +194,11 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({ defaultSource, 
     setError(null);
 
     try {
+      // Abort previous request if any to避免重复调用浪费
+      try { (window as any).__tm_translate_abort?.abort(); } catch {}
+      const controller = new AbortController();
+      (window as any).__tm_translate_abort = controller;
+
       const res = await fetch('/api/translate/generic', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -204,6 +209,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({ defaultSource, 
           targetLanguage: targetLanguage.name,
           targetLanguageCode: targetLanguage.code,
         }),
+        signal: controller.signal,
       });
 
       if (!res.ok || !res.body) {
