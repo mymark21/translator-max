@@ -6,7 +6,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { canSubmit, recordSubmit } from '../utils/rateLimit';
 import LoginButton from '../components/auth/LoginButton';
 import languages from '../data/languages.json';
-import OpenAI from 'openai';
+// Use server API for translation; avoid exposing API keys in client
 
 interface Language {
   code: string;
@@ -67,11 +67,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({ defaultSource, 
   const sourceSearchInputRef = useRef<HTMLInputElement>(null);
   const targetSearchInputRef = useRef<HTMLInputElement>(null);
 
-  const openai = new OpenAI({
-    apiKey: process.env.NEXT_PUBLIC_DEEPSEEK_API_KEY,
-    baseURL: process.env.NEXT_PUBLIC_AI_API_URL || 'https://api.deepseek.com/v1',
-    dangerouslyAllowBrowser: true,
-  });
+  // All translation is proxied via /api/translate/generic
 
   // Check if source and target languages are the same
   const isSameLanguage = sourceLanguage.code !== 'auto' && sourceLanguage.code === targetLanguage.code;
@@ -181,13 +177,15 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({ defaultSource, 
 
   const handleTranslate = async () => {
     if (!inputText.trim()) return;
-    
+
     const maxPerHour = user ? 30 : 3;
-    
+
     if (!canSubmit('translate', maxPerHour)) {
-      setError(user 
-        ? 'You have reached the limit. Please take a break and come back later.' 
-        : 'You have reached the limit. Please take a break and come back later. Login to unlock more quota.');
+      setError(
+        user
+          ? 'You have reached the limit. Please take a break and come back later.'
+          : 'You have reached the limit. Please take a break and come back later. Login to unlock more quota.'
+      );
       return;
     }
 
@@ -195,46 +193,37 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({ defaultSource, 
     setTranslatedText('');
     setError(null);
 
-    if (!process.env.NEXT_PUBLIC_DEEPSEEK_API_KEY) {
-      setError('Translation failed: API key is missing. Please check your environment variables.');
-      setIsTranslating(false);
-      return;
-    }
-
     try {
-      const prompt = sourceLanguage.code === 'auto' 
-        ? `Detect the language and translate the following text to ${targetLanguage.name}. Please provide only the translation without any additional explanations or quotes:
-
-${inputText}`
-        : `Translate the following text from ${sourceLanguage.name} to ${targetLanguage.name}. Please provide only the translation without any additional explanations or quotes:
-
-${inputText}`;
-
-      const stream = await openai.chat.completions.create({
-        model: 'deepseek-chat',
-        messages: [
-          { role: 'system', content: 'You are a professional translator. Provide accurate translations without additional commentary.' },
-          { role: 'user', content: prompt }
-        ],
-        stream: true,
-        temperature: 0.3,
-        max_tokens: 1000
+      const res = await fetch('/api/translate/generic', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: inputText,
+          sourceLanguage: sourceLanguage.name,
+          sourceLanguageCode: sourceLanguage.code,
+          targetLanguage: targetLanguage.name,
+          targetLanguageCode: targetLanguage.code,
+        }),
       });
 
-      let result = '';
-      for await (const chunk of stream) {
-        const content = chunk.choices[0]?.delta?.content || '';
-        if (content) {
-          result += content;
-          setTranslatedText(prev => prev + content);
+      if (!res.ok || !res.body) {
+        const msg = await res.text().catch(() => '');
+        setError(`Translation failed: ${msg || res.statusText}`);
+        return;
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value, { stream: true });
+        if (chunk) {
+          setTranslatedText((prev) => prev + chunk);
         }
       }
 
       recordSubmit('translate');
-
-      if (result.includes('Translation failed')) {
-        setError(result);
-      }
     } catch (error) {
       console.error('Translation error:', error);
       setError('An unexpected error occurred. Please try again later.');

@@ -11,20 +11,7 @@ export default function SearchPage() {
   const [results, setResults] = useState<Translator[]>([]);
   const [isSearching, setIsSearching] = useState(false);
 
-  const [allTranslators, setAllTranslators] = useState<Translator[]>([]);
-
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const res = await fetch('/api/translators?limit=1000');
-        const data = await res.json();
-        setAllTranslators(data?.translators || []);
-      } catch (e) {
-        setAllTranslators([]);
-      }
-    };
-    load();
-  }, []);
+  // Server-side search; avoid loading a huge list on client
 
   useEffect(() => {
     if (searchTerm.trim() === '') {
@@ -35,19 +22,28 @@ export default function SearchPage() {
 
     setIsSearching(true);
 
-    // Simulate search delay
-    const timeoutId = setTimeout(() => {
-      const filtered = allTranslators.filter(translator =>
-        translator.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        translator.description.toLowerCase().includes(searchTerm.toLowerCase())
-      );
-
-      setResults(filtered);
-      setIsSearching(false);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/translators/search?q=${encodeURIComponent(searchTerm)}&limit=60`, {
+          signal: controller.signal,
+        });
+        const data = await res.json();
+        setResults(data?.translators || []);
+      } catch (e) {
+        if ((e as any)?.name !== 'AbortError') {
+          setResults([]);
+        }
+      } finally {
+        setIsSearching(false);
+      }
     }, 300);
 
-    return () => clearTimeout(timeoutId);
-  }, [searchTerm, allTranslators]);
+    return () => {
+      controller.abort();
+      clearTimeout(timeoutId);
+    };
+  }, [searchTerm]);
 
   return (
     <div className="bg-gray-50 py-16 min-h-screen">

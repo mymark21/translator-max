@@ -21,14 +21,14 @@ export async function POST(req: NextRequest) {
     const userInputText = `<userinput>${text}</userinput>`;
     const combinedUserInput = `<rolesetting_section>\n${promptTemplate}\n</rolesetting_section>\n**********\n<requirement_section>\n${importantRequirement}\n</requirement_section>\n**********\n<userinput_section>\n${userInputText}\n</userinput_section>`;
 
-    const apiKey = process.env.DEEPSEEK_API_KEY || process.env.NEXT_PUBLIC_DEEPSEEK_API_KEY;
+    const apiKey = process.env.DEEPSEEK_API_KEY;
     if (!apiKey) {
       return new Response('Translation failed: API key is missing.', { status: 500 });
     }
 
     const openai = new OpenAI({
       apiKey,
-      baseURL: process.env.AI_API_BASE_URL || process.env.NEXT_PUBLIC_AI_API_URL || 'https://api.deepseek.com/v1',
+      baseURL: process.env.AI_API_BASE_URL || 'https://api.deepseek.com/v1',
     });
 
     const stream = await openai.chat.completions.create({
@@ -68,4 +68,3 @@ export async function POST(req: NextRequest) {
     return new Response(err?.message || 'Internal Server Error', { status: 500 });
   }
 }
-
