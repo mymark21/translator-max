@@ -1,4 +1,4 @@
-import type { TranslatorLocale } from '../lib/translatorLocales';
+import type { TranslatorLocale } from '../lib/translatorLocalesCore';
 
 export interface TranslatorLocalizedCopy {
   name?: string;

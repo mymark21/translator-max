@@ -1,4 +1,4 @@
-import { TranslatorLocale } from './translatorLocales';
+import { TranslatorLocale } from './translatorLocalesCore';
 
 type Messages = Record<string, any>;
 

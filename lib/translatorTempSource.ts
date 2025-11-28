@@ -1,7 +1,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 import type { Translator, TranslatorLocalizedCopy } from '../types';
-import type { TranslatorLocale } from './translatorLocales';
+import type { TranslatorLocale } from './translatorLocalesCore';
 import { CACHE_CONFIG } from './config';
 
 const BASE_DIR = path.join(process.cwd(), 'migrate_temp', 'translator_data');
@@ -70,4 +70,3 @@ export async function getTranslatorByIdTemp(id: string, locale?: TranslatorLocal
   setCache(cacheKey, base);
   return base;
 }
-

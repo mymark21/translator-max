@@ -6,7 +6,7 @@ import {
   renderTranslatorPage,
   getLocalizedStaticParams,
 } from '../page-helpers';
-import { DEFAULT_TRANSLATOR_LOCALE, TranslatorLocale, buildTranslatorUrl } from '../../../lib/translatorLocales';
+import { DEFAULT_TRANSLATOR_LOCALE, TranslatorLocale, buildTranslatorUrl } from '../../../lib/translatorLocalesCore';
 
 interface PageProps {
   params: {

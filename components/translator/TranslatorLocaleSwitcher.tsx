@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useTranslatorI18n } from './TranslatorI18nProvider';
-import { buildTranslatorUrl, TranslatorLocale } from '../../lib/translatorLocales';
+import { buildTranslatorUrl, TranslatorLocale } from '../../lib/translatorLocalesCore';
 
 interface TranslatorLocaleSwitcherProps {
   translatorId: string;

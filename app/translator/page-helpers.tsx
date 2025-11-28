@@ -13,7 +13,7 @@ import {
   isLocaleEnabledForTranslator,
   normalizeTranslatorLocale,
   TranslatorLocale,
-} from '../../lib/translatorLocales';
+} from '../../lib/translatorLocalesServer';
 import { APP_CONFIG } from '../../lib/config';
 import { getTranslatorByIdTemp } from '../../lib/translatorTempSource';
 
@@ -49,6 +49,9 @@ export async function renderTranslatorPage(translatorId: string, locale: Transla
     .slice(0, 3);
 
   const availableLocales = getTranslatorLocales(translatorId);
+  const otherEnabledInLocaleIds = otherTranslators
+    .filter((t) => isLocaleEnabledForTranslator(t.id, locale))
+    .map((t) => t.id);
 
   return (
     <TranslatorI18nProvider locale={locale} messages={messages}>
@@ -56,6 +59,7 @@ export async function renderTranslatorPage(translatorId: string, locale: Transla
         translator={localizedTranslator}
         otherTranslators={otherTranslators}
         availableLocales={availableLocales}
+        otherEnabledInLocaleIds={otherEnabledInLocaleIds}
       />
     </TranslatorI18nProvider>
   );

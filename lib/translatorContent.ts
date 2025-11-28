@@ -1,5 +1,5 @@
 import { Translator } from '../types';
-import { DEFAULT_TRANSLATOR_LOCALE, TranslatorLocale } from './translatorLocales';
+import { DEFAULT_TRANSLATOR_LOCALE, TranslatorLocale } from './translatorLocalesCore';
 
 interface LocalizedResult {
   translator: Translator;

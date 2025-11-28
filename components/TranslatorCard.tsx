@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Translator } from '../types';
 import geopattern from 'geopattern';
-import { buildTranslatorUrl, DEFAULT_TRANSLATOR_LOCALE, isLocaleEnabledForTranslator, TranslatorLocale } from '../lib/translatorLocales';
+import { buildTranslatorUrl, DEFAULT_TRANSLATOR_LOCALE, TranslatorLocale } from '../lib/translatorLocalesCore';
 
 interface TranslatorCardProps {
   translator: Translator;
@@ -15,9 +15,7 @@ const TranslatorCard: React.FC<TranslatorCardProps> = ({ translator, locale, cta
   // Generate geo pattern based on translator's name
   const rawDataUrl = geopattern.generate(translator.name).toDataUrl();
   const patternUrl = rawDataUrl.slice(5, -2); // Remove url('') wrapper
-  const targetLocale = locale && isLocaleEnabledForTranslator(translator.id, locale)
-    ? locale
-    : DEFAULT_TRANSLATOR_LOCALE;
+  const targetLocale = locale || DEFAULT_TRANSLATOR_LOCALE;
   const href = buildTranslatorUrl(translator.id, targetLocale);
 
   return (

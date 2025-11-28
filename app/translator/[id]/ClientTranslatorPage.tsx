@@ -12,15 +12,16 @@ import AdBlockDetector from '../../../components/AdBlockDetector';
 import { Translator } from '../../../types';
 import { useTranslatorI18n } from '../../../components/translator/TranslatorI18nProvider';
 import TranslatorLocaleSwitcher from '../../../components/translator/TranslatorLocaleSwitcher';
-import { DEFAULT_TRANSLATOR_LOCALE, isLocaleEnabledForTranslator, TranslatorLocale } from '../../../lib/translatorLocales';
+import { DEFAULT_TRANSLATOR_LOCALE, TranslatorLocale } from '../../../lib/translatorLocalesCore';
 
 interface ClientTranslatorPageProps {
   translator: Translator;
   otherTranslators: Translator[];
   availableLocales: TranslatorLocale[];
+  otherEnabledInLocaleIds: string[];
 }
 
-export default function ClientTranslatorPage({ translator, otherTranslators, availableLocales }: ClientTranslatorPageProps) {
+export default function ClientTranslatorPage({ translator, otherTranslators, availableLocales, otherEnabledInLocaleIds }: ClientTranslatorPageProps) {
   const { t, locale } = useTranslatorI18n();
 
   useEffect(() => {
@@ -82,7 +83,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {otherTranslators.map((item) => {
-              const targetLocale = isLocaleEnabledForTranslator(item.id, locale) ? locale : DEFAULT_TRANSLATOR_LOCALE;
+              const targetLocale = otherEnabledInLocaleIds.includes(item.id) ? locale : DEFAULT_TRANSLATOR_LOCALE;
               return (
                 <TranslatorCard
                   key={item.id}

@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useMemo, ReactNode } from 'react';
-import { TranslatorLocale } from '../../lib/translatorLocales';
+import { TranslatorLocale } from '../../lib/translatorLocalesCore';
 
 type TranslatorMessages = Record<string, any>;
 
