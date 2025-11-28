@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const matter = require('gray-matter');
+const languagesData = require('../data/languages.json');
 
 // 读取配置
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://translatormax.com';
@@ -70,6 +71,7 @@ function scanBlogRoutes() {
 // 动态路由扫描函数
 function scanDynamicRoutes() {
   const routes = [];
+  const translatorIndex = [];
   
   try {
     // 优先使用 temp 目录生成译者路由
@@ -82,6 +84,18 @@ function scanDynamicRoutes() {
           .map(d => d.name);
         ids.forEach(id => {
           routes.push(`/translator/${id}`);
+          // Build search index entry from en.json
+          try {
+            const enPath = path.join(baseDir, id, 'en.json');
+            if (fs.existsSync(enPath)) {
+              const raw = JSON.parse(fs.readFileSync(enPath, 'utf8')) || {};
+              translatorIndex.push({
+                id: raw.id || id,
+                name: raw.name || id,
+                shortDescription: (raw.shortDescription || '').slice(0, 160),
+              });
+            }
+          } catch {}
           count++;
         });
         console.log(`✅ 扫描到 ${count} 个译者页面`);
@@ -111,7 +125,7 @@ function scanDynamicRoutes() {
     console.error('❌ 扫描动态路由时出错:', error.message);
   }
   
-  return routes;
+  return { routes, translatorIndex };
 }
 
 // 扫描 app 目录中的页面文件
@@ -213,7 +227,7 @@ function generateSitemap() {
   console.log(`✅ 添加了 ${staticRoutes.length} 个静态路由`);
   
   // 添加动态路由
-  const dynamicRoutes = scanDynamicRoutes();
+  const { routes: dynamicRoutes, translatorIndex } = scanDynamicRoutes();
   dynamicRoutes.forEach(route => allRoutes.add(route));
   console.log(`✅ 添加了 ${dynamicRoutes.length} 个动态路由`);
   
@@ -265,6 +279,18 @@ function generateSitemap() {
     fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), indexXml);
     console.log('✅ 成功生成 /public/sitemap.xml (sitemap index)');
 
+    // 生成 lang-sitemap.xml（静态）
+    const langXml = generateLangSitemapXml();
+    fs.writeFileSync(path.join(publicDir, 'lang-sitemap.xml'), langXml);
+    console.log('✅ 成功生成 /public/lang-sitemap.xml');
+
+    // 生成轻量搜索索引（懒加载使用）
+    if (translatorIndex.length > 0) {
+      const indexPath = path.join(publicDir, 'translators.index.json');
+      fs.writeFileSync(indexPath, JSON.stringify({ translators: translatorIndex }));
+      console.log(`✅ 成功生成 ${indexPath} （${translatorIndex.length} 条）`);
+    }
+
     console.log(`🎉 站点地图生成完成！包含 ${sortedRoutes.length} 个页面`);
     
     // 显示一些示例路由
@@ -283,6 +309,88 @@ function generateSitemap() {
 }
 
 // 运行脚本
+// 语言对相关工具
+function getLanguageSlug(languageName) {
+  return languageName
+    .toLowerCase()
+    .replace(/\s*\([^)]*\)/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9-]/g, '');
+}
+
+function generateLanguagePairUrl(sourceLang, targetLang) {
+  const sourceSlug = getLanguageSlug(sourceLang);
+  const targetSlug = getLanguageSlug(targetLang);
+  return `/lang/${sourceSlug}-to-${targetSlug}-translator`;
+}
+
+const popularLanguagePairs = [
+  { source: 'English', target: 'Chinese' },
+  { source: 'Chinese', target: 'English' },
+  { source: 'English', target: 'Spanish' },
+  { source: 'Spanish', target: 'English' },
+  { source: 'English', target: 'French' },
+  { source: 'French', target: 'English' },
+  { source: 'English', target: 'German' },
+  { source: 'German', target: 'English' },
+  { source: 'English', target: 'Japanese' },
+  { source: 'Japanese', target: 'English' },
+  { source: 'English', target: 'Korean' },
+  { source: 'Korean', target: 'English' },
+  { source: 'Chinese', target: 'Japanese' },
+  { source: 'Japanese', target: 'Chinese' },
+  { source: 'Spanish', target: 'French' },
+  { source: 'French', target: 'German' },
+];
+
+function generateLangSitemapXml() {
+  const today = new Date().toISOString().split('T')[0];
+  const urls = [];
+
+  // Popular pairs (higher priority)
+  for (const pair of popularLanguagePairs) {
+    const url = generateLanguagePairUrl(pair.source, pair.target);
+    urls.push(`  <url>
+    <loc>${baseUrl}${url}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>`);
+  }
+
+  // Other pairs without duplicates or reverse duplicates
+  const processed = new Set();
+  const langs = languagesData.languages || [];
+  for (const src of langs) {
+    for (const dst of langs) {
+      if (src.code === dst.code) continue;
+      const key = `${src.name}-${dst.name}`;
+      const rev = `${dst.name}-${src.name}`;
+      // Skip if popular
+      const isPopular = popularLanguagePairs.some(p =>
+        (p.source === src.name && p.target === dst.name) ||
+        (p.source === dst.name && p.target === src.name)
+      );
+      if (isPopular) continue;
+      if (processed.has(key) || processed.has(rev)) continue;
+      processed.add(key);
+      const url = generateLanguagePairUrl(src.name, dst.name);
+      urls.push(`  <url>
+    <loc>${baseUrl}${url}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>`);
+    }
+  }
+
+  // Cap to 1000 like the original route
+  const limited = urls.slice(0, 1000).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${limited}
+</urlset>`;
+}
 if (require.main === module) {
   generateSitemap();
 }

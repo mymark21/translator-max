@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Search } from 'lucide-react';
 import Link from 'next/link';
 import TranslatorCard from '../../components/TranslatorCard';
@@ -11,7 +11,9 @@ export default function SearchPage() {
   const [results, setResults] = useState<Translator[]>([]);
   const [isSearching, setIsSearching] = useState(false);
 
-  // Server-side search; avoid loading a huge list on client
+  // 懒加载静态索引以减少函数调用
+  const hasLoadedIndex = useRef(false);
+  const staticIndex = useRef<Translator[]>([]);
 
   useEffect(() => {
     const q = searchTerm.trim();
@@ -26,11 +28,30 @@ export default function SearchPage() {
     const controller = new AbortController();
     const timeoutId = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/translators/search?q=${encodeURIComponent(q)}&limit=60`, {
-          signal: controller.signal,
-        });
-        const data = await res.json();
-        setResults(data?.translators || []);
+        // 首选静态索引，失败时回退到服务端搜索
+        if (!hasLoadedIndex.current) {
+          const res = await fetch('/translators.index.json', { signal: controller.signal });
+          if (res.ok) {
+            const data = await res.json();
+            staticIndex.current = data?.translators || [];
+            hasLoadedIndex.current = true;
+          }
+        }
+
+        if (hasLoadedIndex.current && staticIndex.current.length > 0) {
+          const list = staticIndex.current;
+          const filtered = list.filter(t =>
+            t.name.toLowerCase().includes(q.toLowerCase()) ||
+            (t.shortDescription || '').toLowerCase().includes(q.toLowerCase())
+          ).slice(0, 60);
+          setResults(filtered);
+        } else {
+          const res = await fetch(`/api/translators/search?q=${encodeURIComponent(q)}&limit=60`, {
+            signal: controller.signal,
+          });
+          const data = await res.json();
+          setResults(data?.translators || []);
+        }
       } catch (e) {
         if ((e as any)?.name !== 'AbortError') {
           setResults([]);
