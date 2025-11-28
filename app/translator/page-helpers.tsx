@@ -81,8 +81,10 @@ function buildAlternates(translatorId: string) {
   return languages;
 }
 
-export function buildTranslatorMetadata(translatorId: string, locale: TranslatorLocale, path: string): Metadata {
-  const translator = getTranslatorById(translatorId);
+export async function buildTranslatorMetadata(translatorId: string, locale: TranslatorLocale, path: string): Promise<Metadata> {
+  // Prefer temp-based localized source so meta.description comes from the locale JSON
+  const temp = await getTranslatorByIdTemp(translatorId, locale);
+  const translator = temp ?? getTranslatorById(translatorId);
 
   if (!translator) {
     return {
@@ -96,7 +98,8 @@ export function buildTranslatorMetadata(translatorId: string, locale: Translator
   const title = `${localizedTranslator.name} | Free & AI-Powered`;
   const description = localizedTranslator.shortDescription;
   const url = `${SITE_URL}${path}`;
-  const canonical = `${SITE_URL}${buildTranslatorUrl(translatorId, DEFAULT_TRANSLATOR_LOCALE)}`;
+  // Canonical should point to the current locale-specific URL, not always default
+  const canonical = `${SITE_URL}${path}`;
 
   return {
     title,

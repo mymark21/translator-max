@@ -6,18 +6,7 @@
     },
     "localeSwitcher": {
       "label": "Interface language",
-      "hint": "Choose how this page is displayed",
-      "options": {
-        "en": "English",
-        "es": "Español",
-        "zh-tw": "繁體中文",
-        "de": "Deutsch",
-        "fr": "Français",
-        "it": "Italiano",
-        "pt": "Português",
-        "ja": "日本語",
-        "ko": "한국어"
-      }
+      "hint": "Choose how this page is displayed"
     },
     "translatorPage": {
       "entertainmentNotice": "This tool is designed for entertainment and creative exploration. It may not be linguistically accurate. For professional needs, consult certified translators.",
@@ -81,18 +70,7 @@
     },
     "localeSwitcher": {
       "label": "Idioma de la interfaz",
-      "hint": "Elige cómo quieres ver esta página",
-      "options": {
-        "en": "Inglés",
-        "es": "Español",
-        "zh-tw": "Chino tradicional",
-        "de": "Alemán",
-        "fr": "Francés",
-        "it": "Italiano",
-        "pt": "Portugués",
-        "ja": "Japonés",
-        "ko": "Coreano"
-      }
+      "hint": "Elige cómo quieres ver esta página"
     },
     "translatorPage": {
       "entertainmentNotice": "Esta herramienta está pensada para el entretenimiento y la exploración creativa. Puede que no sea lingüísticamente precisa. Para trabajos profesionales, consulta a traductores certificados.",
@@ -151,18 +129,7 @@
     },
     "localeSwitcher": {
       "label": "Langue de l’interface",
-      "hint": "Choisis la langue d’affichage de cette page",
-      "options": {
-        "en": "Anglais",
-        "es": "Espagnol",
-        "zh-tw": "Chinois traditionnel",
-        "de": "Allemand",
-        "fr": "Français",
-        "it": "Italien",
-        "pt": "Portugais",
-        "ja": "Japonais",
-        "ko": "Coréen"
-      }
+      "hint": "Choisis la langue d’affichage de cette page"
     },
     "translatorPage": {
       "entertainmentNotice": "Cet outil est conçu pour l’inspiration et le divertissement. La précision linguistique n’est pas garantie. Pour des missions professionnelles, contacte des traducteurs certifiés.",
@@ -221,18 +188,7 @@
     },
     "localeSwitcher": {
       "label": "Seitensprache",
-      "hint": "Wähle, in welcher Sprache diese Seite angezeigt wird",
-      "options": {
-        "en": "Englisch",
-        "es": "Spanisch",
-        "zh-tw": "Traditionelles Chinesisch",
-        "de": "Deutsch",
-        "fr": "Französisch",
-        "it": "Italienisch",
-        "pt": "Portugiesisch",
-        "ja": "Japanisch",
-        "ko": "Koreanisch"
-      }
+      "hint": "Wähle, in welcher Sprache diese Seite angezeigt wird"
     },
     "translatorPage": {
       "entertainmentNotice": "Dieses Tool dient der Unterhaltung und kreativen Inspiration. Sprachliche Präzision ist nicht garantiert. Für professionelle Aufträge bitte zertifizierte Übersetzer:innen beauftragen.",
@@ -291,18 +247,7 @@
     },
     "localeSwitcher": {
       "label": "介面語言",
-      "hint": "選擇此頁面的顯示語言",
-      "options": {
-        "en": "英文",
-        "es": "西班牙文",
-        "zh-tw": "繁體中文",
-        "de": "德文",
-        "fr": "法文",
-        "it": "義大利文",
-        "pt": "葡萄牙文",
-        "ja": "日文",
-        "ko": "韓文"
-      }
+      "hint": "選擇此頁面的顯示語言"
     },
     "translatorPage": {
       "entertainmentNotice": "此工具用於娛樂與創意探索，結果不一定完全精準。若有專業需求，請洽持證譯者。",
@@ -361,18 +306,7 @@
     },
     "localeSwitcher": {
       "label": "Lingua dell'interfaccia",
-      "hint": "Scegli come visualizzare questa pagina",
-      "options": {
-        "en": "Inglese",
-        "es": "Spagnolo",
-        "zh-tw": "Cinese tradizionale",
-        "de": "Tedesco",
-        "fr": "Francese",
-        "it": "Italiano",
-        "pt": "Portoghese",
-        "ja": "Giapponese",
-        "ko": "Coreano"
-      }
+      "hint": "Scegli come visualizzare questa pagina"
     },
     "translatorPage": {
       "entertainmentNotice": "Questo strumento è pensato per svago ed esplorazione creativa. L'accuratezza linguistica non è garantita. Per esigenze professionali, rivolgiti a traduttori certificati.",
@@ -431,18 +365,7 @@
     },
     "localeSwitcher": {
       "label": "Idioma da interface",
-      "hint": "Escolha como exibir esta página",
-      "options": {
-        "en": "Inglês",
-        "es": "Espanhol",
-        "zh-tw": "Chinês tradicional",
-        "de": "Alemão",
-        "fr": "Francês",
-        "it": "Italiano",
-        "pt": "Português",
-        "ja": "Japonês",
-        "ko": "Coreano"
-      }
+      "hint": "Escolha como exibir esta página"
     },
     "translatorPage": {
       "entertainmentNotice": "Esta ferramenta é destinada a entretenimento e exploração criativa. A precisão linguística não é garantida. Para necessidades profissionais, consulte tradutores certificados.",
@@ -501,18 +424,7 @@
     },
     "localeSwitcher": {
       "label": "インターフェース言語",
-      "hint": "このページの表示言語を選択",
-      "options": {
-        "en": "英語",
-        "es": "スペイン語",
-        "zh-tw": "中国語（繁体字）",
-        "de": "ドイツ語",
-        "fr": "フランス語",
-        "it": "イタリア語",
-        "pt": "ポルトガル語",
-        "ja": "日本語",
-        "ko": "韓国語"
-      }
+      "hint": "このページの表示言語を選択"
     },
     "translatorPage": {
       "entertainmentNotice": "このツールはエンタメと創作のためのものです。言語的な正確さは保証されません。業務用途では有資格の翻訳者にご相談ください。",
@@ -571,18 +483,7 @@
     },
     "localeSwitcher": {
       "label": "인터페이스 언어",
-      "hint": "이 페이지의 표시 언어를 선택하세요",
-      "options": {
-        "en": "영어",
-        "es": "스페인어",
-        "zh-tw": "중국어(번체)",
-        "de": "독일어",
-        "fr": "프랑스어",
-        "it": "이탈리아어",
-        "pt": "포르투갈어",
-        "ja": "일본어",
-        "ko": "한국어"
-      }
+      "hint": "이 페이지의 표시 언어를 선택하세요"
     },
     "translatorPage": {
       "entertainmentNotice": "이 도구는 엔터테인먼트와 창의적 탐구를 위한 것입니다. 언어적 정확성은 보장되지 않습니다. 전문적인 용도는 공인 번역가에게 의뢰하세요.",

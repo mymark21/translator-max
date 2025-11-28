@@ -26,7 +26,8 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
 
   useEffect(() => {
     document.title = `${translator.name} | ${t('common.siteName')}`;
-    document.documentElement.lang = locale === 'en' ? 'en' : locale;
+    const lang = locale === 'zh-tw' ? 'zh-TW' : locale;
+    document.documentElement.lang = lang;
     
     return () => {
       document.title = t('common.siteName');

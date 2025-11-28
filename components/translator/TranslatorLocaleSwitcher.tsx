@@ -19,6 +19,19 @@ export default function TranslatorLocaleSwitcher({ translatorId, availableLocale
     return null;
   }
 
+  // Fixed English labels for all locales for a simpler, consistent UX
+  const LOCALE_LABELS_EN: Record<TranslatorLocale, string> = {
+    en: 'English',
+    es: 'Spanish',
+    'zh-tw': 'Traditional Chinese',
+    de: 'German',
+    fr: 'French',
+    it: 'Italian',
+    pt: 'Portuguese',
+    ja: 'Japanese',
+    ko: 'Korean',
+  };
+
   const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const nextLocale = event.target.value as TranslatorLocale;
 
@@ -46,7 +59,7 @@ export default function TranslatorLocaleSwitcher({ translatorId, availableLocale
         >
           {availableLocales.map((option) => (
             <option key={option} value={option}>
-              {t(`localeSwitcher.options.${option}`)}
+              {LOCALE_LABELS_EN[option]}
             </option>
           ))}
         </select>

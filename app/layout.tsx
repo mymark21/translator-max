@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { Inter, Roboto_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "../components/Navbar";
@@ -109,8 +110,12 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // 从中间件注入的请求头中获取语言，用于SSR设置 <html lang="...">
+  const h = headers();
+  const reqLocale = (h.get('x-locale') || 'en').toLowerCase();
+  const htmlLang = reqLocale === 'zh-tw' ? 'zh-TW' : reqLocale;
   return (
-    <html lang="en">
+    <html lang={htmlLang}>
       <head>
         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8051200444440795"
              crossOrigin="anonymous"></script>
