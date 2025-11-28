@@ -1,0 +1,740 @@
+{
+  "en": {
+    "hyperTranslator": {
+      "title": "HyperTranslator",
+      "usageWarningTitle": "Looks like you love using HyperTranslator!",
+      "usageWarningBody": "Click Sign in, then you can use it unlimited.",
+      "withheldTooltip": "You need to Login",
+      "fields": {
+        "original": "Original Text",
+        "result": "Hyper-Translated",
+        "steps": "Chaos Level (Steps)",
+        "language": "Final Language"
+      },
+      "placeholders": {
+        "input": "Type or paste your text here...",
+        "output": "Your hilariously transformed text will appear here..."
+      },
+      "buttons": {
+        "start": "Start Hyper-Translation!",
+        "working": "Creating Chaos...",
+        "copyTitle": "Copy to clipboard"
+      },
+      "alerts": {
+        "login": "Please login",
+        "missingText": "Please enter text to translate",
+        "missingLanguage": "Please select a target language",
+        "stepsRange": "Translate times must be between 1 and 20"
+      },
+      "progress": {
+        "step": "Step {{current}}/{{total}}: Translating to {{language}}...",
+        "final": "Final translation to {{language}}...",
+        "finalStep": "Final step: {{from}} → {{to}}",
+        "complete": "Translation complete!",
+        "failed": "Translation failed: {{message}}"
+      },
+      "logs": {
+        "step": "Step {{step}}: {{from}} → {{to}}",
+        "result": "Result: {{snippet}}",
+        "error": "Error at step {{step}}: {{message}}",
+        "success": "Translation completed successfully!"
+      },
+      "info": {
+        "overviewTitle": "🌍 HyperTranslator - Google Translate Multiple Times with One Click",
+        "overview": [
+          {
+            "title": "1. Chaos Level:",
+            "body": "The higher the steps, the more hilarious and unpredictable your results become. More chaos = more fun, but it takes longer!"
+          },
+          {
+            "title": "2. 100% Real Translations:",
+            "body": "Unlike fake simulators, this tool performs ACTUAL Google Translate submissions. Set it to 100 steps? That's 100 real API calls. No tricks, no shortcuts - just pure linguistic chaos."
+          },
+          {
+            "title": "3. Use Responsibly:",
+            "body": "Excessive steps may trigger Google's anti-abuse protection and temporarily block your IP. Keep it reasonable to avoid interruptions."
+          },
+          {
+            "title": "4. Unlimited & Free:",
+            "body": "Sign in to unlock higher usage limits. This tool is completely free with no hidden charges or artificial restrictions."
+          }
+        ],
+        "nextTitle": "👇👇👇 What's the next translator for? 👇👇👇",
+        "next": [
+          {
+            "title": "Can't use HyperTranslator?",
+            "body": "If IP restrictions or other issues prevent you from using the HyperTranslator, or if you didn't get the chaos level you wanted, the translators below are always here for you!"
+          },
+          {
+            "title": "🤖 AI-Powered Fun:",
+            "body": "Uses advanced AI technology to deliver genuinely hilarious and chaotic translations"
+          },
+          {
+            "title": "💰 Completely Free:",
+            "body": "No charges, no limits - just pure translation entertainment"
+          },
+          {
+            "title": "⚡ Lightning Fast:",
+            "body": "Get instant results without waiting through 100 translation steps"
+          }
+        ]
+      }
+    }
+  },
+  "es": {
+    "hyperTranslator": {
+      "title": "HyperTranslator",
+      "usageWarningTitle": "¡Sabemos que te encanta HyperTranslator!",
+      "usageWarningBody": "Haz clic en Iniciar sesión para usarlo sin límites.",
+      "withheldTooltip": "Necesitas iniciar sesión",
+      "fields": {
+        "original": "Texto original",
+        "result": "Texto hiper traducido",
+        "steps": "Nivel de caos (pasos)",
+        "language": "Idioma final"
+      },
+      "placeholders": {
+        "input": "Escribe o pega tu texto aquí...",
+        "output": "Tu texto caóticamente traducido aparecerá aquí..."
+      },
+      "buttons": {
+        "start": "Iniciar Hyper-Traducción",
+        "working": "Generando caos...",
+        "copyTitle": "Copiar al portapapeles"
+      },
+      "alerts": {
+        "login": "Inicia sesión, por favor",
+        "missingText": "Ingresa un texto para traducir",
+        "missingLanguage": "Elige un idioma de destino",
+        "stepsRange": "El número de pasos debe estar entre 1 y 20"
+      },
+      "progress": {
+        "step": "Paso {{current}}/{{total}}: traduciendo a {{language}}...",
+        "final": "Traducción final a {{language}}...",
+        "finalStep": "Último paso: {{from}} → {{to}}",
+        "complete": "¡Traducción finalizada!",
+        "failed": "La traducción falló: {{message}}"
+      },
+      "logs": {
+        "step": "Paso {{step}}: {{from}} → {{to}}",
+        "result": "Resultado: {{snippet}}",
+        "error": "Error en el paso {{step}}: {{message}}",
+        "success": "¡Traducción completada con éxito!"
+      },
+      "info": {
+        "overviewTitle": "🌍 HyperTranslator - Google Translate muchas veces con un solo clic",
+        "overview": [
+          {
+            "title": "1. Nivel de caos:",
+            "body": "Cuantos más pasos, más divertido e impredecible será el resultado. Más caos = más risas, pero también más tiempo."
+          },
+          {
+            "title": "2. Traducciones 100% reales:",
+            "body": "No es un simulador. Cada paso envía una solicitud real a Google Translate. Si eliges 100 pasos, son 100 llamadas auténticas. Sin trucos: puro caos lingüístico."
+          },
+          {
+            "title": "3. Úsalo con responsabilidad:",
+            "body": "Demasiados pasos seguidos pueden activar las protecciones antiabuso de Google y bloquear tu IP temporalmente. Usa un ritmo razonable."
+          },
+          {
+            "title": "4. Ilimitado y gratis:",
+            "body": "Inicia sesión para desbloquear límites más altos. La herramienta es gratuita, sin cargos ocultos ni bloqueos artificiales."
+          }
+        ],
+        "nextTitle": "👇👇👇 ¿Para qué sirve el siguiente traductor? 👇👇👇",
+        "next": [
+          {
+            "title": "¿No puedes usar HyperTranslator?",
+            "body": "Si las restricciones de IP u otros problemas no te dejan usarlo, o si no obtuviste el nivel de caos que querías, estos traductores siempre están disponibles."
+          },
+          {
+            "title": "🤖 Diversión con IA:",
+            "body": "Usan IA avanzada para generar traducciones realmente graciosas y caóticas."
+          },
+          {
+            "title": "💰 Totalmente gratis:",
+            "body": "Sin costos ni límites: puro entretenimiento."
+          },
+          {
+            "title": "⚡ Súper rápidos:",
+            "body": "Obtén resultados al instante sin esperar a 100 pasos de traducción."
+          }
+        ]
+      }
+    }
+  },
+  "fr": {
+    "hyperTranslator": {
+      "title": "HyperTranslator",
+      "usageWarningTitle": "On dirait que tu adores HyperTranslator !",
+      "usageWarningBody": "Connecte-toi pour en profiter sans limite.",
+      "withheldTooltip": "Connexion requise",
+      "fields": {
+        "original": "Texte d’origine",
+        "result": "Hyper-traduction",
+        "steps": "Niveau de chaos (étapes)",
+        "language": "Langue finale"
+      },
+      "placeholders": {
+        "input": "Saisis ou colle ton texte ici…",
+        "output": "Ton texte métamorphosé apparaîtra ici…"
+      },
+      "buttons": {
+        "start": "Lancer l’Hyper‑traduction",
+        "working": "On sème le chaos…",
+        "copyTitle": "Copier dans le presse‑papiers"
+      },
+      "alerts": {
+        "login": "Merci de te connecter",
+        "missingText": "Entre un texte à traduire",
+        "missingLanguage": "Choisis une langue cible",
+        "stepsRange": "Le nombre d’étapes doit être compris entre 1 et 20"
+      },
+      "progress": {
+        "step": "Étape {{current}}/{{total}} : traduction vers {{language}}…",
+        "final": "Dernière traduction vers {{language}}…",
+        "finalStep": "Étape finale : {{from}} → {{to}}",
+        "complete": "Traduction terminée !",
+        "failed": "Échec de la traduction : {{message}}"
+      },
+      "logs": {
+        "step": "Étape {{step}} : {{from}} → {{to}}",
+        "result": "Résultat : {{snippet}}",
+        "error": "Erreur à l’étape {{step}} : {{message}}",
+        "success": "Hyper‑traduction réussie !"
+      },
+      "info": {
+        "overviewTitle": "🌍 HyperTranslator – Multiplier Google Translate en un clic",
+        "overview": [
+          {
+            "title": "1. Niveau de chaos :",
+            "body": "Plus tu augmentes le nombre d’étapes, plus le résultat devient drôle et imprévisible — mais cela prend plus de temps."
+          },
+          {
+            "title": "2. 100 % de vraies traductions :",
+            "body": "Rien n’est simulé : chaque étape déclenche un vrai appel à Google Translate. 100 étapes = 100 requêtes API."
+          },
+          {
+            "title": "3. Utilise‑le avec discernement :",
+            "body": "Des enchaînements trop intenses peuvent activer la protection anti‑abus de Google et bloquer temporairement ton IP."
+          },
+          {
+            "title": "4. Illimité et gratuit :",
+            "body": "Connecte‑toi pour débloquer un usage plus élevé. L’outil reste 100 % gratuit, sans frais cachés."
+          }
+        ],
+        "nextTitle": "👇👇👇 À quoi servent les traducteurs ci‑dessous ? 👇👇👇",
+        "next": [
+          {
+            "title": "HyperTranslator indisponible ?",
+            "body": "Si des limites d’IP ou autres soucis te bloquent — ou si tu veux un autre niveau de chaos — les traducteurs ci‑dessous sont toujours disponibles."
+          },
+          {
+            "title": "🤖 Fun dopé à l’IA :",
+            "body": "Des modèles avancés pour des résultats délicieusement chaotiques."
+          },
+          {
+            "title": "💰 100 % gratuit :",
+            "body": "Pas de frais, pas de limite — juste du fun."
+          },
+          {
+            "title": "⚡ Ultra‑rapide :",
+            "body": "Des résultats instantanés sans attendre 100 étapes."
+          }
+        ]
+      }
+    }
+  },
+  "de": {
+    "hyperTranslator": {
+      "title": "HyperTranslator",
+      "usageWarningTitle": "Wow, du liebst den HyperTranslator!",
+      "usageWarningBody": "Melde dich kurz an und nutze ihn ohne Limit.",
+      "withheldTooltip": "Bitte zuerst anmelden",
+      "fields": {
+        "original": "Originaltext",
+        "result": "Hyper-Übersetzung",
+        "steps": "Chaos-Level (Schritte)",
+        "language": "Zielsprache"
+      },
+      "placeholders": {
+        "input": "Tippe oder füge deinen Text hier ein...",
+        "output": "Hier landen die herrlich chaotischen Ergebnisse..."
+      },
+      "buttons": {
+        "start": "Hyper-Translation starten",
+        "working": "Wirbeln Chaos an...",
+        "copyTitle": "In die Zwischenablage kopieren"
+      },
+      "alerts": {
+        "login": "Bitte zuerst anmelden",
+        "missingText": "Gib einen Text ein, den wir verwirbeln sollen",
+        "missingLanguage": "Bitte eine Zielsprache wählen",
+        "stepsRange": "Die Schrittanzahl muss zwischen 1 und 20 liegen"
+      },
+      "progress": {
+        "step": "Schritt {{current}}/{{total}}: Übersetze ins {{language}}...",
+        "final": "Letzter Durchlauf nach {{language}}...",
+        "finalStep": "Finaler Schritt: {{from}} → {{to}}",
+        "complete": "Fertig übersetzt!",
+        "failed": "Übersetzung fehlgeschlagen: {{message}}"
+      },
+      "logs": {
+        "step": "Schritt {{step}}: {{from}} → {{to}}",
+        "result": "Ergebnis: {{snippet}}",
+        "error": "Fehler in Schritt {{step}}: {{message}}",
+        "success": "Hyper-Translation abgeschlossen!"
+      },
+      "info": {
+        "overviewTitle": "🌍 HyperTranslator – Google Translate mehrfach mit nur einem Klick",
+        "overview": [
+          {
+            "title": "1. Chaos-Level:",
+            "body": "Je mehr Schritte du auswählst, desto absurder – aber auch lustiger – werden die Ergebnisse. Mehr Chaos braucht allerdings mehr Zeit."
+          },
+          {
+            "title": "2. 100 % echte Übersetzungen:",
+            "body": "Hier wird nichts simuliert: Jeder Schritt ist ein echter Google-Translate-Aufruf. 100 Schritte = 100 API-Requests. Keine Tricks, nur pures Sprachchaos."
+          },
+          {
+            "title": "3. Bitte verantwortungsvoll nutzen:",
+            "body": "Zu viele Durchläufe hintereinander können Googles Missbrauchsschutz triggern und deine IP kurzzeitig blockieren. Also lieber mit Gefühl dosieren."
+          },
+          {
+            "title": "4. Kostenlos und ohne Limit:",
+            "body": "Mit Login hebst du dein Nutzungslimit an. Das Tool bleibt komplett gratis – ohne versteckte Kosten."
+          }
+        ],
+        "nextTitle": "👇👇👇 Was können die anderen Übersetzer? 👇👇👇",
+        "next": [
+          {
+            "title": "HyperTranslator gesperrt?",
+            "body": "Wenn IP-Sperren oder andere Hürden dich ausbremsen – oder du ein anderes Chaos-Level brauchst – warten die Übersetzer unten auf deinen Einsatz."
+          },
+          {
+            "title": "🤖 KI-Spaß:",
+            "body": "Fortschrittliche KI sorgt für herrlich verrückte Texte mit Chaos-Faktor."
+          },
+          {
+            "title": "💰 Komplett gratis:",
+            "body": "Keine Kosten, keine Limits – einfach nur Spaß."
+          },
+          {
+            "title": "⚡ Blitzschnell:",
+            "body": "Sofortige Ergebnisse ohne 100 Übersetzungsschritte abzuwarten."
+          }
+        ]
+      }
+    }
+  },
+  "zh-tw": {
+    "hyperTranslator": {
+      "title": "HyperTranslator",
+      "usageWarningTitle": "你真的很愛 HyperTranslator！",
+      "usageWarningBody": "請先登入，就能無限次使用。",
+      "withheldTooltip": "請先登入",
+      "fields": {
+        "original": "原始文字",
+        "result": "超狂翻譯",
+        "steps": "混亂等級（步驟）",
+        "language": "最終語言"
+      },
+      "placeholders": {
+        "input": "請輸入或貼上文字...",
+        "output": "瘋狂又好笑的結果會顯示在這裡..."
+      },
+      "buttons": {
+        "start": "開始 Hyper-Translation",
+        "working": "正在製造混亂...",
+        "copyTitle": "複製到剪貼簿"
+      },
+      "alerts": {
+        "login": "請先登入",
+        "missingText": "請輸入要翻譯的內容",
+        "missingLanguage": "請選擇最終語言",
+        "stepsRange": "步驟數需介於 1 到 20 之間"
+      },
+      "progress": {
+        "step": "第 {{current}}/{{total}} 步：翻成 {{language}}...",
+        "final": "最後翻成 {{language}}...",
+        "finalStep": "最終步驟：{{from}} → {{to}}",
+        "complete": "翻譯完成！",
+        "failed": "翻譯失敗：{{message}}"
+      },
+      "logs": {
+        "step": "步驟 {{step}}：{{from}} → {{to}}",
+        "result": "結果：{{snippet}}",
+        "error": "第 {{step}} 步發生錯誤：{{message}}",
+        "success": "翻譯成功完成！"
+      },
+      "info": {
+        "overviewTitle": "🌍 HyperTranslator - 一鍵重複使用 Google Translate",
+        "overview": [
+          {
+            "title": "1. 混亂等級：",
+            "body": "步驟愈多，結果愈荒謬有趣，但也會花更多時間。"
+          },
+          {
+            "title": "2. 100% 真實翻譯：",
+            "body": "不是模擬器，每一步都真的送到 Google Translate。選 100 步就是 100 次 API 呼叫，絕不偷工減料。"
+          },
+          {
+            "title": "3. 請理性使用：",
+            "body": "太激烈可能觸發 Google 的防濫用機制並暫時封鎖 IP，請留意節奏。"
+          },
+          {
+            "title": "4. 免費無上限：",
+            "body": "登入即可解鎖更高使用量。完全免費，沒有暗藏費用。"
+          }
+        ],
+        "nextTitle": "👇👇👇 接下來的翻譯器可以做什麼？👇👇👇",
+        "next": [
+          {
+            "title": "無法使用 HyperTranslator？",
+            "body": "若因 IP 限制或其他原因無法使用，或是想要不同的混亂等級，底下的翻譯器隨時待命。"
+          },
+          {
+            "title": "🤖 AI 樂趣：",
+            "body": "運用進階 AI，帶來真正爆笑的翻譯體驗。"
+          },
+          {
+            "title": "💰 完全免費：",
+            "body": "沒有費用、沒有額度，純粹好玩。"
+          },
+          {
+            "title": "⚡ 極速輸出：",
+            "body": "不必等待 100 次翻譯，立刻取得結果。"
+          }
+        ]
+      }
+    }
+  },
+  "it": {
+    "hyperTranslator": {
+      "title": "HyperTranslator",
+      "usageWarningTitle": "Sembra che ti piaccia molto HyperTranslator!",
+      "usageWarningBody": "Fai clic su Accedi per usarlo senza limiti.",
+      "withheldTooltip": "Accedi per continuare",
+      "fields": {
+        "original": "Testo originale",
+        "result": "Hyper-traduzione",
+        "steps": "Livello di caos (passi)",
+        "language": "Lingua finale"
+      },
+      "placeholders": {
+        "input": "Scrivi o incolla qui il testo...",
+        "output": "Il testo trasformato apparirà qui..."
+      },
+      "buttons": {
+        "start": "Avvia Hyper-Traduzione!",
+        "working": "Creiamo caos...",
+        "copyTitle": "Copia negli appunti"
+      },
+      "alerts": {
+        "login": "Per favore accedi",
+        "missingText": "Inserisci del testo da tradurre",
+        "missingLanguage": "Seleziona una lingua di destinazione",
+        "stepsRange": "Il numero di passi deve essere tra 1 e 20"
+      },
+      "progress": {
+        "step": "Passo {{current}}/{{total}}: traduzione in {{language}}...",
+        "final": "Traduzione finale in {{language}}...",
+        "finalStep": "Passo finale: {{from}} → {{to}}",
+        "complete": "Traduzione completata!",
+        "failed": "Traduzione non riuscita: {{message}}"
+      },
+      "logs": {
+        "step": "Passo {{step}}: {{from}} → {{to}}",
+        "result": "Risultato: {{snippet}}",
+        "error": "Errore al passo {{step}}: {{message}}",
+        "success": "Hyper-traduzione completata!"
+      },
+      "info": {
+        "overviewTitle": "🌍 HyperTranslator - Molte traduzioni con un clic",
+        "overview": [
+          {
+            "title": "1. Livello di caos:",
+            "body": "Più passi scegli, più i risultati diventano divertenti e imprevedibili — ma richiedono più tempo."
+          },
+          {
+            "title": "2. Traduzioni 100% reali:",
+            "body": "Ogni passo invia davvero una richiesta a Google Translate. 100 passi = 100 chiamate API."
+          },
+          {
+            "title": "3. Usa con responsabilità:",
+            "body": "Troppe richieste di seguito possono attivare le protezioni anti‑abuso di Google e bloccare temporaneamente l'IP."
+          },
+          {
+            "title": "4. Illimitato e gratuito:",
+            "body": "Accedi per sbloccare limiti più alti. Lo strumento è gratuito, senza costi nascosti."
+          }
+        ],
+        "nextTitle": "👇👇👇 A cosa servono i traduttori qui sotto? 👇👇👇",
+        "next": [
+          {
+            "title": "HyperTranslator non disponibile?",
+            "body": "Se restrizioni IP o altri problemi ti impediscono di usarlo — o vuoi un altro livello di caos — prova i traduttori qui sotto."
+          },
+          {
+            "title": "🤖 Divertimento con IA:",
+            "body": "Modelli avanzati per risultati davvero esilaranti."
+          },
+          {
+            "title": "💰 Completamente gratuito:",
+            "body": "Nessun costo, nessun limite — solo divertimento."
+          },
+          {
+            "title": "⚡ Velocissimo:",
+            "body": "Risultati immediati senza attendere 100 passaggi."
+          }
+        ]
+      }
+    }
+  },
+  "pt": {
+    "hyperTranslator": {
+      "title": "HyperTranslator",
+      "usageWarningTitle": "Parece que você adora o HyperTranslator!",
+      "usageWarningBody": "Clique em Entrar para usá‑lo sem limites.",
+      "withheldTooltip": "É necessário fazer login",
+      "fields": {
+        "original": "Texto original",
+        "result": "Hyper‑tradução",
+        "steps": "Nível de caos (passos)",
+        "language": "Idioma final"
+      },
+      "placeholders": {
+        "input": "Digite ou cole seu texto aqui...",
+        "output": "Seu texto transformado aparecerá aqui..."
+      },
+      "buttons": {
+        "start": "Iniciar Hyper‑Tradução!",
+        "working": "Criando caos...",
+        "copyTitle": "Copiar para a área de transferência"
+      },
+      "alerts": {
+        "login": "Faça login, por favor",
+        "missingText": "Insira um texto para traduzir",
+        "missingLanguage": "Selecione um idioma de destino",
+        "stepsRange": "O número de passos deve estar entre 1 e 20"
+      },
+      "progress": {
+        "step": "Passo {{current}}/{{total}}: traduzindo para {{language}}...",
+        "final": "Tradução final para {{language}}...",
+        "finalStep": "Passo final: {{from}} → {{to}}",
+        "complete": "Tradução concluída!",
+        "failed": "Falha na tradução: {{message}}"
+      },
+      "logs": {
+        "step": "Passo {{step}}: {{from}} → {{to}}",
+        "result": "Resultado: {{snippet}}",
+        "error": "Erro no passo {{step}}: {{message}}",
+        "success": "Hyper‑tradução concluída!"
+      },
+      "info": {
+        "overviewTitle": "🌍 HyperTranslator - Várias traduções com um clique",
+        "overview": [
+          {
+            "title": "1. Nível de caos:",
+            "body": "Quanto mais passos, mais engraçados e imprevisíveis os resultados — mas leva mais tempo."
+          },
+          {
+            "title": "2. 100% traduções reais:",
+            "body": "Cada passo envia uma solicitação real ao Google Translate. 100 passos = 100 chamadas de API."
+          },
+          {
+            "title": "3. Use com responsabilidade:",
+            "body": "Muitos passos seguidos podem ativar proteções antiabuso do Google e bloquear seu IP temporariamente."
+          },
+          {
+            "title": "4. Ilimitado e gratuito:",
+            "body": "Faça login para desbloquear limites maiores. Ferramenta gratuita, sem custos ocultos."
+          }
+        ],
+        "nextTitle": "👇👇👇 Para que servem os tradutores abaixo? 👇👇👇",
+        "next": [
+          {
+            "title": "Não consegue usar o HyperTranslator?",
+            "body": "Se restrições de IP ou outros problemas impedirem o uso — ou se quiser outro nível de caos — experimente os tradutores abaixo."
+          },
+          {
+            "title": "🤖 Diversão com IA:",
+            "body": "Modelos avançados para resultados realmente divertidos."
+          },
+          {
+            "title": "💰 Totalmente gratuito:",
+            "body": "Sem custos, sem limites — apenas diversão."
+          },
+          {
+            "title": "⚡ Super‑rápido:",
+            "body": "Resultados instantâneos sem esperar 100 passos."
+          }
+        ]
+      }
+    }
+  },
+  "ja": {
+    "hyperTranslator": {
+      "title": "HyperTranslator",
+      "usageWarningTitle": "HyperTranslator をとても気に入っているようですね！",
+      "usageWarningBody": "ログインすると無制限に利用できます。",
+      "withheldTooltip": "ログインが必要です",
+      "fields": {
+        "original": "原文",
+        "result": "ハイパー翻訳",
+        "steps": "カオス度（回数）",
+        "language": "最終言語"
+      },
+      "placeholders": {
+        "input": "ここに入力または貼り付けてください...",
+        "output": "変換されたテキストがここに表示されます..."
+      },
+      "buttons": {
+        "start": "ハイパー翻訳を開始！",
+        "working": "カオス生成中...",
+        "copyTitle": "クリップボードにコピー"
+      },
+      "alerts": {
+        "login": "ログインしてください",
+        "missingText": "翻訳するテキストを入力してください",
+        "missingLanguage": "翻訳先の言語を選択してください",
+        "stepsRange": "回数は 1〜20 の範囲で指定してください"
+      },
+      "progress": {
+        "step": "{{current}}/{{total}} 回目：{{language}} に翻訳中...",
+        "final": "最終翻訳：{{language}} へ...",
+        "finalStep": "最終ステップ：{{from}} → {{to}}",
+        "complete": "翻訳が完了しました！",
+        "failed": "翻訳に失敗しました：{{message}}"
+      },
+      "logs": {
+        "step": "ステップ {{step}}：{{from}} → {{to}}",
+        "result": "結果：{{snippet}}",
+        "error": "ステップ {{step}} でエラー：{{message}}",
+        "success": "ハイパー翻訳が完了しました！"
+      },
+      "info": {
+        "overviewTitle": "🌍 HyperTranslator - ワンクリックで多重翻訳",
+        "overview": [
+          {
+            "title": "1. カオス度：",
+            "body": "回数を増やすほど結果は面白く予測不能になります。その分、時間もかかります。"
+          },
+          {
+            "title": "2. 100% 実際の翻訳：",
+            "body": "各ステップは本物の Google 翻訳リクエストです。100 回 = 100 件の API 呼び出し。"
+          },
+          {
+            "title": "3. 節度ある利用を：",
+            "body": "過剰な利用は Google の不正防止で一時的に IP が制限される可能性があります。"
+          },
+          {
+            "title": "4. 無料で無制限：",
+            "body": "ログインでより高い上限を解放。費用や隠れた制限はありません。"
+          }
+        ],
+        "nextTitle": "👇👇👇 次の翻訳器は何ができる？ 👇👇👇",
+        "next": [
+          {
+            "title": "HyperTranslator が使えない？",
+            "body": "IP 制限などで使えない場合や、別のカオス度を試したい場合は、以下の翻訳器をどうぞ。"
+          },
+          {
+            "title": "🤖 AI の楽しさ：",
+            "body": "高度な AI による本当に愉快な結果。"
+          },
+          {
+            "title": "💰 完全無料：",
+            "body": "費用なし・上限なし。"
+          },
+          {
+            "title": "⚡ 超高速：",
+            "body": "100 回待たずにすぐ結果を確認。"
+          }
+        ]
+      }
+    }
+  },
+  "ko": {
+    "hyperTranslator": {
+      "title": "HyperTranslator",
+      "usageWarningTitle": "HyperTranslator를 정말 좋아하시네요!",
+      "usageWarningBody": "로그인하면 무제한으로 사용할 수 있습니다.",
+      "withheldTooltip": "로그인이 필요합니다",
+      "fields": {
+        "original": "원문",
+        "result": "하이퍼 번역",
+        "steps": "카오스 수준(단계)",
+        "language": "최종 언어"
+      },
+      "placeholders": {
+        "input": "여기에 입력하거나 붙여넣으세요...",
+        "output": "변환된 텍스트가 여기에 표시됩니다..."
+      },
+      "buttons": {
+        "start": "하이퍼 번역 시작!",
+        "working": "카오스 생성 중...",
+        "copyTitle": "클립보드에 복사"
+      },
+      "alerts": {
+        "login": "로그인하세요",
+        "missingText": "번역할 텍스트를 입력하세요",
+        "missingLanguage": "대상 언어를 선택하세요",
+        "stepsRange": "단계 수는 1~20 사이여야 합니다"
+      },
+      "progress": {
+        "step": "{{current}}/{{total}} 단계: {{language}}로 번역 중...",
+        "final": "최종 번역: {{language}}...",
+        "finalStep": "최종 단계: {{from}} → {{to}}",
+        "complete": "번역이 완료되었습니다!",
+        "failed": "번역 실패: {{message}}"
+      },
+      "logs": {
+        "step": "단계 {{step}}: {{from}} → {{to}}",
+        "result": "결과: {{snippet}}",
+        "error": "{{step}}단계에서 오류: {{message}}",
+        "success": "하이퍼 번역이 완료되었습니다!"
+      },
+      "info": {
+        "overviewTitle": "🌍 HyperTranslator - 한 번에 여러 번역",
+        "overview": [
+          {
+            "title": "1. 카오스 수준:",
+            "body": "단계를 늘릴수록 결과가 재미있고 예측 불가해집니다. 그만큼 시간이 더 걸립니다."
+          },
+          {
+            "title": "2. 100% 실제 번역:",
+            "body": "각 단계는 실제 Google 번역 요청입니다. 100단계 = 100회의 API 호출."
+          },
+          {
+            "title": "3. 책임 있는 사용:",
+            "body": "과도한 사용은 Google의 오남용 방지에 걸려 IP가 일시 차단될 수 있습니다."
+          },
+          {
+            "title": "4. 무료 · 무제한:",
+            "body": "로그인하여 더 높은 한도를 해제하세요. 숨겨진 비용은 없습니다."
+          }
+        ],
+        "nextTitle": "👇👇👇 아래 번역기는 무엇을 할 수 있나요? 👇👇👇",
+        "next": [
+          {
+            "title": "HyperTranslator를 쓸 수 없나요?",
+            "body": "IP 제한 등으로 사용할 수 없거나 다른 카오스 수준을 원한다면 아래 번역기를 사용해 보세요."
+          },
+          {
+            "title": "🤖 AI로 즐기기:",
+            "body": "고급 AI가 진짜 웃긴 결과를 만듭니다."
+          },
+          {
+            "title": "💰 완전 무료:",
+            "body": "비용과 인위적 제한 없이 즐기세요."
+          },
+          {
+            "title": "⚡ 매우 빠름:",
+            "body": "100단계를 기다리지 않고 즉시 결과."
+          }
+        ]
+      }
+    }
+  }
+}

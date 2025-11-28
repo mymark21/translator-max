@@ -9,7 +9,6 @@ import GoogleFormComment from '../../../components/GoogleFormComment';
 import MarkdownRenderer from '../../../components/MarkdownRenderer';
 import ProductRecommendation from '../../../components/ProductRecommendation';
 import AdBlockDetector from '../../../components/AdBlockDetector';
-import HyperTranslator from '../../../components/HyperTranslator';
 import { Translator } from '../../../types';
 import { useTranslatorI18n } from '../../../components/translator/TranslatorI18nProvider';
 import TranslatorLocaleSwitcher from '../../../components/translator/TranslatorLocaleSwitcher';
@@ -57,18 +56,8 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
       </section>
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {(translator.id === 'google-translated-100-times-translator' || translator.id === 'google-translate-1000-times-translator') && (
-          <div className="mb-8">
-            <HyperTranslator />
-            {/* 
-              Note for future programmers:
-              - There are multiple translator areas on this page by design
-              - The hyper translator only shows under specific conditions (translator.id === 'google-translated-100-times-translator' || translator.id === 'google-translate-1000-times-translator')
-              - The hyper translator and original translator area work in parallel and do not affect each other
-              - This is intentional functionality, not a bug
-            */}
-          </div>
-        )}
+        {/* [placeholder] Hyper Translator entry point removed temporarily.
+            Intentionally left as a placeholder for future re-introduction. */}
         <TranslationArea translatorId={translator.id} />
         
         {/* ProductRecommendation temporarily disabled to improve user experience 

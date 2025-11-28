@@ -14,6 +14,8 @@ import {
   normalizeTranslatorLocale,
   TranslatorLocale,
 } from '../../lib/translatorLocales';
+import { APP_CONFIG } from '../../lib/config';
+import { getTranslatorByIdTemp } from '../../lib/translatorTempSource';
 
 const SITE_URL = 'https://translatormax.com';
 const localeMap: Record<TranslatorLocale, string> = {
@@ -25,7 +27,9 @@ const localeMap: Record<TranslatorLocale, string> = {
 };
 
 export async function renderTranslatorPage(translatorId: string, locale: TranslatorLocale) {
-  const translator = getTranslatorById(translatorId);
+  const translator = APP_CONFIG.USE_TEMP_TRANSLATOR_DATA
+    ? await getTranslatorByIdTemp(translatorId, locale)
+    : getTranslatorById(translatorId);
 
   if (!translator) {
     notFound();

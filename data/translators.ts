@@ -4,8 +4,10 @@ import translatorSettingsData from './translators-setting.json';
 // Parse the JSON data
 const translatorSettings: TranslatorSettings = translatorSettingsData as TranslatorSettings;
 
-// Extract translators from settings
-export const featuredTranslators: Translator[] = translatorSettings.translators;
+// Extract translators from settings (excluding Hyper Translator temporarily)
+export const featuredTranslators: Translator[] = translatorSettings.translators.filter(
+  (t) => t.id !== 'hyper-translator'
+);
 
 export const getAllTranslators = (): Translator[] => {
   return featuredTranslators;

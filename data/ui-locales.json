@@ -1,0 +1,637 @@
+{
+  "en": {
+    "common": {
+      "siteName": "Translator Max",
+      "backToHome": "Back to home"
+    },
+    "localeSwitcher": {
+      "label": "Interface language",
+      "hint": "Choose how this page is displayed",
+      "options": {
+        "en": "English",
+        "es": "Español",
+        "zh-tw": "繁體中文",
+        "de": "Deutsch",
+        "fr": "Français",
+        "it": "Italiano",
+        "pt": "Português",
+        "ja": "日本語",
+        "ko": "한국어"
+      }
+    },
+    "translatorPage": {
+      "entertainmentNotice": "This tool is designed for entertainment and creative exploration. It may not be linguistically accurate. For professional needs, consult certified translators.",
+      "aboutHeading": "About this Translator",
+      "otherHeading": "Other Translators You Might Like"
+    },
+    "translationArea": {
+      "labels": {
+        "from": "From",
+        "to": "To",
+        "input": "Enter text to translate",
+        "output": "Translation"
+      },
+      "placeholders": {
+        "input": "Type your text here...",
+        "output": "Translation will appear here...",
+        "search": "Search languages..."
+      },
+      "autoDetect": "Auto Detect",
+      "noResults": "No languages found",
+      "sameLanguageWarning": "Please select different languages for translation. Both source and target languages cannot be the same.",
+      "sameLanguageTitle": "Please select different languages",
+      "charCount": "{{count}}/{{max}} characters",
+      "charLimitReached": "Maximum limit reached",
+      "clearAll": "Clear all text",
+      "clearTooltip": "Clear all",
+      "copyTooltip": "Copy translation",
+      "copyIdle": "Copy text",
+      "copySuccess": "Copied!",
+      "buttons": {
+        "idle": "Click to Start Translate",
+        "disabled": "Select Different Languages",
+        "working": "Translating..."
+      },
+      "errors": {
+        "quotaSignedIn": "You have reached the limit. Please take a break and come back later.",
+        "quotaGuest": "You have reached the limit. Please take a break and come back later. Login to unlock more quota.",
+        "missingKey": "Translation failed: API key is missing. Please check your environment variables.",
+        "unexpected": "An unexpected error occurred. Please try again later."
+      },
+      "loginPrompt": "Sign in to get higher translation limits:",
+      "swapTitle": "Swap languages",
+      "swapTitleAuto": "Move target language to source and reset target",
+      "emptyState": "Translation will appear here..."
+    },
+    "googleForm": {
+      "title": "Comment",
+      "open": "Click to Comment",
+      "close": "Hide Comment Form"
+    },
+    "translatorCard": {
+      "cta": "Try it out"
+    },
+    "localeUnavailable": "This language isn't ready yet for this translator. Showing English instead.",
+    "localeSwitcherMessage": "Language availability may vary by translator."
+  },
+  "es": {
+    "common": {
+      "siteName": "Translator Max",
+      "backToHome": "Volver al inicio"
+    },
+    "localeSwitcher": {
+      "label": "Idioma de la interfaz",
+      "hint": "Elige cómo quieres ver esta página",
+      "options": {
+        "en": "Inglés",
+        "es": "Español",
+        "zh-tw": "Chino tradicional",
+        "de": "Alemán",
+        "fr": "Francés",
+        "it": "Italiano",
+        "pt": "Portugués",
+        "ja": "Japonés",
+        "ko": "Coreano"
+      }
+    },
+    "translatorPage": {
+      "entertainmentNotice": "Esta herramienta está pensada para el entretenimiento y la exploración creativa. Puede que no sea lingüísticamente precisa. Para trabajos profesionales, consulta a traductores certificados.",
+      "aboutHeading": "Acerca de este traductor",
+      "otherHeading": "Otros traductores que podrían gustarte"
+    },
+    "translationArea": {
+      "labels": {
+        "from": "De",
+        "to": "A",
+        "input": "Ingresa el texto que quieres traducir",
+        "output": "Traducción"
+      },
+      "placeholders": {
+        "input": "Escribe tu texto aquí...",
+        "output": "La traducción aparecerá aquí...",
+        "search": "Buscar idiomas..."
+      },
+      "autoDetect": "Detección automática",
+      "noResults": "No se encontraron idiomas",
+      "sameLanguageWarning": "Selecciona idiomas diferentes para traducir. El idioma de origen y el de destino no pueden ser el mismo.",
+      "sameLanguageTitle": "Elige idiomas distintos",
+      "charCount": "{{count}}/{{max}} caracteres",
+      "charLimitReached": "Se alcanzó el límite",
+      "clearAll": "Borrar todo el texto",
+      "clearTooltip": "Limpiar",
+      "copyTooltip": "Copiar traducción",
+      "copyIdle": "Copiar texto",
+      "copySuccess": "¡Copiado!",
+      "buttons": {
+        "idle": "Haz clic para empezar",
+        "disabled": "Selecciona idiomas distintos",
+        "working": "Traduciendo..."
+      },
+      "errors": {
+        "quotaSignedIn": "Alcanzaste el límite. Tómate un descanso y vuelve más tarde.",
+        "quotaGuest": "Alcanzaste el límite. Tómate un descanso y vuelve más tarde. Inicia sesión para obtener más cuota.",
+        "missingKey": "La traducción falló: falta la clave del API. Revisa tus variables de entorno.",
+        "unexpected": "Ocurrió un error inesperado. Vuelve a intentarlo más tarde."
+      },
+      "loginPrompt": "Inicia sesión para obtener un límite de traducciones más alto:",
+      "swapTitle": "Intercambiar idiomas",
+      "swapTitleAuto": "Mover el idioma de destino al origen y restablecer el destino",
+      "emptyState": "La traducción aparecerá aquí..."
+    },
+    "googleForm": {
+      "title": "Comentario",
+      "open": "Haz clic para comentar",
+      "close": "Ocultar formulario"
+    }
+  },
+  "fr": {
+    "common": {
+      "siteName": "Translator Max",
+      "backToHome": "Retour à l’accueil"
+    },
+    "localeSwitcher": {
+      "label": "Langue de l’interface",
+      "hint": "Choisis la langue d’affichage de cette page",
+      "options": {
+        "en": "Anglais",
+        "es": "Espagnol",
+        "zh-tw": "Chinois traditionnel",
+        "de": "Allemand",
+        "fr": "Français",
+        "it": "Italien",
+        "pt": "Portugais",
+        "ja": "Japonais",
+        "ko": "Coréen"
+      }
+    },
+    "translatorPage": {
+      "entertainmentNotice": "Cet outil est conçu pour l’inspiration et le divertissement. La précision linguistique n’est pas garantie. Pour des missions professionnelles, contacte des traducteurs certifiés.",
+      "aboutHeading": "À propos de ce traducteur",
+      "otherHeading": "Autres traducteurs susceptibles de te plaire"
+    },
+    "translationArea": {
+      "labels": {
+        "from": "Langue source",
+        "to": "Langue cible",
+        "input": "Texte à traduire",
+        "output": "Résultat"
+      },
+      "placeholders": {
+        "input": "Saisis ton texte ici…",
+        "output": "La traduction s’affichera ici…",
+        "search": "Rechercher une langue…"
+      },
+      "autoDetect": "Détection auto",
+      "noResults": "Aucune langue trouvée",
+      "sameLanguageWarning": "Merci de choisir deux langues différentes : la source et la cible ne peuvent pas être identiques.",
+      "sameLanguageTitle": "Choisis d’autres langues",
+      "charCount": "{{count}}/{{max}} caractères",
+      "charLimitReached": "Limite atteinte",
+      "clearAll": "Effacer tout",
+      "clearTooltip": "Tout effacer",
+      "copyTooltip": "Copier la traduction",
+      "copyIdle": "Copier le texte",
+      "copySuccess": "Copié !",
+      "buttons": {
+        "idle": "Lancer la traduction",
+        "disabled": "Choisis deux langues différentes",
+        "working": "Traduction en cours…"
+      },
+      "errors": {
+        "quotaSignedIn": "Tu as atteint la limite. Fais une pause puis réessaie plus tard.",
+        "quotaGuest": "Limite atteinte. Fais une pause et reviens plus tard. Connecte-toi pour profiter d’un quota plus élevé.",
+        "missingKey": "Impossible de traduire : la clé API est manquante. Vérifie les variables d’environnement.",
+        "unexpected": "Un imprévu s’est produit. Merci de réessayer plus tard."
+      },
+      "loginPrompt": "Connecte-toi pour débloquer plus de traductions :",
+      "swapTitle": "Inverser les langues",
+      "swapTitleAuto": "Remonter la langue cible et réinitialiser la cible",
+      "emptyState": "La traduction s’affichera ici…"
+    },
+    "googleForm": {
+      "title": "Commentaire",
+      "open": "Ouvrir le formulaire",
+      "close": "Masquer le formulaire"
+    }
+  },
+  "de": {
+    "common": {
+      "siteName": "Translator Max",
+      "backToHome": "Zur Startseite"
+    },
+    "localeSwitcher": {
+      "label": "Seitensprache",
+      "hint": "Wähle, in welcher Sprache diese Seite angezeigt wird",
+      "options": {
+        "en": "Englisch",
+        "es": "Spanisch",
+        "zh-tw": "Traditionelles Chinesisch",
+        "de": "Deutsch",
+        "fr": "Französisch",
+        "it": "Italienisch",
+        "pt": "Portugiesisch",
+        "ja": "Japanisch",
+        "ko": "Koreanisch"
+      }
+    },
+    "translatorPage": {
+      "entertainmentNotice": "Dieses Tool dient der Unterhaltung und kreativen Inspiration. Sprachliche Präzision ist nicht garantiert. Für professionelle Aufträge bitte zertifizierte Übersetzer:innen beauftragen.",
+      "aboutHeading": "Über diesen Übersetzer",
+      "otherHeading": "Weitere Übersetzer, die dir gefallen könnten"
+    },
+    "translationArea": {
+      "labels": {
+        "from": "Ausgangssprache",
+        "to": "Zielsprache",
+        "input": "Text zum Übersetzen",
+        "output": "Übersetzung"
+      },
+      "placeholders": {
+        "input": "Schreibe deinen Text hier hinein...",
+        "output": "Hier erscheint deine Übersetzung...",
+        "search": "Sprachen suchen..."
+      },
+      "autoDetect": "Automatisch erkennen",
+      "noResults": "Keine Sprache gefunden",
+      "sameLanguageWarning": "Bitte unterschiedliche Sprachen wählen – Ausgangs- und Zielsprache dürfen nicht identisch sein.",
+      "sameLanguageTitle": "Sprachen ändern",
+      "charCount": "{{count}}/{{max}} Zeichen",
+      "charLimitReached": "Zeichenlimit erreicht",
+      "clearAll": "Gesamten Text löschen",
+      "clearTooltip": "Löschen",
+      "copyTooltip": "Übersetzung kopieren",
+      "copyIdle": "Text kopieren",
+      "copySuccess": "Kopiert!",
+      "buttons": {
+        "idle": "Übersetzen starten",
+        "disabled": "Bitte unterschiedliche Sprachen wählen",
+        "working": "Übersetze..."
+      },
+      "errors": {
+        "quotaSignedIn": "Du hast dein Limit erreicht. Gönn dir eine Pause und versuch es später erneut.",
+        "quotaGuest": "Du hast dein Limit erreicht. Mach kurz Pause und versuch es später erneut. Mit Login erhältst du mehr Kontingent.",
+        "missingKey": "Übersetzung fehlgeschlagen: API-Schlüssel fehlt. Bitte die Umgebungsvariablen prüfen.",
+        "unexpected": "Es ist ein unerwarteter Fehler aufgetreten. Bitte versuche es später erneut."
+      },
+      "loginPrompt": "Melde dich an, um mehr Übersetzungen pro Stunde zu erhalten:",
+      "swapTitle": "Sprachen tauschen",
+      "swapTitleAuto": "Zielsprache nach oben verschieben und Ziel zurücksetzen",
+      "emptyState": "Hier erscheint deine Übersetzung..."
+    },
+    "googleForm": {
+      "title": "Feedback",
+      "open": "Feedback geben",
+      "close": "Formular ausblenden"
+    }
+  },
+  "zh-tw": {
+    "common": {
+      "siteName": "Translator Max",
+      "backToHome": "返回首頁"
+    },
+    "localeSwitcher": {
+      "label": "介面語言",
+      "hint": "選擇此頁面的顯示語言",
+      "options": {
+        "en": "英文",
+        "es": "西班牙文",
+        "zh-tw": "繁體中文",
+        "de": "德文",
+        "fr": "法文",
+        "it": "義大利文",
+        "pt": "葡萄牙文",
+        "ja": "日文",
+        "ko": "韓文"
+      }
+    },
+    "translatorPage": {
+      "entertainmentNotice": "此工具用於娛樂與創意探索，結果不一定完全精準。若有專業需求，請洽持證譯者。",
+      "aboutHeading": "關於此翻譯器",
+      "otherHeading": "你可能也會喜歡的翻譯器"
+    },
+    "translationArea": {
+      "labels": {
+        "from": "來源",
+        "to": "目標",
+        "input": "輸入欲翻譯的文字",
+        "output": "翻譯結果"
+      },
+      "placeholders": {
+        "input": "請在此輸入文字...",
+        "output": "翻譯內容將顯示在這裡...",
+        "search": "搜尋語言..."
+      },
+      "autoDetect": "自動偵測",
+      "noResults": "找不到語言",
+      "sameLanguageWarning": "請選擇不同的語言，來源與目標不可相同。",
+      "sameLanguageTitle": "請選擇不同語言",
+      "charCount": "{{count}}/{{max}} 字元",
+      "charLimitReached": "已達上限",
+      "clearAll": "清除全部文字",
+      "clearTooltip": "清除",
+      "copyTooltip": "複製翻譯",
+      "copyIdle": "複製文字",
+      "copySuccess": "已複製！",
+      "buttons": {
+        "idle": "開始翻譯",
+        "disabled": "請選擇不同語言",
+        "working": "翻譯中..."
+      },
+      "errors": {
+        "quotaSignedIn": "你已達到上限，稍作休息後再試。",
+        "quotaGuest": "你已達到上限，稍作休息後再試。登入即可獲得更高額度。",
+        "missingKey": "翻譯失敗：缺少 API 金鑰，請檢查環境變數。",
+        "unexpected": "發生未知錯誤，請稍後再試。"
+      },
+      "loginPrompt": "登入即可提升翻譯額度：",
+      "swapTitle": "交換語言",
+      "swapTitleAuto": "將目標語言移到來源並重設目標",
+      "emptyState": "翻譯內容將顯示在這裡..."
+    },
+    "googleForm": {
+      "title": "留言",
+      "open": "我要留言",
+      "close": "隱藏表單"
+    }
+  },
+  "it": {
+    "common": {
+      "siteName": "Translator Max",
+      "backToHome": "Torna alla home"
+    },
+    "localeSwitcher": {
+      "label": "Lingua dell'interfaccia",
+      "hint": "Scegli come visualizzare questa pagina",
+      "options": {
+        "en": "Inglese",
+        "es": "Spagnolo",
+        "zh-tw": "Cinese tradizionale",
+        "de": "Tedesco",
+        "fr": "Francese",
+        "it": "Italiano",
+        "pt": "Portoghese",
+        "ja": "Giapponese",
+        "ko": "Coreano"
+      }
+    },
+    "translatorPage": {
+      "entertainmentNotice": "Questo strumento è pensato per svago ed esplorazione creativa. L'accuratezza linguistica non è garantita. Per esigenze professionali, rivolgiti a traduttori certificati.",
+      "aboutHeading": "Informazioni su questo traduttore",
+      "otherHeading": "Altri traduttori che potrebbero piacerti"
+    },
+    "translationArea": {
+      "labels": {
+        "from": "Da",
+        "to": "A",
+        "input": "Testo da tradurre",
+        "output": "Traduzione"
+      },
+      "placeholders": {
+        "input": "Scrivi qui il tuo testo...",
+        "output": "La traduzione apparirà qui...",
+        "search": "Cerca lingue..."
+      },
+      "autoDetect": "Rilevamento automatico",
+      "noResults": "Nessuna lingua trovata",
+      "sameLanguageWarning": "Seleziona lingue diverse: origine e destinazione non possono coincidere.",
+      "sameLanguageTitle": "Seleziona lingue diverse",
+      "charCount": "{{count}}/{{max}} caratteri",
+      "charLimitReached": "Limite massimo raggiunto",
+      "clearAll": "Pulisci tutto il testo",
+      "clearTooltip": "Pulisci",
+      "copyTooltip": "Copia traduzione",
+      "copyIdle": "Copia testo",
+      "copySuccess": "Copiato!",
+      "buttons": {
+        "idle": "Avvia traduzione",
+        "disabled": "Seleziona lingue diverse",
+        "working": "Traduzione in corso..."
+      },
+      "errors": {
+        "quotaSignedIn": "Hai raggiunto il limite. Fai una pausa e riprova più tardi.",
+        "quotaGuest": "Hai raggiunto il limite. Fai una pausa e riprova più tardi. Accedi per sbloccare più quota.",
+        "missingKey": "Traduzione non riuscita: manca la chiave API. Controlla le variabili d'ambiente.",
+        "unexpected": "Si è verificato un errore imprevisto. Riprova più tardi."
+      },
+      "loginPrompt": "Accedi per ottenere limiti più alti:",
+      "swapTitle": "Inverti lingue",
+      "swapTitleAuto": "Porta la lingua di destinazione in origine e reimposta la destinazione",
+      "emptyState": "La traduzione apparirà qui..."
+    },
+    "googleForm": {
+      "title": "Commento",
+      "open": "Apri il modulo",
+      "close": "Nascondi modulo"
+    }
+  },
+  "pt": {
+    "common": {
+      "siteName": "Translator Max",
+      "backToHome": "Voltar para a página inicial"
+    },
+    "localeSwitcher": {
+      "label": "Idioma da interface",
+      "hint": "Escolha como exibir esta página",
+      "options": {
+        "en": "Inglês",
+        "es": "Espanhol",
+        "zh-tw": "Chinês tradicional",
+        "de": "Alemão",
+        "fr": "Francês",
+        "it": "Italiano",
+        "pt": "Português",
+        "ja": "Japonês",
+        "ko": "Coreano"
+      }
+    },
+    "translatorPage": {
+      "entertainmentNotice": "Esta ferramenta é destinada a entretenimento e exploração criativa. A precisão linguística não é garantida. Para necessidades profissionais, consulte tradutores certificados.",
+      "aboutHeading": "Sobre este tradutor",
+      "otherHeading": "Outros tradutores que você pode gostar"
+    },
+    "translationArea": {
+      "labels": {
+        "from": "De",
+        "to": "Para",
+        "input": "Texto para traduzir",
+        "output": "Tradução"
+      },
+      "placeholders": {
+        "input": "Digite seu texto aqui...",
+        "output": "A tradução aparecerá aqui...",
+        "search": "Pesquisar idiomas..."
+      },
+      "autoDetect": "Detecção automática",
+      "noResults": "Nenhum idioma encontrado",
+      "sameLanguageWarning": "Selecione idiomas diferentes: origem e destino não podem ser iguais.",
+      "sameLanguageTitle": "Selecione idiomas diferentes",
+      "charCount": "{{count}}/{{max}} caracteres",
+      "charLimitReached": "Limite máximo atingido",
+      "clearAll": "Limpar todo o texto",
+      "clearTooltip": "Limpar",
+      "copyTooltip": "Copiar tradução",
+      "copyIdle": "Copiar texto",
+      "copySuccess": "Copiado!",
+      "buttons": {
+        "idle": "Iniciar tradução",
+        "disabled": "Selecione idiomas diferentes",
+        "working": "Traduzindo..."
+      },
+      "errors": {
+        "quotaSignedIn": "Você atingiu o limite. Faça uma pausa e tente novamente mais tarde.",
+        "quotaGuest": "Você atingiu o limite. Faça uma pausa e tente novamente mais tarde. Faça login para liberar mais cota.",
+        "missingKey": "Falha na tradução: chave da API ausente. Verifique suas variáveis de ambiente.",
+        "unexpected": "Ocorreu um erro inesperado. Tente novamente mais tarde."
+      },
+      "loginPrompt": "Faça login para obter limites maiores:",
+      "swapTitle": "Inverter idiomas",
+      "swapTitleAuto": "Mover o idioma de destino para a origem e redefinir o destino",
+      "emptyState": "A tradução aparecerá aqui..."
+    },
+    "googleForm": {
+      "title": "Comentário",
+      "open": "Abrir formulário",
+      "close": "Ocultar formulário"
+    }
+  },
+  "ja": {
+    "common": {
+      "siteName": "Translator Max",
+      "backToHome": "ホームに戻る"
+    },
+    "localeSwitcher": {
+      "label": "インターフェース言語",
+      "hint": "このページの表示言語を選択",
+      "options": {
+        "en": "英語",
+        "es": "スペイン語",
+        "zh-tw": "中国語（繁体字）",
+        "de": "ドイツ語",
+        "fr": "フランス語",
+        "it": "イタリア語",
+        "pt": "ポルトガル語",
+        "ja": "日本語",
+        "ko": "韓国語"
+      }
+    },
+    "translatorPage": {
+      "entertainmentNotice": "このツールはエンタメと創作のためのものです。言語的な正確さは保証されません。業務用途では有資格の翻訳者にご相談ください。",
+      "aboutHeading": "この翻訳器について",
+      "otherHeading": "あなたにおすすめの他の翻訳器"
+    },
+    "translationArea": {
+      "labels": {
+        "from": "翻訳元",
+        "to": "翻訳先",
+        "input": "翻訳するテキスト",
+        "output": "翻訳"
+      },
+      "placeholders": {
+        "input": "ここにテキストを入力してください...",
+        "output": "ここに翻訳が表示されます...",
+        "search": "言語を検索..."
+      },
+      "autoDetect": "自動検出",
+      "noResults": "言語が見つかりません",
+      "sameLanguageWarning": "翻訳には異なる言語を選択してください。元と先は同じにできません。",
+      "sameLanguageTitle": "別の言語を選択してください",
+      "charCount": "{{count}}/{{max}} 文字",
+      "charLimitReached": "上限に達しました",
+      "clearAll": "すべてのテキストをクリア",
+      "clearTooltip": "クリア",
+      "copyTooltip": "翻訳をコピー",
+      "copyIdle": "テキストをコピー",
+      "copySuccess": "コピーしました",
+      "buttons": {
+        "idle": "翻訳を開始",
+        "disabled": "別の言語を選択",
+        "working": "翻訳中..."
+      },
+      "errors": {
+        "quotaSignedIn": "制限に達しました。少し休んでから再度お試しください。",
+        "quotaGuest": "制限に達しました。少し休んでから再度お試しください。ログインすると上限が増えます。",
+        "missingKey": "翻訳に失敗しました：API キーがありません。環境変数を確認してください。",
+        "unexpected": "予期しないエラーが発生しました。後でもう一度お試しください。"
+      },
+      "loginPrompt": "ログインすると上限が増えます：",
+      "swapTitle": "言語を入れ替え",
+      "swapTitleAuto": "翻訳先を上に移動して先をリセット",
+      "emptyState": "ここに翻訳が表示されます..."
+    },
+    "googleForm": {
+      "title": "コメント",
+      "open": "フォームを開く",
+      "close": "フォームを隠す"
+    }
+  },
+  "ko": {
+    "common": {
+      "siteName": "Translator Max",
+      "backToHome": "홈으로 돌아가기"
+    },
+    "localeSwitcher": {
+      "label": "인터페이스 언어",
+      "hint": "이 페이지의 표시 언어를 선택하세요",
+      "options": {
+        "en": "영어",
+        "es": "스페인어",
+        "zh-tw": "중국어(번체)",
+        "de": "독일어",
+        "fr": "프랑스어",
+        "it": "이탈리아어",
+        "pt": "포르투갈어",
+        "ja": "일본어",
+        "ko": "한국어"
+      }
+    },
+    "translatorPage": {
+      "entertainmentNotice": "이 도구는 엔터테인먼트와 창의적 탐구를 위한 것입니다. 언어적 정확성은 보장되지 않습니다. 전문적인 용도는 공인 번역가에게 의뢰하세요.",
+      "aboutHeading": "이 번역기에 대하여",
+      "otherHeading": "관심 있을 만한 다른 번역기"
+    },
+    "translationArea": {
+      "labels": {
+        "from": "원문",
+        "to": "번역어",
+        "input": "번역할 텍스트",
+        "output": "번역"
+      },
+      "placeholders": {
+        "input": "여기에 텍스트를 입력하세요...",
+        "output": "번역이 여기에 표시됩니다...",
+        "search": "언어 검색..."
+      },
+      "autoDetect": "자동 감지",
+      "noResults": "언어를 찾을 수 없습니다",
+      "sameLanguageWarning": "서로 다른 언어를 선택하세요. 원문과 번역어는 같을 수 없습니다.",
+      "sameLanguageTitle": "다른 언어를 선택하세요",
+      "charCount": "{{count}}/{{max}}자",
+      "charLimitReached": "최대 한도에 도달함",
+      "clearAll": "모든 텍스트 지우기",
+      "clearTooltip": "지우기",
+      "copyTooltip": "번역 복사",
+      "copyIdle": "텍스트 복사",
+      "copySuccess": "복사됨!",
+      "buttons": {
+        "idle": "번역 시작",
+        "disabled": "다른 언어를 선택",
+        "working": "번역 중..."
+      },
+      "errors": {
+        "quotaSignedIn": "제한에 도달했습니다. 잠시 후 다시 시도하세요.",
+        "quotaGuest": "제한에 도달했습니다. 잠시 후 다시 시도하세요. 로그인하면 더 높은 한도가 열립니다.",
+        "missingKey": "번역 실패: API 키가 없습니다. 환경 변수를 확인하세요.",
+        "unexpected": "예기치 못한 오류가 발생했습니다. 나중에 다시 시도하세요."
+      },
+      "loginPrompt": "로그인하면 더 높은 한도를 이용할 수 있습니다:",
+      "swapTitle": "언어 교환",
+      "swapTitleAuto": "번역어를 위로 올리고 대상 초기화",
+      "emptyState": "번역이 여기에 표시됩니다..."
+    },
+    "googleForm": {
+      "title": "댓글",
+      "open": "양식 열기",
+      "close": "양식 숨기기"
+    }
+  }
+}

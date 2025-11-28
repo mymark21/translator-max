@@ -16,4 +16,5 @@ export const CACHE_CONFIG = {
 export const APP_CONFIG = {
   USE_DYNAMIC_DATA: process.env.USE_DYNAMIC_TRANSLATOR_DATA === 'true', // 默认使用静态数据，需要明确启用动态数据
   ENABLE_API_FALLBACK: process.env.ENABLE_API_FALLBACK !== 'false', // 默认启用API降级
+  USE_TEMP_TRANSLATOR_DATA: process.env.USE_TEMP_TRANSLATOR_DATA === 'true', // 使用 migrate_temp/translator_data 作为文案真源
 } as const; 
