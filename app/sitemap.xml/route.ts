@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAllTranslators } from '../../data/translators';
+import { listTranslatorsTemp } from '../../lib/translatorTempSource';
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://translatormax.com';
 
@@ -26,8 +26,8 @@ export async function GET(request: NextRequest) {
     // 添加静态路由
     staticRoutes.forEach(route => allRoutes.add(route));
     
-    // 获取所有译者并生成动态路由
-    const translators = getAllTranslators();
+    // 获取所有译者并生成动态路由（temp 数据源）
+    const translators = await listTranslatorsTemp();
     translators.forEach(translator => {
       allRoutes.add(`/translator/${translator.id}`);
     });

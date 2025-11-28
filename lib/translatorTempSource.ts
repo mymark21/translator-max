@@ -70,3 +70,54 @@ export async function getTranslatorByIdTemp(id: string, locale?: TranslatorLocal
   setCache(cacheKey, base);
   return base;
 }
+
+/**
+ * 列出所有 translator（基于 temp 目录），仅返回精简字段
+ * 读取每个子目录下的 en.json
+ */
+export async function listTranslatorsTemp(): Promise<Translator[]> {
+  const cacheKey = 'temp:list:all';
+  const cached = getCache<Translator[]>(cacheKey);
+  if (cached) return cached;
+
+  let entries: string[] = [];
+  try {
+    entries = (await fs.readdir(BASE_DIR, { withFileTypes: true }))
+      .filter((d) => d.isDirectory())
+      .map((d) => d.name);
+  } catch {
+    entries = [];
+  }
+
+  const result: Translator[] = [];
+  for (const dirName of entries) {
+    const enPath = path.join(BASE_DIR, dirName, 'en.json');
+    const en = await readJsonSafe<any>(enPath);
+    if (!en) continue;
+    result.push({
+      id: en.id || dirName,
+      name: en.name || dirName,
+      shortDescription: en.shortDescription || '',
+      description: en.description || '',
+      // 不在列表中返回 promptTemplate，避免被客户端或 API 扫描
+    } as Translator);
+  }
+
+  setCache(cacheKey, result);
+  return result;
+}
+
+/**
+ * 仅在服务端使用：读取单个 translator 的 promptTemplate
+ */
+export async function getPromptTemplateTemp(id: string): Promise<string | undefined> {
+  const cacheKey = `temp:prompt:${id}`;
+  const cached = getCache<string | null>(cacheKey);
+  if (cached !== undefined) return cached || undefined;
+
+  const enPath = path.join(BASE_DIR, id, 'en.json');
+  const en = await readJsonSafe<any>(enPath);
+  const tpl = en?.promptTemplate as string | undefined;
+  setCache(cacheKey, tpl ?? null);
+  return tpl ?? undefined;
+}

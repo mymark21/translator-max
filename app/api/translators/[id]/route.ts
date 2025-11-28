@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getTranslatorById } from '../../../../data/translators';
+import { getTranslatorByIdTemp } from '../../../../lib/translatorTempSource';
 
 /**
  * 单个Translator API - 获取单个translator数据
@@ -14,8 +14,8 @@ export async function GET(
   try {
     const id = params.id;
     
-    // 获取translator
-    const translator = getTranslatorById(id);
+    // 获取translator（来自 temp 数据源，返回基础信息）
+    const translator = await getTranslatorByIdTemp(id);
     
     if (!translator) {
       return NextResponse.json(
@@ -31,9 +31,7 @@ export async function GET(
       description: translator.description,
       shortDescription: translator.shortDescription,
       // 只返回promptTemplate的摘要
-      promptTemplateSummary: translator.promptTemplate 
-        ? `${translator.promptTemplate.substring(0, 50)}...` 
-        : null
+      promptTemplateSummary: null
     };
     
     return NextResponse.json(safeTranslator);

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import TranslatorCard from "@/components/TranslatorCard";
-import { getAllTranslators } from "@/data/translators";
 import { Translator } from "@/types";
 
 // Function to shuffle array and get random items
@@ -17,10 +16,20 @@ export default function AllTranslatorsPreview() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const allTranslators = getAllTranslators();
-    const selected = getRandomTranslators(allTranslators, 30);
-    setRandomTranslators(selected);
-    setIsLoading(false);
+    const load = async () => {
+      try {
+        const res = await fetch('/api/translators?limit=30');
+        const data = await res.json();
+        const list: Translator[] = data?.translators || [];
+        const selected = getRandomTranslators(list, Math.min(30, list.length));
+        setRandomTranslators(selected);
+      } catch (e) {
+        setRandomTranslators([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    load();
   }, []);
 
   if (isLoading) {
@@ -56,9 +65,7 @@ export default function AllTranslatorsPreview() {
 
             <div className="text-center">
               <div className="mb-4">
-                <p className="text-gray-600 mb-6">
-                  This is just a sample! We have {getAllTranslators().length}+ translators available.
-                </p>
+                <p className="text-gray-600 mb-6">This is just a sample!</p>
               </div>
               <Link
                 href="/translators"

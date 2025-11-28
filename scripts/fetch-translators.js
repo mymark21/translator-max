@@ -220,6 +220,11 @@ async function main() {
     console.log('⏭️  Skipping translator fetch (SKIP_TRANSLATOR_FETCH=true)');
     return;
   }
+  // 当启用临时数据源时，跳过生成大型 JSON
+  if (process.env.USE_TEMP_TRANSLATOR_DATA === 'true') {
+    console.log('⏭️  Skipping translator fetch (USE_TEMP_TRANSLATOR_DATA=true)');
+    return;
+  }
 
   try {
     // 验证环境变量

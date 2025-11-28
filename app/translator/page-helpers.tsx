@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import ClientTranslatorPage from './[id]/ClientTranslatorPage';
-import { getTranslatorById, featuredTranslators } from '../../data/translators';
+import { listTranslatorsTemp } from '../../lib/translatorTempSource';
 import { TranslatorI18nProvider } from '../../components/translator/TranslatorI18nProvider';
 import { getTranslatorMessages } from '../../lib/translatorI18n';
 import { getLocalizedTranslator } from '../../lib/translatorContent';
@@ -33,7 +33,7 @@ const localeMap: Record<TranslatorLocale, string> = {
 export async function renderTranslatorPage(translatorId: string, locale: TranslatorLocale) {
   // Prefer temp-based source when available; fallback to static bundled data
   const temp = await getTranslatorByIdTemp(translatorId, locale);
-  const translator = temp ?? getTranslatorById(translatorId);
+  const translator = temp; // 以 temp 数据源为准
 
   if (!translator) {
     notFound();
@@ -47,7 +47,8 @@ export async function renderTranslatorPage(translatorId: string, locale: Transla
 
   const messages = await getTranslatorMessages(locale);
 
-  const otherTranslators = featuredTranslators
+  const allTranslators = await listTranslatorsTemp();
+  const otherTranslators = allTranslators
     .filter((t) => t.id !== translator.id)
     .sort(() => 0.5 - Math.random())
     .slice(0, 3);
@@ -84,7 +85,7 @@ function buildAlternates(translatorId: string) {
 export async function buildTranslatorMetadata(translatorId: string, locale: TranslatorLocale, path: string): Promise<Metadata> {
   // Prefer temp-based localized source so meta.description comes from the locale JSON
   const temp = await getTranslatorByIdTemp(translatorId, locale);
-  const translator = temp ?? getTranslatorById(translatorId);
+  const translator = temp;
 
   if (!translator) {
     return {

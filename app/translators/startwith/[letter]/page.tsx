@@ -1,5 +1,5 @@
 import React from 'react';
-import { getAllTranslators } from '../../../../data/translators';
+import { listTranslatorsTemp } from '../../../../lib/translatorTempSource';
 import { Metadata } from 'next';
 import ClientLetterFilterPage from './ClientLetterFilterPage';
 import { notFound } from 'next/navigation';
@@ -73,7 +73,7 @@ export function generateMetadata({ params }: PageProps): Metadata {
   };
 }
 
-export default function LetterFilterPage({ params }: PageProps) {
+export default async function LetterFilterPage({ params }: PageProps) {
   const letter = params.letter.toLowerCase();
   // 验证letter参数是否有效（单个字母或special）
   const isValidLetter = /^[a-z]$/.test(letter) || letter === 'special';
@@ -82,7 +82,7 @@ export default function LetterFilterPage({ params }: PageProps) {
     notFound();
   }
   
-  const allTranslators = getAllTranslators();
+  const allTranslators = await listTranslatorsTemp();
   
   return (
     <ClientLetterFilterPage 

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getPromptTemplate } from '../../../../../data/translators';
+import { getPromptTemplateTemp } from '../../../../../lib/translatorTempSource';
 import { serverRateLimit } from '../../../../../lib/serverRateLimit';
 
 /**
@@ -39,8 +39,8 @@ export async function GET(
       );
     }
     
-    // 获取promptTemplate
-    const promptTemplate = getPromptTemplate(id);
+    // 获取promptTemplate（来自 temp 数据源）
+    const promptTemplate = await getPromptTemplateTemp(id);
     
     if (!promptTemplate) {
       return NextResponse.json(

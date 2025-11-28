@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { getAllTranslators } from '../../data/translators';
+import { listTranslatorsTemp } from '../../lib/translatorTempSource';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -9,8 +9,8 @@ export const metadata: Metadata = {
   description: 'A complete map of all pages on the Translator Max website.',
 };
 
-export default function SitemapPage() {
-  const translators = getAllTranslators();
+export default async function SitemapPage() {
+  const translators = await listTranslatorsTemp();
 
   return (
     <div className="bg-gray-50 min-h-screen py-16">

@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import { Search } from 'lucide-react';
 import Link from 'next/link';
 import TranslatorCard from '../../components/TranslatorCard';
-import { getAllTranslators } from '../../data/translators';
 import { Translator } from '../../types';
 
 export default function SearchPage() {
@@ -12,7 +11,20 @@ export default function SearchPage() {
   const [results, setResults] = useState<Translator[]>([]);
   const [isSearching, setIsSearching] = useState(false);
 
-  const allTranslators = getAllTranslators();
+  const [allTranslators, setAllTranslators] = useState<Translator[]>([]);
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const res = await fetch('/api/translators?limit=1000');
+        const data = await res.json();
+        setAllTranslators(data?.translators || []);
+      } catch (e) {
+        setAllTranslators([]);
+      }
+    };
+    load();
+  }, []);
 
   useEffect(() => {
     if (searchTerm.trim() === '') {

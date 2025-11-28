@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAllTranslators } from '../../../data/translators';
+import { listTranslatorsTemp } from '../../../lib/translatorTempSource';
 
 /**
  * Translators API - 分页获取translator数据
@@ -14,8 +14,8 @@ export async function GET(req: NextRequest) {
     const page = parseInt(searchParams.get('page') || '1');
     const limit = Math.min(parseInt(searchParams.get('limit') || '10'), 20); // 限制最大返回数量为20
     
-    // 获取所有translators
-    const allTranslators = getAllTranslators();
+    // 获取所有translators（来自 temp 数据源）
+    const allTranslators = await listTranslatorsTemp();
     
     // 计算分页
     const startIndex = (page - 1) * limit;
@@ -28,9 +28,7 @@ export async function GET(req: NextRequest) {
       name: translator.name,
       shortDescription: translator.shortDescription,
       // 只返回promptTemplate的摘要，或者不返回
-      promptTemplateSummary: translator.promptTemplate 
-        ? `${translator.promptTemplate.substring(0, 50)}...` 
-        : null
+      promptTemplateSummary: null
     }));
     
     // 返回分页数据和元信息
