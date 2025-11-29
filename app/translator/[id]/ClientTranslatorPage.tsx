@@ -4,6 +4,8 @@ import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import TranslationArea from '../../../components/TranslationArea';
+import HyperTranslator from '../../../components/hyper/HyperTranslator';
+import hyperEnabledIds from '../../../data/hypertranslator_enabled.json';
 import TranslatorCard from '../../../components/TranslatorCard';
 import GoogleFormComment from '../../../components/GoogleFormComment';
 import MarkdownRenderer from '../../../components/MarkdownRenderer';
@@ -23,6 +25,8 @@ interface ClientTranslatorPageProps {
 
 export default function ClientTranslatorPage({ translator, otherTranslators, availableLocales, otherEnabledInLocaleIds }: ClientTranslatorPageProps) {
   const { t, locale } = useTranslatorI18n();
+  // Allowlist of translator pages to show HyperTranslator on (array of translator IDs)
+  // Maintained in data/hypertranslator_enabled.json
 
   useEffect(() => {
     document.title = `${translator.name} | ${t('common.siteName')}`;
@@ -58,8 +62,12 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
       </section>
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* [placeholder] Hyper Translator entry point removed temporarily.
-            Intentionally left as a placeholder for future re-introduction. */}
+        {/* Conditionally insert HyperTranslator above the translation area */}
+        {hyperEnabledIds?.includes(translator.id) && (
+          <div className="mb-8">
+            <HyperTranslator locale={locale} />
+          </div>
+        )}
         <TranslationArea translatorId={translator.id} />
         
         {/* ProductRecommendation temporarily disabled to improve user experience 
