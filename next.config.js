@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Enable standalone output for Docker-friendly builds (Dokploy)
+  output: 'standalone',
   reactStrictMode: true,
   images: {
     remotePatterns: [
