@@ -18,9 +18,29 @@ const firebaseConfig = {
 let cachedApp: FirebaseApp | null = null;
 let cachedAnalytics: Analytics | null = null;
 
+function isValidConfig(cfg: Record<string, any>): boolean {
+  const required = [
+    'apiKey',
+    'authDomain',
+    'projectId',
+    'storageBucket',
+    'messagingSenderId',
+    'appId',
+  ];
+  return required.every((k) => {
+    const v = cfg[k];
+    return typeof v === 'string' && v.trim() !== '' && !/REPLACE_ME/i.test(v);
+  });
+}
+
 export function getFirebaseApp(): FirebaseApp | null {
   if (typeof window === 'undefined') return null; // client-only
   if (!cachedApp) {
+    if (!isValidConfig(firebaseConfig)) {
+      // 避免在生产环境因缺少配置而报错导致应用崩溃
+      console.error('[Firebase] Missing or invalid NEXT_PUBLIC_FIREBASE_* configuration. Auth is disabled.');
+      return null;
+    }
     cachedApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
   }
   return cachedApp;
