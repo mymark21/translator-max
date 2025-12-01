@@ -1,6 +1,6 @@
-import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-import { getAnalytics, isSupported } from 'firebase/analytics';
+import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase/app';
+import { getAuth, type Auth } from 'firebase/auth';
+import { getAnalytics, isSupported, type Analytics } from 'firebase/analytics';
 
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
@@ -14,17 +14,31 @@ const firebaseConfig = {
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
 };
 
-// Initialize Firebase
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-const auth = getAuth(app);
+// Lazily access Firebase on the client only. Avoids running at build/SSR time.
+let cachedApp: FirebaseApp | null = null;
+let cachedAnalytics: Analytics | null = null;
 
-// Initialize Analytics - only in browser environment
-let analytics = null;
-
-// Initialize analytics only in browser environment
-if (typeof window !== 'undefined') {
-  // Check if analytics is supported
-  isSupported().then(yes => yes && (analytics = getAnalytics(app)));
+export function getFirebaseApp(): FirebaseApp | null {
+  if (typeof window === 'undefined') return null; // client-only
+  if (!cachedApp) {
+    cachedApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
+  }
+  return cachedApp;
 }
 
-export { app, auth, analytics };
+export function getAuthClient(): Auth | null {
+  const app = getFirebaseApp();
+  return app ? getAuth(app) : null;
+}
+
+export async function getAnalyticsClient(): Promise<Analytics | null> {
+  if (typeof window === 'undefined') return null;
+  const app = getFirebaseApp();
+  if (!app) return null;
+  if (cachedAnalytics) return cachedAnalytics;
+  const supported = await isSupported();
+  cachedAnalytics = supported ? getAnalytics(app) : null;
+  return cachedAnalytics;
+}
+
+export { firebaseConfig };

@@ -1,14 +1,14 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { 
-  GoogleAuthProvider, 
-  signInWithPopup, 
-  signOut, 
-  onAuthStateChanged, 
-  User 
+import {
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged,
+  User,
 } from 'firebase/auth';
-import { auth } from '../lib/firebase';
+import { getAuthClient } from '../lib/firebase';
 
 interface AuthContextType {
   user: User | null;
@@ -24,18 +24,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
+    const a = getAuthClient();
+    if (!a) {
+      // No auth on server/SSR; mark as not loading on client hydration
+      setLoading(false);
+      return;
+    }
+    const unsubscribe = onAuthStateChanged(a, (user) => {
       setUser(user);
       setLoading(false);
     });
-
     return () => unsubscribe();
   }, []);
 
   const signInWithGoogle = async () => {
     try {
+      const a = getAuthClient();
+      if (!a) return;
       const provider = new GoogleAuthProvider();
-      await signInWithPopup(auth, provider);
+      await signInWithPopup(a, provider);
     } catch (error) {
       console.error('Error signing in with Google', error);
     }
@@ -43,7 +50,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = async () => {
     try {
-      await signOut(auth);
+      const a = getAuthClient();
+      if (!a) return;
+      await signOut(a);
     } catch (error) {
       console.error('Error signing out', error);
     }
