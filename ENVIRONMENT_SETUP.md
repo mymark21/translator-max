@@ -17,6 +17,12 @@ TRANSLATORS_VIEW_ID=vwbfe7q0umbgmr3c
 
 # 构建配置
 SKIP_TRANSLATOR_FETCH=false
+
+# Google Analytics（客户端使用）
+NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX
+
+# ads.txt（服务端使用）
+ADS_TXT_CONTENT="google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0"
 ```
 
 ## 🚨 如果缺少环境变量
@@ -53,6 +59,8 @@ NOCODB_TOKEN=7ZI_FivfNL_zfMlMnx5sPEizYmRTJerIqPaMSzfD
 TRANSLATORS_TABLE_ID=mo841z6i98lde88
 TRANSLATORS_VIEW_ID=vwbfe7q0umbgmr3c
 SKIP_TRANSLATOR_FETCH=false
+NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX
+ADS_TXT_CONTENT="google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0"
 ```
 
 ### 其他平台
