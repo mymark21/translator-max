@@ -3,9 +3,10 @@ import { notFound } from 'next/navigation';
 import ClientLanguagePairPage from './ClientLanguagePairPage';
 import { parseLanguageSlug, generateLanguagePairUrl, popularLanguagePairs } from '../../../utils/languageUtils';
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const languagePair = parseLanguageSlug(params.slug);
-  
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const languagePair = parseLanguageSlug(slug);
+
   if (!languagePair) {
     return {
       title: 'Language Translator Not Found',
@@ -21,14 +22,14 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     title,
     description,
     keywords: `${source.name} translator, ${target.name} translator, ${source.name} to ${target.name}, AI translator, free translation, online translator`,
-    
+
     openGraph: {
       title,
       description,
       type: 'website',
-      url: `https://translatormax.com/lang/${params.slug}`,
+      url: `https://translatormax.com/lang/${slug}`,
     },
-    
+
     twitter: {
       card: 'summary_large_image',
       title,
@@ -36,14 +37,15 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     },
 
     alternates: {
-      canonical: `https://translatormax.com/lang/${params.slug}`,
+      canonical: `https://translatormax.com/lang/${slug}`,
     },
   };
 }
 
-export default function LanguagePairPage({ params }: { params: { slug: string } }) {
-  const languagePair = parseLanguageSlug(params.slug);
-  
+export default async function LanguagePairPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const languagePair = parseLanguageSlug(slug);
+
   if (!languagePair) {
     notFound();
   }

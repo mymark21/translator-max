@@ -9,21 +9,21 @@ import { getTranslatorByIdTemp } from '../../../../lib/translatorTempSource';
  */
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const id = params.id;
-    
+    const { id } = await params;
+
     // 获取translator（来自 temp 数据源，返回基础信息）
     const translator = await getTranslatorByIdTemp(id);
-    
+
     if (!translator) {
       return NextResponse.json(
         { error: 'Translator not found' },
         { status: 404 }
       );
     }
-    
+
     // 返回安全版本 - 不包含完整promptTemplate
     const safeTranslator = {
       id: translator.id,
@@ -33,7 +33,7 @@ export async function GET(
       // 只返回promptTemplate的摘要
       promptTemplateSummary: null
     };
-    
+
     return NextResponse.json(safeTranslator);
   } catch (error: any) {
     return NextResponse.json(

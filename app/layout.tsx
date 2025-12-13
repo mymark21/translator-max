@@ -29,12 +29,12 @@ export const metadata: Metadata = {
   authors: [{ name: "Translator Max Team" }],
   creator: "Translator Max",
   publisher: "Translator Max",
-  
+
   // Google Search Console verification
   verification: {
     google: "eJyditJ05HdG2T6hxBdg50MjlUkdY10v0VB7Xbmd5F4",
   },
-  
+
   // Open Graph / Facebook
   openGraph: {
     type: "website",
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
       },
     ],
   },
-  
+
   // Twitter
   twitter: {
     card: "summary_large_image",
@@ -61,7 +61,7 @@ export const metadata: Metadata = {
     images: ["https://translatormax.com/android-chrome-512x512.png"],
     creator: "@translatormax",
   },
-  
+
   // Icons and favicons
   icons: {
     icon: [
@@ -81,10 +81,10 @@ export const metadata: Metadata = {
       },
     ],
   },
-  
+
   // Web App Manifest
   manifest: "/site.webmanifest",
-  
+
   // Robots
   robots: {
     index: true,
@@ -108,13 +108,13 @@ export const viewport: Viewport = {
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   // 从中间件注入的请求头中获取语言，用于SSR设置 <html lang="...">
-  const h = headers();
+  const h = await headers();
   const reqLocale = (h.get('x-locale') || 'en').toLowerCase();
   const htmlLang = reqLocale === 'zh-tw' ? 'zh-TW' : reqLocale;
   return (
@@ -139,7 +139,7 @@ export default function RootLayout({
           </>
         )}
         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8051200444440795"
-             crossOrigin="anonymous"></script>
+          crossOrigin="anonymous"></script>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="icon" type="image/x-icon" href="https://translatormax.com/favicon.ico" />

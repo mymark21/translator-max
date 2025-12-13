@@ -5,7 +5,7 @@ import BlogPost from '@/components/blog/BlogPost';
 import Breadcrumb from '@/components/blog/Breadcrumb';
 
 interface Props {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
@@ -16,8 +16,9 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const post = await getPostBySlug(params.slug);
-  
+  const { slug } = await params;
+  const post = await getPostBySlug(slug);
+
   if (!post) {
     return {
       title: 'Post Not Found - Translator Max',
@@ -36,7 +37,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function BlogPostPage({ params }: Props) {
-  const post = await getPostBySlug(params.slug);
+  const { slug } = await params;
+  const post = await getPostBySlug(slug);
 
   if (!post) {
     notFound();
@@ -44,14 +46,14 @@ export default async function BlogPostPage({ params }: Props) {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <Breadcrumb 
+      <Breadcrumb
         items={[
           { label: 'Blog', href: '/blog' },
           { label: post.category, href: `/blog/category/${post.category.toLowerCase()}` },
           { label: post.title, href: '' }
-        ]} 
+        ]}
       />
-      
+
       <BlogPost post={post} />
     </div>
   );

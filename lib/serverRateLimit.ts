@@ -31,20 +31,20 @@ const MAX_REQUESTS_PER_WINDOW = 30;      // 每个窗口允许的最大请求数
 export function serverRateLimit(req: NextRequest) {
   // 获取客户端IP地址
   // 在代理环境(如Vercel)中使用x-forwarded-for
-  const ip = req.headers.get('x-forwarded-for') || req.ip || 'unknown';
+  const ip = req.headers.get('x-forwarded-for') || 'unknown';
 
   // 检查是否为搜索引擎爬虫(特别是谷歌爬虫)
   const userAgent = req.headers.get('user-agent') || '';
-  
+
   // 谷歌爬虫识别 - 允许所有谷歌爬虫变体无限制访问
   // Googlebot (标准网页爬虫)
   // Googlebot-Image (图片爬虫)
   // Googlebot-Mobile (移动网页爬虫)
   // Googlebot-News (新闻爬虫)
   // Googlebot-Video (视频爬虫)
-  if (userAgent.includes('Googlebot') || 
-      userAgent.includes('Google-Site-Verification') ||
-      userAgent.includes('Google Web Preview')) {
+  if (userAgent.includes('Googlebot') ||
+    userAgent.includes('Google-Site-Verification') ||
+    userAgent.includes('Google Web Preview')) {
     // 优先处理谷歌爬虫，不进行任何限制
     return { limited: false };
   }
@@ -61,9 +61,9 @@ export function serverRateLimit(req: NextRequest) {
     info.count++;
     if (info.count > MAX_REQUESTS_PER_WINDOW) {
       // 超出限制，返回限流信息
-      return { 
-        limited: true, 
-        retryAfter: Math.ceil((info.lastReset + WINDOW_SIZE_MS - now) / 1000) 
+      return {
+        limited: true,
+        retryAfter: Math.ceil((info.lastReset + WINDOW_SIZE_MS - now) / 1000)
       };
     }
   }

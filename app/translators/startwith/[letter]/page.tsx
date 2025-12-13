@@ -5,13 +5,14 @@ import ClientLetterFilterPage from './ClientLetterFilterPage';
 import { notFound } from 'next/navigation';
 
 interface PageProps {
-  params: {
+  params: Promise<{
     letter: string;
-  };
+  }>;
 }
 
-export function generateMetadata({ params }: PageProps): Metadata {
-  const letter = params.letter.toLowerCase();
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { letter: rawLetter } = await params;
+  const letter = rawLetter.toLowerCase();
   const isValidLetter = /^[a-z]$/.test(letter) || letter === 'special';
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://translatormax.com'; // Added for canonical URL
 
@@ -74,20 +75,21 @@ export function generateMetadata({ params }: PageProps): Metadata {
 }
 
 export default async function LetterFilterPage({ params }: PageProps) {
-  const letter = params.letter.toLowerCase();
+  const { letter: rawLetter } = await params;
+  const letter = rawLetter.toLowerCase();
   // 验证letter参数是否有效（单个字母或special）
   const isValidLetter = /^[a-z]$/.test(letter) || letter === 'special';
-  
+
   if (!isValidLetter) {
     notFound();
   }
-  
+
   const allTranslators = await listTranslatorsTemp();
-  
+
   return (
-    <ClientLetterFilterPage 
-      letter={letter} 
-      translators={allTranslators} 
+    <ClientLetterFilterPage
+      letter={letter}
+      translators={allTranslators}
     />
   );
 } 

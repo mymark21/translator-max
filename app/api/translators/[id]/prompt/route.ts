@@ -10,8 +10,10 @@ import { serverRateLimit } from '../../../../../lib/serverRateLimit';
  */
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
+  
   // 应用严格的限流
   const { limited, retryAfter } = serverRateLimit(req);
   if (limited) {
@@ -25,7 +27,6 @@ export async function GET(
   }
   
   try {
-    const id = params.id;
     
     // 验证请求来源 - 检查Referer头
     const referer = req.headers.get('referer') || '';
