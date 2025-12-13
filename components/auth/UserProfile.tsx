@@ -42,6 +42,7 @@ const UserProfile: React.FC = () => {
               alt={user.displayName || 'User'}
               fill
               className="object-cover"
+              unoptimized
             />
           </div>
         ) : (
