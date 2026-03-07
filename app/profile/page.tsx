@@ -21,22 +21,9 @@ export default function ProfilePage() {
 
       {user ? (
         <div className="bg-white shadow-md rounded-lg p-6">
-          <div className="flex items-center space-x-4 mb-6">
-            {user.photoURL ? (
-              <img
-                src={user.photoURL}
-                alt={user.displayName || 'User'}
-                className="w-16 h-16 rounded-full"
-              />
-            ) : (
-              <div className="w-16 h-16 rounded-full bg-indigo-600 flex items-center justify-center text-white text-xl">
-                {user.displayName ? user.displayName[0].toUpperCase() : 'U'}
-              </div>
-            )}
-            <div>
-              <h2 className="text-xl font-semibold">{user.displayName || 'User'}</h2>
-              <p className="text-gray-600">{user.email}</p>
-            </div>
+          <div className="mb-6">
+            <h2 className="text-xl font-semibold">{user.displayName || 'User'}</h2>
+            <p className="text-gray-600">{user.email}</p>
           </div>
           <div className="border-t pt-4">
             <p className="text-gray-700">
