@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Loader2, LogIn } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import LoginButton from '../../components/auth/LoginButton';
-import { canSubmit, recordSubmit } from '../../utils/rateLimit';
+import { canSubmitDaily, recordSubmitDaily, getResetTimeString } from '../../utils/rateLimit';
 
 type Stage = 'form' | 'generating' | 'generated' | 'publishing';
 
@@ -31,7 +31,10 @@ export default function CreatePage() {
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canSubmit('create_translator')) { setErrors({ submit: 'Rate limited. Try again later.' }); return; }
+    if (!canSubmitDaily('generate_translator', 10)) {
+      setErrors({ submit: `To prevent abuse, each person is limited to 10 uses of Generate Translator per day. You can come back at ${getResetTimeString()} when you'll be able to use this feature again.` });
+      return;
+    }
     if (!validate()) return;
 
     setStage('generating');
@@ -68,6 +71,7 @@ export default function CreatePage() {
 
       setFormData(prev => ({ ...prev, rules: enhancedRules }));
       setGeneratedDescription(generatedDesc);
+      recordSubmitDaily('generate_translator');
       setStage('generated');
     } catch (err: any) {
       setErrors({ submit: err.message || 'Failed to generate. Please try again.' });
@@ -77,6 +81,12 @@ export default function CreatePage() {
 
   const handlePublish = async () => {
     if (!user?.email) return;
+
+    if (!canSubmitDaily('publish_translator', 3)) {
+      setErrors({ submit: `To prevent abuse, each person is limited to 3 published translators per day. You can come back at ${getResetTimeString()} when you'll be able to use this feature again.` });
+      return;
+    }
+
     setStage('publishing');
     try {
       const res = await fetch('https://translator-api.tangchijin.workers.dev/api/user-translators', {
@@ -92,7 +102,7 @@ export default function CreatePage() {
       const data = await res.json() as { success?: boolean; slug?: string; error?: string };
       if (!res.ok || !data.success) throw new Error(data.error || 'Failed to publish');
 
-      recordSubmit('create_translator');
+      recordSubmitDaily('publish_translator');
       window.location.href = `/my-translator/${data.slug}`;
     } catch (err: any) {
       setErrors({ submit: err.message || 'Failed to publish. Please try again.' });
