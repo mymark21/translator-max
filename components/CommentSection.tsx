@@ -13,6 +13,15 @@ interface Comment {
   created_at: string;
 }
 
+function maskUsername(name: string): string {
+  if (name.length <= 3) {
+    const mid = Math.floor(name.length / 2);
+    return name.slice(0, mid) + '***' + name.slice(mid);
+  }
+  const start = Math.round((name.length - 3) / 2);
+  return name.slice(0, start) + '***' + name.slice(start + 3);
+}
+
 const CommentSection: React.FC = () => {
   const { user } = useAuth();
   const [comment, setComment] = useState('');
@@ -94,7 +103,7 @@ const CommentSection: React.FC = () => {
             {comments.map((c, i) => (
               <div key={i} className="border border-gray-200 rounded-md p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium text-gray-700">{c.email.split('@')[0]}</span>
+                  <span className="text-sm font-medium text-gray-700">{maskUsername(c.email.split('@')[0])}</span>
                   <span className="text-xs text-gray-400">{new Date(c.created_at).toLocaleDateString()}</span>
                 </div>
                 <p className="text-gray-600 text-sm whitespace-pre-wrap">{c.content}</p>
