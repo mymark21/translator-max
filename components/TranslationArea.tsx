@@ -85,6 +85,18 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
 
       recordSubmit('translate');
 
+      // 异步写入翻译日志，不阻塞用户操作
+      fetch('https://translator-api.tangchijin.workers.dev/api/translation-logs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          translator_id: translatorId,
+          input_text: inputText,
+          output_text: result.translated,
+          email: user?.email || null,
+        }),
+      }).catch(() => {}); // 静默失败，不影响用户
+
       if (result.translated.includes('Translation failed')) {
         setErrorKey(null);
         setErrorMessage(result.translated);

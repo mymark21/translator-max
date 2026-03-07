@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Loader2 } from 'lucide-react';
-import TurnstileWidget from '../components/TurnstileWidget';
+import TurnstileWidget from '../../components/TurnstileWidget';
 
 export default function FeatureRequestsPage() {
   const [formData, setFormData] = useState({

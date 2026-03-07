@@ -18,6 +18,13 @@ interface FeatureRequest {
 	turnstile_token: string;
 }
 
+interface TranslationLog {
+	translator_id: string;
+	input_text: string;
+	output_text?: string;
+	email?: string;
+}
+
 // CORS headers
 const corsHeaders = {
 	'Access-Control-Allow-Origin': '*',
@@ -132,6 +139,45 @@ export default {
 			if (url.pathname === '/api/feature-requests' && request.method === 'GET') {
 				const { results } = await env.DB.prepare(
 					'SELECT * FROM feature_requests ORDER BY created_at DESC LIMIT 100'
+				).all();
+
+				return new Response(
+					JSON.stringify({ success: true, data: results }),
+					{ status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+				);
+			}
+
+			// POST /api/translation-logs - Record translation input (fire and forget)
+			if (url.pathname === '/api/translation-logs' && request.method === 'POST') {
+				const data = await request.json() as TranslationLog;
+
+				if (!data.translator_id || !data.input_text) {
+					return new Response(
+						JSON.stringify({ error: 'translator_id and input_text are required' }),
+						{ status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+					);
+				}
+
+				await env.DB.prepare(
+					'INSERT INTO translation_logs (translator_id, input_text, output_text, email, ip) VALUES (?, ?, ?, ?, ?)'
+				).bind(
+					data.translator_id,
+					data.input_text,
+					data.output_text || null,
+					data.email || null,
+					clientIP
+				).run();
+
+				return new Response(
+					JSON.stringify({ success: true }),
+					{ status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+				);
+			}
+
+			// GET /api/translation-logs - Get logs (for admin)
+			if (url.pathname === '/api/translation-logs' && request.method === 'GET') {
+				const { results } = await env.DB.prepare(
+					'SELECT * FROM translation_logs ORDER BY created_at DESC LIMIT 100'
 				).all();
 
 				return new Response(
