@@ -2,17 +2,18 @@
 
 import React, { useEffect, useState } from 'react';
 import { Loader2, AlertCircle } from 'lucide-react';
-import { performTranslation } from '../utils/translationUtils';
+import { performTranslation, performCustomTranslation } from '../utils/translationUtils';
 import { useAuth } from '../contexts/AuthContext';
 import { canSubmit, recordSubmit } from '../utils/rateLimit';
 import LoginButton from '../components/auth/LoginButton';
 import { useTranslatorI18n } from './translator/TranslatorI18nProvider';
 
 interface TranslationAreaProps {
-  translatorId: string;
+  translatorId?: string;
+  customRules?: string;
 }
 
-const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
+const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId, customRules }) => {
   const { user } = useAuth();
   const { t } = useTranslatorI18n();
   const [inputText, setInputText] = useState('');
@@ -75,13 +76,20 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId }) => {
     setErrorMessage(null);
 
     try {
-      const result = await performTranslation(
-        inputText,
-        translatorId,
-        (chunk) => {
+      let result;
+      if (customRules) {
+        result = await performCustomTranslation(inputText, customRules, (chunk) => {
           setTranslatedText(prev => prev + chunk);
-        }
-      );
+        });
+      } else {
+        result = await performTranslation(
+          inputText,
+          translatorId!,
+          (chunk) => {
+            setTranslatedText(prev => prev + chunk);
+          }
+        );
+      }
 
       recordSubmit('translate');
 

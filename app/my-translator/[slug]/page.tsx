@@ -1,10 +1,16 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
+import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '../../../contexts/AuthContext';
+import TranslationArea from '../../../components/TranslationArea';
+import { TranslatorI18nProvider } from '../../../components/translator/TranslatorI18nProvider';
 
-interface TranslatorData {
+import uiLocales from '../../../data/ui-locales.json';
+
+const enMessages = (uiLocales as any)['en'] ?? {};
   slug: string;
   email: string;
   title: string;
@@ -13,66 +19,52 @@ interface TranslatorData {
   created_at: string;
 }
 
+function MyTranslatorContent({ translator }: { translator: TranslatorData }) {
+  return (
+    <div className="bg-gray-50 pb-16">
+      <section className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Link href="/profile" className="inline-flex items-center text-white/80 hover:text-white mb-2">
+            <ArrowLeft size={16} className="mr-2" />
+            My Translators
+          </Link>
+          <div className="w-full">
+            <h1 className="text-2xl md:text-3xl font-bold mb-1">{translator.title}</h1>
+            {translator.description && (
+              <p className="text-sm text-indigo-100 mb-2">{translator.description}</p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <TranslationArea
+          translatorId={translator.slug}
+          customRules={translator.rules}
+        />
+      </div>
+    </div>
+  );
+}
+
 export default function MyTranslatorPage() {
   const { slug } = useParams<{ slug: string }>();
   const { user } = useAuth();
   const [translator, setTranslator] = useState<TranslatorData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [inputText, setInputText] = useState('');
-  const [outputText, setOutputText] = useState('');
-  const [isTranslating, setIsTranslating] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     if (!slug) return;
     fetch(`https://translator-api.tangchijin.workers.dev/api/user-translators/by-slug?slug=${encodeURIComponent(slug)}`)
       .then(res => res.json())
       .then((data: { success?: boolean; data?: TranslatorData; error?: string }) => {
-        if (data.success && data.data) {
-          setTranslator(data.data);
-        } else {
-          setError(data.error || 'Translator not found');
-        }
+        if (data.success && data.data) setTranslator(data.data);
+        else setError(data.error || 'Translator not found');
       })
       .catch(() => setError('Failed to load translator'))
       .finally(() => setLoading(false));
   }, [slug]);
-
-  const handleTranslate = async () => {
-    if (!inputText.trim() || !translator) return;
-
-    if (abortRef.current) abortRef.current.abort();
-    abortRef.current = new AbortController();
-
-    setIsTranslating(true);
-    setOutputText('');
-
-    try {
-      const res = await fetch('/api/translate/custom', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: inputText, rules: translator.rules }),
-        signal: abortRef.current.signal,
-      });
-
-      if (!res.ok) throw new Error('Translation failed');
-
-      const reader = res.body?.getReader();
-      const decoder = new TextDecoder();
-      if (!reader) return;
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        setOutputText(prev => prev + decoder.decode(value));
-      }
-    } catch (err: any) {
-      if (err.name !== 'AbortError') setOutputText('Translation failed. Please try again.');
-    } finally {
-      setIsTranslating(false);
-    }
-  };
 
   if (loading) {
     return (
@@ -86,12 +78,11 @@ export default function MyTranslatorPage() {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center">
         <p className="text-red-500 text-lg">{error || 'Translator not found'}</p>
-        <a href="/profile" className="mt-4 inline-block text-indigo-600 hover:underline">Back to Profile</a>
+        <Link href="/profile" className="mt-4 inline-block text-indigo-600 hover:underline">Back to Profile</Link>
       </div>
     );
   }
 
-  // Only the owner can view
   if (user && translator.email !== user.email) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center">
@@ -101,44 +92,8 @@ export default function MyTranslatorPage() {
   }
 
   return (
-    <div className="bg-gray-50 min-h-screen py-12">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="mb-8">
-          <a href="/profile" className="text-sm text-indigo-600 hover:underline mb-2 inline-block">← My Translators</a>
-          <h1 className="text-3xl font-bold text-gray-900">{translator.title}</h1>
-          {translator.description && (
-            <p className="mt-2 text-gray-600">{translator.description}</p>
-          )}
-        </div>
-
-        {/* Translation Area */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Input</label>
-            <textarea
-              value={inputText}
-              onChange={e => setInputText(e.target.value)}
-              className="w-full h-64 p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-none"
-              placeholder="Enter text to translate..."
-            />
-            <button
-              onClick={handleTranslate}
-              disabled={isTranslating || !inputText.trim()}
-              className="mt-3 w-full bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 transition-colors font-medium disabled:bg-indigo-400 disabled:cursor-not-allowed"
-            >
-              {isTranslating ? 'Translating...' : 'Translate'}
-            </button>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Output</label>
-            <div className="w-full h-64 p-4 border border-gray-200 rounded-lg bg-white overflow-auto text-gray-800 whitespace-pre-wrap">
-              {outputText || <span className="text-gray-400">Translation will appear here...</span>}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <TranslatorI18nProvider locale="en" messages={enMessages}>
+      <MyTranslatorContent translator={translator} />
+    </TranslatorI18nProvider>
   );
 }
