@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import Image from 'next/image';
 import { useAuth } from '../../contexts/AuthContext';
-import { LogOut, User } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 
 const UserProfile: React.FC = () => {
   const { user, logout } = useAuth();
@@ -35,21 +34,7 @@ const UserProfile: React.FC = () => {
         onClick={toggleDropdown}
         className="flex items-center space-x-2 focus:outline-none"
       >
-        {user.photoURL ? (
-          <div className="relative w-8 h-8 rounded-full overflow-hidden">
-            <Image
-              src={user.photoURL}
-              alt={user.displayName || 'User'}
-              fill
-              className="object-cover"
-              unoptimized
-            />
-          </div>
-        ) : (
-          <div className="w-8 h-8 rounded-full bg-indigo-800 flex items-center justify-center">
-            <User size={16} />
-          </div>
-        )}
+        <span className="text-sm font-medium text-gray-700">{user.displayName || user.email}</span>
       </button>
 
       {isOpen && (
