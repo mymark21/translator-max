@@ -220,16 +220,31 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({ defaultSource, 
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder('utf-8');
+      let fullOutput = '';
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
         const chunk = decoder.decode(value, { stream: true });
         if (chunk) {
+          fullOutput += chunk;
           setTranslatedText((prev) => prev + chunk);
         }
       }
 
       recordSubmit('translate');
+
+      // 异步写入翻译日志，不阻塞用户操作
+      fetch('https://translator-api.tangchijin.workers.dev/api/translation-logs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          translator_id: `${sourceLanguage.code}-to-${targetLanguage.code}`,
+          input_text: inputText,
+          output_text: fullOutput,
+          email: user?.email || null,
+        }),
+      }).catch(() => {}); // 静默失败，不影响用户
+
     } catch (error) {
       console.error('Translation error:', error);
       setError('An unexpected error occurred. Please try again later.');
