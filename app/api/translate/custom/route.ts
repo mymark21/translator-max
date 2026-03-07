@@ -24,10 +24,14 @@ export async function POST(req: NextRequest) {
       baseURL: process.env.AI_API_BASE_URL || 'https://api.deepseek.com/v1',
     });
 
+    const systemPrompt = `${rules}
+
+IMPORTANT INSTRUCTION: Your task is to transform or translate the user's input text according to the style and rules defined above. Do NOT respond conversationally to the input. Do NOT answer questions or react to the content. Simply output the transformed/translated result directly. Do not add explanations, introductions, or quotation marks around the result.`;
+
     const stream = await openai.chat.completions.create({
       model: 'deepseek-chat',
       messages: [
-        { role: 'system', content: rules },
+        { role: 'system', content: systemPrompt },
         { role: 'user', content: text },
       ],
       stream: true,
