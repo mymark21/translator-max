@@ -19,7 +19,7 @@ export default function AllTranslatorsPreview() {
     const load = async () => {
       try {
         const res = await fetch('/api/translators?limit=30');
-        const data = await res.json();
+        const data = await res.json() as { translators?: Translator[] };
         const list: Translator[] = data?.translators || [];
         const selected = getRandomTranslators(list, Math.min(30, list.length));
         setRandomTranslators(selected);

@@ -32,7 +32,7 @@ export default function SearchPage() {
         if (!hasLoadedIndex.current) {
           const res = await fetch('/translators.index.json', { signal: controller.signal });
           if (res.ok) {
-            const data = await res.json();
+            const data = await res.json() as { translators?: any[] };
             staticIndex.current = data?.translators || [];
             hasLoadedIndex.current = true;
           }
@@ -49,7 +49,7 @@ export default function SearchPage() {
           const res = await fetch(`/api/translators/search?q=${encodeURIComponent(q)}&limit=60`, {
             signal: controller.signal,
           });
-          const data = await res.json();
+          const data = await res.json() as { translators?: any[] };
           setResults(data?.translators || []);
         }
       } catch (e) {
