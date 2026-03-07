@@ -11,6 +11,8 @@ import { TranslatorI18nProvider } from '../../../components/translator/Translato
 import uiLocales from '../../../data/ui-locales.json';
 
 const enMessages = (uiLocales as any)['en'] ?? {};
+
+interface TranslatorData {
   slug: string;
   email: string;
   title: string;
