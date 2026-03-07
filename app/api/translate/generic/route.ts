@@ -5,7 +5,7 @@ export const runtime = 'nodejs';
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json().catch(() => ({}));
+    const body = await req.json().catch(() => ({})) as { text?: string; sourceLanguage?: string; sourceLanguageCode?: string; targetLanguage?: string; targetLanguageCode?: string };
     const { text, sourceLanguage, sourceLanguageCode, targetLanguage, targetLanguageCode } = body || {};
 
     if (!text || !targetLanguage) {

@@ -6,7 +6,7 @@ export const runtime = 'nodejs';
 
 export async function POST(req: NextRequest) {
   try {
-    const { text, translatorId } = await req.json();
+    const { text, translatorId } = await req.json() as { text: string; translatorId: string };
     if (!text || !translatorId) {
       return new Response('Bad Request', { status: 400 });
     }

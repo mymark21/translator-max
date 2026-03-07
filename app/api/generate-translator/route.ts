@@ -5,7 +5,7 @@ export const runtime = 'nodejs';
 
 export async function POST(req: NextRequest) {
   try {
-    const { title, description, rules } = await req.json();
+    const { title, description, rules } = await req.json() as { title: string; description?: string; rules: string };
 
     if (!title || !rules) {
       return new Response(JSON.stringify({ error: 'title and rules are required' }), { status: 400 });
