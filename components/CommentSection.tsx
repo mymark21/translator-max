@@ -1,10 +1,17 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import LoginButton from './auth/LoginButton';
 import { canSubmit, recordSubmit } from '../utils/rateLimit';
 import TurnstileWidget from './TurnstileWidget';
+
+interface Comment {
+  email: string;
+  content: string;
+  from_url: string;
+  created_at: string;
+}
 
 const CommentSection: React.FC = () => {
   const { user } = useAuth();
@@ -13,6 +20,17 @@ const CommentSection: React.FC = () => {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [comments, setComments] = useState<Comment[]>([]);
+
+  useEffect(() => {
+    const pageUrl = typeof window !== 'undefined' ? window.location.href : '';
+    fetch(`https://translator-api.tangchijin.workers.dev/api/comments?url=${encodeURIComponent(pageUrl)}`)
+      .then(res => res.json())
+      .then((data: { success: boolean; data: Comment[] }) => {
+        if (data.success) setComments(data.data);
+      })
+      .catch(() => {});
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,6 +87,22 @@ const CommentSection: React.FC = () => {
 
   return (
     <div className="bg-white rounded-lg shadow-md p-6 mt-12">
+      {comments.length > 0 && (
+        <div className="mb-8">
+          <h3 className="text-2xl font-bold text-gray-800 mb-4">Comments</h3>
+          <div className="space-y-4">
+            {comments.map((c, i) => (
+              <div key={i} className="border border-gray-200 rounded-md p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-medium text-gray-700">{c.email.split('@')[0]}</span>
+                  <span className="text-xs text-gray-400">{new Date(c.created_at).toLocaleDateString()}</span>
+                </div>
+                <p className="text-gray-600 text-sm whitespace-pre-wrap">{c.content}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       <h3 className="text-2xl font-bold text-gray-800 mb-6">Leave a Comment</h3>
       {!user ? (
         <div className="mb-6 p-4 bg-yellow-50 text-yellow-800 rounded-md text-center">

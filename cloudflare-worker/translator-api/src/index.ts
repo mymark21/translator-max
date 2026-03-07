@@ -123,8 +123,29 @@ export default {
 				);
 			}
 
-			// GET /api/comments - Get all comments (for admin)
+			// GET /api/comments - Get approved comments (public)
 			if (url.pathname === '/api/comments' && request.method === 'GET') {
+				const fromUrl = url.searchParams.get('url');
+				let stmt;
+				if (fromUrl) {
+					stmt = env.DB.prepare(
+						'SELECT email, content, from_url, created_at FROM comments WHERE status = 1 AND from_url = ? ORDER BY created_at DESC LIMIT 50'
+					).bind(fromUrl);
+				} else {
+					stmt = env.DB.prepare(
+						'SELECT email, content, from_url, created_at FROM comments WHERE status = 1 ORDER BY created_at DESC LIMIT 50'
+					);
+				}
+				const { results } = await stmt.all();
+
+				return new Response(
+					JSON.stringify({ success: true, data: results }),
+					{ status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+				);
+			}
+
+			// GET /api/admin/comments - Get all comments (for admin)
+			if (url.pathname === '/api/admin/comments' && request.method === 'GET') {
 				const { results } = await env.DB.prepare(
 					'SELECT * FROM comments ORDER BY created_at DESC LIMIT 100'
 				).all();
