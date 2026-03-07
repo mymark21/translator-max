@@ -14,16 +14,20 @@ interface UserTranslator {
 export default function ProfilePage() {
   const { user, loading } = useAuth();
   const [translators, setTranslators] = useState<UserTranslator[]>([]);
+  const [loadingTranslators, setLoadingTranslators] = useState(true);
 
   useEffect(() => {
-    if (!user?.email) return;
+    if (loading) return;
+    if (!user?.email) { setLoadingTranslators(false); return; }
+    setLoadingTranslators(true);
     fetch(`https://translator-api.tangchijin.workers.dev/api/user-translators?email=${encodeURIComponent(user.email)}`)
       .then(res => res.json())
       .then((data: { success: boolean; data: UserTranslator[] }) => {
         if (data.success) setTranslators(data.data);
       })
-      .catch(() => {});
-  }, [user?.email]);
+      .catch(() => {})
+      .finally(() => setLoadingTranslators(false));
+  }, [user?.email, loading]);
 
   if (loading) {
     return (
@@ -51,7 +55,11 @@ export default function ProfilePage() {
           {/* Published Translators */}
           <div>
             <h2 className="text-xl font-bold text-gray-800 mb-4">Published Translator History</h2>
-            {translators.length === 0 ? (
+            {loadingTranslators ? (
+              <div className="flex justify-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-indigo-600"></div>
+              </div>
+            ) : translators.length === 0 ? (
               <div className="bg-white shadow-md rounded-lg p-6 text-center text-gray-500">
                 <p className="mb-4">You haven't created any translators yet.</p>
                 <a
