@@ -36,6 +36,7 @@ export default function CreatePage() {
 
     setStage('generating');
     setErrors({});
+    setFormData(prev => ({ ...prev, rules: '' }));
 
     try {
       const res = await fetch('/api/generate-translator', {
@@ -43,11 +44,30 @@ export default function CreatePage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title: formData.name, description: formData.description, rules: formData.rules }),
       });
-      const data = await res.json() as { success?: boolean; enhancedRules?: string; description?: string; error?: string };
-      if (!res.ok || !data.success) throw new Error(data.error || 'Failed');
 
-      setFormData(prev => ({ ...prev, rules: data.enhancedRules! }));
-      setGeneratedDescription(data.description || '');
+      if (!res.ok) throw new Error('Failed to generate');
+
+      const reader = res.body?.getReader();
+      const decoder = new TextDecoder();
+      if (!reader) throw new Error('No stream');
+
+      let fullText = '';
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value);
+        fullText += chunk;
+        setFormData(prev => ({ ...prev, rules: fullText }));
+      }
+
+      // Parse out ENHANCED_RULES and DESCRIPTION
+      const rulesMatch = fullText.match(/ENHANCED_RULES:\n([\s\S]*?)\n\nDESCRIPTION:/);
+      const descMatch = fullText.match(/DESCRIPTION:\n([\s\S]*?)$/);
+      const enhancedRules = rulesMatch?.[1]?.trim() || fullText;
+      const generatedDesc = descMatch?.[1]?.trim() || '';
+
+      setFormData(prev => ({ ...prev, rules: enhancedRules }));
+      setGeneratedDescription(generatedDesc);
       setStage('generated');
     } catch (err: any) {
       setErrors({ submit: err.message || 'Failed to generate. Please try again.' });

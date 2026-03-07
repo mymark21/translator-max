@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import OpenAI from 'openai';
 
 export const runtime = 'nodejs';
@@ -8,12 +8,12 @@ export async function POST(req: NextRequest) {
     const { title, description, rules } = await req.json();
 
     if (!title || !rules) {
-      return NextResponse.json({ error: 'title and rules are required' }, { status: 400 });
+      return new Response(JSON.stringify({ error: 'title and rules are required' }), { status: 400 });
     }
 
     const apiKey = process.env.DEEPSEEK_API_KEY;
     if (!apiKey) {
-      return NextResponse.json({ error: 'AI API key missing' }, { status: 500 });
+      return new Response(JSON.stringify({ error: 'AI API key missing' }), { status: 500 });
     }
 
     const openai = new OpenAI({
@@ -39,24 +39,35 @@ ENHANCED_RULES:
 DESCRIPTION:
 <the description here>`;
 
-    const completion = await openai.chat.completions.create({
+    const stream = await openai.chat.completions.create({
       model: 'deepseek-chat',
       messages: [{ role: 'user', content: prompt }],
+      stream: true,
       temperature: 0.7,
       max_tokens: 800,
     });
 
-    const output = completion.choices[0]?.message?.content?.trim() || '';
+    const encoder = new TextEncoder();
+    const readable = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        try {
+          for await (const chunk of stream) {
+            const content = chunk.choices[0]?.delta?.content || '';
+            if (content) controller.enqueue(encoder.encode(content));
+          }
+        } catch (err) {
+          controller.error(err);
+        } finally {
+          controller.close();
+        }
+      },
+    });
 
-    const rulesMatch = output.match(/ENHANCED_RULES:\n([\s\S]*?)\n\nDESCRIPTION:/);
-    const descMatch = output.match(/DESCRIPTION:\n([\s\S]*?)$/);
-
-    const enhancedRules = rulesMatch?.[1]?.trim() || rules;
-    const generatedDescription = descMatch?.[1]?.trim() || '';
-
-    return NextResponse.json({ success: true, enhancedRules, description: generatedDescription });
+    return new Response(readable, {
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' },
+    });
 
   } catch (err: any) {
-    return NextResponse.json({ error: err?.message || 'Internal Server Error' }, { status: 500 });
+    return new Response(JSON.stringify({ error: err?.message || 'Internal Server Error' }), { status: 500 });
   }
 }
