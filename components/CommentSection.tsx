@@ -31,7 +31,7 @@ const CommentSection: React.FC = () => {
       return;
     }
     try {
-      const res = await fetch('/api/reply', {
+      const res = await fetch('https://translator-api.tangchijin.workers.dev/api/reply', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

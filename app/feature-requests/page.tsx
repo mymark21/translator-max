@@ -51,14 +51,23 @@ export default function FeatureRequestsPage() {
     return Object.keys(newErrors).length === 0;
   };
   
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (validateForm()) {
       setIsSubmitting(true);
-      
-      // Simulate form submission
-      setTimeout(() => {
+
+      try {
+        const res = await fetch('https://translator-api.tangchijin.workers.dev/api/feature-requests', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(formData)
+        });
+
+        if (!res.ok) throw new Error('Failed to submit feature request');
+
         setIsSubmitting(false);
         setSubmitted(true);
         setFormData({
@@ -67,7 +76,10 @@ export default function FeatureRequestsPage() {
           featureRequest: '',
           useCase: ''
         });
-      }, 1500);
+      } catch (error) {
+        setIsSubmitting(false);
+        alert('Failed to submit. Please try again.');
+      }
     }
   };
   
