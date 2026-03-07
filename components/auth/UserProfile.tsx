@@ -32,9 +32,9 @@ const UserProfile: React.FC = () => {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={toggleDropdown}
-        className="flex items-center space-x-2 focus:outline-none"
+        className="px-3 py-1 text-sm font-medium text-green-700 bg-white border-2 border-green-500 rounded-md hover:bg-green-50 focus:outline-none"
       >
-        <span className="text-sm font-medium text-gray-700">{user.displayName || user.email}</span>
+        {user.displayName || user.email}
       </button>
 
       {isOpen && (
