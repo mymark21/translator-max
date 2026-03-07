@@ -34,8 +34,8 @@ const CommentSection: React.FC = () => {
   useEffect(() => {
     const pageUrl = typeof window !== 'undefined' ? window.location.href : '';
     fetch(`https://translator-api.tangchijin.workers.dev/api/comments?url=${encodeURIComponent(pageUrl)}`)
-      .then(res => res.json())
-      .then((data: { success: boolean; data: Comment[] }) => {
+      .then(res => res.json() as Promise<{ success: boolean; data: Comment[] }>)
+      .then((data) => {
         if (data.success) setComments(data.data);
       })
       .catch(() => {});

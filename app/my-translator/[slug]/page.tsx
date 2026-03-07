@@ -59,8 +59,8 @@ export default function MyTranslatorPage() {
   useEffect(() => {
     if (!slug) return;
     fetch(`https://translator-api.tangchijin.workers.dev/api/user-translators/by-slug?slug=${encodeURIComponent(slug)}`)
-      .then(res => res.json())
-      .then((data: { success?: boolean; data?: TranslatorData; error?: string }) => {
+      .then(res => res.json() as Promise<{ success?: boolean; data?: TranslatorData; error?: string }>)
+      .then((data) => {
         if (data.success && data.data) setTranslator(data.data);
         else setError(data.error || 'Translator not found');
       })

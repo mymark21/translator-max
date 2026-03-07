@@ -21,8 +21,8 @@ export default function ProfilePage() {
     if (!user?.email) { setLoadingTranslators(false); return; }
     setLoadingTranslators(true);
     fetch(`https://translator-api.tangchijin.workers.dev/api/user-translators?email=${encodeURIComponent(user.email)}`)
-      .then(res => res.json())
-      .then((data: { success: boolean; data: UserTranslator[] }) => {
+      .then(res => res.json() as Promise<{ success: boolean; data: UserTranslator[] }>)
+      .then((data) => {
         if (data.success) setTranslators(data.data);
       })
       .catch(() => {})
