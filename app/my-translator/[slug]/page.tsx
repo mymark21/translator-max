@@ -51,7 +51,7 @@ function MyTranslatorContent({ translator }: { translator: TranslatorData }) {
 
 export default function MyTranslatorPage() {
   const { slug } = useParams<{ slug: string }>();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [translator, setTranslator] = useState<TranslatorData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -68,7 +68,7 @@ export default function MyTranslatorPage() {
       .finally(() => setLoading(false));
   }, [slug]);
 
-  if (loading) {
+  if (loading || authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-indigo-600"></div>
@@ -85,10 +85,20 @@ export default function MyTranslatorPage() {
     );
   }
 
-  if (user && translator.email !== user.email) {
+  if (!user) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-16 text-center">
+        <p className="text-gray-500 text-lg">Please sign in to access this translator.</p>
+        <Link href="/" className="mt-4 inline-block text-indigo-600 hover:underline">Go Home</Link>
+      </div>
+    );
+  }
+
+  if (translator.email !== user.email) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center">
         <p className="text-gray-500 text-lg">You don't have access to this translator.</p>
+        <Link href="/profile" className="mt-4 inline-block text-indigo-600 hover:underline">Back to Profile</Link>
       </div>
     );
   }
