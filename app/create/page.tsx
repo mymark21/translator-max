@@ -6,7 +6,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import LoginButton from '../../components/auth/LoginButton';
 import { canSubmit, recordSubmit } from '../../utils/rateLimit';
 
-type Stage = 'form' | 'generated' | 'publishing';
+type Stage = 'form' | 'generating' | 'generated' | 'publishing';
 
 export default function CreatePage() {
   const { user } = useAuth();
@@ -34,12 +34,8 @@ export default function CreatePage() {
     if (!canSubmit('create_translator')) { setErrors({ submit: 'Rate limited. Try again later.' }); return; }
     if (!validate()) return;
 
-    setStage('form');
+    setStage('generating');
     setErrors({});
-
-    // show loading on button while keeping form visible
-    const btn = (e.target as HTMLFormElement).querySelector('button[type=submit]') as HTMLButtonElement;
-    if (btn) btn.disabled = true;
 
     try {
       const res = await fetch('/api/generate-translator', {
@@ -55,7 +51,7 @@ export default function CreatePage() {
       setStage('generated');
     } catch (err: any) {
       setErrors({ submit: err.message || 'Failed to generate. Please try again.' });
-      if (btn) btn.disabled = false;
+      setStage('form');
     }
   };
 
@@ -88,7 +84,14 @@ export default function CreatePage() {
   const isLoading = stage === 'publishing';
 
   return (
-    <div className="bg-gray-50 py-16">
+    <div className="relative bg-gray-50 py-16">
+      {/* Loading overlay */}
+      {stage === 'generating' && (
+        <div className="absolute inset-0 bg-white/50 z-10 flex flex-col items-center justify-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-4 border-indigo-600 border-t-transparent mb-3"></div>
+          <p className="text-indigo-700 font-medium">Generating...</p>
+        </div>
+      )}
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h1 className="text-3xl font-bold text-gray-900 mb-4">Create Your Own Translator</h1>
