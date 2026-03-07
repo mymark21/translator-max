@@ -6,78 +6,86 @@ import { useAuth } from '../../contexts/AuthContext';
 import LoginButton from '../../components/auth/LoginButton';
 import { canSubmit, recordSubmit } from '../../utils/rateLimit';
 
+type Stage = 'form' | 'generated' | 'publishing';
+
 export default function CreatePage() {
   const { user } = useAuth();
-  const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    rules: ''
-  });
-
+  const [formData, setFormData] = useState({ name: '', description: '', rules: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [result, setResult] = useState<{ slug: string; description: string } | null>(null);
+  const [stage, setStage] = useState<Stage>('form');
+  const [generatedDescription, setGeneratedDescription] = useState('');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
-    if (errors[name]) {
-      setErrors(prev => {
-        const newErrors = { ...prev };
-        delete newErrors[name];
-        return newErrors;
-      });
-    }
+    if (errors[name]) setErrors(prev => { const n = { ...prev }; delete n[name]; return n; });
   };
 
-  const validateForm = () => {
-    const newErrors: Record<string, string> = {};
-    if (!formData.name.trim()) newErrors.name = 'Translator name is required';
-    if (!formData.rules.trim()) newErrors.rules = 'Translation rules are required';
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+  const validate = () => {
+    const e: Record<string, string> = {};
+    if (!formData.name.trim()) e.name = 'Translator name is required';
+    if (!formData.rules.trim()) e.rules = 'Translation rules are required';
+    setErrors(e);
+    return Object.keys(e).length === 0;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!canSubmit('create_translator')) { setErrors({ submit: 'Rate limited. Try again later.' }); return; }
+    if (!validate()) return;
 
-    if (!canSubmit('create_translator')) {
-      setErrors({ submit: 'Rate limited. Please try again later.' });
-      return;
-    }
-
-    if (!validateForm()) return;
-
-    setIsSubmitting(true);
+    setStage('form');
     setErrors({});
 
+    // show loading on button while keeping form visible
+    const btn = (e.target as HTMLFormElement).querySelector('button[type=submit]') as HTMLButtonElement;
+    if (btn) btn.disabled = true;
+
     try {
-      const response = await fetch('/api/generate-translator', {
+      const res = await fetch('/api/generate-translator', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: formData.name, description: formData.description, rules: formData.rules }),
+      });
+      const data = await res.json() as { success?: boolean; enhancedRules?: string; description?: string; error?: string };
+      if (!res.ok || !data.success) throw new Error(data.error || 'Failed');
+
+      setFormData(prev => ({ ...prev, rules: data.enhancedRules! }));
+      setGeneratedDescription(data.description || '');
+      setStage('generated');
+    } catch (err: any) {
+      setErrors({ submit: err.message || 'Failed to generate. Please try again.' });
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  const handlePublish = async () => {
+    if (!user?.email) return;
+    setStage('publishing');
+    try {
+      const res = await fetch('https://translator-api.tangchijin.workers.dev/api/user-translators', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email: user?.email,
+          email: user.email,
           title: formData.name,
-          description: formData.description,
+          description: generatedDescription,
           rules: formData.rules,
         }),
       });
-
-      const data = await response.json() as { success?: boolean; slug?: string; description?: string; error?: string };
-
-      if (!response.ok || !data.success) {
-        throw new Error(data.error || 'Failed to generate translator');
-      }
+      const data = await res.json() as { success?: boolean; slug?: string; error?: string };
+      if (!res.ok || !data.success) throw new Error(data.error || 'Failed to publish');
 
       recordSubmit('create_translator');
-      setResult({ slug: data.slug!, description: data.description! });
-      setFormData({ name: '', description: '', rules: '' });
-    } catch (error: any) {
-      setErrors({ submit: error.message || 'Failed to generate translator. Please try again.' });
-    } finally {
-      setIsSubmitting(false);
+      window.location.href = `/my-translator/${data.slug}`;
+    } catch (err: any) {
+      setErrors({ submit: err.message || 'Failed to publish. Please try again.' });
+      setStage('generated');
     }
   };
+
+  const isGenerated = stage === 'generated' || stage === 'publishing';
+  const isLoading = stage === 'publishing';
 
   return (
     <div className="bg-gray-50 py-16">
@@ -85,65 +93,41 @@ export default function CreatePage() {
         <div className="text-center mb-12">
           <h1 className="text-3xl font-bold text-gray-900 mb-4">Create Your Own Translator</h1>
           <p className="text-lg text-gray-600">
-            Have a unique language or translation style you'd like to share? Describe it and AI will generate it for you.
+            Describe your idea — AI will turn it into a fully detailed translator.
           </p>
         </div>
 
-        {result ? (
-          <div className="bg-green-50 border border-green-200 rounded-lg p-8">
-            <h2 className="text-2xl font-bold text-green-800 mb-4">Translator Created!</h2>
-            <p className="text-sm text-gray-500 mb-2">Slug ID</p>
-            <p className="font-mono text-indigo-700 bg-white border border-indigo-200 rounded px-3 py-2 mb-4 break-all">{result.slug}</p>
-            <p className="text-sm text-gray-500 mb-2">Generated Description</p>
-            <p className="text-gray-700 mb-6">{result.description}</p>
-            <div className="flex gap-4">
-              <button
-                onClick={() => setResult(null)}
-                className="bg-indigo-600 text-white px-6 py-3 rounded-md hover:bg-indigo-700 transition-colors duration-200"
-              >
-                Create Another
-              </button>
-              <a
-                href="/profile"
-                className="border border-indigo-600 text-indigo-600 px-6 py-3 rounded-md hover:bg-indigo-50 transition-colors duration-200"
-              >
-                View My Translators
-              </a>
-            </div>
-          </div>
-        ) : !user ? (
+        {!user ? (
           <div className="bg-white rounded-lg shadow-md p-8 text-center">
             <div className="flex flex-col items-center justify-center py-8">
               <div className="bg-indigo-100 p-4 rounded-full mb-4">
                 <LogIn size={32} className="text-indigo-600" />
               </div>
               <h2 className="text-2xl font-bold text-gray-800 mb-4">Login Required</h2>
-              <p className="text-gray-600 mb-6 max-w-md">
-                You need to be logged in to create your own translator.
-              </p>
+              <p className="text-gray-600 mb-6 max-w-md">You need to be logged in to create a translator.</p>
               <LoginButton />
             </div>
           </div>
         ) : (
           <div className="bg-white rounded-lg shadow-md p-8">
-            <form onSubmit={handleSubmit}>
-              <div className="mb-6">
-                <label htmlFor="name" className="block text-gray-700 font-medium mb-2">
-                  Translator Name:
-                </label>
+            <form onSubmit={handleGenerate}>
+              {/* Name field - dimmed after generation */}
+              <div className={`mb-6 transition-opacity duration-300 ${isGenerated ? 'opacity-40 pointer-events-none' : ''}`}>
+                <label htmlFor="name" className="block text-gray-700 font-medium mb-2">Translator Name:</label>
                 <input
                   type="text"
                   id="name"
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
-                  className={`w-full p-3 border ${errors.name ? 'border-red-500' : 'border-gray-300'} rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500`}
+                  className={`w-full p-3 border ${errors.name ? 'border-red-500' : 'border-gray-300'} rounded-md focus:ring-2 focus:ring-indigo-500`}
                   placeholder="e.g., Pirate Speak Translator"
                 />
                 {errors.name && <p className="mt-1 text-red-500 text-sm">{errors.name}</p>}
               </div>
 
-              <div className="mb-6">
+              {/* Description field - dimmed after generation */}
+              <div className={`mb-6 transition-opacity duration-300 ${isGenerated ? 'opacity-40 pointer-events-none' : ''}`}>
                 <label htmlFor="description" className="block text-gray-700 font-medium mb-2">
                   Description: <span className="text-gray-400 font-normal">(optional)</span>
                 </label>
@@ -152,22 +136,24 @@ export default function CreatePage() {
                   name="description"
                   value={formData.description}
                   onChange={handleChange}
-                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 min-h-24"
+                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 min-h-24"
                   placeholder="Briefly describe what your translator does..."
                 />
               </div>
 
+              {/* Rules field - always active */}
               <div className="mb-6">
                 <label htmlFor="rules" className="block text-gray-700 font-medium mb-2">
                   Translation Rules:
+                  {isGenerated && <span className="ml-2 text-green-600 text-sm font-normal">✓ AI enhanced</span>}
                 </label>
                 <textarea
                   id="rules"
                   name="rules"
                   value={formData.rules}
                   onChange={handleChange}
-                  className={`w-full p-3 border ${errors.rules ? 'border-red-500' : 'border-gray-300'} rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 min-h-48`}
-                  placeholder="Explain how your translator works. E.g., 'Replace r with arr, add matey at end of sentences...'"
+                  className={`w-full p-3 border ${errors.rules ? 'border-red-500' : isGenerated ? 'border-green-400 ring-2 ring-green-100' : 'border-gray-300'} rounded-md focus:ring-2 focus:ring-indigo-500 min-h-48`}
+                  placeholder="Explain how your translator works..."
                 />
                 {errors.rules && <p className="mt-1 text-red-500 text-sm">{errors.rules}</p>}
               </div>
@@ -178,20 +164,38 @@ export default function CreatePage() {
                 </div>
               )}
 
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full bg-indigo-600 text-white px-6 py-3 rounded-md hover:bg-indigo-700 transition-colors duration-200 font-medium disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center justify-center"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 size={20} className="mr-2 animate-spin" />
-                    Generating...
-                  </>
-                ) : (
-                  'Generate Translator'
-                )}
-              </button>
+              {/* Buttons */}
+              {!isGenerated ? (
+                <button
+                  type="submit"
+                  className="w-full bg-indigo-600 text-white px-6 py-3 rounded-md hover:bg-indigo-700 transition-colors font-medium disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center justify-center"
+                >
+                  Generate Translator
+                </button>
+              ) : (
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setStage('form')}
+                    disabled={isLoading}
+                    className="flex-1 border border-gray-300 text-gray-700 px-6 py-3 rounded-md hover:bg-gray-50 transition-colors font-medium disabled:opacity-40"
+                  >
+                    Edit Again
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handlePublish}
+                    disabled={isLoading}
+                    className="flex-2 flex-grow-[2] bg-indigo-600 text-white px-6 py-3 rounded-md hover:bg-indigo-700 transition-colors font-medium disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center justify-center"
+                  >
+                    {isLoading ? (
+                      <><Loader2 size={20} className="mr-2 animate-spin" />Publishing...</>
+                    ) : (
+                      'Publish and Go'
+                    )}
+                  </button>
+                </div>
+              )}
             </form>
           </div>
         )}

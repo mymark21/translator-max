@@ -254,6 +254,30 @@ export default {
 			);
 		}
 
+		// GET /api/user-translators/by-slug - Get single translator by slug
+		if (url.pathname === '/api/user-translators/by-slug' && request.method === 'GET') {
+			const slug = url.searchParams.get('slug');
+			if (!slug) {
+				return new Response(
+					JSON.stringify({ error: 'slug is required' }),
+					{ status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+				);
+			}
+			const result = await env.DB.prepare(
+				'SELECT slug, email, title, description, rules, created_at FROM user_translators WHERE slug = ?'
+			).bind(slug).first();
+			if (!result) {
+				return new Response(
+					JSON.stringify({ error: 'Not found' }),
+					{ status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+				);
+			}
+			return new Response(
+				JSON.stringify({ success: true, data: result }),
+				{ status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+			);
+		}
+
 		// GET /api/user-translators - Get user translators by email
 		if (url.pathname === '/api/user-translators' && request.method === 'GET') {
 			const email = url.searchParams.get('email');

@@ -5,10 +5,10 @@ export const runtime = 'nodejs';
 
 export async function POST(req: NextRequest) {
   try {
-    const { email, title, description, rules } = await req.json();
+    const { title, description, rules } = await req.json();
 
-    if (!email || !title || !rules) {
-      return NextResponse.json({ error: 'email, title, and rules are required' }, { status: 400 });
+    if (!title || !rules) {
+      return NextResponse.json({ error: 'title and rules are required' }, { status: 400 });
     }
 
     const apiKey = process.env.DEEPSEEK_API_KEY;
@@ -21,39 +21,40 @@ export async function POST(req: NextRequest) {
       baseURL: process.env.AI_API_BASE_URL || 'https://api.deepseek.com/v1',
     });
 
-    const prompt = `You are helping create a custom text translator tool. Based on the user's input below, write a clear, engaging, and accurate description (2-4 sentences) for this translator. The description should explain what the translator does, what style or transformation it applies, and who might find it useful. Be specific and natural.
+    const prompt = `You are helping design a custom AI text translator. Based on the user's rough input, produce two things:
 
-Translator Name: ${title}
-User's Description: ${description || '(not provided)'}
-Translation Rules: ${rules}
+1. ENHANCED_RULES: A detailed, precise system prompt (in English) that instructs an AI to act as this translator. It should be comprehensive, cover edge cases, and clearly define the translation style and behavior. Write it in second person ("You are..."). 2-5 paragraphs.
 
-Write only the description text, nothing else.`;
+2. DESCRIPTION: A short, engaging description (2-3 sentences) for end users explaining what this translator does.
+
+User Input:
+- Name: ${title}
+- Description: ${description || '(not provided)'}
+- Rules: ${rules}
+
+Respond in this exact format:
+ENHANCED_RULES:
+<the enhanced rules here>
+
+DESCRIPTION:
+<the description here>`;
 
     const completion = await openai.chat.completions.create({
       model: 'deepseek-chat',
-      messages: [
-        { role: 'user', content: prompt },
-      ],
+      messages: [{ role: 'user', content: prompt }],
       temperature: 0.7,
-      max_tokens: 300,
+      max_tokens: 800,
     });
 
-    const generatedDescription = completion.choices[0]?.message?.content?.trim() || '';
+    const output = completion.choices[0]?.message?.content?.trim() || '';
 
-    // Save to D1 via Cloudflare Worker
-    const workerRes = await fetch('https://translator-api.tangchijin.workers.dev/api/user-translators', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, title, description: generatedDescription, rules }),
-    });
+    const rulesMatch = output.match(/ENHANCED_RULES:\n([\s\S]*?)\n\nDESCRIPTION:/);
+    const descMatch = output.match(/DESCRIPTION:\n([\s\S]*?)$/);
 
-    if (!workerRes.ok) {
-      const err = await workerRes.json() as { error?: string };
-      return NextResponse.json({ error: err.error || 'Failed to save translator' }, { status: 500 });
-    }
+    const enhancedRules = rulesMatch?.[1]?.trim() || rules;
+    const generatedDescription = descMatch?.[1]?.trim() || '';
 
-    const result = await workerRes.json() as { success: boolean; slug: string };
-    return NextResponse.json({ success: true, slug: result.slug, description: generatedDescription });
+    return NextResponse.json({ success: true, enhancedRules, description: generatedDescription });
 
   } catch (err: any) {
     return NextResponse.json({ error: err?.message || 'Internal Server Error' }, { status: 500 });
