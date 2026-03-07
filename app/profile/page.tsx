@@ -1,11 +1,29 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import LoginButton from '../../components/auth/LoginButton';
 
+interface UserTranslator {
+  slug: string;
+  title: string;
+  description: string;
+  created_at: string;
+}
+
 export default function ProfilePage() {
   const { user, loading } = useAuth();
+  const [translators, setTranslators] = useState<UserTranslator[]>([]);
+
+  useEffect(() => {
+    if (!user?.email) return;
+    fetch(`https://translator-api.tangchijin.workers.dev/api/user-translators?email=${encodeURIComponent(user.email)}`)
+      .then(res => res.json())
+      .then((data: { success: boolean; data: UserTranslator[] }) => {
+        if (data.success) setTranslators(data.data);
+      })
+      .catch(() => {});
+  }, [user?.email]);
 
   if (loading) {
     return (
@@ -20,17 +38,49 @@ export default function ProfilePage() {
       <h1 className="text-3xl font-bold mb-8">Your Profile</h1>
 
       {user ? (
-        <div className="bg-white shadow-md rounded-lg p-6">
-          <div className="mb-6">
+        <>
+          {/* User Info */}
+          <div className="bg-white shadow-md rounded-lg p-6 mb-8">
             <h2 className="text-xl font-semibold">{user.displayName || 'User'}</h2>
             <p className="text-gray-600">{user.email}</p>
-          </div>
-          <div className="border-t pt-4">
-            <p className="text-gray-700">
-              You are logged in with your Google account. You can use all features of Translator Max.
+            <p className="text-gray-500 text-sm mt-2">
+              Logged in with Google. You can use all features of Translator Max.
             </p>
           </div>
-        </div>
+
+          {/* Published Translators */}
+          <div>
+            <h2 className="text-xl font-bold text-gray-800 mb-4">Published Translator History</h2>
+            {translators.length === 0 ? (
+              <div className="bg-white shadow-md rounded-lg p-6 text-center text-gray-500">
+                <p className="mb-4">You haven't created any translators yet.</p>
+                <a
+                  href="/create"
+                  className="inline-block bg-indigo-600 text-white px-5 py-2 rounded-md hover:bg-indigo-700 transition-colors"
+                >
+                  Create Your First Translator
+                </a>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {translators.map((t) => (
+                  <div key={t.slug} className="bg-white shadow-md rounded-lg p-5">
+                    <div className="flex items-start justify-between mb-2">
+                      <h3 className="text-lg font-semibold text-gray-800">{t.title}</h3>
+                      <span className="text-xs text-gray-400 ml-4 whitespace-nowrap">
+                        {new Date(t.created_at).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <p className="text-gray-600 text-sm mb-3">{t.description}</p>
+                    <p className="font-mono text-xs text-indigo-500 bg-indigo-50 px-2 py-1 rounded inline-block">
+                      {t.slug}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </>
       ) : (
         <div className="bg-white shadow-md rounded-lg p-6 text-center">
           <h2 className="text-xl font-semibold mb-4">You are not logged in</h2>

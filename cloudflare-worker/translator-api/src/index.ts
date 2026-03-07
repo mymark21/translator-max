@@ -207,6 +207,72 @@ export default {
 				);
 			}
 
+		// POST /api/user-translators - Save user-created translator
+		if (url.pathname === '/api/user-translators' && request.method === 'POST') {
+			const data = await request.json() as { email: string; title: string; description: string; rules: string };
+
+			if (!data.email || !data.title) {
+				return new Response(
+					JSON.stringify({ error: 'email and title are required' }),
+					{ status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+				);
+			}
+
+			function generateSlug(): string {
+				const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+				let result = '';
+				for (let i = 0; i < 8; i++) {
+					result += chars.charAt(Math.floor(Math.random() * chars.length));
+				}
+				return result + '_' + Date.now();
+			}
+
+			let slug = generateSlug();
+			let inserted = false;
+			for (let attempt = 0; attempt < 5; attempt++) {
+				try {
+					await env.DB.prepare(
+						'INSERT INTO user_translators (slug, email, title, description, rules) VALUES (?, ?, ?, ?, ?)'
+					).bind(slug, data.email, data.title, data.description || '', data.rules || '').run();
+					inserted = true;
+					break;
+				} catch {
+					slug = generateSlug();
+				}
+			}
+
+			if (!inserted) {
+				return new Response(
+					JSON.stringify({ error: 'Failed to generate unique slug' }),
+					{ status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+				);
+			}
+
+			return new Response(
+				JSON.stringify({ success: true, slug }),
+				{ status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+			);
+		}
+
+		// GET /api/user-translators - Get user translators by email
+		if (url.pathname === '/api/user-translators' && request.method === 'GET') {
+			const email = url.searchParams.get('email');
+			if (!email) {
+				return new Response(
+					JSON.stringify({ error: 'email is required' }),
+					{ status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+				);
+			}
+			const { results } = await env.DB.prepare(
+				'SELECT slug, title, description, created_at FROM user_translators WHERE email = ? ORDER BY created_at DESC'
+			).bind(email).all();
+
+			return new Response(
+				JSON.stringify({ success: true, data: results }),
+				{ status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+			);
+		}
+
 			// Health check
 			if (url.pathname === '/health') {
 				return new Response(

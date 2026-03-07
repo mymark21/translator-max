@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Loader2, AlertCircle, LogIn } from 'lucide-react';
+import { Loader2, LogIn } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import LoginButton from '../../components/auth/LoginButton';
 import { canSubmit, recordSubmit } from '../../utils/rateLimit';
@@ -16,13 +16,11 @@ export default function CreatePage() {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [result, setResult] = useState<{ slug: string; description: string } | null>(null);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
-
-    // Clear error when user starts typing
     if (errors[name]) {
       setErrors(prev => {
         const newErrors = { ...prev };
@@ -34,20 +32,8 @@ export default function CreatePage() {
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-
-    // Check if user is logged in
-    if (!user) {
-      newErrors.auth = 'You must be logged in to submit a translator';
-    }
-
-    if (!formData.name.trim()) {
-      newErrors.name = 'Translator name is required';
-    }
-
-    if (!formData.rules.trim()) {
-      newErrors.rules = 'Translation rules are required';
-    }
-
+    if (!formData.name.trim()) newErrors.name = 'Translator name is required';
+    if (!formData.rules.trim()) newErrors.rules = 'Translation rules are required';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -55,53 +41,41 @@ export default function CreatePage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // 限制每小时最多 3 次
     if (!canSubmit('create_translator')) {
-      setErrors(prev => ({
-        ...prev,
-        submit: 'Your account has been rate limited. Please try again later.'
-      }));
+      setErrors({ submit: 'Rate limited. Please try again later.' });
       return;
     }
 
-    if (validateForm()) {
-      setIsSubmitting(true);
+    if (!validateForm()) return;
 
-      try {
-        const response = await fetch('/api/create-translator', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            email: user?.email,
-            title: formData.name,
-            description: formData.description,
-            rules: formData.rules,
-            is_pass: false
-          })
-        });
+    setIsSubmitting(true);
+    setErrors({});
 
-        if (!response.ok) {
-          throw new Error('Failed to submit translator');
-        }
+    try {
+      const response = await fetch('/api/generate-translator', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: user?.email,
+          title: formData.name,
+          description: formData.description,
+          rules: formData.rules,
+        }),
+      });
 
-        recordSubmit('create_translator'); // 记录本次提交
-        setIsSubmitting(false);
-        setSubmitted(true);
-        setFormData({
-          name: '',
-          description: '',
-          rules: ''
-        });
-      } catch (error) {
-        console.error('Error submitting translator:', error);
-        setErrors(prev => ({
-          ...prev,
-          submit: 'Failed to submit translator. Please try again.'
-        }));
-        setIsSubmitting(false);
+      const data = await response.json() as { success?: boolean; slug?: string; description?: string; error?: string };
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'Failed to generate translator');
       }
+
+      recordSubmit('create_translator');
+      setResult({ slug: data.slug!, description: data.description! });
+      setFormData({ name: '', description: '', rules: '' });
+    } catch (error: any) {
+      setErrors({ submit: error.message || 'Failed to generate translator. Please try again.' });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -111,23 +85,31 @@ export default function CreatePage() {
         <div className="text-center mb-12">
           <h1 className="text-3xl font-bold text-gray-900 mb-4">Create Your Own Translator</h1>
           <p className="text-lg text-gray-600">
-            Have a unique language or translation style you'd like to share with the world?
-            We'll help you build it!
+            Have a unique language or translation style you'd like to share? Describe it and AI will generate it for you.
           </p>
         </div>
 
-        {submitted ? (
-          <div className="bg-green-50 border border-green-200 rounded-lg p-8 text-center">
-            <h2 className="text-2xl font-bold text-green-800 mb-4">Submission Received!</h2>
-            <p className="text-lg text-green-700 mb-6">
-              Thank you for your submission! Our team will review your translator idea and get back to you within 3-5 business days.
-            </p>
-            <a
-              href="/translators"
-              className="bg-green-600 text-white px-6 py-3 rounded-md hover:bg-green-700 transition-colors duration-200 inline-block"
-            >
-              View All Translators
-            </a>
+        {result ? (
+          <div className="bg-green-50 border border-green-200 rounded-lg p-8">
+            <h2 className="text-2xl font-bold text-green-800 mb-4">Translator Created!</h2>
+            <p className="text-sm text-gray-500 mb-2">Slug ID</p>
+            <p className="font-mono text-indigo-700 bg-white border border-indigo-200 rounded px-3 py-2 mb-4 break-all">{result.slug}</p>
+            <p className="text-sm text-gray-500 mb-2">Generated Description</p>
+            <p className="text-gray-700 mb-6">{result.description}</p>
+            <div className="flex gap-4">
+              <button
+                onClick={() => setResult(null)}
+                className="bg-indigo-600 text-white px-6 py-3 rounded-md hover:bg-indigo-700 transition-colors duration-200"
+              >
+                Create Another
+              </button>
+              <a
+                href="/profile"
+                className="border border-indigo-600 text-indigo-600 px-6 py-3 rounded-md hover:bg-indigo-50 transition-colors duration-200"
+              >
+                View My Translators
+              </a>
+            </div>
           </div>
         ) : !user ? (
           <div className="bg-white rounded-lg shadow-md p-8 text-center">
@@ -137,7 +119,7 @@ export default function CreatePage() {
               </div>
               <h2 className="text-2xl font-bold text-gray-800 mb-4">Login Required</h2>
               <p className="text-gray-600 mb-6 max-w-md">
-                You need to be logged in to create your own translator. Please sign in with your Google account to continue.
+                You need to be logged in to create your own translator.
               </p>
               <LoginButton />
             </div>
@@ -170,10 +152,9 @@ export default function CreatePage() {
                   name="description"
                   value={formData.description}
                   onChange={handleChange}
-                  className={`w-full p-3 border ${errors.description ? 'border-red-500' : 'border-gray-300'} rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 min-h-32`}
-                  placeholder="Describe what your translator does and why it's interesting..."
+                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 min-h-24"
+                  placeholder="Briefly describe what your translator does..."
                 />
-                {errors.description && <p className="mt-1 text-red-500 text-sm">{errors.description}</p>}
               </div>
 
               <div className="mb-6">
@@ -186,7 +167,7 @@ export default function CreatePage() {
                   value={formData.rules}
                   onChange={handleChange}
                   className={`w-full p-3 border ${errors.rules ? 'border-red-500' : 'border-gray-300'} rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 min-h-48`}
-                  placeholder="Explain how your translator works. E.g., 'Replace 'r' with 'arr', add 'matey' at the end of sentences...'"
+                  placeholder="Explain how your translator works. E.g., 'Replace r with arr, add matey at end of sentences...'"
                 />
                 {errors.rules && <p className="mt-1 text-red-500 text-sm">{errors.rules}</p>}
               </div>
@@ -205,10 +186,10 @@ export default function CreatePage() {
                 {isSubmitting ? (
                   <>
                     <Loader2 size={20} className="mr-2 animate-spin" />
-                    Submitting...
+                    Generating...
                   </>
                 ) : (
-                  'Submit Translator Idea'
+                  'Generate Translator'
                 )}
               </button>
             </form>
