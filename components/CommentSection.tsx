@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import LoginButton from './auth/LoginButton';
 import { canSubmit, recordSubmit } from '../utils/rateLimit';
+import TurnstileWidget from './TurnstileWidget';
 
 const CommentSection: React.FC = () => {
   const { user } = useAuth();
@@ -11,12 +12,20 @@ const CommentSection: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     setError(null);
     setSubmitted(false);
+
+    // 验证 Turnstile token
+    if (!turnstileToken) {
+      setIsSubmitting(false);
+      setError('Please complete the verification challenge.');
+      return;
+    }
 
     // 限制每小时最多 3 次
     if (!canSubmit('comment')) {
@@ -40,6 +49,7 @@ const CommentSection: React.FC = () => {
           email: user.email,
           reply_content: comment,
           from_url: typeof window !== 'undefined' ? window.location.href : '',
+          turnstile_token: turnstileToken,
         })
       });
       if (!res.ok) throw new Error('Failed to submit comment.');
@@ -47,6 +57,7 @@ const CommentSection: React.FC = () => {
       setIsSubmitting(false);
       setSubmitted(true);
       setComment('');
+      setTurnstileToken(null); // 重置验证码
       setTimeout(() => {
         setSubmitted(false);
       }, 5000);
@@ -90,9 +101,17 @@ const CommentSection: React.FC = () => {
                 required
               />
             </div>
+
+            <div className="mb-6">
+              <TurnstileWidget
+                onSuccess={(token) => setTurnstileToken(token)}
+                onError={() => setError('Verification failed. Please try again.')}
+              />
+            </div>
+
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || !turnstileToken}
               className="bg-indigo-600 text-white px-6 py-3 rounded-md hover:bg-indigo-700 transition-colors duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed"
             >
               {isSubmitting ? 'Submitting...' : 'Post Comment'}

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Loader2 } from 'lucide-react';
+import TurnstileWidget from '../components/TurnstileWidget';
 
 export default function FeatureRequestsPage() {
   const [formData, setFormData] = useState({
@@ -11,10 +12,11 @@ export default function FeatureRequestsPage() {
     featureRequest: '',
     useCase: ''
   });
-  
+
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -54,6 +56,11 @@ export default function FeatureRequestsPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (!turnstileToken) {
+      setErrors({ ...errors, turnstile: 'Please complete the verification challenge.' });
+      return;
+    }
+
     if (validateForm()) {
       setIsSubmitting(true);
 
@@ -63,7 +70,10 @@ export default function FeatureRequestsPage() {
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify(formData)
+          body: JSON.stringify({
+            ...formData,
+            turnstile_token: turnstileToken,
+          })
         });
 
         if (!res.ok) throw new Error('Failed to submit feature request');
@@ -76,6 +86,7 @@ export default function FeatureRequestsPage() {
           featureRequest: '',
           useCase: ''
         });
+        setTurnstileToken(null);
       } catch (error) {
         setIsSubmitting(false);
         alert('Failed to submit. Please try again.');
@@ -175,6 +186,14 @@ export default function FeatureRequestsPage() {
                   className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 min-h-24"
                   placeholder="How would you use this feature? Why is it important to you?"
                 />
+              </div>
+
+              <div>
+                <TurnstileWidget
+                  onSuccess={(token) => setTurnstileToken(token)}
+                  onError={() => setErrors({ ...errors, turnstile: 'Verification failed. Please try again.' })}
+                />
+                {errors.turnstile && <p className="mt-1 text-red-500 text-sm">{errors.turnstile}</p>}
               </div>
               
               <button

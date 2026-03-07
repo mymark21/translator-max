@@ -7,6 +7,7 @@ interface CommentRequest {
 	email: string;
 	reply_content: string;
 	from_url?: string;
+	turnstile_token: string;
 }
 
 interface FeatureRequest {
@@ -14,6 +15,7 @@ interface FeatureRequest {
 	email: string;
 	featureRequest: string;
 	useCase?: string;
+	turnstile_token: string;
 }
 
 // CORS headers
@@ -23,6 +25,22 @@ const corsHeaders = {
 	'Access-Control-Allow-Headers': 'Content-Type',
 };
 
+// Verify Turnstile token
+async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
+	const formData = new FormData();
+	formData.append('secret', '0x4AAAAAACnm_y9558pnyl9BhpqAJnSQGSY');
+	formData.append('response', token);
+	formData.append('remoteip', ip);
+
+	const result = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+		method: 'POST',
+		body: formData,
+	});
+
+	const outcome = await result.json() as { success: boolean };
+	return outcome.success;
+}
+
 export default {
 	async fetch(request, env, ctx): Promise<Response> {
 		// Handle CORS preflight
@@ -31,6 +49,7 @@ export default {
 		}
 
 		const url = new URL(request.url);
+		const clientIP = request.headers.get('CF-Connecting-IP') || 'unknown';
 
 		try {
 			// POST /api/reply - Submit comment
@@ -38,10 +57,19 @@ export default {
 				const data = await request.json() as CommentRequest;
 
 				// Validate input
-				if (!data.email || !data.reply_content) {
+				if (!data.email || !data.reply_content || !data.turnstile_token) {
 					return new Response(
-						JSON.stringify({ error: 'Email and content are required' }),
+						JSON.stringify({ error: 'Email, content, and verification token are required' }),
 						{ status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+					);
+				}
+
+				// Verify Turnstile token
+				const isValid = await verifyTurnstile(data.turnstile_token, clientIP);
+				if (!isValid) {
+					return new Response(
+						JSON.stringify({ error: 'Verification failed. Please try again.' }),
+						{ status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
 					);
 				}
 
@@ -61,10 +89,19 @@ export default {
 				const data = await request.json() as FeatureRequest;
 
 				// Validate input
-				if (!data.name || !data.email || !data.featureRequest) {
+				if (!data.name || !data.email || !data.featureRequest || !data.turnstile_token) {
 					return new Response(
-						JSON.stringify({ error: 'Name, email, and feature request are required' }),
+						JSON.stringify({ error: 'Name, email, feature request, and verification token are required' }),
 						{ status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+					);
+				}
+
+				// Verify Turnstile token
+				const isValid = await verifyTurnstile(data.turnstile_token, clientIP);
+				if (!isValid) {
+					return new Response(
+						JSON.stringify({ error: 'Verification failed. Please try again.' }),
+						{ status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
 					);
 				}
 

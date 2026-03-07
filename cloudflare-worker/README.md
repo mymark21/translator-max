@@ -4,6 +4,8 @@
 
 ```
 用户浏览器 → Next.js 应用 → Cloudflare Worker API → D1 数据库
+                ↓
+         Turnstile 验证码
 ```
 
 ## 已部署资源
@@ -16,6 +18,34 @@
   - URL: https://translator-api.tangchijin.workers.dev
   - 代码位置: `./cloudflare-worker/translator-api/`
 
+- **Turnstile 验证码**:
+  - Site Key: `0x4AAAAAACnm_95df6DsJTFP`
+  - Secret Key: `0x4AAAAAACnm_y9558pnyl9BhpqAJnSQGSY` (保密)
+
+## 防滥用机制
+
+### ✅ 已启用
+
+1. **Cloudflare Turnstile 验证码**
+   - 每次提交需要通过人机验证
+   - 免费、无侵入式用户体验
+   - 服务端验证，无法绕过
+
+2. **客户端 Rate Limiting**
+   - 每小时最多 3 次提交
+   - 基于 localStorage 存储
+
+3. **输入验证**
+   - 邮箱格式验证
+   - 必填字段检查
+   - 内容长度限制
+
+### 🔒 安全特性
+
+- IP 地址记录（通过 `CF-Connecting-IP` header）
+- 数据库自动索引优化查询
+- CORS 配置（当前为 `*`，可限制为特定域名）
+
 ## API 端点
 
 ### 1. 提交评论
@@ -26,7 +56,8 @@ Content-Type: application/json
 {
   "email": "user@example.com",
   "reply_content": "评论内容",
-  "from_url": "https://example.com/page"
+  "from_url": "https://example.com/page",
+  "turnstile_token": "验证码token"
 }
 ```
 
@@ -39,7 +70,8 @@ Content-Type: application/json
   "name": "用户名",
   "email": "user@example.com",
   "featureRequest": "功能描述",
-  "useCase": "使用场景（可选）"
+  "useCase": "使用场景（可选）",
+  "turnstile_token": "验证码token"
 }
 ```
 
@@ -108,10 +140,21 @@ npx wrangler d1 execute translator-max-db --command "SELECT * FROM comments"
 
 ## 安全建议
 
-1. **添加 Rate Limiting**: 已在 Next.js 端实现，建议在 Worker 端也添加
-2. **CORS 限制**: 当前设置为 `*`，建议改为你的域名
-3. **API Key**: 对于管理员接口，建议添加认证
-4. **数据验证**: 已实现基本验证，可根据需要增强
+1. **✅ Turnstile 验证码**: 已启用，防止机器人滥用
+2. **✅ Rate Limiting**: 已在客户端实现
+3. **建议添加 Worker 端 Rate Limiting**: 使用 Cloudflare KV 存储 IP 限制
+4. **CORS 限制**: 当前设置为 `*`，建议改为你的域名
+5. **API Key**: 对于管理员接口，建议添加认证
+
+### 如何限制 CORS 到特定域名
+
+编辑 `src/index.ts`，修改 `corsHeaders`：
+```typescript
+const corsHeaders = {
+  'Access-Control-Allow-Origin': 'https://yourdomain.com',
+  // ...
+};
+```
 
 ## 成本
 
