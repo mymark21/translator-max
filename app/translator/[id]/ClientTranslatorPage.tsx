@@ -7,7 +7,7 @@ import TranslationArea from '../../../components/TranslationArea';
 import HyperTranslator from '../../../components/hyper/HyperTranslator';
 import hyperEnabledIds from '../../../data/hypertranslator_enabled.json';
 import TranslatorCard from '../../../components/TranslatorCard';
-import GoogleFormComment from '../../../components/GoogleFormComment';
+import CommentSection from '../../../components/CommentSection';
 import MarkdownRenderer from '../../../components/MarkdownRenderer';
 import ProductRecommendation from '../../../components/ProductRecommendation';
 import AdBlockDetector from '../../../components/AdBlockDetector';
@@ -78,7 +78,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
           <p>{t('translatorPage.entertainmentNotice')}</p>
         </div>
         
-        <GoogleFormComment />
+        <CommentSection />
         
         <section className="mt-12">
           <div className="max-w-4xl mx-auto">
