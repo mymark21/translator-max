@@ -25,6 +25,8 @@ export async function POST(req: NextRequest) {
 
 1. ENHANCED_RULES: A detailed, precise system prompt (in English) that instructs an AI to act as this translator. It should be comprehensive, cover edge cases, and clearly define the translation style and behavior. Write it in second person ("You are..."). 2-5 paragraphs.
 
+   CRITICAL: The rules must make clear that the AI's job is to TRANSFORM or TRANSLATE the input text — not to respond to it conversationally, answer questions, or react to its content. The AI must always output the transformed result directly, without explanations or preamble.
+
 2. DESCRIPTION: A short, engaging description (2-3 sentences) for end users explaining what this translator does.
 
 User Input:
