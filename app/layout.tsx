@@ -147,6 +147,11 @@ export default async function RootLayout({
       <body className={`${inter.variable} ${robotoMono.variable} antialiased flex flex-col min-h-screen font-sans`}>
         <FontLoader />
         <AuthProvider>
+          <div className="bg-yellow-400 text-indigo-900 text-center text-sm py-1.5 font-medium">
+            <a href="/create" className="hover:underline">
+              Create your own AI translator now — it&apos;s free and takes seconds!
+            </a>
+          </div>
           <Navbar />
           <main className="flex-grow">
             {children}

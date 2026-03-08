@@ -37,8 +37,9 @@ const Navbar: React.FC = () => {
             <Link href="/all-languages" className="text-white hover:text-indigo-200 transition-colors duration-200">
               All Languages
             </Link>
-            <Link href="/create" className="text-white hover:text-indigo-200 transition-colors duration-200">
+            <Link href="/create" className="text-white hover:text-indigo-200 transition-colors duration-200 relative">
               Create Your Own
+              <span className="absolute -top-2 -right-6 px-1.5 py-0.5 text-[10px] font-bold bg-yellow-400 text-indigo-900 rounded-full uppercase leading-none">new</span>
             </Link>
             <Link href="/search" className="text-white hover:text-indigo-200 transition-colors duration-200">
               Search
@@ -47,8 +48,9 @@ const Navbar: React.FC = () => {
               Blog
             </Link>
             {user && (
-              <Link href="/profile" className="text-white hover:text-indigo-200 transition-colors duration-200">
-                Profile
+              <Link href="/profile" className="text-white hover:text-indigo-200 transition-colors duration-200 relative">
+                My
+                <span className="absolute -top-2 -right-6 px-1.5 py-0.5 text-[10px] font-bold bg-yellow-400 text-indigo-900 rounded-full uppercase leading-none">new</span>
               </Link>
             )}
           </div>
@@ -99,6 +101,7 @@ const Navbar: React.FC = () => {
               onClick={() => setIsMenuOpen(false)}
             >
               Create Your Own
+              <span className="ml-1 px-1.5 py-0.5 text-[10px] font-bold bg-yellow-400 text-indigo-900 rounded-full uppercase leading-none align-top -mt-1 inline-block">new</span>
             </Link>
             <Link
               href="/search"
@@ -121,7 +124,8 @@ const Navbar: React.FC = () => {
                 className="block px-3 py-2 rounded-md text-white hover:bg-indigo-600"
                 onClick={() => setIsMenuOpen(false)}
               >
-                Profile
+                My
+                <span className="ml-1 px-1.5 py-0.5 text-[10px] font-bold bg-yellow-400 text-indigo-900 rounded-full uppercase leading-none align-top -mt-1 inline-block">new</span>
               </Link>
             )}
 
