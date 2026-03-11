@@ -1,7 +1,10 @@
+const path = require('path');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Enable standalone output for Docker-friendly builds (Dokploy)
   output: 'standalone',
+  outputFileTracingRoot: path.resolve(__dirname),
   reactStrictMode: true,
   images: {
     remotePatterns: [

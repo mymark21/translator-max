@@ -68,19 +68,21 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
             <HyperTranslator locale={locale} />
           </div>
         )}
-        <TranslationArea translatorId={translator.id} />
+        <TranslationArea translatorId={translator.id} enableCommentNudge />
         
         {/* ProductRecommendation temporarily disabled to improve user experience 
             and reduce advertising clutter. Can be manually re-enabled in the future if needed. */}
         {/* <ProductRecommendation /> */}
         
-        <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 mt-8 text-sm text-yellow-800">
+        <div className="mt-6 sm:mt-8">
+          <CommentSection />
+        </div>
+
+        <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 mt-6 text-sm text-yellow-800">
           <p>{t('translatorPage.entertainmentNotice')}</p>
         </div>
         
-        <CommentSection />
-        
-        <section className="mt-12">
+        <section className="mt-16 sm:mt-20">
           <div className="max-w-4xl mx-auto">
             <h2 className="text-xl font-medium text-gray-600 mb-6 tracking-wide">{t('translatorPage.aboutHeading')}</h2>
             <MarkdownRenderer content={translator.description} />

@@ -7,13 +7,21 @@ import { useAuth } from '../contexts/AuthContext';
 import { canSubmit, recordSubmit } from '../utils/rateLimit';
 import LoginButton from '../components/auth/LoginButton';
 import { useTranslatorI18n } from './translator/TranslatorI18nProvider';
+import CommentNudgeBanner from './CommentNudgeBanner';
+import TranslatorRating from './TranslatorRating';
+import { scrollToCommentSection, useCommentNudge } from '../utils/useCommentNudge';
 
 interface TranslationAreaProps {
   translatorId?: string;
   customRules?: string;
+  enableCommentNudge?: boolean;
 }
 
-const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId, customRules }) => {
+const TranslationArea: React.FC<TranslationAreaProps> = ({
+  translatorId,
+  customRules,
+  enableCommentNudge = false,
+}) => {
   const { user } = useAuth();
   const { t } = useTranslatorI18n();
   const [inputText, setInputText] = useState('');
@@ -23,6 +31,14 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId, customR
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const MAX_CHARS = 1500;
+  const {
+    burstKey,
+    hideCommentNudge,
+    isCommentNudgeVisible,
+    maybeShowCommentNudge,
+  } = useCommentNudge({
+    enabled: enableCommentNudge,
+  });
 
   // Persist input text per translator to localStorage
   useEffect(() => {
@@ -71,6 +87,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId, customR
     }
 
     setIsTranslating(true);
+    hideCommentNudge();
     setTranslatedText('');
     setErrorKey(null);
     setErrorMessage(null);
@@ -108,6 +125,8 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId, customR
       if (result.translated.includes('Translation failed')) {
         setErrorKey(null);
         setErrorMessage(result.translated);
+      } else if (result.translated.trim()) {
+        maybeShowCommentNudge();
       }
     } catch (error) {
       console.error('Translation error:', error);
@@ -130,6 +149,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId, customR
     setTranslatedText('');
     setErrorKey(null);
     setErrorMessage(null);
+    hideCommentNudge();
     try {
       localStorage.removeItem(`translatorMax:input:${translatorId}`);
     } catch (e) {
@@ -258,8 +278,13 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId, customR
                   </div>
                 </div>
               ) : translatedText ? (
-                <div className="flex-1 overflow-y-auto">
-                  <p className="text-lg leading-relaxed whitespace-pre-wrap p-4 pb-16">{translatedText}</p>
+                <div className="flex-1 overflow-y-auto p-4 pb-24">
+                  <p className="text-lg leading-relaxed whitespace-pre-wrap">{translatedText}</p>
+                  <TranslatorRating
+                    className="mt-5"
+                    enableCommentPrompt={enableCommentNudge}
+                    storageKey={`translator:${translatorId ?? 'default'}`}
+                  />
                 </div>
               ) : (
                 <div className="flex-1 flex items-center justify-center">
@@ -283,6 +308,15 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({ translatorId, customR
           </div>
         </div>
       </div>
+
+      <CommentNudgeBanner
+        burstKey={burstKey}
+        onCommentClick={() => {
+          hideCommentNudge();
+          scrollToCommentSection();
+        }}
+        visible={isCommentNudgeVisible}
+      />
 
       {/* Desktop Action Bar */}
       <div className="p-6 border-t border-gray-200 bg-gray-50 rounded-b-lg hidden lg:block">

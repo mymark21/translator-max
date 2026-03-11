@@ -126,6 +126,7 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
           <LanguageTranslator 
             defaultSource={source}
             defaultTarget={target}
+            enableCommentNudge
           />
         </div>
 
@@ -265,16 +266,18 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
           </div>
         </section>
 
+        {/* Comments Section */}
+        <div className="mt-6 sm:mt-8">
+          <CommentSection />
+        </div>
+
         {/* Disclaimer */}
-        <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 mb-8 text-sm text-yellow-800">
+        <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 mt-6 text-sm text-yellow-800">
           <p>
             This AI translator provides automatic translations between {source.name} and {target.name}. 
             While our AI strives for accuracy, for critical documents, please consult professional human translators.
           </p>
         </div>
-
-        {/* Comments Section */}
-        <CommentSection />
       </div>
     </div>
   );

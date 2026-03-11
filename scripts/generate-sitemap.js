@@ -22,6 +22,30 @@ const staticRoutes = [
   '/blog'
 ];
 
+function resolveTranslatorSource() {
+  const tempDir = path.join(process.cwd(), 'migrate_temp', 'translator_data');
+  const legacyFile = path.join(process.cwd(), 'data', 'translators-setting.json');
+  const envPreference = process.env.USE_TEMP_TRANSLATOR_DATA;
+
+  if (envPreference === 'true') {
+    return { type: 'temp', tempDir, legacyFile };
+  }
+
+  if (envPreference === 'false') {
+    return { type: 'legacy', tempDir, legacyFile };
+  }
+
+  if (fs.existsSync(tempDir)) {
+    return { type: 'temp', tempDir, legacyFile };
+  }
+
+  if (fs.existsSync(legacyFile)) {
+    return { type: 'legacy', tempDir, legacyFile };
+  }
+
+  return { type: 'missing', tempDir, legacyFile };
+}
+
 // 扫描博客文章路由
 function scanBlogRoutes() {
   const routes = [];
@@ -74,9 +98,10 @@ function scanDynamicRoutes() {
   const translatorIndex = [];
   
   try {
-    // 优先使用 temp 目录生成译者路由
-    if (process.env.USE_TEMP_TRANSLATOR_DATA === 'true') {
-      const baseDir = path.join(process.cwd(), 'migrate_temp', 'translator_data');
+    const translatorSource = resolveTranslatorSource();
+
+    if (translatorSource.type === 'temp') {
+      const baseDir = translatorSource.tempDir;
       let count = 0;
       if (fs.existsSync(baseDir)) {
         const ids = fs.readdirSync(baseDir, { withFileTypes: true })
@@ -102,14 +127,15 @@ function scanDynamicRoutes() {
       } else {
         console.log('ℹ️  temp 目录不存在，跳过译者页面扫描');
       }
-    } else {
-      // 读取大型 JSON（兼容旧流程）
-      const translatorsData = JSON.parse(fs.readFileSync('data/translators-setting.json', 'utf8'));
+    } else if (translatorSource.type === 'legacy') {
+      const translatorsData = JSON.parse(fs.readFileSync(translatorSource.legacyFile, 'utf8'));
       const translators = translatorsData.translators || [];
       translators.forEach(translator => {
         routes.push(`/translator/${translator.id}`);
       });
       console.log(`✅ 扫描到 ${translators.length} 个译者页面`);
+    } else {
+      console.log('ℹ️  未找到 translator 数据源，跳过译者页面扫描');
     }
     
     // 生成字母过滤页面路由 (a-z 和 special)

@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { serverRateLimit } from './lib/serverRateLimit';
 import { isCrawler } from './utils/crawlerDetection';
-import { DEFAULT_TRANSLATOR_LOCALE, isTranslatorLocale } from './lib/translatorLocalesCore';
 
 /**
  * 全局中间件 - 反爬虫策略
@@ -15,9 +14,7 @@ import { DEFAULT_TRANSLATOR_LOCALE, isTranslatorLocale } from './lib/translatorL
  * 
  * @param request - Next.js请求对象
  */
-export function middleware(request: NextRequest) {
-  const url = request.nextUrl.pathname;
-
+export function proxy(request: NextRequest) {
   // 步骤1: 爬虫检测（仅对 /api/translate* 生效，通过 matcher 控制）
   const crawlerCheck = isCrawler(request);
 
