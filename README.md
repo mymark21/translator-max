@@ -27,15 +27,28 @@ This project includes an automated sitemap generation system that scans all rout
 ### Usage
 
 ```bash
-# Generate sitemap manually
+# Sync translator data, sitemap, and search index
+npm run content:sync
+
+# Generate sitemap only
 npm run generate-sitemap
 
 # Test sitemap generation
 npm run test-sitemap
 
-# Sitemap is automatically generated during build
+# Deployment build
 npm run build
 ```
+
+### Release Rule
+
+Before pushing any commit to `origin/main`, run:
+
+```bash
+npm run content:sync
+```
+
+Then include the generated file changes in the same commit before pushing.
 
 ### Generated Files
 - `public/sitemap.txt` - Text sitemap for reference

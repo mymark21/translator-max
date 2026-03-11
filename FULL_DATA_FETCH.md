@@ -81,18 +81,21 @@ while (true) {
 
 ## 💡 使用场景
 
-### 构建时自动获取
+### 内容同步
 ```bash
-# Vercel 部署时自动执行
-npm run build  # 包含 prebuild 钩子
+# 手动同步最新 translator 数据并重建 sitemap / 搜索索引
+npm run content:sync
 
-# 本地构建
-npm run build  # 同样会获取最新数据
+# 纯构建（部署平台推荐）
+npm run build
+
+# 需要最新内容再构建
+npm run build:full
 ```
 
 ### 手动更新
 ```bash
-# 开发时手动更新数据
+# 开发时手动更新数据与派生静态文件
 npm run update-translators
 
 # 跳过 API 调用（使用现有数据）

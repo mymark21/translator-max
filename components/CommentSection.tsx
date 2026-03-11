@@ -228,7 +228,14 @@ const CommentSection: React.FC = () => {
               <div className="mb-6">
                 <TurnstileWidget
                   onSuccess={(token) => setTurnstileToken(token)}
-                  onError={() => setError('Verification failed. Please try again.')}
+                  onError={() => {
+                    setTurnstileToken(null);
+                    setError('Verification failed. Please try again.');
+                  }}
+                  onExpire={() => {
+                    setTurnstileToken(null);
+                    setError('Verification expired. Please complete it again.');
+                  }}
                 />
               </div>
 

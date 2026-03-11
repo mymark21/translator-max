@@ -191,7 +191,14 @@ export default function FeatureRequestsPage() {
               <div>
                 <TurnstileWidget
                   onSuccess={(token) => setTurnstileToken(token)}
-                  onError={() => setErrors({ ...errors, turnstile: 'Verification failed. Please try again.' })}
+                  onError={() => {
+                    setTurnstileToken(null);
+                    setErrors({ ...errors, turnstile: 'Verification failed. Please try again.' });
+                  }}
+                  onExpire={() => {
+                    setTurnstileToken(null);
+                    setErrors({ ...errors, turnstile: 'Verification expired. Please complete it again.' });
+                  }}
                 />
                 {errors.turnstile && <p className="mt-1 text-red-500 text-sm">{errors.turnstile}</p>}
               </div>

@@ -2,14 +2,15 @@
 
 ## 概述
 
-这个项目现在支持从 NocoDB API 动态获取 translator 数据。在构建时，系统会从 API 拉取最新数据并生成静态 JSON 文件，这样既保持了性能优势，又实现了数据的动态更新。
+这个项目现在支持从 NocoDB API 动态获取 translator 数据。最佳实践是不在部署平台的构建阶段拉取外部数据，而是先执行内容同步，再让构建只负责 `next build`。
 
 ## 工作原理
 
-1. **构建时获取**: 在 `npm run build` 时，`prebuild` 脚本会自动运行 `scripts/fetch-translators.js`
+1. **内容同步**: 运行 `npm run content:sync`，脚本会拉取 translator 数据并生成 sitemap / 搜索索引
 2. **数据转换**: 脚本从 NocoDB API 获取数据，转换格式后保存到 `data/translators-setting.json`
 3. **降级机制**: 如果 API 不可用，使用现有的静态数据继续构建
-4. **缓存支持**: 构建过程中会创建备份，失败时自动恢复
+4. **纯构建**: `npm run build` 只执行 Next.js 构建，不依赖外部 API
+5. **缓存支持**: 数据同步过程中会创建备份，失败时自动恢复
 
 ## 环境变量配置
 
@@ -29,14 +30,17 @@ SKIP_TRANSLATOR_FETCH=false
 ## 可用的 npm 脚本
 
 ```bash
-# 正常构建（会自动获取最新数据）
+# 纯构建（部署平台推荐）
 npm run build
 
-# 跳过数据获取的构建（使用现有数据）
-npm run build-skip-fetch
+# 先同步内容再构建
+npm run build:full
 
-# 手动更新 translator 数据
+# 手动更新 translator 数据、sitemap 和搜索索引
 npm run update-translators
+
+# 只生成 sitemap / 搜索索引
+npm run generate-sitemap
 
 # 本地开发（不会触发数据获取）
 npm run dev
@@ -90,7 +94,17 @@ API 返回的数据应包含以下字段：
    - `TRANSLATORS_TABLE_ID`
    - `TRANSLATORS_VIEW_ID`
 
-2. 部署时会自动执行数据获取和构建
+2. 部署平台只执行纯构建：
+   ```bash
+   npm run build
+   ```
+
+3. 如果准备把 commit 推送到 `origin/main`，先在仓库根目录执行：
+   ```bash
+   npm run content:sync
+   ```
+
+4. 将 `content:sync` 生成的文件一并提交后，再推送到 `origin/main`
 
 ## 错误处理
 

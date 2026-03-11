@@ -103,12 +103,13 @@ const staticRoutes = [
 - `app/robots.txt/route.ts` - 动态 robots.txt 端点
 
 ### 构建集成
-在 `package.json` 中的 `prebuild` 脚本中集成：
+最佳实践是把 sitemap 生成从部署构建中拆出去，单独作为内容同步流程执行：
 ```json
 {
   "scripts": {
-    "prebuild": "node scripts/fetch-translators.js && node scripts/generate-sitemap.js",
-    "generate-sitemap": "node scripts/generate-sitemap.js"
+    "content:sitemap": "node scripts/generate-sitemap.js",
+    "content:sync": "npm run content:fetch && npm run content:sitemap",
+    "build": "next build --webpack"
   }
 }
 ```
