@@ -41,6 +41,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   const [isTranslating, setIsTranslating] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [ratingResetKey, setRatingResetKey] = useState(0);
   const MAX_CHARS = 1500;
   const {
     burstKey,
@@ -207,6 +208,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
 
     setIsTranslating(true);
     hideCommentNudge();
+    setRatingResetKey((current) => current + 1);
     setTranslatedText('');
     setError(null);
 
@@ -283,6 +285,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   const handleClearInput = () => {
     setInputText('');
     setTranslatedText('');
+    setRatingResetKey((current) => current + 1);
     setError(null);
     hideCommentNudge();
     try {
@@ -584,7 +587,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
                   <TranslatorRating
                     className="mt-5"
                     enableCommentPrompt={enableCommentNudge}
-                    storageKey={`language:${sourceLanguage.code}:${targetLanguage.code}`}
+                    resetKey={ratingResetKey}
                   />
                 </div>
               ) : (

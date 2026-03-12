@@ -1,5 +1,6 @@
 import HeroSection from "@/components/home/HeroSection";
 import LanguageTranslator from "@/components/LanguageTranslator";
+import CommentSection from "@/components/CommentSection";
 import AboutSection from "@/components/home/AboutSection";
 import FeaturesSection from "@/components/home/FeaturesSection";
 import TranslationTypesSection from "@/components/home/TranslationTypesSection";
@@ -30,7 +31,10 @@ export default function Home() {
               Smart auto-detection and reliable AI-powered translation technology for all your needs.
             </p>
           </div>
-          <LanguageTranslator />
+          <LanguageTranslator enableCommentNudge />
+          <div className="mt-6 sm:mt-8">
+            <CommentSection />
+          </div>
         </div>
       </section>
       

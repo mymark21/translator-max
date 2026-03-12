@@ -1,29 +1,15 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
-import { Check, MessageSquareQuote, Star } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, Check, MessageSquareQuote, Sparkles, Star } from 'lucide-react';
 import { scrollToCommentSection } from '../utils/useCommentNudge';
 
 interface TranslatorRatingProps {
-  storageKey: string;
   title?: string;
   className?: string;
   enableCommentPrompt?: boolean;
-}
-
-const STORAGE_PREFIX = 'translatorMax:rating';
-
-function normalizeRating(value: string | null): number | null {
-  if (!value) return null;
-
-  const parsed = Number.parseFloat(value);
-  if (!Number.isFinite(parsed)) return null;
-
-  const stepped = Math.round(parsed * 2) / 2;
-  if (stepped < 0.5 || stepped > 5) return null;
-
-  return stepped;
+  resetKey?: string | number;
 }
 
 function getFillPercentage(rating: number, starIndex: number): number {
@@ -32,40 +18,27 @@ function getFillPercentage(rating: number, starIndex: number): number {
 }
 
 const TranslatorRating: React.FC<TranslatorRatingProps> = ({
-  storageKey,
   title = 'Rate this translator',
   className = '',
   enableCommentPrompt = false,
+  resetKey,
 }) => {
-  const pathname = usePathname();
   const [rating, setRating] = useState<number | null>(null);
   const [hoverRating, setHoverRating] = useState<number | null>(null);
   const [showCommentPrompt, setShowCommentPrompt] = useState(false);
   const activeRating = hoverRating ?? rating;
-  const localStorageKey = `${STORAGE_PREFIX}:${pathname ?? 'unknown'}:${storageKey}`;
+  const isLowRating = rating !== null && rating < 3;
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    try {
-      setRating(normalizeRating(window.localStorage.getItem(localStorageKey)));
-    } catch {
-      setRating(null);
-    }
-  }, [localStorageKey]);
+    setRating(null);
+    setHoverRating(null);
+    setShowCommentPrompt(false);
+  }, [resetKey]);
 
   const handleRate = (value: number) => {
     setRating(value);
     if (enableCommentPrompt) {
       setShowCommentPrompt(true);
-    }
-
-    if (typeof window === 'undefined') return;
-
-    try {
-      window.localStorage.setItem(localStorageKey, value.toString());
-    } catch {
-      // ignore storage errors
     }
   };
 
@@ -123,30 +96,70 @@ const TranslatorRating: React.FC<TranslatorRatingProps> = ({
       </div>
 
       {enableCommentPrompt && showCommentPrompt && (
-        <div className="mt-4 rounded-2xl border border-emerald-200 bg-white/90 p-4 shadow-sm">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <div className="rounded-full bg-emerald-100 p-2 text-emerald-600">
-                <Check size={16} />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-gray-900">Rating saved</p>
-                <p className="mt-1 text-sm leading-6 text-gray-600">
-                  Nice. One quick comment makes your feedback much more useful for the next visitor.
-                </p>
+        <>
+          {isLowRating ? (
+            <div className="mt-4 rounded-2xl border border-amber-200 bg-white/95 p-4 shadow-sm">
+              <div className="space-y-4">
+                <div className="flex items-start gap-3">
+                  <div className="rounded-full bg-amber-100 p-2 text-amber-600">
+                    <Sparkles size={16} />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">Not what you wanted?</p>
+                    <p className="mt-1 text-sm leading-6 text-gray-600">
+                      Create your own translator with custom tone, rules, and personality. You can also leave feedback
+                      below if you want to tell us what missed the mark.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Link
+                    href="/create"
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-amber-500 px-4 py-3 text-center text-sm font-semibold text-white shadow-sm transition hover:bg-amber-600 focus:outline-none focus:ring-4 focus:ring-amber-100"
+                  >
+                    <Sparkles size={16} />
+                    Create My Own Translator
+                    <ArrowRight size={16} />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={scrollToCommentSection}
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-amber-300 bg-white px-4 py-3 text-center text-sm font-semibold text-amber-700 transition hover:border-amber-400 hover:text-amber-800 focus:outline-none focus:ring-4 focus:ring-amber-100"
+                  >
+                    <MessageSquareQuote size={16} />
+                    Tell us what went wrong
+                  </button>
+                </div>
               </div>
             </div>
+          ) : (
+            <div className="mt-4 rounded-2xl border border-emerald-200 bg-white/90 p-4 shadow-sm">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-3">
+                  <div className="rounded-full bg-emerald-100 p-2 text-emerald-600">
+                    <Check size={16} />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">Rating saved</p>
+                    <p className="mt-1 text-sm leading-6 text-gray-600">
+                      Nice. One quick comment makes your feedback much more useful for the next visitor.
+                    </p>
+                  </div>
+                </div>
 
-            <button
-              type="button"
-              onClick={scrollToCommentSection}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gray-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-gray-800"
-            >
-              <MessageSquareQuote size={16} />
-              Leave a comment
-            </button>
-          </div>
-        </div>
+                <button
+                  type="button"
+                  onClick={scrollToCommentSection}
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-100"
+                >
+                  <MessageSquareQuote size={16} />
+                  Leave a comment
+                </button>
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

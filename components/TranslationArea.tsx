@@ -30,6 +30,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const [copied, setCopied] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [ratingResetKey, setRatingResetKey] = useState(0);
   const MAX_CHARS = 1500;
   const {
     burstKey,
@@ -88,6 +89,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
 
     setIsTranslating(true);
     hideCommentNudge();
+    setRatingResetKey((current) => current + 1);
     setTranslatedText('');
     setErrorKey(null);
     setErrorMessage(null);
@@ -147,6 +149,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const handleClearInput = () => {
     setInputText('');
     setTranslatedText('');
+    setRatingResetKey((current) => current + 1);
     setErrorKey(null);
     setErrorMessage(null);
     hideCommentNudge();
@@ -283,7 +286,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                   <TranslatorRating
                     className="mt-5"
                     enableCommentPrompt={enableCommentNudge}
-                    storageKey={`translator:${translatorId ?? 'default'}`}
+                    resetKey={ratingResetKey}
                   />
                 </div>
               ) : (
