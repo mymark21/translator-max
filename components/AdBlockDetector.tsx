@@ -11,6 +11,7 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
   const [isAdBlockDetected, setIsAdBlockDetected] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  const DISMISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 
   useEffect(() => {
     // Check if we should do a fast recheck after user-confirmed reload
@@ -38,11 +39,8 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
         }
 
         // Enhanced Multi-Method AdBlock Detection with Mobile Support
-        let detectionResults = 0; // legacy aggregate
         let elementBlockedCount = 0;
         let scriptBlockedCount = 0;
-        let networkBlockedCount = 0;
-        const totalMethods = 4;
         const isMobile = window.innerWidth <= 768 || /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 
         // Method 1: Multiple fake ad elements with different targeting patterns
@@ -83,7 +81,6 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
             }
             
             if (isBlocked) {
-              detectionResults++;
               elementBlockedCount++;
             }
 
@@ -106,7 +103,6 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
           testScript.style.display = 'none';
           
           testScript.onerror = () => {
-            detectionResults++;
             scriptBlockedCount++;
             if (document.head.contains(testScript)) {
               document.head.removeChild(testScript);
@@ -129,47 +125,37 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
           }, 2000);
         });
 
-        // Method 3: Check for blocked network requests patterns
-        const checkNetworkBlocking = () => {
-          try {
-            const xhr = new XMLHttpRequest();
-            xhr.open('GET', 'https://doubleclick.net/favicon.ico', true);
-            xhr.timeout = 1000;
-            xhr.onreadystatechange = () => {
-              if (xhr.readyState === 4 && xhr.status === 0) {
-                detectionResults++;
-                networkBlockedCount++;
-              }
-            };
-            xhr.onerror = () => {
-              detectionResults++;
-              networkBlockedCount++;
-            };
-            xhr.send();
-          } catch (e) {
-            detectionResults++;
-            networkBlockedCount++;
-          }
-        };
-
         // Secondary verification to reduce false positives
         const secondaryVerify = (): Promise<boolean> => {
           return new Promise((resolve) => {
-            let s = 0, e = 0, n = 0;
+            let s = 0, e = 0;
 
-            // quick element check
-            const el = document.createElement('div');
-            el.className = 'adsbox adsbygoogle';
-            el.style.position = 'absolute';
-            el.style.left = '-9999px';
-            el.style.height = '1px';
-            el.style.width = '1px';
-            document.body.appendChild(el);
-            setTimeout(() => {
-              const blocked = el.offsetHeight === 0 || el.offsetWidth === 0 || window.getComputedStyle(el).display === 'none';
-              if (document.body.contains(el)) document.body.removeChild(el);
-              if (blocked) e++;
-            }, 150);
+            // quick element check across multiple common ad selectors
+            const verificationElements = [
+              { className: 'adsbox adsbygoogle', id: 'verify-ad-test-1' },
+              { className: 'advertisement banner-ad', id: 'verify-ad-test-2' },
+              { className: 'google-ad text-ad', id: 'verify-ad-test-3' }
+            ];
+
+            verificationElements.forEach((config, index) => {
+              const el = document.createElement('div');
+              el.className = config.className;
+              el.id = config.id;
+              el.style.position = 'absolute';
+              el.style.left = '-9999px';
+              el.style.height = '1px';
+              el.style.width = '1px';
+              document.body.appendChild(el);
+
+              setTimeout(() => {
+                const blocked = el.offsetHeight === 0 ||
+                  el.offsetWidth === 0 ||
+                  window.getComputedStyle(el).display === 'none' ||
+                  window.getComputedStyle(el).visibility === 'hidden';
+                if (document.body.contains(el)) document.body.removeChild(el);
+                if (blocked) e++;
+              }, 150 + index * 40);
+            });
 
             // quick script check
             const sEl = document.createElement('script');
@@ -178,50 +164,31 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
             sEl.onload = () => { if (document.head.contains(sEl)) document.head.removeChild(sEl); };
             document.head.appendChild(sEl);
 
-            // quick network check
-            try {
-              const xhr = new XMLHttpRequest();
-              xhr.open('GET', 'https://doubleclick.net/favicon.ico', true);
-              xhr.timeout = 800;
-              xhr.onreadystatechange = () => {
-                if (xhr.readyState === 4 && xhr.status === 0) n++;
-              };
-              xhr.onerror = () => { n++; };
-              xhr.send();
-            } catch (err) {
-              n++;
-            }
-
             setTimeout(() => {
-              const combo = (s >= 1) && (e >= 1 || n >= 1);
-              const aggregate = (s + e + n) >= 2; // stricter than single signal
-              resolve(combo || aggregate);
+              resolve(s >= 1 && e >= 2);
             }, 1200);
           });
         };
 
         const checkDetectionResults = () => {
-          // Reduce false positives: require script blocking + (element or network),
-          // otherwise fall back to a higher aggregate threshold.
-          const aggregateThreshold = isMobile ? 3 : 3;
-          const comboHit = (scriptBlockedCount >= 1) && (elementBlockedCount >= 1 || networkBlockedCount >= 1);
+          // Use only high-confidence signals. Network failures are too noisy on
+          // privacy-focused browsers and restrictive networks, so we ignore them.
+          const requiredBlockedElements = isMobile ? 3 : 2;
+          const comboHit = scriptBlockedCount >= 1 && elementBlockedCount >= requiredBlockedElements;
           
-          if (comboHit || detectionResults >= aggregateThreshold) {
+          if (comboHit) {
             const verifyDelay = fastRecheckFlag ? 800 : 2000;
             setTimeout(() => {
               secondaryVerify().then((confirmed) => {
                 if (confirmed) {
                   setIsAdBlockDetected(true);
-                  const delay = fastRecheckFlag ? 1500 : (isMobile ? 14000 : 12000);
+                  const delay = fastRecheckFlag ? 1500 : (isMobile ? 18000 : 15000);
                   setTimeout(() => setShowModal(true), delay);
                 }
               });
             }, verifyDelay);
           }
         };
-
-        // Execute network blocking check
-        setTimeout(checkNetworkBlocking, 300);
         
         // Final check after all methods complete
         setTimeout(checkDetectionResults, fastRecheckFlag ? 1000 : 3000);
@@ -249,14 +216,14 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
       }
     }
 
-    // Per-page dismissal cooldown (1 hour)
+    // Per-page dismissal cooldown
     const currentPageKey = `adblock-modal-dismissed-${window.location.pathname}`;
     const dismissedRaw = sessionStorage.getItem(currentPageKey);
     let dismissedWithinCooldown = false;
     if (dismissedRaw) {
       const ts = parseInt(dismissedRaw, 10);
       if (!isNaN(ts)) {
-        if (now - ts < 60 * 60 * 1000) {
+        if (now - ts < DISMISS_COOLDOWN_MS) {
           dismissedWithinCooldown = true;
         } else {
           sessionStorage.removeItem(currentPageKey);
@@ -280,11 +247,11 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
   const handleDismiss = () => {
     setShowModal(false);
     setDismissed(true);
-    // Dismiss for current page for 1 hour and add global snooze for 1 hour
+    // Dismiss for current page and add a global snooze to avoid frequent prompts.
     const now = Date.now();
     const currentPageKey = `adblock-modal-dismissed-${window.location.pathname}`;
     sessionStorage.setItem(currentPageKey, String(now));
-    sessionStorage.setItem('adblock-modal-snooze-until', String(now + 60 * 60 * 1000));
+    sessionStorage.setItem('adblock-modal-snooze-until', String(now + DISMISS_COOLDOWN_MS));
   };
 
   const handleUserConfirm = () => {
@@ -331,11 +298,11 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
           <h2 className="text-xl font-bold text-gray-800">Ad Blocker Detected</h2>
           <p className="text-gray-600 text-sm">
             It looks like you're using an ad blocker.<br />
-            To keep our free translation service running, we rely on small, relevant ads.
+            To support this free translation service, showing ads for this site helps.
           </p>
 
           <div className="bg-gray-50 p-3 rounded-lg text-sm text-gray-600">
-            Please disable your ad blocker for this site, then click below to continue.
+            If this was a false positive or you prefer not to change anything, you can keep using the site normally.
           </div>
 
           <div className="space-y-2">
@@ -349,12 +316,12 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
               onClick={handleDismiss}
               className="w-full border border-gray-300 text-gray-700 font-medium py-2 rounded-lg hover:bg-gray-50 transition"
             >
-              🚀 Continue without disabling (limited experience)
+              Continue without disabling
             </button>
           </div>
 
           <p className="text-xs text-gray-500 mt-4">
-            Thank you for supporting free AI translation tools! 🙏
+            Thanks for helping keep Translator Max available for everyone.
           </p>
         </div>
       </div>
