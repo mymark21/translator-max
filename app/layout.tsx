@@ -120,6 +120,11 @@ export default async function RootLayout({
   return (
     <html lang={htmlLang}>
       <head>
+        <script
+          defer
+          src="https://umami.translatormax.com/script.js"
+          data-website-id="667e41cc-094b-4b3c-8dcb-456e32fcfc10"
+        ></script>
         {GA_ID && (
           <>
             <Script
