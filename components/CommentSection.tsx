@@ -30,7 +30,7 @@ function maskUsername(name: string): string {
 }
 
 const CommentSection: React.FC = () => {
-  const { user } = useAuth();
+  const { user, isVerifiedUser } = useAuth();
   const [comment, setComment] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -76,6 +76,12 @@ const CommentSection: React.FC = () => {
 
     if (!user) {
       setError('User not found. Please sign in again.');
+      setIsSubmitting(false);
+      return;
+    }
+
+    if (!isVerifiedUser) {
+      setError('Email verification required. Please verify your email before posting a comment.');
       setIsSubmitting(false);
       return;
     }
@@ -205,6 +211,17 @@ const CommentSection: React.FC = () => {
 
           {user ? (
             <form onSubmit={handleSubmit} className="mt-6">
+              {!isVerifiedUser && (
+                <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                  Email verification is required to post comments. Please verify{' '}
+                  <span className="font-medium break-all">{user.email}</span> to join the
+                  discussion. Visit your{' '}
+                  <a href="/profile" className="font-medium text-indigo-600 hover:text-indigo-700">
+                    profile
+                  </a>{' '}
+                  to verify.
+                </div>
+              )}
               <div className="mb-4">
                 <label htmlFor="comment" className="mb-2 block text-sm font-medium text-gray-700">
                   Your comment
@@ -241,7 +258,7 @@ const CommentSection: React.FC = () => {
 
               <button
                 type="submit"
-                disabled={isSubmitting || !turnstileToken}
+                disabled={isSubmitting || !turnstileToken || !isVerifiedUser}
                 className="inline-flex items-center gap-2 rounded-2xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-indigo-400"
               >
                 <Send size={16} />

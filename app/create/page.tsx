@@ -9,7 +9,7 @@ import { canSubmitDaily, recordSubmitDaily, getResetTimeString } from '../../uti
 type Stage = 'form' | 'generating' | 'generated' | 'publishing';
 
 export default function CreatePage() {
-  const { user } = useAuth();
+  const { user, isVerifiedUser } = useAuth();
   const [formData, setFormData] = useState({ name: '', description: '', rules: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [stage, setStage] = useState<Stage>('form');
@@ -81,6 +81,11 @@ export default function CreatePage() {
 
   const handlePublish = async () => {
     if (!user?.email) return;
+
+    if (!isVerifiedUser) {
+      setErrors({ submit: 'Email verification is required before publishing a translator. Please check your inbox and verify your email.' });
+      return;
+    }
 
     if (!canSubmitDaily('publish_translator', 3)) {
       setErrors({ submit: `To prevent abuse, each person is limited to 3 published translators per day. You can come back at ${getResetTimeString()} when you'll be able to use this feature again.` });
@@ -191,6 +196,18 @@ export default function CreatePage() {
                 {errors.rules && <p className="mt-1 text-red-500 text-sm">{errors.rules}</p>}
               </div>
 
+              {user && !isVerifiedUser && (
+                <div className="mb-6 rounded-md border border-amber-200 bg-amber-50 px-4 py-3">
+                  <p className="text-sm text-amber-800">
+                    Email verification required to publish custom translators. Check your inbox or{' '}
+                    <a href="/profile" className="font-medium text-indigo-600 hover:text-indigo-700">
+                      profile
+                    </a>{' '}
+                    to verify.
+                  </p>
+                </div>
+              )}
+
               {errors.submit && (
                 <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-md">
                   <p className="text-red-600">{errors.submit}</p>
@@ -218,7 +235,7 @@ export default function CreatePage() {
                   <button
                     type="button"
                     onClick={handlePublish}
-                    disabled={isLoading}
+                    disabled={isLoading || !isVerifiedUser}
                     className="flex-2 flex-grow-[2] bg-indigo-600 text-white px-6 py-3 rounded-md hover:bg-indigo-700 transition-colors font-medium disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center justify-center"
                   >
                     {isLoading ? (

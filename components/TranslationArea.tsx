@@ -22,7 +22,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   customRules,
   enableCommentNudge = false,
 }) => {
-  const { user } = useAuth();
+  const { user, isVerifiedUser } = useAuth();
   const { t } = useTranslatorI18n();
   const [inputText, setInputText] = useState('');
   const [translatedText, setTranslatedText] = useState('');
@@ -78,10 +78,10 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const handleTranslate = async () => {
     if (!inputText.trim()) return;
     
-    const maxPerHour = user ? 30 : 3;
-    
+    const maxPerHour = isVerifiedUser ? 30 : 3;
+
     if (!canSubmit('translate', maxPerHour)) {
-      const quotaKey = user ? 'quotaSignedIn' : 'quotaGuest';
+      const quotaKey = isVerifiedUser ? 'quotaSignedIn' : 'quotaGuest';
       setErrorKey(quotaKey);
       setErrorMessage(t(`translationArea.errors.${quotaKey}`));
       return;
@@ -185,6 +185,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   );
 
   const showLoginPrompt = !user && errorKey === 'quotaGuest';
+  const showVerifyPrompt = !!user && !isVerifiedUser && errorKey === 'quotaGuest';
 
   return (
     <div id="translator" className="bg-white rounded-lg shadow-lg border border-gray-200">
@@ -267,6 +268,22 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                   <div className="mt-3 ml-7">
                     <p className="text-sm text-gray-600 mb-2">{t('translationArea.loginPrompt')}</p>
                     <LoginButton />
+                  </div>
+                )}
+
+                {showVerifyPrompt && (
+                  <div className="mt-3 ml-7 rounded-md border border-amber-200 bg-amber-50 px-3 py-2">
+                    <p className="text-sm text-amber-800">
+                      You have reached the guest limit (3/hour). Please verify your email (
+                      <span className="font-medium break-all">{user?.email}</span>) to unlock 30
+                      translations per hour.
+                    </p>
+                    <a
+                      href="/profile"
+                      className="mt-2 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-700"
+                    >
+                      Verify my email →
+                    </a>
                   </div>
                 )}
               </div>

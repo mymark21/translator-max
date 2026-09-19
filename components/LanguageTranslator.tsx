@@ -27,7 +27,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   defaultTarget,
   enableCommentNudge = false,
 }) => {
-  const { user } = useAuth();
+  const { user, isVerifiedUser } = useAuth();
   const [inputText, setInputText] = useState('');
   const [translatedText, setTranslatedText] = useState('');
   const [isHydrated, setIsHydrated] = useState(false);
@@ -195,13 +195,15 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   const handleTranslate = async () => {
     if (!inputText.trim()) return;
 
-    const maxPerHour = user ? 30 : 3;
+    const maxPerHour = isVerifiedUser ? 30 : 3;
 
     if (!canSubmit('translate', maxPerHour)) {
       setError(
-        user
-          ? 'You have reached the limit. Please take a break and come back later.'
-          : 'You have reached the limit. Please take a break and come back later. Login to unlock more quota.'
+        !user
+          ? 'You have reached the limit. Please take a break and come back later. Login to unlock more quota.'
+          : !isVerifiedUser
+            ? 'You have reached the guest limit (3/hour). Please verify your email to unlock 30 translations per hour.'
+            : 'You have reached the limit. Please take a break and come back later.'
       );
       return;
     }

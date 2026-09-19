@@ -22,7 +22,7 @@ type HyperTranslatorProps = {
 };
 
 function HyperTranslatorInner() {
-  const { user } = useAuth();
+  const { user, isVerifiedUser } = useAuth();
   const { t, get } = useTranslatorI18n();
   const [inputText, setInputText] = useState('');
   const [outputText, setOutputText] = useState('');
@@ -163,9 +163,15 @@ function HyperTranslatorInner() {
   const startTranslation = async () => {
     if (isTranslating) return;
 
-    // Check if user is blocked due to usage limit
-    if (!user && hyperClickCount >= 3) {
-      alert(t('hyperTranslator.alerts.login'));
+    // Check if user is blocked due to usage limit. Only verified members get
+    // unlimited Hyper Translator usage; guests and unverified accounts share
+    // the same 3-use cap.
+    if (!isVerifiedUser && hyperClickCount >= 3) {
+      alert(
+        user
+          ? `Please verify your email (${user.email}) to continue using Hyper Translator.`
+          : t('hyperTranslator.alerts.login')
+      );
       return;
     }
 
@@ -188,8 +194,8 @@ function HyperTranslatorInner() {
       return;
     }
 
-    // Track usage for non-logged-in users
-    if (!user) {
+    // Track usage for everyone without verified-member status.
+    if (!isVerifiedUser) {
       const newCount = hyperClickCount + 1;
       setHyperClickCount(newCount);
       localStorage.setItem('hyperTranslatorClicks', newCount.toString());
@@ -276,8 +282,8 @@ function HyperTranslatorInner() {
     <div className="bg-white rounded-lg shadow-lg border border-gray-200 p-6">
       <h3 className="text-xl font-bold text-gray-900 mb-6">{t('hyperTranslator.title')}</h3>
       
-      {/* Warning for non-logged-in users after 3+ uses */}
-      {!user && hyperClickCount >= 3 && (
+      {/* Warning for guests and unverified users after 3+ uses */}
+      {!isVerifiedUser && hyperClickCount >= 3 && (
         <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
           <div className="flex items-start">
             <svg className="w-5 h-5 text-red-500 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -286,7 +292,9 @@ function HyperTranslatorInner() {
             <div>
               <p className="text-red-800 font-medium">{t('hyperTranslator.usageWarningTitle')}</p>
               <p className="text-red-700 text-sm mt-1">
-                {t('hyperTranslator.usageWarningBody')}
+                {user
+                  ? `Please verify your email (${user.email}) to continue using Hyper Translator.`
+                  : t('hyperTranslator.usageWarningBody')}
               </p>
             </div>
           </div>
@@ -338,12 +346,12 @@ function HyperTranslatorInner() {
         <div className="relative group">
             <button
               onClick={startTranslation}
-              disabled={isTranslating || (!user && hyperClickCount >= 3)}
+              disabled={isTranslating || (!isVerifiedUser && hyperClickCount >= 3)}
               className="px-8 py-3 bg-blue-500 text-white font-semibold rounded-lg hover:bg-blue-600 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
             >
             {isTranslating ? t('hyperTranslator.buttons.working') : t('hyperTranslator.buttons.start')}
           </button>
-          {!user && hyperClickCount >= 3 && (
+          {!isVerifiedUser && hyperClickCount >= 3 && (
             <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-1 bg-gray-800 text-white text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap pointer-events-none">
               {t('hyperTranslator.withheldTooltip')}
               <div className="absolute top-full left-1/2 transform -translate-x-1/2 -mt-1">
