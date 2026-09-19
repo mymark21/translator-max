@@ -48,7 +48,11 @@ export default function ProfilePage() {
             <h2 className="text-xl font-semibold">{user.displayName || 'User'}</h2>
             <p className="text-gray-600">{user.email}</p>
             <p className="text-gray-500 text-sm mt-2">
-              Logged in with Google. You can use all features of Translator Max.
+              Logged in with{' '}
+              {user.providerData.some((provider) => provider.providerId === 'google.com')
+                ? 'Google'
+                : 'email'}
+              . You can use all features of Translator Max.
             </p>
           </div>
 
