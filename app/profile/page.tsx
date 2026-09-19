@@ -1,8 +1,11 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import LoginButton from '../../components/auth/LoginButton';
+import { AlertTriangle, BadgeCheck, CheckCircle2, RefreshCw, Send } from 'lucide-react';
+
+const RESEND_COOLDOWN_SECONDS = 60;
 
 interface UserTranslator {
   slug: string;
@@ -12,9 +15,53 @@ interface UserTranslator {
 }
 
 export default function ProfilePage() {
-  const { user, loading } = useAuth();
+  const { user, loading, isVerifiedUser, reloadUser, resendVerificationEmail, profileRevision } =
+    useAuth();
   const [translators, setTranslators] = useState<UserTranslator[]>([]);
   const [loadingTranslators, setLoadingTranslators] = useState(true);
+  const [checking, setChecking] = useState(false);
+  const [checkMessage, setCheckMessage] = useState<string | null>(null);
+  const [checkSucceeded, setCheckSucceeded] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resendMessage, setResendMessage] = useState<string | null>(null);
+
+  // Tick down the resend cooldown once per second while it is active.
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setResendCooldown((seconds) => (seconds <= 1 ? 0 : seconds - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendCooldown]);
+
+  const handleCheckStatus = useCallback(async () => {
+    setChecking(true);
+    setCheckMessage(null);
+    setCheckSucceeded(false);
+    const verified = await reloadUser();
+    setChecking(false);
+    if (verified) {
+      setCheckSucceeded(true);
+      setCheckMessage('Email verified — your full member benefits are now active.');
+    } else {
+      setCheckMessage("Still unverified. Open the link we emailed you, then try again.");
+    }
+  }, [reloadUser]);
+
+  const handleResend = useCallback(async () => {
+    if (resendCooldown > 0 || resending) return;
+    setResending(true);
+    setResendMessage(null);
+    const result = await resendVerificationEmail();
+    setResending(false);
+    if (result.ok) {
+      setResendCooldown(RESEND_COOLDOWN_SECONDS);
+      setResendMessage('Verification email sent. Check your inbox.');
+    } else {
+      setResendMessage("We couldn't send the email just now. Please try again shortly.");
+    }
+  }, [resendCooldown, resending, resendVerificationEmail]);
 
   useEffect(() => {
     if (loading) return;
@@ -27,7 +74,7 @@ export default function ProfilePage() {
       })
       .catch(() => {})
       .finally(() => setLoadingTranslators(false));
-  }, [user?.email, loading]);
+  }, [user?.email, loading, profileRevision]);
 
   if (loading) {
     return (
@@ -45,15 +92,88 @@ export default function ProfilePage() {
         <>
           {/* User Info */}
           <div className="bg-white shadow-md rounded-lg p-6 mb-8">
-            <h2 className="text-xl font-semibold">{user.displayName || 'User'}</h2>
-            <p className="text-gray-600">{user.email}</p>
-            <p className="text-gray-500 text-sm mt-2">
-              Logged in with{' '}
-              {user.providerData.some((provider) => provider.providerId === 'google.com')
-                ? 'Google'
-                : 'email'}
-              . You can use all features of Translator Max.
-            </p>
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-semibold">{user.displayName || 'User'}</h2>
+                <p className="text-gray-600">{user.email}</p>
+              </div>
+              {isVerifiedUser ? (
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-sm font-medium text-green-700">
+                  <BadgeCheck size={16} aria-hidden="true" />
+                  Verified Member
+                </span>
+              ) : (
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">
+                  <AlertTriangle size={16} aria-hidden="true" />
+                  Unverified
+                </span>
+              )}
+            </div>
+
+            {isVerifiedUser ? (
+              <p className="mt-3 flex items-center gap-1.5 text-sm text-green-700">
+                <CheckCircle2 size={14} className="shrink-0" aria-hidden="true" />
+                You've verified your email and enjoy all member benefits.
+              </p>
+            ) : (
+              <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-amber-800">
+                  <AlertTriangle size={16} aria-hidden="true" />
+                  Email Verification Required
+                </h3>
+                <p className="mt-2 text-sm text-amber-800">
+                  Your account currently has guest-level permissions. Please verify your email (
+                  <span className="font-medium">{user.email}</span>) to unlock full member benefits:
+                  higher translation limits (30/hour), custom translator creation, and comment
+                  posting.
+                </p>
+                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={handleCheckStatus}
+                    disabled={checking}
+                    className="inline-flex items-center justify-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <RefreshCw
+                      size={14}
+                      className={checking ? 'animate-spin' : undefined}
+                      aria-hidden="true"
+                    />
+                    {checking ? 'Checking…' : 'I have verified (Check Status)'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResend}
+                    disabled={resendCooldown > 0 || resending}
+                    className="inline-flex items-center justify-center gap-2 rounded-md border border-amber-300 bg-white px-4 py-2 text-sm font-medium text-amber-800 transition-colors hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <Send size={14} aria-hidden="true" />
+                    {resending
+                      ? 'Sending…'
+                      : resendCooldown > 0
+                        ? `Resend Verification Email (${resendCooldown}s)`
+                        : 'Resend Verification Email'}
+                  </button>
+                </div>
+                {checkMessage ? (
+                  <p
+                    className={
+                      checkSucceeded
+                        ? 'mt-3 flex items-start gap-1 text-sm text-green-700'
+                        : 'mt-3 text-sm text-amber-800'
+                    }
+                  >
+                    {checkSucceeded && (
+                      <CheckCircle2 size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+                    )}
+                    {checkMessage}
+                  </p>
+                ) : null}
+                {resendMessage ? (
+                  <p className="mt-2 text-sm text-amber-800">{resendMessage}</p>
+                ) : null}
+              </div>
+            )}
           </div>
 
           {/* Published Translators */}
@@ -99,7 +219,7 @@ export default function ProfilePage() {
         <div className="bg-white shadow-md rounded-lg p-6 text-center">
           <h2 className="text-xl font-semibold mb-4">You are not logged in</h2>
           <p className="text-gray-600 mb-6">
-            Sign in with your Google account to access your profile and saved translators.
+            Sign in to access your profile and saved translators.
           </p>
           <div className="flex justify-center">
             <LoginButton />

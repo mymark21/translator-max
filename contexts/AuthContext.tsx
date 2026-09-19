@@ -53,6 +53,18 @@ interface AuthContextType {
    * so the UI falls back to the email-derived label.
    */
   updateDisplayName: (name: string) => Promise<AuthResult>;
+  /**
+   * Whether the current user counts as a verified member. Google accounts are
+   * treated as verified by default; email/password accounts must have
+   * `user.emailVerified === true`.
+   */
+  isVerifiedUser: boolean;
+  /**
+   * Re-fetch the current user from Firebase and bump `profileRevision` so
+   * consumers re-render. Resolves to the fresh `emailVerified` value (false
+   * when there is no signed-in user or the reload fails).
+   */
+  reloadUser: () => Promise<boolean>;
   logout: () => Promise<void>;
 }
 
@@ -413,6 +425,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  // Google-authenticated accounts are considered verified; email/password
+  // accounts must have had their address confirmed.
+  const isVerifiedUser = Boolean(
+    user &&
+      (user.emailVerified || user.providerData.some((p) => p.providerId === 'google.com')),
+  );
+
+  // Re-fetch the user record so a verification that happened in another tab or
+  // via the email link is picked up. Reloading mutates the in-place user object,
+  // so bump the revision to force consumers to re-render.
+  const reloadUser = async (): Promise<boolean> => {
+    const a = getAuthClient();
+    const currentUser = a?.currentUser ?? null;
+    if (!currentUser) return false;
+    try {
+      await currentUser.reload();
+      setProfileRevision((r) => r + 1);
+      return Boolean(currentUser.emailVerified);
+    } catch (error) {
+      console.error('Error reloading user:', error);
+      return false;
+    }
+  };
+
   // Sign out
   const logout = async () => {
     try {
@@ -442,6 +478,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     sendPasswordReset,
     resendVerificationEmail,
     updateDisplayName,
+    isVerifiedUser,
+    reloadUser,
     logout,
   };
 
