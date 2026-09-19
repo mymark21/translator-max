@@ -261,7 +261,11 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
               <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md flex flex-col items-start">
                 <div className="flex items-start">
                   <AlertCircle size={20} className="text-red-500 mr-2 mt-0.5 flex-shrink-0" />
-                  <p className="text-red-700">{errorMessage}</p>
+                  <p className="text-red-700">
+                    {showVerifyPrompt
+                      ? 'You have reached the translation limit for unverified accounts.'
+                      : errorMessage}
+                  </p>
                 </div>
                 
                 {showLoginPrompt && (
@@ -274,15 +278,16 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                 {showVerifyPrompt && (
                   <div className="mt-3 ml-7 rounded-md border border-amber-200 bg-amber-50 px-3 py-2">
                     <p className="text-sm text-amber-800">
-                      You have reached the guest limit (3/hour). Please verify your email (
-                      <span className="font-medium break-all">{user?.email}</span>) to unlock 30
-                      translations per hour.
+                      Your account is currently operating with guest privileges (3
+                      translations/hour). Please verify your email (
+                      <span className="font-medium break-all">{user?.email}</span>) to unlock full
+                      member access (30 translations/hour).
                     </p>
                     <a
                       href="/profile"
-                      className="mt-2 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-700"
+                      className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 transition-colors mt-2.5"
                     >
-                      Verify my email →
+                      Go to Profile to Verify &rarr;
                     </a>
                   </div>
                 )}
