@@ -6,6 +6,7 @@ import { Menu, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import LoginButton from './auth/LoginButton';
 import UserProfile from './auth/UserProfile';
+import EmailVerificationBanner from './auth/EmailVerificationBanner';
 import TranslatorMaxIcon from './TranslatorMaxIcon';
 
 const Navbar: React.FC = () => {
@@ -17,7 +18,9 @@ const Navbar: React.FC = () => {
   };
 
   return (
-    <nav className="bg-indigo-600 text-white shadow-md">
+    <>
+      <EmailVerificationBanner />
+      <nav className="bg-indigo-600 text-white shadow-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
           <div className="flex items-center">
@@ -136,6 +139,7 @@ const Navbar: React.FC = () => {
         </div>
       )}
     </nav>
+    </>
   );
 };
 
