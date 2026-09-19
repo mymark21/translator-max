@@ -25,6 +25,7 @@ import {
   errorCustomEmail,
   isExpectedInputError,
 } from '../lib/auth-utils';
+import { AuthDialog } from '../components/auth/AuthDialog';
 
 export type { AuthResult } from '../lib/auth-utils';
 
@@ -444,7 +445,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     logout,
   };
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+      <AuthDialog />
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {
