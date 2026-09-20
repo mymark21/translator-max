@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { Eye, EyeOff, MailCheck, RefreshCw } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   MIN_PASSWORD_LENGTH,
@@ -13,13 +14,13 @@ type AuthView = 'password' | 'reset' | 'reset-sent' | 'account-created';
 type AuthMode = 'sign-in' | 'create-account';
 
 const inputBase =
-  'mt-1.5 w-full rounded-lg border bg-white px-3 py-2.5 text-base text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus-visible:ring-2 focus-visible:ring-indigo-600/30 focus-visible:border-indigo-600';
+  'mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100/60';
 
 const primaryButton =
-  'inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60';
 
 const outlineButton =
-  'inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60';
 
 const textButton =
   'rounded font-medium text-indigo-600 transition-colors hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
@@ -56,6 +57,8 @@ export function AuthDialog() {
     signUpWithEmail,
     signInWithEmail,
     sendPasswordReset,
+    reloadUser,
+    resendVerificationEmail,
   } = useAuth();
 
   const titleId = useId();
@@ -81,6 +84,14 @@ export function AuthDialog() {
   const [notice, setNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [accountCreatedEmailSent, setAccountCreatedEmailSent] = useState(true);
+  // Email captured at sign-up time, kept for the success card even if `email` state changes.
+  const [registeredEmail, setRegisteredEmail] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [checkingVerification, setCheckingVerification] = useState(false);
+  const [verificationCheckMessage, setVerificationCheckMessage] = useState<string | null>(null);
+  const [verificationVerified, setVerificationVerified] = useState(false);
+  const [resendingFromCard, setResendingFromCard] = useState(false);
+  const [resendFromCardMessage, setResendFromCardMessage] = useState<string | null>(null);
   // Email of the Google identity awaiting a link, used to tailor in-line copy.
   const [pendingGoogleEmail, setPendingGoogleEmail] = useState<string | null>(null);
 
@@ -122,10 +133,17 @@ export function AuthDialog() {
     setView('password');
     setMode('sign-in');
     setPassword('');
+    setShowPassword(false);
     setEmailError(null);
     setPasswordError(null);
     setFormError(null);
     setNotice(null);
+    setRegisteredEmail('');
+    setCheckingVerification(false);
+    setVerificationCheckMessage(null);
+    setVerificationVerified(false);
+    setResendingFromCard(false);
+    setResendFromCardMessage(null);
     setPendingGoogleEmail(null);
   }, [authDialogOpen]);
 
@@ -212,6 +230,7 @@ export function AuthDialog() {
         // Show a dedicated confirmation so the verification-email status can be
         // stated honestly before the user dismisses the dialog.
         setAccountCreatedEmailSent(result.emailVerificationSent === true);
+        setRegisteredEmail(email.trim());
         setView('account-created');
         return;
       }
@@ -273,6 +292,33 @@ export function AuthDialog() {
     resetFieldErrors();
     setNotice(null);
     setView('password');
+  };
+
+  const handleCheckVerification = async () => {
+    setCheckingVerification(true);
+    setVerificationCheckMessage(null);
+    setVerificationVerified(false);
+    const verified = await reloadUser();
+    setCheckingVerification(false);
+    if (verified) {
+      setVerificationVerified(true);
+      setVerificationCheckMessage('Email verified — your full member benefits are now active.');
+    } else {
+      setVerificationCheckMessage('Still unverified. Please check your inbox and click the link.');
+    }
+  };
+
+  const handleResendFromCard = async () => {
+    setResendingFromCard(true);
+    setResendFromCardMessage(null);
+    const result = await resendVerificationEmail();
+    setResendingFromCard(false);
+    if (result.ok) {
+      setAccountCreatedEmailSent(true);
+      setResendFromCardMessage('Verification email sent. Check your inbox.');
+    } else {
+      setResendFromCardMessage("We couldn't send the email just now. Please try again shortly.");
+    }
   };
 
   return (
@@ -337,21 +383,81 @@ export function AuthDialog() {
         <div className="overflow-y-auto px-5 py-4">
           {view === 'account-created' ? (
             <div className="space-y-4" aria-live="polite">
-              <div className="rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3 text-sm text-indigo-900">
-                <p className="font-medium">Account created</p>
-                <p className="mt-1">
-                  {accountCreatedEmailSent
-                    ? `We sent a verification email to ${email.trim()}. You can verify any time — you can keep using Translator Max right away.`
-                    : `We couldn't send the verification email just now. You can request it again from your profile page. You can keep using Translator Max right away.`}
+              <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                <p className="flex items-center gap-2 font-medium">
+                  <MailCheck size={16} className="shrink-0" aria-hidden="true" />
+                  Verify your email to unlock full access
                 </p>
+                {accountCreatedEmailSent ? (
+                  <p className="mt-1">
+                    We sent a verification email to{' '}
+                    <span className="font-medium break-all">{registeredEmail || email.trim()}</span>.
+                    Your account is currently in Guest Mode (3 translations/hr). Please verify your
+                    email to unlock 30 translations/hr, custom translator creation, and comments.
+                  </p>
+                ) : (
+                  <p className="mt-1">
+                    We couldn&apos;t send the verification email just now. Your account is currently
+                    in Guest Mode (3 translations/hr). Use{' '}
+                    <span className="font-medium">Resend Verification Email</span> below to try
+                    again and unlock 30 translations/hr, custom translator creation, and comments.
+                  </p>
+                )}
               </div>
-              <button type="button" className={primaryButton} onClick={closeAuthDialog}>
-                Continue
+
+              <div className="flex w-full items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
+                <span className="font-medium break-all">{registeredEmail || email.trim()}</span>
+                <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-700">
+                  Guest Mode
+                </span>
+              </div>
+
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <button
+                  type="button"
+                  className={primaryButton}
+                  onClick={handleCheckVerification}
+                  disabled={checkingVerification}
+                >
+                  <RefreshCw
+                    size={14}
+                    className={checkingVerification ? 'animate-spin' : undefined}
+                    aria-hidden="true"
+                  />
+                  {checkingVerification ? 'Checking…' : 'Check Verification'}
+                </button>
+                <button
+                  type="button"
+                  className={outlineButton}
+                  onClick={handleResendFromCard}
+                  disabled={resendingFromCard}
+                >
+                  {resendingFromCard ? 'Sending…' : 'Resend Verification Email'}
+                </button>
+              </div>
+
+              {verificationCheckMessage ? (
+                <p
+                  className={
+                    verificationVerified
+                      ? 'flex items-start gap-1.5 text-sm text-emerald-600'
+                      : 'text-sm text-amber-700'
+                  }
+                >
+                  {verificationCheckMessage}
+                </p>
+              ) : null}
+              {resendFromCardMessage ? (
+                <p className="text-sm text-slate-500">{resendFromCardMessage}</p>
+              ) : null}
+
+              <button type="button" className={`w-full px-3 py-2 text-sm ${textButton}`} onClick={closeAuthDialog}>
+                Continue to Translator Max
               </button>
             </div>
           ) : view === 'reset-sent' ? (
             <div className="space-y-4" aria-live="polite">
-              <div className="rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3 text-sm text-indigo-900">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
                 <p className="font-medium">Check your email</p>
                 <p className="mt-1">
                   If an account exists for{' '}
@@ -386,11 +492,11 @@ export function AuthDialog() {
                   }}
                   aria-invalid={emailError ? true : undefined}
                   aria-describedby={emailError ? emailErrorId : undefined}
-                  className={`${inputBase} ${emailError ? 'border-red-400' : 'border-slate-300'}`}
+                  className={`${inputBase} ${emailError ? 'border-rose-400' : 'border-slate-300'}`}
                   placeholder="you@example.com"
                 />
                 {emailError ? (
-                  <p id={emailErrorId} className="mt-1.5 text-sm text-red-600">
+                  <p id={emailErrorId} className="mt-1.5 text-sm text-rose-600">
                     {emailError}
                   </p>
                 ) : null}
@@ -398,7 +504,7 @@ export function AuthDialog() {
 
               <div aria-live="polite">
                 {formError ? (
-                  <p id={formErrorId} className="text-sm text-red-600" role="alert">
+                  <p id={formErrorId} className="text-sm text-rose-600" role="alert">
                     {formError}
                   </p>
                 ) : null}
@@ -459,11 +565,11 @@ export function AuthDialog() {
                     }}
                     aria-invalid={emailError ? true : undefined}
                     aria-describedby={emailError ? emailErrorId : undefined}
-                    className={`${inputBase} ${emailError ? 'border-red-400' : 'border-slate-300'}`}
+                    className={`${inputBase} ${emailError ? 'border-rose-400' : 'border-slate-300'}`}
                     placeholder="you@example.com"
                   />
                   {emailError ? (
-                    <p id={emailErrorId} className="mt-1.5 text-sm text-red-600">
+                    <p id={emailErrorId} className="mt-1.5 text-sm text-rose-600">
                       {emailError}
                     </p>
                   ) : null}
@@ -483,28 +589,43 @@ export function AuthDialog() {
                       </button>
                     ) : null}
                   </div>
-                  <input
-                    id={passwordInputId}
-                    name="password"
-                    type="password"
-                    autoComplete={mode === 'create-account' ? 'new-password' : 'current-password'}
-                    value={password}
-                    onChange={(event) => {
-                      setPassword(event.target.value);
-                      setPasswordError(null);
-                      setFormError(null);
-                    }}
-                    aria-invalid={passwordError ? true : undefined}
-                    aria-describedby={passwordError ? passwordErrorId : undefined}
-                    className={`${inputBase} ${passwordError ? 'border-red-400' : 'border-slate-300'}`}
-                    placeholder={
-                      mode === 'create-account'
-                        ? `At least ${MIN_PASSWORD_LENGTH} characters`
-                        : 'Your password'
-                    }
-                  />
+                  <div className="relative">
+                    <input
+                      id={passwordInputId}
+                      name="password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete={mode === 'create-account' ? 'new-password' : 'current-password'}
+                      value={password}
+                      onChange={(event) => {
+                        setPassword(event.target.value);
+                        setPasswordError(null);
+                        setFormError(null);
+                      }}
+                      aria-invalid={passwordError ? true : undefined}
+                      aria-describedby={passwordError ? passwordErrorId : undefined}
+                      className={`${inputBase} pr-10 ${passwordError ? 'border-rose-400' : ''}`}
+                      placeholder={
+                        mode === 'create-account'
+                          ? `At least ${MIN_PASSWORD_LENGTH} characters`
+                          : 'Your password'
+                      }
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((visible) => !visible)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      aria-pressed={showPassword}
+                      className="absolute right-1 top-1/2 mt-0.5 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                    >
+                      {showPassword ? (
+                        <EyeOff size={16} aria-hidden="true" />
+                      ) : (
+                        <Eye size={16} aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
                   {passwordError ? (
-                    <p id={passwordErrorId} className="mt-1.5 text-sm text-red-600">
+                    <p id={passwordErrorId} className="mt-1.5 text-sm text-rose-600">
                       {passwordError}
                     </p>
                   ) : mode === 'create-account' ? (
@@ -517,12 +638,12 @@ export function AuthDialog() {
                 {/* Live region for notices + form-level errors */}
                 <div aria-live="polite">
                   {notice ? (
-                    <p id={noticeId} className="rounded-lg bg-indigo-50 px-3 py-2 text-sm text-indigo-900">
+                    <p id={noticeId} className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
                       {notice}
                     </p>
                   ) : null}
                   {formError ? (
-                    <p id={formErrorId} className="text-sm text-red-600" role="alert">
+                    <p id={formErrorId} className="text-sm text-rose-600" role="alert">
                       {formError}
                     </p>
                   ) : null}

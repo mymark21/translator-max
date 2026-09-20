@@ -236,6 +236,11 @@ export default function CreatePage() {
                     type="button"
                     onClick={handlePublish}
                     disabled={isLoading || !isVerifiedUser}
+                    title={
+                      !isVerifiedUser
+                        ? 'Please verify your email to publish this translator'
+                        : undefined
+                    }
                     className="flex-2 flex-grow-[2] bg-indigo-600 text-white px-6 py-3 rounded-md hover:bg-indigo-700 transition-colors font-medium disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center justify-center"
                   >
                     {isLoading ? (

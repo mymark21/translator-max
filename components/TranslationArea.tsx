@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { Loader2, AlertCircle } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Loader2, AlertCircle, AlertTriangle, RefreshCw, Send } from 'lucide-react';
 import { performTranslation, performCustomTranslation } from '../utils/translationUtils';
 import { useAuth } from '../contexts/AuthContext';
 import { canSubmit, recordSubmit } from '../utils/rateLimit';
@@ -22,7 +22,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   customRules,
   enableCommentNudge = false,
 }) => {
-  const { user, isVerifiedUser } = useAuth();
+  const { user, isVerifiedUser, reloadUser, resendVerificationEmail } = useAuth();
   const { t } = useTranslatorI18n();
   const [inputText, setInputText] = useState('');
   const [translatedText, setTranslatedText] = useState('');
@@ -31,6 +31,10 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [ratingResetKey, setRatingResetKey] = useState(0);
+  const [checkingVerification, setCheckingVerification] = useState(false);
+  const [verificationMessage, setVerificationMessage] = useState<string | null>(null);
+  const [resendingEmail, setResendingEmail] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
   const MAX_CHARS = 1500;
   const {
     burstKey,
@@ -139,6 +143,44 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     }
   };
 
+  // Tick down the resend cooldown once per second while it is active.
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setResendCooldown((seconds) => (seconds <= 1 ? 0 : seconds - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendCooldown]);
+
+  const handleCheckVerification = useCallback(async () => {
+    setCheckingVerification(true);
+    setVerificationMessage(null);
+    const verified = await reloadUser();
+    setCheckingVerification(false);
+    if (verified) {
+      // Unlock in place: clear the quota error so the user can translate again
+      // without losing their draft.
+      setErrorKey(null);
+      setErrorMessage(null);
+    } else {
+      setVerificationMessage('Still unverified. Please check your inbox and click the link.');
+    }
+  }, [reloadUser]);
+
+  const handleResendVerification = useCallback(async () => {
+    if (resendCooldown > 0 || resendingEmail) return;
+    setResendingEmail(true);
+    setVerificationMessage(null);
+    const result = await resendVerificationEmail();
+    setResendingEmail(false);
+    if (result.ok) {
+      setResendCooldown(60);
+      setVerificationMessage('Verification email sent. Check your inbox.');
+    } else {
+      setVerificationMessage("We couldn't send the email just now. Please try again shortly.");
+    }
+  }, [resendCooldown, resendingEmail, resendVerificationEmail]);
+
   const handleCopy = () => {
     if (!translatedText) return;
     navigator.clipboard.writeText(translatedText);
@@ -236,7 +278,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             <button
               onClick={handleTranslate}
               disabled={isTranslating || !inputText.trim()}
-              className="px-8 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center space-x-2 font-medium"
+              className="px-8 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-colors duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center space-x-2 font-medium shadow-sm"
             >
               {isTranslating ? (
                 <>
@@ -257,48 +299,89 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
           </div>
 
           <div className="flex-1 p-4 relative min-h-[300px] lg:min-h-0">
-            {errorMessage && (
-              <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md flex flex-col items-start">
-                <div className="flex items-start">
-                  <AlertCircle size={20} className="text-red-500 mr-2 mt-0.5 flex-shrink-0" />
-                  <p className="text-red-700">
-                    {showVerifyPrompt
-                      ? 'You have reached the translation limit for unverified accounts.'
-                      : errorMessage}
-                  </p>
-                </div>
-                
-                {showLoginPrompt && (
-                  <div className="mt-3 ml-7">
-                    <p className="text-sm text-gray-600 mb-2">{t('translationArea.loginPrompt')}</p>
-                    <LoginButton />
-                  </div>
-                )}
-
-                {showVerifyPrompt && (
-                  <div className="mt-3 ml-7 rounded-md border border-amber-200 bg-amber-50 px-3 py-2">
-                    <p className="text-sm text-amber-800">
+            {showVerifyPrompt ? (
+              <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50/95 p-4 text-amber-900">
+                <div className="flex items-start gap-2">
+                  <AlertTriangle size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">
+                      Translation limit reached for unverified accounts
+                    </p>
+                    <p className="mt-1 text-sm">
                       Your account is currently operating with guest privileges (3
                       translations/hour). Please verify your email (
                       <span className="font-medium break-all">{user?.email}</span>) to unlock full
                       member access (30 translations/hour).
                     </p>
-                    <a
-                      href="/profile"
-                      className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 transition-colors mt-2.5"
-                    >
-                      Go to Profile to Verify &rarr;
-                    </a>
+
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleCheckVerification}
+                        disabled={checkingVerification}
+                        className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        <RefreshCw
+                          size={14}
+                          className={checkingVerification ? 'animate-spin' : undefined}
+                          aria-hidden="true"
+                        />
+                        {checkingVerification ? 'Checking…' : 'Check Verification'}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleResendVerification}
+                        disabled={resendCooldown > 0 || resendingEmail}
+                        className="inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-white px-3 py-1.5 text-xs font-medium text-amber-800 transition-colors hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        <Send size={14} aria-hidden="true" />
+                        {resendingEmail
+                          ? 'Sending…'
+                          : resendCooldown > 0
+                            ? `Resend Verification Email (${resendCooldown}s)`
+                            : 'Resend Verification Email'}
+                      </button>
+
+                      <a
+                        href="/profile"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-medium text-blue-600 underline-offset-2 transition-colors hover:text-blue-700 hover:underline"
+                      >
+                        Or open Profile ↗
+                      </a>
+                    </div>
+
+                    {verificationMessage ? (
+                      <p className="mt-2 text-xs text-amber-800">{verificationMessage}</p>
+                    ) : null}
                   </div>
-                )}
+                </div>
               </div>
+            ) : (
+              errorMessage && (
+                <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md flex flex-col items-start">
+                  <div className="flex items-start">
+                    <AlertCircle size={20} className="text-red-500 mr-2 mt-0.5 flex-shrink-0" />
+                    <p className="text-red-700">{errorMessage}</p>
+                  </div>
+
+                  {showLoginPrompt && (
+                    <div className="mt-3 ml-7">
+                      <p className="text-sm text-gray-600 mb-2">{t('translationArea.loginPrompt')}</p>
+                      <LoginButton />
+                    </div>
+                  )}
+                </div>
+              )
             )}
 
             <div className="h-full flex flex-col">
               {isTranslating && !translatedText ? (
                 <div className="flex-1 flex justify-center items-center">
                   <div className="flex items-center space-x-3">
-                    <Loader2 size={24} className="animate-spin text-indigo-600" />
+                    <Loader2 size={24} className="animate-spin text-blue-600" />
                     <span className="text-gray-600">{t('translationArea.buttons.working')}</span>
                   </div>
                 </div>
@@ -349,7 +432,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
           <button
             onClick={handleTranslate}
             disabled={isTranslating || !inputText.trim()}
-            className="px-12 py-4 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center space-x-3 font-medium text-lg shadow-md"
+            className="px-12 py-4 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-all duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center space-x-3 font-medium text-lg shadow-sm hover:shadow"
           >
             {isTranslating ? (
               <>

@@ -93,34 +93,34 @@ export default function AllLanguagesPage() {
   return (
     <div className="bg-gray-50 min-h-screen pb-16">
       {/* Header Section */}
-      <section className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-16">
+      <section className="bg-white py-8 border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Link 
             href="/" 
-            className="inline-flex items-center text-white/80 hover:text-white mb-6"
+            className="inline-flex items-center text-slate-500 hover:text-slate-800 mb-6 transition-colors"
           >
             <ArrowLeft size={16} className="mr-2" />
             Back to home
           </Link>
           
           <div className="max-w-4xl">
-            <h1 className="text-3xl md:text-4xl font-bold mb-4">
+            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
               All Language AI Translators
             </h1>
-            <p className="text-xl text-indigo-100 mb-6">
+            <p className="text-xl text-slate-600 mb-6">
               Complete directory of AI translator language pairs. Choose from over {allLanguagePairs.length} language combinations 
               with instant, accurate translations powered by advanced AI.
             </p>
             <div className="flex flex-wrap gap-4 text-sm">
-              <div className="flex items-center bg-white/10 px-3 py-1 rounded-full">
+              <div className="flex items-center bg-slate-100 text-slate-700 border border-slate-200/80 px-3 py-1 rounded-full">
                 <Globe size={16} className="mr-2" />
                 {languages.languages.length} Languages Available
               </div>
-              <div className="flex items-center bg-white/10 px-3 py-1 rounded-full">
+              <div className="flex items-center bg-slate-100 text-slate-700 border border-slate-200/80 px-3 py-1 rounded-full">
                 <Languages size={16} className="mr-2" />
                 {allLanguagePairs.length}+ Translation Pairs
               </div>
-              <div className="flex items-center bg-white/10 px-3 py-1 rounded-full">
+              <div className="flex items-center bg-slate-100 text-slate-700 border border-slate-200/80 px-3 py-1 rounded-full">
                 <Star size={16} className="mr-2" />
                 AI-Powered Accuracy
               </div>
@@ -141,11 +141,11 @@ export default function AllLanguagesPage() {
               <Link
                 key={index}
                 href={generateLanguagePairUrl(pair.source, pair.target)}
-                className="bg-gradient-to-r from-indigo-50 to-purple-50 p-4 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 border border-indigo-200 hover:border-indigo-300 group"
+                className="bg-slate-50 p-4 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 border border-indigo-200 hover:border-indigo-300 group"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full flex items-center justify-center">
+                    <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
                       <Languages size={18} className="text-white" />
                     </div>
                     <div>
@@ -311,7 +311,7 @@ export default function AllLanguagesPage() {
                         href={generateLanguagePairUrl(pair.source, pair.target)}
                         className={`p-4 rounded-lg transition-all duration-200 border group ${
                           pair.isPopular 
-                            ? 'bg-gradient-to-r from-indigo-50 to-purple-50 border-indigo-200 hover:border-indigo-300' 
+                            ? 'bg-slate-50 border-indigo-200 hover:border-indigo-300' 
                             : 'bg-gray-50 border-gray-200 hover:border-gray-300 hover:bg-gray-100'
                         }`}
                       >
@@ -346,7 +346,7 @@ export default function AllLanguagesPage() {
         </section>
 
         {/* Footer Info */}
-        <div className="mt-16 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg p-8 text-center">
+        <div className="mt-16 bg-slate-50 rounded-lg p-8 text-center">
           <h3 className="text-xl font-bold text-gray-900 mb-4">
             Why Choose Our AI Translator?
           </h3>
@@ -356,7 +356,7 @@ export default function AllLanguagesPage() {
               <p className="text-gray-600">Get accurate translations in seconds with our advanced AI technology</p>
             </div>
             <div>
-              <div className="font-semibold text-purple-600 mb-2">60+ Languages</div>
+              <div className="font-semibold text-blue-600 mb-2">60+ Languages</div>
               <p className="text-gray-600">Comprehensive language support for global communication</p>
             </div>
             <div>
@@ -442,7 +442,7 @@ export default function AllLanguagesPage() {
               
               {/* Fade overlay when collapsed */}
               {!seoLinksExpanded && (
-                <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white to-transparent pointer-events-none"></div>
+                <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-16 bg-white [mask-image:linear-gradient(to_top,black,transparent)]"></div>
               )}
             </div>
 

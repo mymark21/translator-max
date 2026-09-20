@@ -6,19 +6,19 @@ import { ArrowLeft } from 'lucide-react';
 export default function TestPage() {
   return (
     <div className="bg-gray-50 min-h-screen pb-16">
-      <section className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-16">
+      <section className="bg-white py-8 border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Link 
             href="/" 
-            className="inline-flex items-center text-white/80 hover:text-white mb-6"
+            className="inline-flex items-center text-slate-500 hover:text-slate-800 mb-6 transition-colors"
           >
             <ArrowLeft size={16} className="mr-2" />
             Back to home
           </Link>
           
           <div className="max-w-3xl">
-            <h1 className="text-3xl md:text-4xl font-bold mb-4">Language Translator Test</h1>
-            <p className="text-xl text-indigo-100 mb-2">
+            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Language Translator Test</h1>
+            <p className="text-xl text-slate-600 mb-2">
               Test page for the new language translation component
             </p>
           </div>

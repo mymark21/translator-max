@@ -139,7 +139,7 @@ export default function ProfilePage() {
                       className={checking ? 'animate-spin' : undefined}
                       aria-hidden="true"
                     />
-                    {checking ? 'Checking…' : 'I have verified (Check Status)'}
+                    {checking ? 'Checking…' : 'Check Verification'}
                   </button>
                   <button
                     type="button"

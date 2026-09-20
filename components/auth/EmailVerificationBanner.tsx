@@ -69,7 +69,7 @@ export default function EmailVerificationBanner() {
   }
 
   return (
-    <div className="border-b border-amber-200 bg-amber-50 text-amber-900 text-sm">
+    <div className="border-b border-amber-200/80 bg-amber-50/95 text-amber-900 text-xs sm:text-sm">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
         {/* Message */}
         <div className="flex items-center gap-2 min-w-0">
@@ -87,28 +87,28 @@ export default function EmailVerificationBanner() {
             type="button"
             onClick={handleCheckStatus}
             disabled={checking}
-            className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {checking ? (
               <Loader2 size={14} className="animate-spin" aria-hidden="true" />
             ) : (
               <RefreshCw size={14} aria-hidden="true" />
             )}
-            {checking ? 'Checking…' : 'I have verified (Check)'}
+            {checking ? 'Checking…' : 'Check Verification'}
           </button>
 
           <button
             type="button"
             onClick={handleResend}
             disabled={resendCooldown > 0 || resending}
-            className="inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-white px-3 py-1.5 text-xs font-medium text-amber-800 transition-colors hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-white/80 px-3 py-1.5 text-xs font-medium text-amber-800 shadow-sm transition-colors hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Send size={14} aria-hidden="true" />
             {resending
               ? 'Sending…'
               : resendCooldown > 0
-                ? `Resend email (${resendCooldown}s)`
-                : 'Resend email'}
+                ? `Resend Verification Email (${resendCooldown}s)`
+                : 'Resend Verification Email'}
           </button>
 
           <button

@@ -288,7 +288,7 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
       <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
         <div className="bg-white rounded-2xl shadow-2xl w-[90%] max-w-md text-center p-6 space-y-4 animate-fadeIn">
           <div className="flex justify-center">
-            <div className="bg-gradient-to-r from-indigo-500 to-purple-500 p-3 rounded-full">
+            <div className="bg-blue-600 p-3 rounded-full">
               <svg xmlns="http://www.w3.org/2000/svg" className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6l4 2m5 4V6a2 2 0 00-2-2H5a2 2 0 00-2 2v16l9-4 9 4z" />
               </svg>
@@ -308,7 +308,7 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
           <div className="space-y-2">
             <button
               onClick={handleUserConfirm}
-              className="w-full bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-medium py-2 rounded-lg hover:opacity-90 transition"
+              className="w-full bg-blue-600 text-white font-medium py-2 rounded-lg hover:bg-blue-700 transition"
             >
               🔄 I've disabled AdBlock — Check again
             </button>

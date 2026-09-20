@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { AlertTriangle, RefreshCw, Send } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { TranslatorI18nProvider, useTranslatorI18n } from '../translator/TranslatorI18nProvider';
 import { TranslatorLocale, DEFAULT_TRANSLATOR_LOCALE } from '../../lib/translatorLocalesCore';
@@ -22,7 +23,7 @@ type HyperTranslatorProps = {
 };
 
 function HyperTranslatorInner() {
-  const { user, isVerifiedUser } = useAuth();
+  const { user, isVerifiedUser, reloadUser, resendVerificationEmail } = useAuth();
   const { t, get } = useTranslatorI18n();
   const [inputText, setInputText] = useState('');
   const [outputText, setOutputText] = useState('');
@@ -35,6 +36,10 @@ function HyperTranslatorInner() {
   const [copied, setCopied] = useState(false);
   const [showProgress, setShowProgress] = useState(false);
   const [hyperClickCount, setHyperClickCount] = useState(0);
+  const [checkingVerification, setCheckingVerification] = useState(false);
+  const [verificationMessage, setVerificationMessage] = useState<string | null>(null);
+  const [resendingEmail, setResendingEmail] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
   type InfoItem = { title: string; body: string };
   const overviewItems = get<InfoItem[]>('hyperTranslator.info.overview') || [];
   const nextItems = get<InfoItem[]>('hyperTranslator.info.next') || [];
@@ -69,6 +74,41 @@ function HyperTranslatorInner() {
       setHyperClickCount(parseInt(stored, 10));
     }
   }, []);
+
+  // Tick down the resend cooldown once per second while it is active.
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setResendCooldown((seconds) => (seconds <= 1 ? 0 : seconds - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendCooldown]);
+
+  const handleCheckVerification = useCallback(async () => {
+    setCheckingVerification(true);
+    setVerificationMessage(null);
+    const verified = await reloadUser();
+    setCheckingVerification(false);
+    if (verified) {
+      setVerificationMessage('Email verified — you can keep using Hyper Translator now.');
+    } else {
+      setVerificationMessage('Still unverified. Please check your inbox and click the link.');
+    }
+  }, [reloadUser]);
+
+  const handleResendVerification = useCallback(async () => {
+    if (resendCooldown > 0 || resendingEmail) return;
+    setResendingEmail(true);
+    setVerificationMessage(null);
+    const result = await resendVerificationEmail();
+    setResendingEmail(false);
+    if (result.ok) {
+      setResendCooldown(60);
+      setVerificationMessage('Verification email sent. Check your inbox.');
+    } else {
+      setVerificationMessage("We couldn't send the email just now. Please try again shortly.");
+    }
+  }, [resendCooldown, resendingEmail, resendVerificationEmail]);
 
   const getLanguageName = (langCode: string): string => {
     return LANG_NAMES[langCode] || langCode;
@@ -284,18 +324,49 @@ function HyperTranslatorInner() {
       
       {/* Warning for guests and unverified users after 3+ uses */}
       {!isVerifiedUser && hyperClickCount >= 3 && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-          <div className="flex items-start">
-            <svg className="w-5 h-5 text-red-500 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-            </svg>
-            <div>
-              <p className="text-red-800 font-medium">{t('hyperTranslator.usageWarningTitle')}</p>
-              <p className="text-red-700 text-sm mt-1">
+        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
+          <div className="flex items-start gap-3">
+            <AlertTriangle size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <div className="min-w-0 flex-1">
+              <p className="font-medium">{t('hyperTranslator.usageWarningTitle')}</p>
+              <p className="mt-1 text-sm">
                 {user
                   ? `Please verify your email (${user.email}) to continue using Hyper Translator.`
                   : t('hyperTranslator.usageWarningBody')}
               </p>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCheckVerification}
+                  disabled={checkingVerification}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <RefreshCw
+                    size={14}
+                    className={checkingVerification ? 'animate-spin' : undefined}
+                    aria-hidden="true"
+                  />
+                  {checkingVerification ? 'Checking…' : 'Check Verification'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResendVerification}
+                  disabled={resendCooldown > 0 || resendingEmail}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-white px-3 py-1.5 text-xs font-medium text-amber-800 transition-colors hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <Send size={14} aria-hidden="true" />
+                  {resendingEmail
+                    ? 'Sending…'
+                    : resendCooldown > 0
+                      ? `Resend Verification Email (${resendCooldown}s)`
+                      : 'Resend Verification Email'}
+                </button>
+              </div>
+
+              {verificationMessage ? (
+                <p className="mt-2 text-xs text-amber-800">{verificationMessage}</p>
+              ) : null}
             </div>
           </div>
         </div>
@@ -427,7 +498,7 @@ function HyperTranslatorInner() {
         <div className="mb-6">
           <div className="w-full h-8 bg-gray-200 rounded-lg overflow-hidden mb-3">
             <div 
-              className="h-full bg-gradient-to-r from-blue-500 to-green-500 flex items-center justify-center text-white font-semibold transition-all duration-300"
+              className="h-full bg-blue-600 flex items-center justify-center text-white font-semibold transition-all duration-300"
               style={{ width: `${progress}%` }}
             >
               {Math.round(progress)}%
@@ -462,7 +533,7 @@ function HyperTranslatorInner() {
         </div>
       </div>
       
-      <div className="mt-6 p-4 bg-pink-50 rounded-lg">
+      <div className="mt-6 p-4 bg-slate-50 border border-slate-200 rounded-lg">
         <h4 className="font-semibold text-gray-900 mb-3">{t('hyperTranslator.info.nextTitle')}</h4>
         <div className="text-sm text-gray-700 space-y-2">
           {nextItems.map((item, index) => (

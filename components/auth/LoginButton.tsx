@@ -13,7 +13,7 @@ const LoginButton: React.FC<LoginButtonProps> = ({ className, label }) => {
   const { openAuthDialog, loading } = useAuth();
 
   const baseClasses =
-    'flex items-center bg-white text-gray-800 px-4 py-2 rounded-md hover:bg-gray-100 font-medium transition-colors shadow-sm disabled:cursor-not-allowed disabled:opacity-60';
+    'flex items-center bg-blue-600 text-white px-4 py-2 rounded-xl hover:bg-blue-700 font-medium text-sm transition-all shadow-sm hover:shadow active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60';
 
   return (
     <button

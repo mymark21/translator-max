@@ -99,10 +99,10 @@ export default function BlogSection() {
               </div>
               <div className="md:w-2/3 p-8">
                 <div className="flex items-center mb-2">
-                  <span className="bg-purple-100 text-purple-800 text-xs font-medium px-2.5 py-0.5 rounded-full">Technology</span>
+                  <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full">Technology</span>
                   <span className="text-gray-500 text-sm ml-3">January 5, 2025</span>
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-3 hover:text-purple-600 transition-colors">
+                <h3 className="text-2xl font-bold text-gray-900 mb-3 hover:text-blue-600 transition-colors">
                   <Link href="/blog/future-of-translation-technology">The Future of Translation Technology: What to Expect</Link>
                 </h3>
                 <p className="text-gray-700 mb-4 leading-relaxed">
@@ -112,7 +112,7 @@ export default function BlogSection() {
                 <div className="flex items-center justify-between">
                   <Link 
                     href="/blog/future-of-translation-technology" 
-                    className="text-purple-600 hover:text-purple-800 font-medium flex items-center"
+                    className="text-blue-600 hover:text-blue-800 font-medium flex items-center"
                   >
                     Read Full Article →
                   </Link>

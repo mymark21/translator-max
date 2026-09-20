@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { MessageSquareQuote, Send, Sparkles } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { MessageSquareQuote, Send, Sparkles, MailWarning, RefreshCw } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import LoginButton from './auth/LoginButton';
 import { canSubmit, recordSubmit } from '../utils/rateLimit';
@@ -30,15 +30,55 @@ function maskUsername(name: string): string {
 }
 
 const CommentSection: React.FC = () => {
-  const { user, isVerifiedUser } = useAuth();
+  const { user, isVerifiedUser, reloadUser, resendVerificationEmail } = useAuth();
   const [comment, setComment] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
+  const [checkingVerification, setCheckingVerification] = useState(false);
+  const [verificationMessage, setVerificationMessage] = useState<string | null>(null);
+  const [resendingEmail, setResendingEmail] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
   const socialPrompt =
     comments.length > 0 ? 'Join the discussion already happening here.' : 'A single comment can start the whole thread.';
+
+  // Tick down the resend cooldown once per second while it is active.
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setResendCooldown((seconds) => (seconds <= 1 ? 0 : seconds - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendCooldown]);
+
+  const handleCheckVerification = useCallback(async () => {
+    setCheckingVerification(true);
+    setVerificationMessage(null);
+    const verified = await reloadUser();
+    setCheckingVerification(false);
+    if (verified) {
+      setError(null);
+      setVerificationMessage('Email verified — you can post your comment now.');
+    } else {
+      setVerificationMessage('Still unverified. Please check your inbox and click the link.');
+    }
+  }, [reloadUser]);
+
+  const handleResendVerification = useCallback(async () => {
+    if (resendCooldown > 0 || resendingEmail) return;
+    setResendingEmail(true);
+    setVerificationMessage(null);
+    const result = await resendVerificationEmail();
+    setResendingEmail(false);
+    if (result.ok) {
+      setResendCooldown(60);
+      setVerificationMessage('Verification email sent. Check your inbox.');
+    } else {
+      setVerificationMessage("We couldn't send the email just now. Please try again shortly.");
+    }
+  }, [resendCooldown, resendingEmail, resendVerificationEmail]);
 
   useEffect(() => {
     let isMounted = true;
@@ -131,7 +171,7 @@ const CommentSection: React.FC = () => {
       id="comment-section"
       className="overflow-hidden rounded-3xl border border-indigo-100 bg-white shadow-[0_20px_60px_-40px_rgba(79,70,229,0.45)]"
     >
-      <div className="border-b border-indigo-100 bg-[radial-gradient(circle_at_top_left,_rgba(129,140,248,0.18),_transparent_35%),linear-gradient(135deg,_#eef2ff,_#ffffff_65%)] px-6 py-8 sm:px-8">
+      <div className="border-b border-indigo-100 bg-slate-50 px-6 py-8 sm:px-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-2xl">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-indigo-700">
@@ -213,13 +253,42 @@ const CommentSection: React.FC = () => {
             <form onSubmit={handleSubmit} className="mt-6">
               {!isVerifiedUser && (
                 <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-                  Email verification is required to post comments. Please verify{' '}
-                  <span className="font-medium break-all">{user.email}</span> to join the
-                  discussion. Visit your{' '}
-                  <a href="/profile" className="font-medium text-indigo-600 hover:text-indigo-700">
-                    profile
-                  </a>{' '}
-                  to verify.
+                  <p>
+                    Email verification is required to post comments. Please verify{' '}
+                    <span className="font-medium break-all">{user.email}</span> to join the
+                    discussion.
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleCheckVerification}
+                      disabled={checkingVerification}
+                      className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <RefreshCw
+                        size={14}
+                        className={checkingVerification ? 'animate-spin' : undefined}
+                        aria-hidden="true"
+                      />
+                      {checkingVerification ? 'Checking…' : 'Check Verification'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleResendVerification}
+                      disabled={resendCooldown > 0 || resendingEmail}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-white px-3 py-1.5 text-xs font-medium text-amber-800 transition-colors hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <Send size={14} aria-hidden="true" />
+                      {resendingEmail
+                        ? 'Sending…'
+                        : resendCooldown > 0
+                          ? `Resend Verification Email (${resendCooldown}s)`
+                          : 'Resend Verification Email'}
+                    </button>
+                  </div>
+                  {verificationMessage ? (
+                    <p className="mt-2 text-xs text-amber-800">{verificationMessage}</p>
+                  ) : null}
                 </div>
               )}
               <div className="mb-4">
@@ -242,28 +311,43 @@ const CommentSection: React.FC = () => {
                 worth using.
               </div>
 
-              <div className="mb-6">
-                <TurnstileWidget
-                  onSuccess={(token) => setTurnstileToken(token)}
-                  onError={() => {
-                    setTurnstileToken(null);
-                    setError('Verification failed. Please try again.');
-                  }}
-                  onExpire={() => {
-                    setTurnstileToken(null);
-                    setError('Verification expired. Please complete it again.');
-                  }}
-                />
-              </div>
+              {/* Turnstile is only meaningful once the user can actually post. */}
+              {isVerifiedUser && (
+                <div className="mb-6">
+                  <TurnstileWidget
+                    onSuccess={(token) => setTurnstileToken(token)}
+                    onError={() => {
+                      setTurnstileToken(null);
+                      setError('Verification failed. Please try again.');
+                    }}
+                    onExpire={() => {
+                      setTurnstileToken(null);
+                      setError('Verification expired. Please complete it again.');
+                    }}
+                  />
+                </div>
+              )}
 
-              <button
-                type="submit"
-                disabled={isSubmitting || !turnstileToken || !isVerifiedUser}
-                className="inline-flex items-center gap-2 rounded-2xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-indigo-400"
-              >
-                <Send size={16} />
-                {isSubmitting ? 'Posting...' : 'Post Comment'}
-              </button>
+              {isVerifiedUser ? (
+                <button
+                  type="submit"
+                  disabled={isSubmitting || !turnstileToken}
+                  className="inline-flex items-center gap-2 rounded-2xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-indigo-400"
+                >
+                  <Send size={16} />
+                  {isSubmitting ? 'Posting...' : 'Post Comment'}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleCheckVerification}
+                  disabled={checkingVerification}
+                  className="inline-flex items-center gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-6 py-3 text-sm font-semibold text-amber-800 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <MailWarning size={16} />
+                  Verify Email to Post
+                </button>
+              )}
             </form>
           ) : (
             <div className="mt-6 space-y-4">

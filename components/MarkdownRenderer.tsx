@@ -70,9 +70,8 @@ export default function MarkdownRenderer({ content, className = "prose prose-lg 
           ),
           h2: ({ children }) => (
             <div className="mt-12 mb-6">
-              <h2 className="relative text-2xl md:text-3xl font-bold text-white px-6 py-4 rounded-lg bg-gradient-to-r from-slate-700 via-slate-800 to-gray-900 shadow-lg">
+              <h2 className="relative text-2xl md:text-3xl font-bold text-white px-6 py-4 rounded-lg bg-slate-800 shadow-lg">
                 <span className="relative z-10">{children}</span>
-                <div className="absolute inset-0 bg-gradient-to-r from-slate-700/95 via-slate-800/95 to-gray-900/95 rounded-lg"></div>
               </h2>
             </div>
           ),

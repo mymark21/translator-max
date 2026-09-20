@@ -41,19 +41,19 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
 
   return (
     <div className="bg-gray-50 pb-16">
-      <section className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-4">
+      <section className="bg-white py-8 border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Link 
             href="/" 
-            className="inline-flex items-center text-white/80 hover:text-white mb-2"
+            className="inline-flex items-center text-slate-500 hover:text-slate-800 mb-2 transition-colors"
           >
             <ArrowLeft size={16} className="mr-2" />
             {t('common.backToHome')}
           </Link>
           
           <div className="w-full">
-            <h1 className="text-2xl md:text-3xl font-bold mb-1">{translator.name}</h1>
-            <p className="text-sm text-indigo-100 mb-2">
+            <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mb-1">{translator.name}</h1>
+            <p className="text-sm text-slate-600 mb-2">
               {translator.shortDescription}
             </p>
           </div>

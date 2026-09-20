@@ -22,8 +22,8 @@ export default function FeaturesSection() {
             </p>
           </div>
 
-          <div className="bg-purple-50 p-8 rounded-lg text-center">
-            <div className="w-16 h-16 bg-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="bg-slate-50 p-8 rounded-lg text-center">
+            <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
               <PenTool size={28} className="text-white" />
             </div>
             <h3 className="text-xl font-bold text-gray-900 mb-2">Create Your Own</h3>
@@ -32,8 +32,8 @@ export default function FeaturesSection() {
             </p>
           </div>
 
-          <div className="bg-pink-50 p-8 rounded-lg text-center">
-            <div className="w-16 h-16 bg-pink-600 rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="bg-slate-50 p-8 rounded-lg text-center">
+            <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
               <Sparkles size={28} className="text-white" />
             </div>
             <h3 className="text-xl font-bold text-gray-900 mb-2">Share & Enjoy</h3>

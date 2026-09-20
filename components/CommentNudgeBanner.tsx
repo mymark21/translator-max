@@ -49,7 +49,7 @@ const CommentNudgeBanner: React.FC<CommentNudgeBannerProps> = ({
   if (!visible) return null;
 
   return (
-    <div className="border-t border-amber-200 bg-[linear-gradient(120deg,_rgba(254,243,199,0.85),_rgba(255,255,255,0.98)_38%,_rgba(224,231,255,0.92)_100%)]">
+    <div className="border-t border-amber-200 bg-amber-50">
       <div className="relative overflow-hidden px-4 py-5 sm:px-6">
         {showRibbonBurst && (
           <div key={burstKey} className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">

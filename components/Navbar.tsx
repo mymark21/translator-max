@@ -11,134 +11,132 @@ import TranslatorMaxIcon from './TranslatorMaxIcon';
 
 const Navbar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { user } = useAuth();
+  const { user, isVerifiedUser } = useAuth();
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
   };
 
+  // Single announcement slot: unverified members get the verification reminder;
+  // everyone else gets the lightweight promo strip.
+  const showVerificationBanner = !!user && !isVerifiedUser;
+
   return (
     <>
-      <EmailVerificationBanner />
-      <nav className="bg-indigo-600 text-white shadow-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
-          <div className="flex items-center">
-            <Link href="/" className="flex items-center space-x-2">
-              <TranslatorMaxIcon size={28} className="text-white" />
-              <span className="text-xl font-bold">Translator Max</span>
-            </Link>
-          </div>
-
-          <div className="hidden md:flex items-center space-x-8">
-            <Link href="/" className="text-white hover:text-indigo-200 transition-colors duration-200">
-              Home
-            </Link>
-            <Link href="/translators" className="text-white hover:text-indigo-200 transition-colors duration-200">
-              All Translators
-            </Link>
-            <Link href="/all-languages" className="text-white hover:text-indigo-200 transition-colors duration-200">
-              All Languages
-            </Link>
-            <Link href="/create" className="text-white hover:text-indigo-200 transition-colors duration-200 relative">
-              Create Your Own
-              <span className="absolute -top-2 -right-6 px-1.5 py-0.5 text-[10px] font-bold bg-yellow-400 text-indigo-900 rounded-full uppercase leading-none">new</span>
-            </Link>
-            <Link href="/search" className="text-white hover:text-indigo-200 transition-colors duration-200">
-              Search
-            </Link>
-            <Link href="/blog" className="text-white hover:text-indigo-200 transition-colors duration-200">
-              Blog
-            </Link>
-            {user && (
-              <Link href="/profile" className="text-white hover:text-indigo-200 transition-colors duration-200 relative">
-                My
-                <span className="absolute -top-2 -right-6 px-1.5 py-0.5 text-[10px] font-bold bg-yellow-400 text-indigo-900 rounded-full uppercase leading-none">new</span>
-              </Link>
-            )}
-          </div>
-
-          <div className="hidden md:flex items-center ml-4">
-            {user ? <UserProfile /> : <LoginButton />}
-          </div>
-
-          <div className="md:hidden flex items-center">
-            <button
-              onClick={toggleMenu}
-              className="text-white p-2 rounded-md hover:bg-indigo-700 focus:outline-none"
-            >
-              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile menu */}
-      {isMenuOpen && (
-        <div className="md:hidden bg-indigo-700">
-          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-            <Link
-              href="/"
-              className="block px-3 py-2 rounded-md text-white hover:bg-indigo-600"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Home
-            </Link>
-            <Link
-              href="/translators"
-              className="block px-3 py-2 rounded-md text-white hover:bg-indigo-600"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              All Translators
-            </Link>
-            <Link
-              href="/all-languages"
-              className="block px-3 py-2 rounded-md text-white hover:bg-indigo-600"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              All Languages
-            </Link>
-            <Link
-              href="/create"
-              className="block px-3 py-2 rounded-md text-white hover:bg-indigo-600"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Create Your Own
-              <span className="ml-1 px-1.5 py-0.5 text-[10px] font-bold bg-yellow-400 text-indigo-900 rounded-full uppercase leading-none align-top -mt-1 inline-block">new</span>
-            </Link>
-            <Link
-              href="/search"
-              className="block px-3 py-2 rounded-md text-white hover:bg-indigo-600"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Search
-            </Link>
-            <Link
-              href="/blog"
-              className="block px-3 py-2 rounded-md text-white hover:bg-indigo-600"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Blog
-            </Link>
-
-            {user && (
-              <Link
-                href="/profile"
-                className="block px-3 py-2 rounded-md text-white hover:bg-indigo-600"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                My
-                <span className="ml-1 px-1.5 py-0.5 text-[10px] font-bold bg-yellow-400 text-indigo-900 rounded-full uppercase leading-none align-top -mt-1 inline-block">new</span>
-              </Link>
-            )}
-
-            <div className="px-3 py-2">
-              {user ? <UserProfile /> : <LoginButton />}
-            </div>
+      {showVerificationBanner ? (
+        <EmailVerificationBanner />
+      ) : (
+        <div className="border-b border-slate-200/80 bg-slate-50 text-slate-600 text-xs py-1.5">
+          <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+            <a href="/create" className="transition-colors hover:text-blue-600 hover:underline">
+              Create your own AI translator now — it&apos;s free and takes seconds!
+            </a>
           </div>
         </div>
       )}
-    </nav>
+      <nav className="bg-white/90 backdrop-blur-md text-slate-800 border-b border-slate-200/80 sticky top-0 z-40 transition-colors">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between h-16">
+            <div className="flex items-center">
+              <Link href="/" className="flex items-center space-x-2">
+                <TranslatorMaxIcon size={28} className="text-blue-600" />
+                <span className="text-xl font-bold tracking-tight text-slate-900">Translator Max</span>
+              </Link>
+            </div>
+
+            <div className="hidden md:flex items-center space-x-7">
+              <Link href="/" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors">
+                Home
+              </Link>
+              <Link href="/translators" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors">
+                All Translators
+              </Link>
+              <Link href="/all-languages" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors">
+                All Languages
+              </Link>
+              <Link href="/create" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors relative">
+                Create Your Own
+                <span className="absolute -top-2 -right-6 px-1.5 py-0.5 text-[9px] font-bold bg-blue-50 text-blue-700 border border-blue-200/70 rounded-full uppercase leading-none">new</span>
+              </Link>
+              <Link href="/search" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors">
+                Search
+              </Link>
+              <Link href="/blog" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors">
+                Blog
+              </Link>
+            </div>
+
+            <div className="hidden md:flex items-center ml-4">
+              {user ? <UserProfile /> : <LoginButton />}
+            </div>
+
+            <div className="md:hidden flex items-center">
+              <button
+                onClick={toggleMenu}
+                className="text-slate-600 p-2 rounded-lg hover:bg-slate-100 focus:outline-none"
+                aria-label="Toggle navigation menu"
+              >
+                {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile menu */}
+        {isMenuOpen && (
+          <div className="md:hidden bg-white border-t border-slate-200/80 shadow-lg">
+            <div className="px-3 pt-2 pb-3 space-y-1 sm:px-4">
+              <Link
+                href="/"
+                className="block px-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-100"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Home
+              </Link>
+              <Link
+                href="/translators"
+                className="block px-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-100"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                All Translators
+              </Link>
+              <Link
+                href="/all-languages"
+                className="block px-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-100"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                All Languages
+              </Link>
+              <Link
+                href="/create"
+                className="block px-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-100"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Create Your Own
+                <span className="ml-1.5 px-1.5 py-0.5 text-[9px] font-bold bg-blue-50 text-blue-700 border border-blue-200/70 rounded-full uppercase leading-none align-top inline-block">new</span>
+              </Link>
+              <Link
+                href="/search"
+                className="block px-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-100"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Search
+              </Link>
+              <Link
+                href="/blog"
+                className="block px-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-100"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Blog
+              </Link>
+
+              <div className="px-3 py-2 border-t border-slate-100">
+                {user ? <UserProfile /> : <LoginButton />}
+              </div>
+            </div>
+          </div>
+        )}
+      </nav>
     </>
   );
 };

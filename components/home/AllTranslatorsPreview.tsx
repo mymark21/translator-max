@@ -69,7 +69,7 @@ export default function AllTranslatorsPreview() {
               </div>
               <Link
                 href="/translators"
-                className="inline-block bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-8 py-4 rounded-lg font-medium hover:from-indigo-700 hover:to-purple-700 transition-all duration-200 text-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1"
+                className="inline-block bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg font-medium shadow-sm transition-all duration-200 text-lg hover:shadow-md transform hover:-translate-y-1"
               >
                 View All Translators →
               </Link>

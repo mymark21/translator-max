@@ -10,7 +10,7 @@ export default function TranslationTypesSection() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          <div className="bg-gradient-to-r from-indigo-50 to-purple-50 p-6 rounded-lg border-2 border-indigo-200">
+          <div className="bg-slate-50 p-6 rounded-lg border border-slate-200">
             <h3 className="text-lg font-semibold text-gray-900 mb-3">🤖 AI Translator</h3>
             <ul className="text-gray-700 space-y-2">
               <li>• Instant Language Translation</li>
@@ -40,7 +40,7 @@ export default function TranslationTypesSection() {
             </ul>
           </div>
           
-          <div className="bg-purple-50 p-6 rounded-lg">
+          <div className="bg-slate-50 p-6 rounded-lg">
             <h3 className="text-lg font-semibold text-gray-900 mb-3">Fun & Creative</h3>
             <ul className="text-gray-700 space-y-2">
               <li>• Pirate & Medieval Speak</li>

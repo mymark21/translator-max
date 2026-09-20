@@ -88,30 +88,30 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
   return (
     <div className="bg-gray-50 pb-16">
       {/* Header Section */}
-      <section className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-16">
+      <section className="bg-white py-8 border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Link 
             href="/" 
-            className="inline-flex items-center text-white/80 hover:text-white mb-6"
+            className="inline-flex items-center text-slate-500 hover:text-slate-800 mb-6 transition-colors"
           >
             <ArrowLeft size={16} className="mr-2" />
             Back to home
           </Link>
           
           <div className="max-w-4xl">
-            <h1 className="text-3xl md:text-4xl font-bold mb-4">
+            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
               {source.name} to {target.name} AI Translator
             </h1>
-            <p className="text-xl text-indigo-100 mb-6">
+            <p className="text-xl text-slate-600 mb-6">
               Professional AI-powered translation from {source.name} to {target.name}. 
               Fast, accurate, and free online translation tool.
             </p>
             <div className="flex flex-wrap gap-4 text-sm">
-              <div className="flex items-center bg-white/10 px-3 py-1 rounded-full">
+              <div className="flex items-center bg-slate-100 text-slate-700 border border-slate-200/80 px-3 py-1 rounded-full">
                 <Globe size={16} className="mr-2" />
                 60+ Languages Supported
               </div>
-              <div className="flex items-center bg-white/10 px-3 py-1 rounded-full">
+              <div className="flex items-center bg-slate-100 text-slate-700 border border-slate-200/80 px-3 py-1 rounded-full">
                 <TrendingUp size={16} className="mr-2" />
                 AI-Powered Accuracy
               </div>
@@ -173,7 +173,7 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
             {/* Target Language Info */}
             <div className="bg-white rounded-lg shadow-lg p-8">
               <h3 className="text-2xl font-bold text-gray-900 mb-4 flex items-center">
-                <Users className="mr-3 text-purple-600" size={24} />
+                <Users className="mr-3 text-blue-600" size={24} />
                 {target.name} Language
               </h3>
               <div className="space-y-4">
@@ -194,7 +194,7 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
                   <ul className="mt-2 ml-4 space-y-1">
                     {targetInfo.features.map((feature, index) => (
                       <li key={index} className="text-gray-600 flex items-start">
-                        <span className="text-purple-600 mr-2">•</span>
+                        <span className="text-blue-600 mr-2">•</span>
                         {feature}
                       </li>
                     ))}
@@ -207,7 +207,7 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
 
         {/* Translation Tips Section */}
         <section className="mb-16">
-          <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg p-8">
+          <div className="bg-slate-50 rounded-lg p-8">
             <h2 className="text-2xl font-bold text-gray-900 mb-6">
               {source.name} to {target.name} Translation Tips
             </h2>

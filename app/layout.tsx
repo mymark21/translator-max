@@ -149,14 +149,9 @@ export default async function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="icon" type="image/x-icon" href="https://translatormax.com/favicon.ico" />
       </head>
-      <body className={`${inter.variable} ${robotoMono.variable} antialiased flex flex-col min-h-screen font-sans`}>
+      <body className={`${inter.variable} ${robotoMono.variable} antialiased flex flex-col min-h-screen font-sans bg-slate-50 text-slate-900`}>
         <FontLoader />
         <AuthProvider>
-          <div className="bg-yellow-400 text-indigo-900 text-center text-sm py-1.5 font-medium">
-            <a href="/create" className="hover:underline">
-              Create your own AI translator now — it&apos;s free and takes seconds!
-            </a>
-          </div>
           <Navbar />
           <main className="flex-grow">
             {children}
