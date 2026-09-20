@@ -37,40 +37,40 @@ const Navbar: React.FC = () => {
       <nav className="bg-white/90 backdrop-blur-md text-slate-800 border-b border-slate-200/80 sticky top-0 z-40 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
-            <div className="flex items-center">
-              <Link href="/" className="flex items-center space-x-2">
-                <TranslatorMaxIcon size={28} className="text-blue-600" />
-                <span className="text-xl font-bold tracking-tight text-slate-900">Translator Max</span>
+            <div className="flex items-center shrink-0">
+              <Link href="/" className="flex items-center space-x-2 shrink-0">
+                <TranslatorMaxIcon size={28} className="text-blue-600 shrink-0" />
+                <span className="text-xl font-bold tracking-tight text-slate-900 whitespace-nowrap">Translator Max</span>
               </Link>
             </div>
 
-            <div className="hidden md:flex items-center space-x-7">
-              <Link href="/" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors">
+            <div className="hidden lg:flex items-center space-x-6 xl:space-x-7 shrink-0">
+              <Link href="/" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
                 Home
               </Link>
-              <Link href="/translators" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors">
+              <Link href="/translators" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
                 All Translators
               </Link>
-              <Link href="/all-languages" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors">
+              <Link href="/all-languages" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
                 All Languages
               </Link>
-              <Link href="/create" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors relative">
+              <Link href="/create" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors relative whitespace-nowrap">
                 Create Your Own
                 <span className="absolute -top-2 -right-6 px-1.5 py-0.5 text-[9px] font-bold bg-blue-50 text-blue-700 border border-blue-200/70 rounded-full uppercase leading-none">new</span>
               </Link>
-              <Link href="/search" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors">
+              <Link href="/search" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
                 Search
               </Link>
-              <Link href="/blog" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors">
+              <Link href="/blog" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
                 Blog
               </Link>
             </div>
 
-            <div className="hidden md:flex items-center ml-4">
+            <div className="hidden lg:flex items-center ml-4 shrink-0">
               {user ? <UserProfile /> : <LoginButton />}
             </div>
 
-            <div className="md:hidden flex items-center">
+            <div className="lg:hidden flex items-center">
               <button
                 onClick={toggleMenu}
                 className="text-slate-600 p-2 rounded-lg hover:bg-slate-100 focus:outline-none"
@@ -84,7 +84,7 @@ const Navbar: React.FC = () => {
 
         {/* Mobile menu */}
         {isMenuOpen && (
-          <div className="md:hidden bg-white border-t border-slate-200/80 shadow-lg">
+          <div className="lg:hidden bg-white border-t border-slate-200/80 shadow-lg">
             <div className="px-3 pt-2 pb-3 space-y-1 sm:px-4">
               <Link
                 href="/"
