@@ -43,27 +43,23 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
 
   return (
     <div className="bg-gray-50 pb-16">
-      <section className="bg-white py-4 sm:py-5 border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between mb-3">
-            <Link
-              href="/"
-              className="inline-flex items-center text-sm text-slate-500 hover:text-slate-800 transition-colors"
-            >
-              <ArrowLeft size={16} className="mr-2" />
-              {t('common.backToHome')}
-            </Link>
-            <TranslatorLocaleSwitcher translatorId={translator.id} availableLocales={availableLocales} />
-          </div>
-
-          <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mb-1">{translator.name}</h1>
-          <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">{translator.shortDescription}</p>
-        </div>
-      </section>
-      
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-12">
         <div className="flex flex-col lg:flex-row gap-8 items-start">
           <div className="flex-1 min-w-0 max-w-4xl">
+            <div className="flex items-center gap-3 mb-3">
+              <Link
+                href="/"
+                className="inline-flex items-center text-sm text-slate-500 hover:text-slate-800 transition-colors"
+              >
+                <ArrowLeft size={16} className="mr-2" />
+                {t('common.backToHome')}
+              </Link>
+              <TranslatorLocaleSwitcher translatorId={translator.id} availableLocales={availableLocales} />
+            </div>
+
+            <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mb-1.5">{translator.name}</h1>
+            <p className="text-sm text-slate-600 leading-relaxed mb-6">{translator.shortDescription}</p>
+
             {/* Conditionally insert HyperTranslator above the translation area */}
             {hyperEnabledIds?.includes(translator.id) && (
               <div className="mb-8">
