@@ -9,6 +9,8 @@ import hyperEnabledIds from '../../../data/hypertranslator_enabled.json';
 import TranslatorCard from '../../../components/TranslatorCard';
 import CommentSection from '../../../components/CommentSection';
 import MarkdownRenderer from '../../../components/MarkdownRenderer';
+import AdSlot from "@/components/ads/AdSlot";
+import { AD_CONFIG } from "@/lib/adConfig";
 import ProductRecommendation from '../../../components/ProductRecommendation';
 import AdBlockDetector from '../../../components/AdBlockDetector';
 import { Translator } from '../../../types';
@@ -62,50 +64,62 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
       </section>
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Conditionally insert HyperTranslator above the translation area */}
-        {hyperEnabledIds?.includes(translator.id) && (
-          <div className="mb-8">
-            <HyperTranslator locale={locale} />
-          </div>
-        )}
-        <TranslationArea translatorId={translator.id} enableCommentNudge />
-        
-        {/* ProductRecommendation temporarily disabled to improve user experience 
-            and reduce advertising clutter. Can be manually re-enabled in the future if needed. */}
-        {/* <ProductRecommendation /> */}
-        
-        <div className="mt-6 sm:mt-8">
-          <CommentSection />
-        </div>
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_300px] gap-8">
+          <div className="min-w-0">
+            {/* Conditionally insert HyperTranslator above the translation area */}
+            {hyperEnabledIds?.includes(translator.id) && (
+              <div className="mb-8">
+                <HyperTranslator locale={locale} />
+              </div>
+            )}
+            <TranslationArea translatorId={translator.id} enableCommentNudge />
+            
+            {/* ProductRecommendation temporarily disabled to improve user experience 
+                and reduce advertising clutter. Can be manually re-enabled in the future if needed. */}
+            {/* <ProductRecommendation /> */}
+            
+            <div className="mt-6 sm:mt-8">
+              <CommentSection />
+            </div>
 
-        <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 mt-6 text-sm text-yellow-800">
-          <p>{t('translatorPage.entertainmentNotice')}</p>
+            <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL} minHeight={100} className="my-10" />
+
+            <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 mt-6 text-sm text-yellow-800">
+              <p>{t('translatorPage.entertainmentNotice')}</p>
+            </div>
+            
+            <section className="mt-16 sm:mt-20">
+              <div className="max-w-4xl mx-auto">
+                <h2 className="text-xl font-medium text-gray-600 mb-6 tracking-wide">{t('translatorPage.aboutHeading')}</h2>
+                <MarkdownRenderer content={translator.description} />
+              </div>
+            </section>
+            
+            <section className="mt-16">
+              <h2 className="text-2xl font-bold text-gray-900 mb-8">{t('translatorPage.otherHeading')}</h2>
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {otherTranslators.map((item) => {
+                  const targetLocale = otherEnabledInLocaleIds.includes(item.id) ? locale : DEFAULT_TRANSLATOR_LOCALE;
+                  return (
+                    <TranslatorCard
+                      key={item.id}
+                      translator={item}
+                      locale={targetLocale}
+                      ctaLabel={t('translatorCard.cta')}
+                    />
+                  );
+                })}
+              </div>
+            </section>
+          </div>
+
+          <aside className="hidden xl:block">
+            <div className="sticky top-24">
+              <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR} minHeight={250} />
+            </div>
+          </aside>
         </div>
-        
-        <section className="mt-16 sm:mt-20">
-          <div className="max-w-4xl mx-auto">
-            <h2 className="text-xl font-medium text-gray-600 mb-6 tracking-wide">{t('translatorPage.aboutHeading')}</h2>
-            <MarkdownRenderer content={translator.description} />
-          </div>
-        </section>
-        
-        <section className="mt-16">
-          <h2 className="text-2xl font-bold text-gray-900 mb-8">{t('translatorPage.otherHeading')}</h2>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {otherTranslators.map((item) => {
-              const targetLocale = otherEnabledInLocaleIds.includes(item.id) ? locale : DEFAULT_TRANSLATOR_LOCALE;
-              return (
-                <TranslatorCard
-                  key={item.id}
-                  translator={item}
-                  locale={targetLocale}
-                  ctaLabel={t('translatorCard.cta')}
-                />
-              );
-            })}
-          </div>
-        </section>
       </div>
       <AdBlockDetector />
     </div>
