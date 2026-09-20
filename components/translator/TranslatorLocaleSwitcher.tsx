@@ -46,12 +46,12 @@ export default function TranslatorLocaleSwitcher({ translatorId, availableLocale
   };
 
   return (
-    <div className="flex items-center gap-1.5 bg-white border border-slate-200 hover:border-slate-300 rounded-md px-2.5 py-1 text-xs text-slate-700 shadow-sm transition-colors">
+    <div className="flex items-center gap-1.5 bg-white border border-slate-200 hover:border-slate-300 rounded-md px-2.5 py-1 text-xs text-slate-700 shadow-sm transition-colors shrink-0">
       <Globe size={14} className="text-slate-400" />
       <select
         value={locale}
         onChange={handleChange}
-        className="bg-transparent text-slate-700 text-xs font-medium cursor-pointer focus:outline-none"
+        className="bg-transparent text-slate-700 text-xs font-medium cursor-pointer focus:outline-none shrink-0"
         aria-label={t('localeSwitcher.label')}
       >
         {availableLocales.map((option) => (
