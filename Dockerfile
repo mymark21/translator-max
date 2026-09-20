@@ -8,7 +8,8 @@ WORKDIR /app
 
 COPY package.json package-lock.json* ./
 COPY scripts/ ./scripts/
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci
 
 # Step 2: Build application
 FROM base AS builder
@@ -18,7 +19,8 @@ COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
-RUN npm run build
+RUN --mount=type=cache,target=/app/.next/cache \
+    npm run build
 
 # Step 3: Production runner (Ultra-lightweight ~150MB)
 FROM base AS runner
