@@ -43,10 +43,8 @@ export default function Home() {
             </div>
 
             {/* Right column: sticky companion ad (~25%) */}
-            <div className="w-full lg:w-[320px] shrink-0 mt-10 lg:mt-0">
-              <div className="lg:sticky lg:top-24">
-                <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={250} />
-              </div>
+            <div className="w-full lg:w-[320px] shrink-0 mt-10 lg:mt-0 lg:sticky lg:top-24">
+              <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={250} />
             </div>
           </div>
         </div>

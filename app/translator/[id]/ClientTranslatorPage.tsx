@@ -64,7 +64,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
       </section>
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="flex flex-col lg:flex-row gap-8">
+        <div className="flex flex-col lg:flex-row gap-8 items-start">
           <div className="flex-1 min-w-0 max-w-4xl">
             {/* Conditionally insert HyperTranslator above the translation area */}
             {hyperEnabledIds?.includes(translator.id) && (
@@ -114,10 +114,8 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
             </section>
           </div>
 
-          <aside className="hidden lg:block w-full lg:w-[320px] shrink-0">
-            <div className="sticky top-24">
-              <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR} minHeight={250} />
-            </div>
+          <aside className="hidden lg:block w-full lg:w-[320px] shrink-0 lg:sticky lg:top-24">
+            <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR} minHeight={250} />
           </aside>
         </div>
       </div>
