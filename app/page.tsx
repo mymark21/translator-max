@@ -33,11 +33,22 @@ export default function Home() {
               Smart auto-detection and reliable AI-powered translation technology for all your needs.
             </p>
           </div>
-          <LanguageTranslator enableCommentNudge />
-          <div className="mt-6 sm:mt-8">
-            <CommentSection />
+          <div className="lg:flex lg:items-start lg:gap-8">
+            {/* Left column: F-shape primary interaction area (~75%) */}
+            <div className="w-full lg:flex-1 min-w-0">
+              <LanguageTranslator enableCommentNudge />
+              <div className="mt-6 sm:mt-8">
+                <CommentSection />
+              </div>
+            </div>
+
+            {/* Right column: sticky companion ad (~25%) */}
+            <div className="w-full lg:w-[320px] shrink-0 mt-10 lg:mt-0">
+              <div className="lg:sticky lg:top-24">
+                <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={250} />
+              </div>
+            </div>
           </div>
-          <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={100} className="my-10" />
         </div>
       </section>
       
