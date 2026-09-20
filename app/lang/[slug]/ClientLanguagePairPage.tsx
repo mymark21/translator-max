@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { ArrowLeft, Globe, Users, BookOpen, TrendingUp } from 'lucide-react';
 import LanguageTranslator from '../../../components/LanguageTranslator';
 import CommentSection from '../../../components/CommentSection';
+import AdSlot from '../../../components/ads/AdSlot';
+import AD_CONFIG from '../../../lib/adConfig';
 import { Language, getLanguageSlug, generateLanguagePairUrl } from '../../../utils/languageUtils';
 
 interface LanguagePair {
@@ -122,12 +124,19 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* AI Translator Component */}
-        <div className="mb-16">
-          <LanguageTranslator 
-            defaultSource={source}
-            defaultTarget={target}
-            enableCommentNudge
-          />
+        <div className="mb-16 flex flex-col lg:flex-row gap-8 items-start">
+          <div className="w-full lg:flex-1 min-w-0">
+            <LanguageTranslator 
+              defaultSource={source}
+              defaultTarget={target}
+              enableCommentNudge
+            />
+          </div>
+          <div className="w-full lg:w-[320px] shrink-0 mt-8 lg:mt-0">
+            <div className="lg:sticky lg:top-24">
+              <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={250} />
+            </div>
+          </div>
         </div>
 
         {/* Language Information Section */}
