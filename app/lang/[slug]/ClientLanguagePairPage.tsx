@@ -131,10 +131,15 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
               defaultTarget={target}
               enableCommentNudge
             />
+            <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={100} className="my-8 lg:hidden" />
           </div>
-          <div className="w-full lg:w-[320px] shrink-0 mt-8 lg:mt-0 lg:sticky lg:top-24">
-            <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={250} />
-          </div>
+          <aside className="hidden lg:block w-full lg:w-[320px] shrink-0 lg:sticky lg:top-24">
+            <AdSlot 
+              slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} 
+              format="vertical" 
+              minHeight={600} 
+            />
+          </aside>
         </div>
 
         {/* Language Information Section */}

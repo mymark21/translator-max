@@ -115,7 +115,11 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
           </div>
 
           <aside className="hidden lg:block w-full lg:w-[320px] shrink-0 lg:sticky lg:top-24">
-            <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR} minHeight={250} />
+            <AdSlot 
+              slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR} 
+              format="vertical" 
+              minHeight={600} 
+            />
           </aside>
         </div>
       </div>

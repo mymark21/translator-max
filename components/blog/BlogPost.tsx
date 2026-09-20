@@ -48,9 +48,14 @@ export default function BlogPost({ post }: BlogPostProps) {
       </header>
       
       <MarkdownRenderer content={post.content} className="prose prose-lg max-w-none" />
+      <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL} minHeight={100} className="my-8 lg:hidden" />
     </article>
-      <aside className="w-full lg:w-[320px] shrink-0 mt-8 lg:mt-0 lg:sticky lg:top-24">
-        <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR} minHeight={250} />
+      <aside className="hidden lg:block w-full lg:w-[320px] shrink-0 lg:sticky lg:top-24">
+        <AdSlot 
+          slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR} 
+          format="vertical" 
+          minHeight={600} 
+        />
       </aside>
     </div>
   );

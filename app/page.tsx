@@ -40,12 +40,17 @@ export default function Home() {
               <div className="mt-6 sm:mt-8">
                 <CommentSection />
               </div>
+              <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={100} className="my-8 lg:hidden" />
             </div>
 
             {/* Right column: sticky companion ad (~25%) */}
-            <div className="w-full lg:w-[320px] shrink-0 mt-10 lg:mt-0 lg:sticky lg:top-24">
-              <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={250} />
-            </div>
+            <aside className="hidden lg:block w-full lg:w-[320px] shrink-0 lg:sticky lg:top-24">
+              <AdSlot 
+                slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} 
+                format="vertical" 
+                minHeight={600} 
+              />
+            </aside>
           </div>
         </div>
       </section>
