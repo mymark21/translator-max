@@ -1,0 +1,110 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import AD_CONFIG, { AdSlotName } from "@/lib/adConfig";
+
+declare global {
+  interface Window {
+    adsbygoogle?: unknown[];
+  }
+}
+
+export interface AdSlotProps {
+  slot: AdSlotName | string;
+  className?: string;
+  style?: React.CSSProperties;
+  format?: string;
+  minHeight?: number | string;
+  responsive?: boolean;
+}
+
+const DEFAULT_MIN_HEIGHT = 250;
+
+function resolveSlot(slot: AdSlotName | string): string {
+  const slots = AD_CONFIG.SLOTS as Record<string, string>;
+  return slots[slot] ?? slot;
+}
+
+function toCssSize(value: number | string): string {
+  return typeof value === "number" ? `${value}px` : value;
+}
+
+export default function AdSlot({
+  slot,
+  className = "",
+  style,
+  format = "auto",
+  minHeight = DEFAULT_MIN_HEIGHT,
+  responsive = true,
+}: AdSlotProps) {
+  const slotId = resolveSlot(slot);
+  const pushed = useRef(false);
+
+  const isPlaceholder = AD_CONFIG.ENABLE_MOCK || !slotId || slotId === "";
+  const resolvedMinHeight = toCssSize(minHeight);
+
+  useEffect(() => {
+    if (isPlaceholder) return;
+    if (pushed.current) return;
+    pushed.current = true;
+
+    try {
+      window.adsbygoogle = window.adsbygoogle || [];
+      window.adsbygoogle.push({});
+    } catch (err) {
+      if (process.env.NODE_ENV === "development") {
+        console.warn("[AdSlot] AdSense push skipped:", err);
+      }
+    }
+  }, [isPlaceholder]);
+
+  return (
+    <div
+      className={className}
+      style={{
+        minHeight: resolvedMinHeight,
+        width: "100%",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        ...style,
+      }}
+    >
+      {isPlaceholder ? (
+        <div
+          aria-hidden="true"
+          style={{
+            width: "100%",
+            minHeight: resolvedMinHeight,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            border: "1px dashed #cbd5e1",
+            borderRadius: 8,
+            background: "#f8fafc",
+            color: "#94a3b8",
+            fontSize: 13,
+            letterSpacing: 0.2,
+            textAlign: "center",
+            padding: "12px 16px",
+          }}
+        >
+          AdSense Placement: {String(slot)}
+        </div>
+      ) : (
+        <ins
+          className="adsbygoogle"
+          style={{
+            display: "block",
+            minHeight: resolvedMinHeight,
+            width: "100%",
+          }}
+          data-ad-client={AD_CONFIG.CLIENT_ID}
+          data-ad-slot={slotId}
+          data-ad-format={format}
+          data-full-width-responsive={responsive ? "true" : "false"}
+        />
+      )}
+    </div>
+  );
+}
