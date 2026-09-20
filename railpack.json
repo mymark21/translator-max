@@ -1,0 +1,6 @@
+{
+  "$schema": "https://railpack.com/spec/v1/schema.json",
+  "deploy": {
+    "startCommand": "node scripts/start.js"
+  }
+}
