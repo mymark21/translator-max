@@ -1,5 +1,7 @@
 import MarkdownRenderer from '@/components/MarkdownRenderer';
 import { BlogPost as BlogPostType } from '@/types/blog';
+import AdSlot from '@/components/ads/AdSlot';
+import AD_CONFIG from '@/lib/adConfig';
 
 interface BlogPostProps {
   post: BlogPostType;
@@ -7,7 +9,8 @@ interface BlogPostProps {
 
 export default function BlogPost({ post }: BlogPostProps) {
   return (
-    <article className="max-w-4xl mx-auto">
+    <div className="flex flex-col lg:flex-row gap-8 items-start">
+    <article className="w-full lg:flex-1 min-w-0 max-w-4xl">
       {post.coverImage && (
         <img
           src={post.coverImage}
@@ -46,5 +49,11 @@ export default function BlogPost({ post }: BlogPostProps) {
       
       <MarkdownRenderer content={post.content} className="prose prose-lg max-w-none" />
     </article>
+      <aside className="w-full lg:w-[320px] shrink-0 mt-8 lg:mt-0">
+        <div className="lg:sticky lg:top-24">
+          <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR} minHeight={250} />
+        </div>
+      </aside>
+    </div>
   );
 }
