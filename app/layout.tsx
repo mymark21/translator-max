@@ -7,6 +7,7 @@ import Footer from "../components/Footer";
 import FontLoader from "../components/FontLoader";
 import { AuthProvider } from "../contexts/AuthContext";
 import Script from "next/script";
+import AD_CONFIG from "@/lib/adConfig";
 
 const inter = Inter({
   subsets: ["latin", "latin-ext"],
@@ -120,11 +121,12 @@ export default async function RootLayout({
   return (
     <html lang={htmlLang}>
       <head>
-        <script
-          defer
+        <Script
+          id="umami-analytics"
           src="https://umami.translatormax.com/script.js"
           data-website-id="667e41cc-094b-4b3c-8dcb-456e32fcfc10"
-        ></script>
+          strategy="afterInteractive"
+        />
         {GA_ID && (
           <>
             <Script
@@ -143,8 +145,12 @@ export default async function RootLayout({
             </Script>
           </>
         )}
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8051200444440795"
-          crossOrigin="anonymous"></script>
+        <Script
+          id="google-adsense"
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${AD_CONFIG.CLIENT_ID}`}
+          crossOrigin="anonymous"
+          strategy="afterInteractive"
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="icon" type="image/x-icon" href="https://translatormax.com/favicon.ico" />
@@ -158,7 +164,11 @@ export default async function RootLayout({
           </main>
           <Footer />
         </AuthProvider>
-        <script src="https://images.dmca.com/Badges/DMCABadgeHelper.min.js"> </script>
+        <Script
+          id="dmca-badge"
+          src="https://images.dmca.com/Badges/DMCABadgeHelper.min.js"
+          strategy="lazyOnload"
+        />
       </body>
     </html>
   );
