@@ -1,4 +1,3 @@
-import HeroSection from "@/components/home/HeroSection";
 import LanguageTranslator from "@/components/LanguageTranslator";
 import CommentSection from "@/components/CommentSection";
 import AboutSection from "@/components/home/AboutSection";
@@ -19,23 +18,20 @@ import { AD_CONFIG } from "@/lib/adConfig";
 export default function Home() {
   return (
     <div className="bg-gray-50">
-      <HeroSection />
-      
       {/* Language Translator Section */}
-      <section className="py-16 bg-white">
+      <section className="bg-white pt-6 sm:pt-8 pb-16 border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">
-              AI Translator - Free Online Translation Tool
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Our advanced AI translator provides instant, accurate translations between 60+ languages. 
-              Smart auto-detection and reliable AI-powered translation technology for all your needs.
-            </p>
-          </div>
           <div className="lg:flex lg:items-start lg:gap-8">
             {/* Left column: F-shape primary interaction area (~75%) */}
             <div className="w-full lg:flex-1 min-w-0">
+              <div className="mb-6">
+                <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mb-1.5 tracking-tight">
+                  Free AI Translator - Fast &amp; Accurate Online Translation
+                </h1>
+                <p className="text-sm text-slate-600 leading-relaxed max-w-3xl">
+                  Instant, accurate translation across 60+ languages with smart auto-detection and reliable AI technology.
+                </p>
+              </div>
               <LanguageTranslator enableCommentNudge />
               <div className="mt-6 sm:mt-8">
                 <CommentSection />
