@@ -65,6 +65,15 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
 
             <p className="text-sm text-slate-600 leading-relaxed mb-6">{translator.shortDescription}</p>
 
+            <div className="mb-6">
+              <AdSlot
+                slot={AD_CONFIG.SLOTS.TRANSLATOR_BEFORE_TOOL}
+                format="horizontal"
+                minHeight={90}
+                className="w-full"
+              />
+            </div>
+
             {/* Conditionally insert HyperTranslator above the translation area */}
             {hyperEnabledIds?.includes(translator.id) && (
               <div className="mb-8">
