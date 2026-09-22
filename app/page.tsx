@@ -32,7 +32,7 @@ export default function Home() {
                   Instant, accurate translation across 60+ languages with smart auto-detection and reliable AI technology.
                 </p>
               </div>
-              <LanguageTranslator enableCommentNudge />
+              <LanguageTranslator />
               <div className="mt-6 sm:mt-8">
                 <CommentSection />
               </div>

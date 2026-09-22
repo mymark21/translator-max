@@ -6,9 +6,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { canSubmit, recordSubmit } from '../utils/rateLimit';
 import LoginButton from '../components/auth/LoginButton';
 import languages from '../data/languages.json';
-import CommentNudgeBanner from './CommentNudgeBanner';
 import TranslatorRating from './TranslatorRating';
-import { scrollToCommentSection, useCommentNudge } from '../utils/useCommentNudge';
 // Use server API for translation; avoid exposing API keys in client
 
 interface Language {
@@ -19,13 +17,11 @@ interface Language {
 interface LanguageTranslatorProps {
   defaultSource?: Language;
   defaultTarget?: Language;
-  enableCommentNudge?: boolean;
 }
 
 const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   defaultSource,
   defaultTarget,
-  enableCommentNudge = false,
 }) => {
   const { user, isVerifiedUser } = useAuth();
   const [inputText, setInputText] = useState('');
@@ -43,14 +39,6 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [ratingResetKey, setRatingResetKey] = useState(0);
   const MAX_CHARS = 1500;
-  const {
-    burstKey,
-    hideCommentNudge,
-    isCommentNudgeVisible,
-    maybeShowCommentNudge,
-  } = useCommentNudge({
-    enabled: enableCommentNudge,
-  });
 
   // Persist home page input to localStorage
   useEffect(() => {
@@ -209,7 +197,6 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     }
 
     setIsTranslating(true);
-    hideCommentNudge();
     setRatingResetKey((current) => current + 1);
     setTranslatedText('');
     setError(null);
@@ -265,10 +252,6 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
           email: user?.email || null,
         }),
       }).catch(() => {}); // 静默失败，不影响用户
-
-      if (fullOutput.trim()) {
-        maybeShowCommentNudge();
-      }
     } catch (error) {
       console.error('Translation error:', error);
       setError('An unexpected error occurred. Please try again later.');
@@ -289,7 +272,6 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     setTranslatedText('');
     setRatingResetKey((current) => current + 1);
     setError(null);
-    hideCommentNudge();
     try {
       localStorage.removeItem('translatorMax:home:input');
     } catch (e) {
@@ -588,7 +570,6 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
                   <p className="text-lg leading-relaxed whitespace-pre-wrap">{translatedText}</p>
                   <TranslatorRating
                     className="mt-5"
-                    enableCommentPrompt={enableCommentNudge}
                     resetKey={ratingResetKey}
                   />
                 </div>
@@ -614,15 +595,6 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
           </div>
         </div>
       </div>
-
-      <CommentNudgeBanner
-        burstKey={burstKey}
-        onCommentClick={() => {
-          hideCommentNudge();
-          scrollToCommentSection();
-        }}
-        visible={isCommentNudgeVisible}
-      />
 
       {/* Desktop Action Bar */}
       <div className="p-6 border-t border-gray-200 bg-gray-50 rounded-b-lg hidden lg:block">
