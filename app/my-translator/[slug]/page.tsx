@@ -3,9 +3,11 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Sparkles } from 'lucide-react';
 import { useAuth } from '../../../contexts/AuthContext';
 import TranslationArea from '../../../components/TranslationArea';
+import AdSlot from '../../../components/ads/AdSlot';
+import { AD_CONFIG } from '../../../lib/adConfig';
 import { TranslatorI18nProvider } from '../../../components/translator/TranslatorI18nProvider';
 
 import uiLocales from '../../../data/ui-locales.json';
@@ -21,7 +23,13 @@ interface TranslatorData {
   created_at: string;
 }
 
-function MyTranslatorContent({ translator }: { translator: TranslatorData }) {
+function MyTranslatorContent({
+  translator,
+  creatorIsPro,
+}: {
+  translator: TranslatorData;
+  creatorIsPro: boolean;
+}) {
   return (
     <div className="bg-gray-50 pb-16">
       <section className="bg-white py-8 border-b border-slate-200/80">
@@ -31,7 +39,18 @@ function MyTranslatorContent({ translator }: { translator: TranslatorData }) {
             My Translators
           </Link>
           <div className="w-full">
-            <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mb-1">{translator.title}</h1>
+            <div className="flex flex-wrap items-center gap-3 mb-1">
+              <h1 className="text-2xl md:text-3xl font-bold text-slate-900">{translator.title}</h1>
+              {creatorIsPro && (
+                <span
+                  className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-300 to-yellow-400 px-3 py-1 text-xs font-bold text-amber-950 shadow-sm ring-1 ring-amber-300/70"
+                  title="This creator holds Translator Pro — ads are removed for all visitors."
+                >
+                  <Sparkles size={12} />
+                  Ad-Free by Creator Pro
+                </span>
+              )}
+            </div>
             {translator.description && (
               <p className="text-sm text-slate-600 mb-2">{translator.description}</p>
             )}
@@ -40,9 +59,28 @@ function MyTranslatorContent({ translator }: { translator: TranslatorData }) {
       </section>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        {/* Creator Privilege: ads are stripped on the creator's own custom
+            translators when that creator holds Translator Pro. */}
+        <div className="mb-6">
+          <AdSlot
+            slot={AD_CONFIG.SLOTS.TRANSLATOR_BEFORE_TOOL}
+            format="horizontal"
+            minHeight={90}
+            className="w-full"
+            suppressed={creatorIsPro}
+          />
+        </div>
+
         <TranslationArea
           translatorId={translator.slug}
           customRules={translator.rules}
+        />
+
+        <AdSlot
+          slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL}
+          minHeight={100}
+          className="my-8 lg:hidden"
+          suppressed={creatorIsPro}
         />
       </div>
     </div>
@@ -55,6 +93,8 @@ export default function MyTranslatorPage() {
   const [translator, setTranslator] = useState<TranslatorData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  // Creator Privilege: whether the translator's author is a Pro member.
+  const [creatorIsPro, setCreatorIsPro] = useState(false);
 
   useEffect(() => {
     if (!slug) return;
@@ -67,6 +107,26 @@ export default function MyTranslatorPage() {
       .catch(() => setError('Failed to load translator'))
       .finally(() => setLoading(false));
   }, [slug]);
+
+  // Once we know the translator, check whether its creator is a Pro member.
+  useEffect(() => {
+    if (!translator?.email) {
+      setCreatorIsPro(false);
+      return;
+    }
+    let active = true;
+    fetch(`/api/subscription/status?email=${encodeURIComponent(translator.email)}`)
+      .then((res) => res.json() as Promise<{ isPro?: boolean }>)
+      .then((data) => {
+        if (active) setCreatorIsPro(!!data.isPro);
+      })
+      .catch(() => {
+        if (active) setCreatorIsPro(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [translator]);
 
   if (loading || authLoading) {
     return (
@@ -105,7 +165,7 @@ export default function MyTranslatorPage() {
 
   return (
     <TranslatorI18nProvider locale="en" messages={enMessages}>
-      <MyTranslatorContent translator={translator} />
+      <MyTranslatorContent translator={translator} creatorIsPro={creatorIsPro} />
     </TranslatorI18nProvider>
   );
 }

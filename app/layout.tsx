@@ -6,6 +6,8 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import FontLoader from "../components/FontLoader";
 import { AuthProvider } from "../contexts/AuthContext";
+import { SubscriptionProvider } from "../contexts/SubscriptionContext";
+import PricingModal from "../components/pricing/PricingModal";
 import Script from "next/script";
 import AD_CONFIG from "@/lib/adConfig";
 
@@ -158,11 +160,14 @@ export default async function RootLayout({
       <body className={`${inter.variable} ${robotoMono.variable} antialiased flex flex-col min-h-screen font-sans bg-slate-50 text-slate-900`}>
         <FontLoader />
         <AuthProvider>
-          <Navbar />
-          <main className="flex-grow">
-            {children}
-          </main>
-          <Footer />
+          <SubscriptionProvider>
+            <Navbar />
+            <main className="flex-grow">
+              {children}
+            </main>
+            <Footer />
+            <PricingModal />
+          </SubscriptionProvider>
         </AuthProvider>
         <Script
           id="dmca-badge"

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import AD_CONFIG, { AdSlotName } from "@/lib/adConfig";
+import { useSubscription } from "@/contexts/SubscriptionContext";
 
 declare global {
   interface Window {
@@ -16,6 +17,11 @@ export interface AdSlotProps {
   format?: string;
   minHeight?: number | string;
   responsive?: boolean;
+  /**
+   * Force the slot to be skipped regardless of subscription state. Used by
+   * Creator Privilege to strip ads off a Pro creator's custom translators.
+   */
+  suppressed?: boolean;
 }
 
 const DEFAULT_MIN_HEIGHT = 250;
@@ -36,9 +42,16 @@ export default function AdSlot({
   format = "auto",
   minHeight = DEFAULT_MIN_HEIGHT,
   responsive = true,
+  suppressed = false,
 }: AdSlotProps) {
+  const { isPro } = useSubscription();
   const slotId = resolveSlot(slot);
   const pushed = useRef(false);
+
+  // Pro users and explicitly-suppressed slots render nothing (zero DOM, zero placeholder).
+  if (isPro || suppressed) {
+    return null;
+  }
 
   const isPlaceholder = AD_CONFIG.ENABLE_MOCK || !slotId || slotId === "";
   const resolvedMinHeight = toCssSize(minHeight);

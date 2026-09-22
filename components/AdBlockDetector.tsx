@@ -2,18 +2,23 @@
 
 import React, { useState, useEffect } from 'react';
 import { X, Shield, Heart } from 'lucide-react';
+import { useSubscription } from '../contexts/SubscriptionContext';
 
 interface AdBlockDetectorProps {
   className?: string;
 }
 
 export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps) {
+  const { isPro } = useSubscription();
   const [isAdBlockDetected, setIsAdBlockDetected] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const DISMISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 
   useEffect(() => {
+    // Pro members never need the ad-blocker nag.
+    if (isPro) return;
+
     // Check if we should do a fast recheck after user-confirmed reload
     const fastRecheckFlag = sessionStorage.getItem('adblock-fast-recheck') === 'true';
     if (fastRecheckFlag) {
@@ -242,7 +247,7 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
         detectAdBlock();
       }, startDelay);
     }
-  }, []);
+  }, [isPro]);
 
   const handleDismiss = () => {
     setShowModal(false);
@@ -268,7 +273,7 @@ export default function AdBlockDetector({ className = '' }: AdBlockDetectorProps
     }
   };
 
-  if (!isAdBlockDetected || !showModal || dismissed) {
+  if (isPro || !isAdBlockDetected || !showModal || dismissed) {
     return null;
   }
 
