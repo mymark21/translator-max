@@ -146,6 +146,53 @@
   "translatorCard": {
     "cta": "Probar"
   },
+  "comment": {
+    "badge": "Únete a la conversación",
+    "title": "¿Qué te parece este traductor?",
+    "inputLabel": "Tu comentario",
+    "quickPlaceholder": "Cuéntanos qué opinas de este traductor, para qué lo usaste o el resultado que más destacó...",
+    "guestPlaceholder": "Escribe primero lo que piensas y luego inicia sesión cuando estés listo para publicar...",
+    "quickTagTitle": "Etiquetas rápidas",
+    "quickTags": {
+      "useful": "Útil",
+      "accurate": "Preciso",
+      "funny": "Divertido",
+      "needsImprovement": "Necesita mejorar"
+    },
+    "recentTitle": "Comentarios recientes",
+    "recentSubtitle": "Lo que otras personas opinaron de este traductor.",
+    "emptyTitle": "Aún no hay comentarios. Sé el primero en decir lo que piensas.",
+    "emptyDescription": "¿Ya lo probaste? Comparte si te pareció divertido, útil, preciso o totalmente inesperado.",
+    "emptyHint1": "“Esto fue muy divertido para diálogos de personajes.”",
+    "emptyHint2": "“Buena idea, pero los resultados me resultaron demasiado repetitivos.”",
+    "emptyHint3": "“Yo de hecho lo recomendaría para publicaciones graciosas en redes.”",
+    "guestLoginHint": "Redacta primero tu comentario. Inicia sesión solo cuando estés listo para compartir.",
+    "postButton": "Publicar comentario",
+    "posting": "Publicando...",
+    "verifyToPost": "Verifica el correo para comentar",
+    "success": "Tu comentario se envió. Gracias por ayudar a otros a decidir.",
+    "errors": {
+      "turnstileChallenge": "Completa el desafío de verificación.",
+      "rateLimited": "Tu cuenta ha sido limitada. Inténtalo de nuevo más tarde.",
+      "userNotFound": "Usuario no encontrado. Inicia sesión de nuevo.",
+      "verificationRequired": "Se requiere la verificación del correo. Verifica tu correo antes de publicar.",
+      "submitFailed": "No se pudo enviar tu comentario. Inténtalo de nuevo.",
+      "turnstileFailed": "La verificación falló. Inténtalo de nuevo.",
+      "turnstileExpired": "La verificación caducó. Complétala de nuevo."
+    },
+    "verify": {
+      "statusLine": "Se requiere la verificación del correo. Verifica {{email}} para unirte a la conversación.",
+      "check": "Comprobar verificación",
+      "checking": "Comprobando...",
+      "resend": "Reenviar",
+      "resendCountdown": "Reenviar ({{count}}s)",
+      "sending": "Enviando...",
+      "verified": "Correo verificado: ya puedes publicar tu comentario.",
+      "stillUnverified": "Aún sin verificar. Revisa tu bandeja de entrada y haz clic en el enlace.",
+      "sent": "Correo de verificación enviado. Revisa tu bandeja.",
+      "failed": "No pudimos enviar el correo en este momento. Inténtalo de nuevo en breve."
+    }
+  },
   "localeUnavailable": "Este idioma aún no está listo para este traductor. Mostramos la versión en inglés.",
   "localeSwitcherMessage": "La disponibilidad depende de cada traductor."
 }
