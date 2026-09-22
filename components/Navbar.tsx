@@ -2,8 +2,9 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Sparkles } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useSubscription } from '../contexts/SubscriptionContext';
 import LoginButton from './auth/LoginButton';
 import UserProfile from './auth/UserProfile';
 import EmailVerificationBanner from './auth/EmailVerificationBanner';
@@ -12,6 +13,7 @@ import TranslatorMaxIcon from './TranslatorMaxIcon';
 const Navbar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { user, isVerifiedUser } = useAuth();
+  const { isPro, openPricingModal } = useSubscription();
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -66,7 +68,23 @@ const Navbar: React.FC = () => {
               </Link>
             </div>
 
-            <div className="hidden lg:flex items-center ml-4 shrink-0">
+            <div className="hidden lg:flex items-center ml-4 shrink-0 gap-3">
+              {isPro ? (
+                <span
+                  className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-300 to-yellow-400 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-950 shadow-sm ring-1 ring-amber-300/70"
+                  title="Translator Pro member"
+                >
+                  <Sparkles size={12} />
+                  PRO
+                </span>
+              ) : (
+                <button
+                  onClick={openPricingModal}
+                  className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:from-blue-700 hover:to-indigo-700"
+                >
+                  ⚡ Go Pro
+                </button>
+              )}
               {user ? <UserProfile /> : <LoginButton />}
             </div>
 
@@ -130,7 +148,23 @@ const Navbar: React.FC = () => {
                 Blog
               </Link>
 
-              <div className="px-3 py-2 border-t border-slate-100">
+              <div className="px-3 py-2 border-t border-slate-100 space-y-2">
+                {isPro ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-300 to-yellow-400 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-amber-950 shadow-sm ring-1 ring-amber-300/70">
+                    <Sparkles size={12} />
+                    PRO
+                  </span>
+                ) : (
+                  <button
+                    onClick={() => {
+                      openPricingModal();
+                      setIsMenuOpen(false);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:from-blue-700 hover:to-indigo-700"
+                  >
+                    ⚡ Go Pro
+                  </button>
+                )}
                 {user ? <UserProfile /> : <LoginButton />}
               </div>
             </div>
