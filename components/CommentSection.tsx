@@ -122,13 +122,25 @@ function translateWithFallback(key: string, vars?: Record<string, string | numbe
 
 /** Use the translator i18n when a Provider exists; otherwise fall back to English. */
 function useCommentI18n() {
-  let t: (key: string, vars?: Record<string, string | number>) => string;
+  let contextT: ((key: string, vars?: Record<string, string | number>) => string) | null = null;
   try {
-    t = useTranslatorI18n().t;
+    contextT = useTranslatorI18n().t;
   } catch {
-    t = translateWithFallback;
+    contextT = null;
   }
-  return t;
+
+  return useCallback(
+    (key: string, vars?: Record<string, string | number>) => {
+      if (contextT) {
+        const val = contextT(key, vars);
+        if (val && val !== key) {
+          return val;
+        }
+      }
+      return translateWithFallback(key, vars);
+    },
+    [contextT]
+  );
 }
 
 const CommentSection: React.FC = () => {

@@ -61,7 +61,54 @@
       "cta": "Try it out"
     },
     "localeUnavailable": "This language isn't ready yet for this translator. Showing English instead.",
-    "localeSwitcherMessage": "Language availability may vary by translator."
+    "localeSwitcherMessage": "Language availability may vary by translator.",
+    "comment": {
+      "badge": "Join the discussion",
+      "title": "What do you think of this translator?",
+      "inputLabel": "Your comment",
+      "quickPlaceholder": "Tell us what you think about this translator, what you used it for, or the result that stood out to you...",
+      "guestPlaceholder": "Write what you think first, then sign in when you are ready to post it...",
+      "quickTagTitle": "Quick tags",
+      "quickTags": {
+        "useful": "Useful",
+        "accurate": "Accurate",
+        "funny": "Funny",
+        "needsImprovement": "Needs improvement"
+      },
+      "recentTitle": "Recent comments",
+      "recentSubtitle": "What other people thought about this translator.",
+      "emptyTitle": "No comments yet. Be the first to say what you think.",
+      "emptyDescription": "Tried this translator? Share whether it was fun, useful, accurate, or totally unexpected.",
+      "emptyHint1": "“This was actually pretty fun for character dialogue.”",
+      "emptyHint2": "“Cool idea, but the results felt too repetitive for me.”",
+      "emptyHint3": "“I’d actually recommend this one for funny social posts.”",
+      "guestLoginHint": "Draft your comment first. Sign in only when you are ready to share your take.",
+      "postButton": "Post Comment",
+      "posting": "Posting...",
+      "verifyToPost": "Verify Email to Post",
+      "success": "Your comment was submitted. Thanks for helping others decide.",
+      "errors": {
+        "turnstileChallenge": "Please complete the verification challenge.",
+        "rateLimited": "Your account has been rate limited. Please try again later.",
+        "userNotFound": "User not found. Please sign in again.",
+        "verificationRequired": "Email verification required. Please verify your email before posting a comment.",
+        "submitFailed": "Failed to submit your comment. Please try again.",
+        "turnstileFailed": "Verification failed. Please try again.",
+        "turnstileExpired": "Verification expired. Please complete it again."
+      },
+      "verify": {
+        "statusLine": "Email verification required. Please verify {{email}} to join the discussion.",
+        "check": "Check Verification",
+        "checking": "Checking...",
+        "resend": "Resend",
+        "resendCountdown": "Resend ({{count}}s)",
+        "sending": "Sending...",
+        "verified": "Email verified — you can post your comment now.",
+        "stillUnverified": "Still unverified. Check your inbox and click the link.",
+        "sent": "Verification email sent. Check your inbox.",
+        "failed": "We couldn't send the email right now. Please try again shortly."
+      }
+    }
   },
   "es": {
     "common": {
@@ -120,6 +167,53 @@
       "title": "Comentario",
       "open": "Haz clic para comentar",
       "close": "Ocultar formulario"
+    },
+    "comment": {
+      "badge": "Únete a la conversación",
+      "title": "¿Qué te parece este traductor?",
+      "inputLabel": "Tu comentario",
+      "quickPlaceholder": "Cuéntanos qué opinas de este traductor, para qué lo usaste o el resultado que más destacó...",
+      "guestPlaceholder": "Escribe primero lo que piensas y luego inicia sesión cuando estés listo para publicar...",
+      "quickTagTitle": "Etiquetas rápidas",
+      "quickTags": {
+        "useful": "Útil",
+        "accurate": "Preciso",
+        "funny": "Divertido",
+        "needsImprovement": "Necesita mejorar"
+      },
+      "recentTitle": "Comentarios recientes",
+      "recentSubtitle": "Lo que otras personas opinaron de este traductor.",
+      "emptyTitle": "Aún no hay comentarios. Sé el primero en decir lo que piensas.",
+      "emptyDescription": "¿Ya lo probaste? Comparte si te pareció divertido, útil, preciso o totalmente inesperado.",
+      "emptyHint1": "“Esto fue muy divertido para diálogos de personajes.”",
+      "emptyHint2": "“Buena idea, pero los resultados me resultaron demasiado repetitivos.”",
+      "emptyHint3": "“Yo de hecho lo recomendaría para publicaciones graciosas en redes.”",
+      "guestLoginHint": "Redacta primero tu comentario. Inicia sesión solo cuando estés listo para compartir.",
+      "postButton": "Publicar comentario",
+      "posting": "Publicando...",
+      "verifyToPost": "Verifica el correo para comentar",
+      "success": "Tu comentario se envió. Gracias por ayudar a otros a decidir.",
+      "errors": {
+        "turnstileChallenge": "Completa el desafío de verificación.",
+        "rateLimited": "Tu cuenta ha sido limitada. Inténtalo de nuevo más tarde.",
+        "userNotFound": "Usuario no encontrado. Inicia sesión de nuevo.",
+        "verificationRequired": "Se requiere la verificación del correo. Verifica tu correo antes de publicar.",
+        "submitFailed": "No se pudo enviar tu comentario. Inténtalo de nuevo.",
+        "turnstileFailed": "La verificación falló. Inténtalo de nuevo.",
+        "turnstileExpired": "La verificación caducó. Complétala de nuevo."
+      },
+      "verify": {
+        "statusLine": "Se requiere la verificación del correo. Verifica {{email}} para unirte a la conversación.",
+        "check": "Comprobar verificación",
+        "checking": "Comprobando...",
+        "resend": "Reenviar",
+        "resendCountdown": "Reenviar ({{count}}s)",
+        "sending": "Enviando...",
+        "verified": "Correo verificado: ya puedes publicar tu comentario.",
+        "stillUnverified": "Aún sin verificar. Revisa tu bandeja de entrada y haz clic en el enlace.",
+        "sent": "Correo de verificación enviado. Revisa tu bandeja.",
+        "failed": "No pudimos enviar el correo en este momento. Inténtalo de nuevo en breve."
+      }
     }
   },
   "fr": {
@@ -179,6 +273,53 @@
       "title": "Commentaire",
       "open": "Ouvrir le formulaire",
       "close": "Masquer le formulaire"
+    },
+    "comment": {
+      "badge": "Rejoindre la discussion",
+      "title": "Que pensez-vous de ce traducteur ?",
+      "inputLabel": "Votre commentaire",
+      "quickPlaceholder": "Dites-nous ce que vous pensez de ce traducteur, à quoi vous l'avez utilisé ou le résultat qui vous a marqué...",
+      "guestPlaceholder": "Écrivez d'abord ce que vous pensez, puis connectez-vous quand vous êtes prêt à publier...",
+      "quickTagTitle": "Étiquettes rapides",
+      "quickTags": {
+        "useful": "Utile",
+        "accurate": "Précis",
+        "funny": "Drôle",
+        "needsImprovement": "À améliorer"
+      },
+      "recentTitle": "Commentaires récents",
+      "recentSubtitle": "Ce que les autres en ont pensé.",
+      "emptyTitle": "Aucun commentaire pour l'instant. Soyez le premier à donner votre avis.",
+      "emptyDescription": "Vous l'avez essayé ? Dites s'il était amusant, utile, précis ou totalement inattendu.",
+      "emptyHint1": "« C'était vraiment amusant pour des dialogues de personnages. »",
+      "emptyHint2": "« Bonne idée, mais les résultats étaient un peu trop répétitifs pour moi. »",
+      "emptyHint3": "« Je le recommanderais volontiers pour des publications amusantes. »",
+      "guestLoginHint": "Rédigez d'abord votre commentaire. Connectez-vous seulement quand vous êtes prêt à le partager.",
+      "postButton": "Publier le commentaire",
+      "posting": "Publication...",
+      "verifyToPost": "Vérifier l'e-mail pour commenter",
+      "success": "Votre commentaire a été envoyé. Merci d'aider les autres à décider.",
+      "errors": {
+        "turnstileChallenge": "Veuillez résoudre le défi de vérification.",
+        "rateLimited": "Votre compte a été limité. Veuillez réessayer plus tard.",
+        "userNotFound": "Utilisateur introuvable. Veuillez vous reconnecter.",
+        "verificationRequired": "La vérification de l'e-mail est requise. Veuillez vérifier votre e-mail avant de publier.",
+        "submitFailed": "Échec de l'envoi de votre commentaire. Veuillez réessayer.",
+        "turnstileFailed": "La vérification a échoué. Veuillez réessayer.",
+        "turnstileExpired": "La vérification a expiré. Veuillez la refaire."
+      },
+      "verify": {
+        "statusLine": "Vérification de l'e-mail requise. Veuillez vérifier {{email}} pour rejoindre la discussion.",
+        "check": "Vérifier",
+        "checking": "Vérification...",
+        "resend": "Renvoyer",
+        "resendCountdown": "Renvoyer ({{count}}s)",
+        "sending": "Envoi...",
+        "verified": "E-mail vérifié : vous pouvez publier votre commentaire.",
+        "stillUnverified": "Toujours non vérifié. Consultez votre boîte de réception et cliquez sur le lien.",
+        "sent": "E-mail de vérification envoyé. Consultez votre boîte de réception.",
+        "failed": "Impossible d'envoyer l'e-mail pour le moment. Veuillez réessayer bientôt."
+      }
     }
   },
   "de": {
@@ -238,6 +379,53 @@
       "title": "Feedback",
       "open": "Feedback geben",
       "close": "Formular ausblenden"
+    },
+    "comment": {
+      "badge": "An der Diskussion teilnehmen",
+      "title": "Was hältst du von diesem Übersetzer?",
+      "inputLabel": "Dein Kommentar",
+      "quickPlaceholder": "Erzähl uns, was du über diesen Übersetzer denkst, wofür du ihn genutzt hast oder welches Ergebnis dich überrascht hat...",
+      "guestPlaceholder": "Schreib zuerst, was du denkst – und melde dich an, sobald du bereit zum Veröffentlichen bist...",
+      "quickTagTitle": "Schnelle Tags",
+      "quickTags": {
+        "useful": "Nützlich",
+        "accurate": "Präzise",
+        "funny": "Lustig",
+        "needsImprovement": "Verbesserungswürdig"
+      },
+      "recentTitle": "Neueste Kommentare",
+      "recentSubtitle": "Was andere über diesen Übersetzer dachten.",
+      "emptyTitle": "Noch keine Kommentare. Sei der Erste, der seine Meinung teilt.",
+      "emptyDescription": "Schon ausprobiert? Teile, ob es lustig, nützlich, präzise oder völlig unerwartet war.",
+      "emptyHint1": "“Das hat wirklich Spaß gemacht für Charakterdialoge.”",
+      "emptyHint2": "“Gute Idee, aber die Ergebnisse waren mir zu repetitiv.”",
+      "emptyHint3": "“Ich würde es für lustige Social-Media-Posts weiterempfehlen.”",
+      "guestLoginHint": "Tippe zuerst deinen Kommentar. Erst anmelden, wenn du bereit bist, ihn zu teilen.",
+      "postButton": "Kommentar abschicken",
+      "posting": "Wird gesendet...",
+      "verifyToPost": "E-Mail bestätigen zum Kommentieren",
+      "success": "Dein Kommentar wurde gesendet. Danke, dass du anderen bei der Entscheidung hilfst.",
+      "errors": {
+        "turnstileChallenge": "Bitte löse die Verifizierungsaufgabe.",
+        "rateLimited": "Dein Account wurde begrenzt. Bitte versuche es später erneut.",
+        "userNotFound": "Benutzer nicht gefunden. Bitte erneut anmelden.",
+        "verificationRequired": "E-Mail-Bestätigung erforderlich. Bitte bestätige deine E-Mail, bevor du kommentierst.",
+        "submitFailed": "Das Senden deines Kommentars ist fehlgeschlagen. Bitte versuche es erneut.",
+        "turnstileFailed": "Verifikation fehlgeschlagen. Bitte erneut versuchen.",
+        "turnstileExpired": "Verifikation abgelaufen. Bitte erneut ausführen."
+      },
+      "verify": {
+        "statusLine": "E-Mail-Bestätigung erforderlich. Bitte bestätige {{email}}, um an der Diskussion teilzunehmen.",
+        "check": "Bestätigung prüfen",
+        "checking": "Wird geprüft...",
+        "resend": "Erneut senden",
+        "resendCountdown": "Erneut senden ({{count}}s)",
+        "sending": "Wird gesendet...",
+        "verified": "E-Mail bestätigt – du kannst jetzt kommentieren.",
+        "stillUnverified": "Noch nicht bestätigt. Prüfe dein Postfach und klicke auf den Link.",
+        "sent": "Bestätigungs-E-Mail gesendet. Prüfe dein Postfach.",
+        "failed": "Die E-Mail konnte gerade nicht gesendet werden. Bitte versuche es gleich erneut."
+      }
     }
   },
   "zh-tw": {
@@ -297,6 +485,53 @@
       "title": "留言",
       "open": "我要留言",
       "close": "隱藏表單"
+    },
+    "comment": {
+      "badge": "加入討論",
+      "title": "你覺得這個翻譯器如何？",
+      "inputLabel": "你的留言",
+      "quickPlaceholder": "告訴我們你對這個翻譯器的想法、用途，或令你印象深刻的結果...",
+      "guestPlaceholder": "先寫下你的看法，準備好發布時再登入...",
+      "quickTagTitle": "快速標籤",
+      "quickTags": {
+        "useful": "實用",
+        "accurate": "精準",
+        "funny": "好笑",
+        "needsImprovement": "需要改進"
+      },
+      "recentTitle": "最新留言",
+      "recentSubtitle": "其他使用者的看法。",
+      "emptyTitle": "還沒人留言，快來寫下第一個想法吧。",
+      "emptyDescription": "用過這個翻譯器嗎？分享它是否好玩、實用、精準，或完全出乎意料。",
+      "emptyHint1": "「拿來寫角色對話其實滿好玩的。」",
+      "emptyHint2": "「想法不錯，但結果對我來說有點重複。」",
+      "emptyHint3": "「我會推薦用它做搞笑的社群貼文。」",
+      "guestLoginHint": "先打好草稿，準備好要分享了再登入。",
+      "postButton": "送出留言",
+      "posting": "送出中...",
+      "verifyToPost": "驗證信箱後留言",
+      "success": "你的留言已送出，感謝你幫助其他人做決定。",
+      "errors": {
+        "turnstileChallenge": "請完成驗證。",
+        "rateLimited": "你的帳號已達頻率限制，請稍後再試。",
+        "userNotFound": "找不到使用者，請重新登入。",
+        "verificationRequired": "請先驗證信箱再發佈留言。",
+        "submitFailed": "留言送出失敗，請再試一次。",
+        "turnstileFailed": "驗證失敗，請重試。",
+        "turnstileExpired": "驗證已過期，請重新驗證。"
+      },
+      "verify": {
+        "statusLine": "需要驗證信箱。請驗證 {{email}} 以加入討論。",
+        "check": "檢查驗證",
+        "checking": "檢查中...",
+        "resend": "重新寄送",
+        "resendCountdown": "重新寄送（{{count}}秒）",
+        "sending": "寄送中...",
+        "verified": "已驗證，現在可以發布留言。",
+        "stillUnverified": "仍未驗證，請檢查收件匣並點擊連結。",
+        "sent": "驗證郵件已寄出，請查看收件匣。",
+        "failed": "剛剛無法寄出郵件，請稍後再試。"
+      }
     }
   },
   "it": {
