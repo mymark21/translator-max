@@ -129,7 +129,6 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
             <LanguageTranslator 
               defaultSource={source}
               defaultTarget={target}
-              enableCommentNudge
             />
             <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={100} className="my-8 lg:hidden" />
           </div>
