@@ -146,6 +146,53 @@
   "translatorCard": {
     "cta": "立即體驗"
   },
+  "comment": {
+    "badge": "加入討論",
+    "title": "你覺得這個翻譯器如何？",
+    "inputLabel": "你的留言",
+    "quickPlaceholder": "告訴我們你對這個翻譯器的想法、用途，或令你印象深刻的結果...",
+    "guestPlaceholder": "先寫下你的看法，準備好發布時再登入...",
+    "quickTagTitle": "快速標籤",
+    "quickTags": {
+      "useful": "實用",
+      "accurate": "精準",
+      "funny": "好笑",
+      "needsImprovement": "需要改進"
+    },
+    "recentTitle": "最新留言",
+    "recentSubtitle": "其他使用者的看法。",
+    "emptyTitle": "還沒人留言，快來寫下第一個想法吧。",
+    "emptyDescription": "用過這個翻譯器嗎？分享它是否好玩、實用、精準，或完全出乎意料。",
+    "emptyHint1": "「拿來寫角色對話其實滿好玩的。」",
+    "emptyHint2": "「想法不錯，但結果對我來說有點重複。」",
+    "emptyHint3": "「我會推薦用它做搞笑的社群貼文。」",
+    "guestLoginHint": "先打好草稿，準備好要分享了再登入。",
+    "postButton": "送出留言",
+    "posting": "送出中...",
+    "verifyToPost": "驗證信箱後留言",
+    "success": "你的留言已送出，感謝你幫助其他人做決定。",
+    "errors": {
+      "turnstileChallenge": "請完成驗證。",
+      "rateLimited": "你的帳號已達頻率限制，請稍後再試。",
+      "userNotFound": "找不到使用者，請重新登入。",
+      "verificationRequired": "請先驗證信箱再發佈留言。",
+      "submitFailed": "留言送出失敗，請再試一次。",
+      "turnstileFailed": "驗證失敗，請重試。",
+      "turnstileExpired": "驗證已過期，請重新驗證。"
+    },
+    "verify": {
+      "statusLine": "需要驗證信箱。請驗證 {{email}} 以加入討論。",
+      "check": "檢查驗證",
+      "checking": "檢查中...",
+      "resend": "重新寄送",
+      "resendCountdown": "重新寄送（{{count}}秒）",
+      "sending": "寄送中...",
+      "verified": "已驗證，現在可以發布留言。",
+      "stillUnverified": "仍未驗證，請檢查收件匣並點擊連結。",
+      "sent": "驗證郵件已寄出，請查看收件匣。",
+      "failed": "剛剛無法寄出郵件，請稍後再試。"
+    }
+  },
   "localeUnavailable": "此語言尚未提供此翻譯器，已顯示英文版。",
   "localeSwitcherMessage": "每個翻譯器的語言支援情況不同。"
 }

@@ -146,6 +146,53 @@
   "translatorCard": {
     "cta": "Try it out"
   },
+  "comment": {
+    "badge": "Join the discussion",
+    "title": "What do you think of this translator?",
+    "inputLabel": "Your comment",
+    "quickPlaceholder": "Tell us what you think about this translator, what you used it for, or the result that stood out to you...",
+    "guestPlaceholder": "Write what you think first, then sign in when you are ready to post it...",
+    "quickTagTitle": "Quick tags",
+    "quickTags": {
+      "useful": "Useful",
+      "accurate": "Accurate",
+      "funny": "Funny",
+      "needsImprovement": "Needs improvement"
+    },
+    "recentTitle": "Recent comments",
+    "recentSubtitle": "What other people thought about this translator.",
+    "emptyTitle": "No comments yet. Be the first to say what you think.",
+    "emptyDescription": "Tried this translator? Share whether it was fun, useful, accurate, or totally unexpected.",
+    "emptyHint1": "\u201CThis was actually pretty fun for character dialogue.\u201D",
+    "emptyHint2": "\u201CCool idea, but the results felt too repetitive for me.\u201D",
+    "emptyHint3": "\u201CI\u2019d actually recommend this one for funny social posts.\u201D",
+    "guestLoginHint": "Draft your comment first. Sign in only when you are ready to share your take.",
+    "postButton": "Post Comment",
+    "posting": "Posting...",
+    "verifyToPost": "Verify Email to Post",
+    "success": "Your comment was submitted. Thanks for helping others decide.",
+    "errors": {
+      "turnstileChallenge": "Please complete the verification challenge.",
+      "rateLimited": "Your account has been rate limited. Please try again later.",
+      "userNotFound": "User not found. Please sign in again.",
+      "verificationRequired": "Email verification required. Please verify your email before posting a comment.",
+      "submitFailed": "Failed to submit your comment. Please try again.",
+      "turnstileFailed": "Verification failed. Please try again.",
+      "turnstileExpired": "Verification expired. Please complete it again."
+    },
+    "verify": {
+      "statusLine": "Email verification required. Please verify {{email}} to join the discussion.",
+      "check": "Check Verification",
+      "checking": "Checking...",
+      "resend": "Resend",
+      "resendCountdown": "Resend ({{count}}s)",
+      "sending": "Sending...",
+      "verified": "Email verified \u2014 you can post your comment now.",
+      "stillUnverified": "Still unverified. Check your inbox and click the link.",
+      "sent": "Verification email sent. Check your inbox.",
+      "failed": "We couldn't send the email right now. Please try again shortly."
+    }
+  },
   "localeUnavailable": "This language isn't ready yet for this translator. Showing English instead.",
   "localeSwitcherMessage": "Language availability may vary by translator."
 }

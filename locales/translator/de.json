@@ -146,6 +146,53 @@
   "translatorCard": {
     "cta": "Jetzt ausprobieren"
   },
+  "comment": {
+    "badge": "An der Diskussion teilnehmen",
+    "title": "Was hältst du von diesem Übersetzer?",
+    "inputLabel": "Dein Kommentar",
+    "quickPlaceholder": "Erzähl uns, was du über diesen Übersetzer denkst, wofür du ihn genutzt hast oder welches Ergebnis dich überrascht hat...",
+    "guestPlaceholder": "Schreib zuerst, was du denkst – und melde dich an, sobald du bereit zum Veröffentlichen bist...",
+    "quickTagTitle": "Schnelle Tags",
+    "quickTags": {
+      "useful": "Nützlich",
+      "accurate": "Präzise",
+      "funny": "Lustig",
+      "needsImprovement": "Verbesserungswürdig"
+    },
+    "recentTitle": "Neueste Kommentare",
+    "recentSubtitle": "Was andere über diesen Übersetzer dachten.",
+    "emptyTitle": "Noch keine Kommentare. Sei der Erste, der seine Meinung teilt.",
+    "emptyDescription": "Schon ausprobiert? Teile, ob es lustig, nützlich, präzise oder völlig unerwartet war.",
+    "emptyHint1": "“Das hat wirklich Spaß gemacht für Charakterdialoge.”",
+    "emptyHint2": "“Gute Idee, aber die Ergebnisse waren mir zu repetitiv.”",
+    "emptyHint3": "“Ich würde es für lustige Social-Media-Posts weiterempfehlen.”",
+    "guestLoginHint": "Tippe zuerst deinen Kommentar. Erst anmelden, wenn du bereit bist, ihn zu teilen.",
+    "postButton": "Kommentar abschicken",
+    "posting": "Wird gesendet...",
+    "verifyToPost": "E-Mail bestätigen zum Kommentieren",
+    "success": "Dein Kommentar wurde gesendet. Danke, dass du anderen bei der Entscheidung hilfst.",
+    "errors": {
+      "turnstileChallenge": "Bitte löse die Verifizierungsaufgabe.",
+      "rateLimited": "Dein Account wurde begrenzt. Bitte versuche es später erneut.",
+      "userNotFound": "Benutzer nicht gefunden. Bitte erneut anmelden.",
+      "verificationRequired": "E-Mail-Bestätigung erforderlich. Bitte bestätige deine E-Mail, bevor du kommentierst.",
+      "submitFailed": "Das Senden deines Kommentars ist fehlgeschlagen. Bitte versuche es erneut.",
+      "turnstileFailed": "Verifikation fehlgeschlagen. Bitte erneut versuchen.",
+      "turnstileExpired": "Verifikation abgelaufen. Bitte erneut ausführen."
+    },
+    "verify": {
+      "statusLine": "E-Mail-Bestätigung erforderlich. Bitte bestätige {{email}}, um an der Diskussion teilzunehmen.",
+      "check": "Bestätigung prüfen",
+      "checking": "Wird geprüft...",
+      "resend": "Erneut senden",
+      "resendCountdown": "Erneut senden ({{count}}s)",
+      "sending": "Wird gesendet...",
+      "verified": "E-Mail bestätigt – du kannst jetzt kommentieren.",
+      "stillUnverified": "Noch nicht bestätigt. Prüfe dein Postfach und klicke auf den Link.",
+      "sent": "Bestätigungs-E-Mail gesendet. Prüfe dein Postfach.",
+      "failed": "Die E-Mail konnte gerade nicht gesendet werden. Bitte versuche es gleich erneut."
+    }
+  },
   "localeUnavailable": "Diese Sprache ist für diesen Übersetzer noch nicht verfügbar. Es wird die englische Version angezeigt.",
   "localeSwitcherMessage": "Welche Sprachen verfügbar sind, variiert je nach Übersetzer."
 }
