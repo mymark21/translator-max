@@ -68,6 +68,9 @@ const Navbar: React.FC = () => {
               <Link href="/blog" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
                 Blog
               </Link>
+              <Link href="/pricing" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
+                Pricing
+              </Link>
             </div>
 
             <div className="hidden lg:flex items-center ml-4 shrink-0 gap-3">
@@ -150,6 +153,13 @@ const Navbar: React.FC = () => {
                 onClick={() => setIsMenuOpen(false)}
               >
                 Blog
+              </Link>
+              <Link
+                href="/pricing"
+                className="block px-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-100"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Pricing
               </Link>
 
               <div className="px-3 py-3 border-t border-slate-100 space-y-2.5">
