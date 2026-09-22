@@ -127,19 +127,52 @@ export default {
 			if (url.pathname === '/api/comments' && request.method === 'GET') {
 				const fromUrl = url.searchParams.get('url');
 				let stmt;
+
+				// Privacy helper: mask email on public response
+				function maskUsername(name: string): string {
+					if (!name) return 'anonymous';
+					if (name.length <= 3) {
+						const mid = Math.floor(name.length / 2);
+						return name.slice(0, mid) + '***' + name.slice(mid);
+					}
+					const start = Math.round((name.length - 3) / 2);
+					return name.slice(0, start) + '***' + name.slice(start + 3);
+				}
+
 				if (fromUrl) {
+					// Extract pathname to match across domains (e.g. www vs non-www, localhost vs production)
+					let pathname = fromUrl;
+					try {
+						const parsed = new URL(fromUrl);
+						pathname = parsed.pathname;
+					} catch {
+						pathname = fromUrl.split('?')[0].split('#')[0];
+					}
+
 					stmt = env.DB.prepare(
-						'SELECT email, content, from_url, created_at FROM comments WHERE status = 1 AND from_url = ? ORDER BY created_at DESC LIMIT 50'
-					).bind(fromUrl);
+						'SELECT id, email, content, from_url, created_at, status FROM comments WHERE (status = 1 OR status = "1" OR status = "approved") AND (from_url = ? OR from_url LIKE ? OR from_url LIKE ?) ORDER BY created_at DESC LIMIT 50'
+					).bind(fromUrl, `%${pathname}`, `%${pathname.replace(/^\/[a-z]{2}(-[a-z]{2})?\//, '/')}%`);
 				} else {
 					stmt = env.DB.prepare(
-						'SELECT email, content, from_url, created_at FROM comments WHERE status = 1 ORDER BY created_at DESC LIMIT 50'
+						'SELECT id, email, content, from_url, created_at, status FROM comments WHERE (status = 1 OR status = "1" OR status = "approved") ORDER BY created_at DESC LIMIT 50'
 					);
 				}
 				const { results } = await stmt.all();
 
+				const safeResults = (results || []).map((row: any) => {
+					const rawEmail = String(row.email || '');
+					const at = rawEmail.indexOf('@');
+					const localPart = at > 0 ? rawEmail.slice(0, at) : rawEmail;
+					const masked = maskUsername(localPart);
+					return {
+						...row,
+						email: masked,
+						name: masked,
+					};
+				});
+
 				return new Response(
-					JSON.stringify({ success: true, data: results }),
+					JSON.stringify({ success: true, data: safeResults }),
 					{ status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
 				);
 			}
@@ -152,6 +185,30 @@ export default {
 
 				return new Response(
 					JSON.stringify({ success: true, data: results }),
+					{ status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+				);
+			}
+
+			// POST /api/admin/comments/status - Moderate / toggle comment display status
+			if (url.pathname === '/api/admin/comments/status' && request.method === 'POST') {
+				const data = await request.json() as { id: number; status?: string; is_visible?: boolean };
+				if (!data.id) {
+					return new Response(
+						JSON.stringify({ error: 'Comment id is required' }),
+						{ status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+					);
+				}
+
+				const targetStatus = data.is_visible !== undefined
+					? (data.is_visible ? '1' : 'rejected')
+					: (data.status || '1');
+
+				await env.DB.prepare(
+					'UPDATE comments SET status = ? WHERE id = ?'
+				).bind(targetStatus, data.id).run();
+
+				return new Response(
+					JSON.stringify({ success: true, id: data.id, status: targetStatus }),
 					{ status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
 				);
 			}
