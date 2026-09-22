@@ -17,7 +17,12 @@
     "update-translators": "npm run content:sync",
     "build-skip-fetch": "npm run build",
     "generate-sitemap": "npm run content:sitemap",
-    "test-sitemap": "node scripts/test-sitemap.js"
+    "test-sitemap": "node scripts/test-sitemap.js",
+    "comments:stats": "node scripts/comments-db.js stats",
+    "comments:list": "node scripts/comments-db.js list",
+    "comments:approve": "node scripts/comments-db.js approve",
+    "comments:reject": "node scripts/comments-db.js reject",
+    "comments:approve-all": "node scripts/comments-db.js approve-all"
   },
   "dependencies": {
     "@marsidev/react-turnstile": "^1.4.2",
