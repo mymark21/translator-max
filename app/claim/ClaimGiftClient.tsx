@@ -201,8 +201,8 @@ export default function ClaimGiftClient() {
 
 const benefits = [
   '100% Ad-Free Experience',
-  'Creator Privilege for Custom Sculpts',
-  'Priority AI Speed',
+  'Creator Privilege for Custom Translators',
+  'Priority AI Translation Speed',
 ];
 
 function CheckCircle({ size = 12, className = '' }) {
