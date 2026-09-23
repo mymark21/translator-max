@@ -11,6 +11,7 @@ import TechnicalFeaturesSection from "@/components/home/TechnicalFeaturesSection
 import CTASection from "@/components/home/CTASection";
 import AllTranslatorsPreview from "@/components/home/AllTranslatorsPreview";
 import PopularLanguagePairs from "@/components/home/PopularLanguagePairs";
+import HomePricingSection from "@/components/home/HomePricingSection";
 import AdBlockDetector from "@/components/AdBlockDetector";
 import AdSlot from "@/components/ads/AdSlot";
 import { AD_CONFIG } from "@/lib/adConfig";
@@ -19,7 +20,7 @@ export default function Home() {
   return (
     <div className="bg-gray-50">
       {/* Language Translator Section */}
-      <section className="bg-white pt-6 sm:pt-8 pb-16 border-b border-slate-200/80">
+      <section id="language-translator" className="bg-white pt-6 sm:pt-8 pb-16 border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="lg:flex lg:items-start lg:gap-8">
             {/* Left column: F-shape primary interaction area (~75%) */}
@@ -56,6 +57,7 @@ export default function Home() {
       <AboutSection />
       <FeaturesSection />
       <TranslationTypesSection />
+      <HomePricingSection />
       <UseCasesSection />
       <FeaturedTranslatorsSection />
       <FAQSection />
