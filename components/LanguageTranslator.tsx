@@ -279,6 +279,24 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     }
   };
 
+  const handleTryAnother = () => {
+    setInputText('');
+    setTranslatedText('');
+    setRatingResetKey((current) => current + 1);
+    setError(null);
+    try {
+      localStorage.removeItem('translatorMax:home:input');
+    } catch (e) {
+      // ignore
+    }
+
+    const input = document.getElementById('inputText') as HTMLTextAreaElement | null;
+    if (input) {
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      input.focus();
+    }
+  };
+
   // SVG Icons
   const ClearIcon = () => (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -595,7 +613,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
       {/* Rating bar — outside the translation card, below the workspace */}
       {translatedText && (
         <div className="px-4 pb-4">
-          <TranslatorRating translatorId="home" resetKey={ratingResetKey} />
+          <TranslatorRating translatorId="home" resetKey={ratingResetKey} onTryAnother={handleTryAnother} />
         </div>
       )}
 

@@ -1,13 +1,15 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Check, Star } from 'lucide-react';
+import { Check, RotateCcw, Star } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 
 interface TranslatorRatingProps {
   title?: string;
   className?: string;
   translatorId?: string;
   resetKey?: string | number;
+  onTryAnother?: () => void;
 }
 
 const STORAGE_PREFIX = 'translatorMax:rating:';
@@ -35,6 +37,15 @@ function readStoredRating(key: string): StoredRating | null {
   }
 }
 
+function persistRating(key: string, value: number): void {
+  try {
+    const payload: StoredRating = { rating: value, savedAt: Date.now() };
+    localStorage.setItem(key, JSON.stringify(payload));
+  } catch {
+    // ignore storage errors — rating still reflects in-session
+  }
+}
+
 function getFillPercentage(rating: number, starIndex: number): number {
   const fill = Math.min(Math.max(rating - starIndex, 0), 1);
   return fill * 100;
@@ -45,13 +56,26 @@ const TranslatorRating: React.FC<TranslatorRatingProps> = ({
   className = '',
   translatorId,
   resetKey,
+  onTryAnother,
 }) => {
+  const { user, openAuthDialog } = useAuth();
   const key = storageKey(translatorId);
+
   const [rating, setRating] = useState<number | null>(null);
+  const [pendingRating, setPendingRating] = useState<number | null>(null);
   const [hoverRating, setHoverRating] = useState<number | null>(null);
   const [saved, setSaved] = useState(false);
 
-  const activeRating = hoverRating ?? rating;
+  const isSignedIn = !!user;
+  const activeRating = hoverRating ?? pendingRating ?? rating;
+  const locked = saved;
+
+  const resetState = useCallback(() => {
+    setRating(null);
+    setPendingRating(null);
+    setHoverRating(null);
+    setSaved(false);
+  }, []);
 
   const loadStored = useCallback(() => {
     const stored = readStoredRating(key);
@@ -62,23 +86,42 @@ const TranslatorRating: React.FC<TranslatorRatingProps> = ({
       setRating(null);
       setSaved(false);
     }
+    setPendingRating(null);
     setHoverRating(null);
   }, [key]);
 
   useEffect(() => {
+    resetState();
     loadStored();
-  }, [loadStored, resetKey]);
+  }, [loadStored, resetKey, resetState]);
+
+  // Persist a guest's pending rating once they sign in.
+  useEffect(() => {
+    if (isSignedIn && !saved && pendingRating !== null) {
+      persistRating(key, pendingRating);
+      setRating(pendingRating);
+      setPendingRating(null);
+      setSaved(true);
+    }
+  }, [isSignedIn, saved, pendingRating, key]);
 
   const handleRate = (value: number) => {
-    setRating(value);
+    if (locked) return;
     setHoverRating(null);
-    setSaved(true);
-    try {
-      const payload: StoredRating = { rating: value, savedAt: Date.now() };
-      localStorage.setItem(key, JSON.stringify(payload));
-    } catch {
-      // ignore storage errors — rating still reflects in-session
+
+    if (isSignedIn) {
+      persistRating(key, value);
+      setRating(value);
+      setPendingRating(null);
+      setSaved(true);
+    } else {
+      // Guest: highlight the selection and prompt them to sign in to submit.
+      setPendingRating(value);
     }
+  };
+
+  const handleSignInToSubmit = () => {
+    openAuthDialog();
   };
 
   return (
@@ -88,10 +131,11 @@ const TranslatorRating: React.FC<TranslatorRatingProps> = ({
       <span className="hidden text-xs font-medium text-slate-500 sm:inline">{title}</span>
 
       <div
-        className="flex items-center gap-2"
+        className={`flex items-center gap-2 ${locked ? 'pointer-events-none' : ''}`}
         onMouseLeave={() => setHoverRating(null)}
         role="group"
         aria-label={title}
+        aria-disabled={locked}
       >
         <div className="flex items-center">
           {Array.from({ length: 5 }, (_, index) => {
@@ -108,22 +152,24 @@ const TranslatorRating: React.FC<TranslatorRatingProps> = ({
                 >
                   <Star className="h-6 w-6 fill-amber-400 text-amber-400" strokeWidth={1.8} />
                 </div>
-                <div className="absolute inset-0 grid grid-cols-2">
-                  <button
-                    type="button"
-                    aria-label={`Rate ${leftValue} out of 5`}
-                    className="h-full w-full cursor-pointer"
-                    onClick={() => handleRate(leftValue)}
-                    onMouseEnter={() => setHoverRating(leftValue)}
-                  />
-                  <button
-                    type="button"
-                    aria-label={`Rate ${rightValue} out of 5`}
-                    className="h-full w-full cursor-pointer"
-                    onClick={() => handleRate(rightValue)}
-                    onMouseEnter={() => setHoverRating(rightValue)}
-                  />
-                </div>
+                {!locked && (
+                  <div className="absolute inset-0 grid grid-cols-2">
+                    <button
+                      type="button"
+                      aria-label={`Rate ${leftValue} out of 5`}
+                      className="h-full w-full cursor-pointer"
+                      onClick={() => handleRate(leftValue)}
+                      onMouseEnter={() => setHoverRating(leftValue)}
+                    />
+                    <button
+                      type="button"
+                      aria-label={`Rate ${rightValue} out of 5`}
+                      className="h-full w-full cursor-pointer"
+                      onClick={() => handleRate(rightValue)}
+                      onMouseEnter={() => setHoverRating(rightValue)}
+                    />
+                  </div>
+                )}
               </div>
             );
           })}
@@ -134,11 +180,33 @@ const TranslatorRating: React.FC<TranslatorRatingProps> = ({
         </span>
       </div>
 
+      {!isSignedIn && pendingRating !== null && !saved && (
+        <button
+          type="button"
+          onClick={handleSignInToSubmit}
+          className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-100"
+        >
+          Sign in to submit
+        </button>
+      )}
+
       {saved && (
-        <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
-          <Check size={14} />
-          {rating && rating.toFixed(1)} saved
-        </span>
+        <>
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
+            <Check size={14} />
+            {rating !== null ? `${rating.toFixed(1)} saved` : 'saved'}
+          </span>
+          {onTryAnother && (
+            <button
+              type="button"
+              onClick={onTryAnother}
+              className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100"
+            >
+              <RotateCcw size={12} />
+              Try another
+            </button>
+          )}
+        </>
       )}
     </div>
   );
