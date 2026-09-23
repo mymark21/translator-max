@@ -51,11 +51,19 @@ export default function ClaimGiftClient() {
       const data = (await res.json().catch(() => ({}))) as {
         success?: boolean;
         claimed?: boolean;
+        alreadyClaimed?: boolean;
         expiresAt?: string;
         error?: string;
       };
 
-      if (!res.ok || !(data.success || data.claimed)) {
+      if (data.alreadyClaimed) {
+        setExpiry(data.expiresAt ?? null);
+        setClaimed(true);
+        refreshSubscription();
+        return;
+      }
+
+      if (!res.ok || !data.success) {
         setError(data.error || 'Your gift could not be activated. Please try again.');
         return;
       }
