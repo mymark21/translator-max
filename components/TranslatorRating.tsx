@@ -13,7 +13,6 @@ interface TranslatorRatingProps {
 }
 
 const STORAGE_PREFIX = 'translatorMax:rating:';
-const DISPLAY_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 interface StoredRating {
   rating: number;
@@ -22,19 +21,6 @@ interface StoredRating {
 
 function storageKey(translatorId?: string): string {
   return `${STORAGE_PREFIX}${translatorId || 'default'}`;
-}
-
-function readStoredRating(key: string): StoredRating | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (typeof parsed?.rating !== 'number') return null;
-    return { rating: parsed.rating, savedAt: Number(parsed.savedAt) || 0 };
-  } catch {
-    return null;
-  }
 }
 
 function persistRating(key: string, value: number): void {
@@ -77,23 +63,11 @@ const TranslatorRating: React.FC<TranslatorRatingProps> = ({
     setSaved(false);
   }, []);
 
-  const loadStored = useCallback(() => {
-    const stored = readStoredRating(key);
-    if (stored && Date.now() - stored.savedAt < DISPLAY_WINDOW_MS) {
-      setRating(stored.rating);
-      setSaved(true);
-    } else {
-      setRating(null);
-      setSaved(false);
-    }
-    setPendingRating(null);
-    setHoverRating(null);
-  }, [key]);
-
+  // Every new translation run (indicated by resetKey or translator switch)
+  // starts fresh with an unrated state rather than locking to past ratings.
   useEffect(() => {
     resetState();
-    loadStored();
-  }, [loadStored, resetKey, resetState]);
+  }, [resetKey, translatorId, resetState]);
 
   // Persist a guest's pending rating once they sign in.
   useEffect(() => {
