@@ -9,10 +9,13 @@ interface TurnstileWidgetProps {
   onExpire?: () => void;
 }
 
+/**
+ * Invisible Turnstile challenge. The widget renders no visible box (no 65px
+ * rectangle) — it runs the challenge silently and reports a token via onSuccess.
+ */
 export default function TurnstileWidget({ onSuccess, onError, onExpire }: TurnstileWidgetProps) {
   const [siteKey, setSiteKey] = useState('');
   const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -28,11 +31,9 @@ export default function TurnstileWidget({ onSuccess, onError, onExpire }: Turnst
 
         if (!cancelled) {
           setSiteKey(data.siteKey);
-          setLoadError(null);
         }
-      } catch (error) {
+      } catch {
         if (!cancelled) {
-          setLoadError('Verification failed to load. Please refresh and try again.');
           onError?.();
         }
       } finally {
@@ -49,20 +50,9 @@ export default function TurnstileWidget({ onSuccess, onError, onExpire }: Turnst
     };
   }, [onError]);
 
-  if (isLoading) {
-    return (
-      <div className="rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-500">
-        Loading verification...
-      </div>
-    );
-  }
-
-  if (!siteKey || loadError) {
-    return (
-      <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
-        {loadError || 'Verification is unavailable right now.'}
-      </div>
-    );
+  // Render nothing until the widget is ready so no placeholder box ever appears.
+  if (isLoading || !siteKey) {
+    return null;
   }
 
   return (
@@ -74,7 +64,7 @@ export default function TurnstileWidget({ onSuccess, onError, onExpire }: Turnst
       onExpire={onExpire}
       options={{
         theme: 'light',
-        size: 'normal',
+        size: 'invisible',
         retry: 'auto',
         refreshExpired: 'auto',
         refreshTimeout: 'auto',

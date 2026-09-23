@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { MessageSquareQuote, Send, RefreshCw } from 'lucide-react';
+import { Send, RefreshCw } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import LoginButton from './auth/LoginButton';
 import { canSubmit, recordSubmit } from '../utils/rateLimit';
 import TurnstileWidget from './TurnstileWidget';
 import { useTranslatorI18n } from './translator/TranslatorI18nProvider';
@@ -15,10 +14,12 @@ interface Comment {
   created_at: string;
 }
 
+/** Number of comments shown by default on the (collapsed) list. */
+const DEFAULT_VISIBLE = 2;
+
 /**
  * Privacy-first username masking. Both emails and nicknames are masked so the
  * middle characters are always replaced with `***` (never exposed raw).
- *   e.g. "gmail"  ->  "g**l"  |  "James"  ->  "J***es"
  */
 function maskUsername(name: string): string {
   if (name.length <= 3) {
@@ -47,34 +48,18 @@ function getCurrentPageUrl(): string {
 }
 
 // English fallback used when TranslatorI18nProvider is absent (e.g. footer/home
-// pages render this section outside the provider). Translator pages localise via
-// the provider; elsewhere the section stays renderable in English.
+// pages render this section outside the provider) or a key is not yet localised.
 const COMMENT_EN: Record<string, any> = {
   comment: {
-    badge: 'Join the discussion',
-    title: 'What do you think of this translator?',
-    inputLabel: 'Your comment',
-    quickPlaceholder:
-      'Tell us what you think about this translator, what you used it for, or the result that stood out to you...',
-    guestPlaceholder: 'Write what you think first, then sign in when you are ready to post it...',
-    quickTagTitle: 'Quick tags',
-    quickTags: {
-      useful: 'Useful',
-      accurate: 'Accurate',
-      funny: 'Funny',
-      needsImprovement: 'Needs improvement',
-    },
-    recentTitle: 'Recent comments',
-    recentSubtitle: 'What other people thought about this translator.',
-    emptyTitle: 'No comments yet. Be the first to say what you think.',
-    emptyDescription:
-      'Tried this translator? Share whether it was fun, useful, accurate, or totally unexpected.',
-    emptyHint1: '“This was actually pretty fun for character dialogue.”',
-    emptyHint2: '“Cool idea, but the results felt too repetitive for me.”',
-    emptyHint3: '“I’d actually recommend this one for funny social posts.”',
-    guestLoginHint: 'Draft your comment first. Sign in only when you are ready to share your take.',
+    heading: 'Comments',
+    inputPlaceholder: 'What did you think of this translator?',
+    guestPlaceholder: 'What are your thoughts on this translator?',
+    empty: 'No comments yet. Be the first to share your thoughts.',
     postButton: 'Post Comment',
     posting: 'Posting…',
+    signInToComment: 'Sign in to Comment',
+    viewAll: 'View all {{count}} comments',
+    showLess: 'Show less',
     verifyToPost: 'Verify Email to Post',
     success: 'Your comment was submitted. Thanks for helping others decide.',
     errors: {
@@ -87,8 +72,8 @@ const COMMENT_EN: Record<string, any> = {
       turnstileExpired: 'Verification expired. Please complete it again.',
     },
     verify: {
-      statusLine: 'Email verification required. Please verify {{email}} to join the discussion.',
-      check: 'Check Verification',
+      statusLine: 'Email verification required. Please verify {{email}} to comment.',
+      check: 'Check',
       checking: 'Checking…',
       resend: 'Resend',
       resendCountdown: 'Resend ({{count}}s)',
@@ -145,28 +130,20 @@ function useCommentI18n() {
 
 const CommentSection: React.FC = () => {
   const t = useCommentI18n();
-  const { user, isVerifiedUser, reloadUser, resendVerificationEmail } = useAuth();
+  const { user, isVerifiedUser, reloadUser, resendVerificationEmail, openAuthDialog } = useAuth();
   const [comment, setComment] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
+  const [showAll, setShowAll] = useState(false);
   const [checkingVerification, setCheckingVerification] = useState(false);
   const [verificationMessage, setVerificationMessage] = useState<string | null>(null);
   const [resendingEmail, setResendingEmail] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
 
-  const quickTagKeys = [
-    'comment.quickTags.useful',
-    'comment.quickTags.accurate',
-    'comment.quickTags.funny',
-    'comment.quickTags.needsImprovement',
-  ];
-
-  const appendQuickTag = (tag: string) => {
-    setComment(comment.trim() === '' ? tag : `${comment.trim()}`);
-  };
+  const visibleComments = showAll ? comments : comments.slice(0, DEFAULT_VISIBLE);
 
   // Tick down the resend cooldown once per second while it is active.
   useEffect(() => {
@@ -295,17 +272,14 @@ const CommentSection: React.FC = () => {
       id="comment-section"
       className="overflow-hidden rounded-3xl border border-indigo-100 bg-white shadow-[0_20px_60px_-40px_rgba(79,70,229,0.45)]"
     >
-      <div className="border-b border-indigo-100 bg-slate-50 px-5 py-5 sm:px-6">
-        <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-white/80 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-700">
-          <MessageSquareQuote size={12} />
-          {t('comment.badge')}
-        </div>
-        <h2 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">{t('comment.title')}</h2>
+      {/* Compact header: a single refined line */}
+      <div className="border-b border-indigo-100 bg-white px-5 py-3 sm:px-6">
+        <h2 className="text-lg font-bold tracking-tight text-gray-900">{t('comment.heading')}</h2>
       </div>
 
-      <div className="space-y-5 px-5 py-5 sm:px-6">
+      <div className="space-y-5 px-5 py-4 sm:px-6">
         {/* Composer */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+        <div className="space-y-3">
           {user ? (
             <form onSubmit={handleSubmit}>
               <textarea
@@ -313,26 +287,13 @@ const CommentSection: React.FC = () => {
                 data-comment-input="true"
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                className="min-h-24 w-full resize-none rounded-xl border border-gray-300 px-3.5 py-3 text-sm text-gray-800 shadow-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
-                placeholder={t('comment.quickPlaceholder')}
+                className="min-h-[80px] w-full resize-none rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 shadow-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
+                placeholder={t('comment.inputPlaceholder')}
                 required
               />
-              <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                <span className="text-xs text-gray-400">{t('comment.quickTagTitle')}:</span>
-                {quickTagKeys.map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => appendQuickTag(t(key))}
-                    className="rounded-full border border-indigo-200 bg-indigo-50/60 px-2.5 py-1 text-xs font-medium text-indigo-700 transition hover:border-indigo-300 hover:bg-indigo-100"
-                  >
-                    {t(key)}
-                  </button>
-                ))}
-              </div>
 
               {!isVerifiedUser && (
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-3">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                   <p className="text-xs text-amber-700">
                     {t('comment.verify.statusLine', { email: maskEmail(user.email ?? '') })}
                   </p>
@@ -367,13 +328,12 @@ const CommentSection: React.FC = () => {
                 </div>
               )}
               {verificationMessage ? <p className="mt-1.5 text-xs text-amber-700">{verificationMessage}</p> : null}
-
               {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
               {submitted && <p className="mt-2 text-xs text-emerald-700">{t('comment.success')}</p>}
 
-              {/* Turnstile is only meaningful once the user can actually post. */}
+              {/* Invisible Turnstile — no visible box; token fires silently. */}
               {isVerifiedUser && (
-                <div className="mt-3">
+                <div className="mt-2">
                   <TurnstileWidget
                     onSuccess={(token) => setTurnstileToken(token)}
                     onError={() => {
@@ -412,69 +372,60 @@ const CommentSection: React.FC = () => {
               </div>
             </form>
           ) : (
-            <div className="space-y-3">
-              <label htmlFor="comment-draft" className="block text-sm font-medium text-gray-700">
-                {t('comment.inputLabel')}
-              </label>
+            <div className="space-y-2">
               <textarea
                 id="comment-draft"
                 data-comment-input="true"
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                className="min-h-24 w-full resize-none rounded-xl border border-gray-300 px-3.5 py-3 text-sm text-gray-800 shadow-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
+                className="min-h-[80px] w-full resize-none rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 shadow-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
                 placeholder={t('comment.guestPlaceholder')}
               />
-              <p className="text-xs leading-5 text-gray-500">{t('comment.guestLoginHint')}</p>
-              <div className="flex justify-start">
-                <LoginButton />
-              </div>
+              <button
+                type="button"
+                onClick={openAuthDialog}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
+              >
+                <Send size={15} />
+                {t('comment.signInToComment')}
+              </button>
             </div>
           )}
         </div>
 
-        {/* List */}
-        <div>
-          <div className="mb-3 flex items-center gap-2">
-            <div className="rounded-lg bg-indigo-50 p-1.5 text-indigo-600">
-              <MessageSquareQuote size={16} />
-            </div>
-            <h3 className="text-base font-semibold text-gray-900">{t('comment.recentTitle')}</h3>
-            <span className="text-xs text-gray-400">{t('comment.recentSubtitle')}</span>
+        {/* Collapsible comment list */}
+        {comments.length > 0 ? (
+          <div className="space-y-2">
+            {visibleComments.map((c, i) => (
+              <article
+                key={i}
+                className="flex flex-col gap-1 rounded-xl border border-gray-200 bg-gray-50/70 px-3.5 py-2.5"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs font-semibold text-gray-800">{maskUsername(c.email.split('@')[0])}</span>
+                  <span className="text-[11px] text-gray-400">{new Date(c.created_at).toLocaleDateString()}</span>
+                </div>
+                <p className="whitespace-pre-wrap text-sm leading-6 text-gray-700">{c.content}</p>
+              </article>
+            ))}
+
+            {comments.length > DEFAULT_VISIBLE && (
+              <button
+                type="button"
+                onClick={() => setShowAll((v) => !v)}
+                className="w-full rounded-xl border border-indigo-200 bg-indigo-50/60 px-3 py-2 text-center text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-100"
+              >
+                {showAll
+                  ? t('comment.showLess')
+                  : t('comment.viewAll', { count: comments.length })}
+              </button>
+            )}
           </div>
-
-          {comments.length > 0 ? (
-            <div className="space-y-2">
-              {comments.map((c, i) => (
-                <article
-                  key={i}
-                  className="flex flex-col gap-1 rounded-xl border border-gray-200 bg-gray-50/70 px-3.5 py-2.5"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-xs font-semibold text-gray-800">{maskUsername(c.email.split('@')[0])}</span>
-                    <span className="text-[11px] text-gray-400">{new Date(c.created_at).toLocaleDateString()}</span>
-                  </div>
-                  <p className="whitespace-pre-wrap text-sm leading-6 text-gray-700">{c.content}</p>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-dashed border-indigo-200 bg-indigo-50/40 px-4 py-4">
-              <h4 className="text-sm font-semibold text-gray-800">{t('comment.emptyTitle')}</h4>
-              <p className="mt-1 text-xs leading-5 text-gray-600">{t('comment.emptyDescription')}</p>
-              <div className="mt-3 grid gap-2">
-                <div className="rounded-xl bg-white px-3 py-2 text-xs text-gray-600 shadow-sm">
-                  {t('comment.emptyHint1')}
-                </div>
-                <div className="rounded-xl bg-white px-3 py-2 text-xs text-gray-600 shadow-sm">
-                  {t('comment.emptyHint2')}
-                </div>
-                <div className="rounded-xl bg-white px-3 py-2 text-xs text-gray-600 shadow-sm">
-                  {t('comment.emptyHint3')}
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
+        ) : (
+          <p className="rounded-xl border border-dashed border-indigo-200 bg-indigo-50/40 px-4 py-3 text-sm text-gray-600">
+            {t('comment.empty')}
+          </p>
+        )}
       </div>
     </section>
   );
