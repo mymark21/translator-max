@@ -33,7 +33,7 @@ export default function PricingModal() {
     setCreating(true);
 
     try {
-      const successUrl = `${window.location.origin}?payment=success`;
+      const successUrl = `${window.location.origin}/?payment=success`;
       const body = JSON.stringify({
         userId: user.uid,
         email: user.email,

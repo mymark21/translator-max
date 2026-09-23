@@ -36,6 +36,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    let cleanSuccessUrl = successUrl;
+    if (cleanSuccessUrl) {
+      try {
+        cleanSuccessUrl = new URL(cleanSuccessUrl).toString();
+      } catch {
+        // keep as is
+      }
+    }
+
     const response = await fetch(`${baseUrl}/checkouts`, {
       method: 'POST',
       headers: {
@@ -45,7 +54,7 @@ export async function POST(req: NextRequest) {
       body: JSON.stringify({
         product_id: productId,
         metadata: { userId, email },
-        success_url: successUrl,
+        success_url: cleanSuccessUrl,
       }),
     });
 
