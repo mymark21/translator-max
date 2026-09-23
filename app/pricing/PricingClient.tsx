@@ -48,6 +48,11 @@ const faqs: FAQItem[] = [
     answer:
       'No! Visitors do not need to register, log in, or pay anything. As long as you are a Pro subscriber, your custom translator pages remain 100% ad-free for everyone on the web.',
   },
+  {
+    question: 'How do I get customer support or manage my billing?',
+    answer:
+      'Our team is readily available at hello@translatormax.com. Pro subscribers receive dedicated priority email support for any billing, feature, or account inquiries.',
+  },
 ];
 
 export default function PricingClient() {
