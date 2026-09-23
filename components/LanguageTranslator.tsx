@@ -568,10 +568,6 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
               ) : translatedText ? (
                 <div className="flex-1 overflow-y-auto p-4 pb-24">
                   <p className="text-lg leading-relaxed whitespace-pre-wrap">{translatedText}</p>
-                  <TranslatorRating
-                    className="mt-5"
-                    resetKey={ratingResetKey}
-                  />
                 </div>
               ) : (
                 <div className="flex-1 flex items-center justify-center">
@@ -595,6 +591,13 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Rating bar — outside the translation card, below the workspace */}
+      {translatedText && (
+        <div className="px-4 pb-4">
+          <TranslatorRating translatorId="home" resetKey={ratingResetKey} />
+        </div>
+      )}
 
       {/* Desktop Action Bar */}
       <div className="p-6 border-t border-gray-200 bg-gray-50 rounded-b-lg hidden lg:block">
