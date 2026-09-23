@@ -48,16 +48,44 @@ export default function TermsPage() {
             </section>
 
             <section className="mb-8">
-              <h2 className="text-2xl font-semibold text-gray-800 mb-4">3. User Content</h2>
+              <h2 className="text-2xl font-semibold text-gray-800 mb-4">3. Acceptable Use Policy for AI Translation &amp; Custom Translators</h2>
               <p className="text-gray-700 mb-4">
-                Users may submit translations, comments, and custom translator ideas. By submitting content, you grant us a non-exclusive, royalty-free license to use, modify, and distribute your content.
+                Translator Max provides AI-powered language translation tools and custom translator creation features. You agree to use these features responsibly and strictly in compliance with our{' '}
+                <Link href="/acceptable-use-policy" className="text-indigo-600 font-semibold hover:underline">
+                  Acceptable Use Policy (AUP)
+                </Link>
+                .
+              </p>
+              <p className="text-gray-700 mb-3">You may <strong>not</strong> submit, translate, generate, or create custom translators that contain, encourage, or facilitate:</p>
+              <ul className="list-disc pl-6 text-gray-700 mb-4 space-y-1.5 text-sm">
+                <li>Illegal acts, violence, terrorism, weapon development, or child sexual abuse material (CSAM)</li>
+                <li>Hate speech, discrimination, harassment, defamation, or threats against any individual or group</li>
+                <li>Pornography, sexually explicit content, or non-consensual sexual depictions</li>
+                <li>Malware, exploit payloads, phishing scams, ransomware, or cyberattack automation</li>
+                <li>Financial fraud, deceptive schemes, or impersonation of brands and public figures</li>
+                <li>Unauthorized disclosure of non-public personal information (PII) or confidential secrets</li>
+                <li>Jailbreaking attempts or prompt instructions designed to bypass AI platform safety filters</li>
+              </ul>
+              <p className="text-gray-700 text-sm">
+                Violations will result in immediate termination of account access, deletion of custom translators, and potential referral to relevant law enforcement agencies. Read our full{' '}
+                <Link href="/acceptable-use-policy" className="text-indigo-600 underline">
+                  Acceptable Use Policy
+                </Link>{' '}
+                for complete details.
               </p>
             </section>
 
             <section className="mb-8">
-              <h2 className="text-2xl font-semibold text-gray-800 mb-4">4. Contact Information</h2>
+              <h2 className="text-2xl font-semibold text-gray-800 mb-4">4. User Content &amp; Custom Translators</h2>
               <p className="text-gray-700 mb-4">
-                Questions about the Terms of Service should be sent to us at:{' '}
+                Users may submit translations, comments, and custom translator configurations. By submitting content, you grant us a non-exclusive, royalty-free license to host, operate, and distribute your custom translator tools across our platform.
+              </p>
+            </section>
+
+            <section className="mb-8">
+              <h2 className="text-2xl font-semibold text-gray-800 mb-4">5. Contact Information</h2>
+              <p className="text-gray-700 mb-4">
+                Questions about our Terms of Service or Acceptable Use Policy should be sent to:{' '}
                 <a href="mailto:hello@translatormax.com" className="text-indigo-600 hover:text-indigo-800">
                   hello@translatormax.com
                 </a>

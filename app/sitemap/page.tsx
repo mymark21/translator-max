@@ -55,6 +55,9 @@ export default async function SitemapPage() {
                   <Link href="/terms" className="text-indigo-600 hover:text-indigo-800">Terms & Conditions</Link>
                 </li>
                 <li>
+                  <Link href="/acceptable-use-policy" className="text-indigo-600 hover:text-indigo-800">Acceptable Use Policy</Link>
+                </li>
+                <li>
                   <Link href="/disclaimers" className="text-indigo-600 hover:text-indigo-800">Disclaimers</Link>
                 </li>
               </ul>

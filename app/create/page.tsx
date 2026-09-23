@@ -251,6 +251,14 @@ export default function CreatePage() {
                   </button>
                 </div>
               )}
+
+              <p className="mt-4 text-center text-xs text-slate-500">
+                By creating or publishing a translator, you agree to our{' '}
+                <a href="/acceptable-use-policy" target="_blank" rel="noopener noreferrer" className="text-indigo-600 underline hover:text-indigo-800">
+                  Acceptable Use Policy
+                </a>
+                . Content containing hate speech, harassment, adult material, malware, or illegal acts is strictly prohibited.
+              </p>
             </form>
           </div>
         )}

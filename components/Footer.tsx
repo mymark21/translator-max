@@ -38,6 +38,11 @@ const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
+                <Link href="/acceptable-use-policy" className="hover:text-white transition-colors duration-200">
+                  Acceptable Use Policy
+                </Link>
+              </li>
+              <li>
                 <Link href="/disclaimers" className="hover:text-white transition-colors duration-200">
                   Disclaimers
                 </Link>
