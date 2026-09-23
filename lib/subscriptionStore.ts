@@ -122,7 +122,118 @@ export function saveSubscription(
 
 export function isUserPro(query: { userId?: string; email?: string }): boolean {
   const record = getSubscription(query);
-  return !!record && record.status === 'active';
+  if (!record || record.status !== 'active') return false;
+
+  if (record.currentPeriodEnd) {
+    const periodEnd = new Date(record.currentPeriodEnd).getTime();
+    if (!Number.isNaN(periodEnd) && periodEnd < Date.now()) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+const GIFT_PRODUCT_ID = 'gift_founder_pro_30d';
+
+export interface GrantGiftProInput {
+  userId?: string;
+  email?: string;
+  days?: number;
+  giftCode?: string;
+  note?: string;
+}
+
+export interface GrantGiftProResult {
+  success: true;
+  subscription: SubscriptionRecord;
+  expiresAt: string;
+}
+
+export function grantGiftPro({
+  userId,
+  email,
+  days = 30,
+  giftCode,
+  note,
+}: GrantGiftProInput): GrantGiftProResult {
+  const now = Date.now();
+  const existing = getSubscription({ userId, email });
+
+  const existingIsActive =
+    !!existing &&
+    existing.status === 'active' &&
+    (!existing.currentPeriodEnd ||
+      new Date(existing.currentPeriodEnd).getTime() > now);
+
+  let baseTime = now;
+  if (existingIsActive && existing?.currentPeriodEnd) {
+    const existingEnd = new Date(existing.currentPeriodEnd).getTime();
+    if (!Number.isNaN(existingEnd) && existingEnd > now) {
+      baseTime = existingEnd;
+    }
+  } else if (existingIsActive && !existing?.currentPeriodEnd && existing) {
+    baseTime = new Date(existing.updatedAt || existing.createdAt || now).getTime();
+    if (Number.isNaN(baseTime) || baseTime < now) baseTime = now;
+  }
+
+  const currentPeriodEnd = new Date(
+    baseTime + days * 24 * 60 * 60 * 1000
+  ).toISOString();
+
+  const subscriptionId = `gift_${Math.random().toString(36).slice(2, 10)}`;
+
+  const subscription = saveSubscription({
+    userId,
+    email,
+    subscriptionId,
+    productId: GIFT_PRODUCT_ID,
+    status: 'active',
+    currentPeriodEnd,
+  });
+
+  void giftCode;
+  void note;
+
+  return { success: true, subscription, expiresAt: currentPeriodEnd };
+}
+
+export interface HasClaimedGiftInput {
+  userId?: string;
+  email?: string;
+  giftCode?: string;
+}
+
+export function hasClaimedGift({
+  userId,
+  email,
+  giftCode,
+}: HasClaimedGiftInput): { claimed: boolean; record: SubscriptionRecord | null } {
+  if (!userId && !email) return { claimed: false, record: null };
+
+  const records = readAll();
+  const now = Date.now();
+
+  const match = records.find((record) => {
+    if (!matches(record, { userId, email })) return false;
+    if (record.status !== 'active') return false;
+
+    const isGift =
+      record.productId === GIFT_PRODUCT_ID ||
+      (!!record.subscriptionId && record.subscriptionId.startsWith('gift_')) ||
+      (!!giftCode && record.productId === giftCode);
+
+    if (!isGift) return false;
+
+    if (record.currentPeriodEnd) {
+      const end = new Date(record.currentPeriodEnd).getTime();
+      if (!Number.isNaN(end) && end < now) return false;
+    }
+
+    return true;
+  });
+
+  return { claimed: !!match, record: match || null };
 }
 
 export default {
@@ -130,4 +241,7 @@ export default {
   getSubscription,
   saveSubscription,
   isUserPro,
+  grantGiftPro,
+  hasClaimedGift,
 };
+
