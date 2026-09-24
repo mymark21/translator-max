@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { grantGiftPro, hasClaimedGift } from '../../../../lib/subscriptionStore';
+import { isEmailWhitelisted } from '../../../../lib/giftWhitelist';
 
 export const runtime = 'nodejs';
 
@@ -34,6 +35,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { success: false, error: 'Missing userId or email' },
         { status: 400 }
+      );
+    }
+
+    if (typeof email !== 'string' || !isEmailWhitelisted(email)) {
+      return NextResponse.json(
+        {
+          success: false,
+          notWhitelisted: true,
+          error: 'This gift is reserved for invited early community members.',
+        },
+        { status: 403 }
       );
     }
 
