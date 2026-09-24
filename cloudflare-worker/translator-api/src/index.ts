@@ -354,6 +354,113 @@ export default {
 			);
 		}
 
+		// POST /api/subscriptions/save - Upsert subscription in Cloudflare D1
+		if (url.pathname === '/api/subscriptions/save' && request.method === 'POST') {
+			const body = (await request.json().catch(() => ({}))) as any;
+			const { userId, email, subscriptionId, customerId, productId, status, currentPeriodEnd } = body || {};
+
+			if (!email && !userId) {
+				return new Response(
+					JSON.stringify({ success: false, error: 'email or userId is required' }),
+					{ status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+				);
+			}
+
+			const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+			const normalizedStatus = status || 'active';
+			const now = new Date().toISOString();
+
+			// Upsert subscription into D1
+			await env.DB.prepare(`
+				INSERT INTO subscriptions (user_id, email, subscription_id, customer_id, product_id, status, current_period_end, created_at, updated_at)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+				ON CONFLICT(email) DO UPDATE SET
+					user_id = COALESCE(excluded.user_id, subscriptions.user_id),
+					subscription_id = COALESCE(excluded.subscription_id, subscriptions.subscription_id),
+					customer_id = COALESCE(excluded.customer_id, subscriptions.customer_id),
+					product_id = COALESCE(excluded.product_id, subscriptions.product_id),
+					status = excluded.status,
+					current_period_end = excluded.current_period_end,
+					updated_at = excluded.updated_at
+			`).bind(
+				userId || null,
+				normalizedEmail,
+				subscriptionId || null,
+				customerId || null,
+				productId || null,
+				normalizedStatus,
+				currentPeriodEnd || null,
+				now,
+				now
+			).run();
+
+			const record = await env.DB.prepare(
+				'SELECT user_id, email, subscription_id, customer_id, product_id, status, current_period_end, created_at, updated_at FROM subscriptions WHERE email = ? LIMIT 1'
+			).bind(normalizedEmail).first();
+
+			return new Response(
+				JSON.stringify({
+					success: true,
+					data: record ? {
+						userId: record.user_id,
+						email: record.email,
+						subscriptionId: record.subscription_id,
+						customerId: record.customer_id,
+						productId: record.product_id,
+						status: record.status,
+						currentPeriodEnd: record.current_period_end,
+						createdAt: record.created_at,
+						updatedAt: record.updated_at,
+					} : null,
+				}),
+				{ status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+			);
+		}
+
+		// GET /api/subscriptions/get - Query subscription from Cloudflare D1
+		if (url.pathname === '/api/subscriptions/get' && request.method === 'GET') {
+			const email = url.searchParams.get('email');
+			const userId = url.searchParams.get('userId');
+
+			if (!email && !userId) {
+				return new Response(
+					JSON.stringify({ success: false, error: 'email or userId is required' }),
+					{ status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+				);
+			}
+
+			const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+
+			let record: any = null;
+			if (normalizedEmail) {
+				record = await env.DB.prepare(
+					'SELECT user_id, email, subscription_id, customer_id, product_id, status, current_period_end, created_at, updated_at FROM subscriptions WHERE email = ? LIMIT 1'
+				).bind(normalizedEmail).first();
+			} else if (userId) {
+				record = await env.DB.prepare(
+					'SELECT user_id, email, subscription_id, customer_id, product_id, status, current_period_end, created_at, updated_at FROM subscriptions WHERE user_id = ? LIMIT 1'
+				).bind(userId).first();
+			}
+
+			return new Response(
+				JSON.stringify({
+					success: true,
+					data: record ? {
+						userId: record.user_id,
+						email: record.email,
+						subscriptionId: record.subscription_id,
+						customerId: record.customer_id,
+						productId: record.product_id,
+						status: record.status,
+						currentPeriodEnd: record.current_period_end,
+						createdAt: record.created_at,
+						updatedAt: record.updated_at,
+					} : null,
+				}),
+				{ status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+			);
+		}
+
 			// Health check
 			if (url.pathname === '/health') {
 				return new Response(
@@ -364,10 +471,10 @@ export default {
 
 			return new Response('Not Found', { status: 404, headers: corsHeaders });
 
-		} catch (error) {
+		} catch (error: any) {
 			console.error('Error:', error);
 			return new Response(
-				JSON.stringify({ error: 'Internal server error', details: error.message }),
+				JSON.stringify({ error: 'Internal server error', details: error?.message || String(error) }),
 				{ status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
 			);
 		}

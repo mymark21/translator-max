@@ -85,7 +85,7 @@ export async function POST(req: NextRequest) {
         eventData?.currentPeriodEnd
       );
 
-      saveSubscription({
+      await saveSubscription({
         userId,
         email,
         subscriptionId,
@@ -115,7 +115,7 @@ export async function POST(req: NextRequest) {
         eventData?.currentPeriodEnd
       );
 
-      saveSubscription({
+      await saveSubscription({
         userId,
         email,
         subscriptionId,
@@ -140,7 +140,7 @@ export async function POST(req: NextRequest) {
         eventData?.customer_id
       );
 
-      saveSubscription({
+      await saveSubscription({
         userId,
         email,
         subscriptionId,

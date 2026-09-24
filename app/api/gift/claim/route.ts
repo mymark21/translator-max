@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { claimed, record } = hasClaimedGift({ userId, email, giftCode });
+    const { claimed, record } = await hasClaimedGift({ userId, email, giftCode });
     if (claimed && record) {
       return NextResponse.json({
         success: false,
@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const result = grantGiftPro({
+    const result = await grantGiftPro({
       userId,
       email,
       days: 30,

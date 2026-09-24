@@ -20,8 +20,8 @@ export async function GET(req: NextRequest) {
     }
 
     const query = { userId, email };
-    const subscription = getSubscription(query);
-    const isPro = isUserPro(query);
+    const subscription = await getSubscription(query);
+    const isPro = await isUserPro(query);
 
     return NextResponse.json({ success: true, isPro, subscription });
   } catch (err: any) {

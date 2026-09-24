@@ -22,6 +22,20 @@ export interface SubscriptionRecord {
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const DATA_FILE = path.join(DATA_DIR, 'subscriptions.json');
+const D1_API_BASE =
+  process.env.CLOUDFLARE_WORKER_API_BASE ||
+  'https://translator-api.tangchijin.workers.dev';
+
+function getFetchDispatcher() {
+  const proxyUrl = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
+  if (!proxyUrl) return undefined;
+  try {
+    const { ProxyAgent } = require('undici');
+    return new ProxyAgent(proxyUrl);
+  } catch {
+    return undefined;
+  }
+}
 
 function ensureDataDir(): void {
   try {
@@ -51,8 +65,12 @@ function readAll(): SubscriptionRecord[] {
 }
 
 function writeAll(records: SubscriptionRecord[]): void {
-  ensureDataDir();
-  fs.writeFileSync(DATA_FILE, JSON.stringify(records, null, 2), 'utf-8');
+  try {
+    ensureDataDir();
+    fs.writeFileSync(DATA_FILE, JSON.stringify(records, null, 2), 'utf-8');
+  } catch {
+    // ignore local write errors in readonly environments
+  }
 }
 
 function matches(
@@ -60,25 +78,17 @@ function matches(
   query: { userId?: string; email?: string }
 ): boolean {
   if (query.userId && record.userId === query.userId) return true;
-  if (query.email && record.email === query.email) return true;
+  if (
+    query.email &&
+    record.email &&
+    record.email.trim().toLowerCase() === query.email.trim().toLowerCase()
+  ) {
+    return true;
+  }
   return false;
 }
 
-export function getAllSubscriptions(): SubscriptionRecord[] {
-  return readAll();
-}
-
-export function getSubscription(query: {
-  userId?: string;
-  email?: string;
-}): SubscriptionRecord | null {
-  if (!query || (!query.userId && !query.email)) return null;
-  const records = readAll();
-  const found = records.find((record) => matches(record, query));
-  return found || null;
-}
-
-export function saveSubscription(
+function saveToLocalCache(
   record: Partial<SubscriptionRecord> & { status: string }
 ): SubscriptionRecord {
   const now = new Date().toISOString();
@@ -89,7 +99,13 @@ export function saveSubscription(
       return true;
     }
     if (record.userId && item.userId === record.userId) return true;
-    if (record.email && item.email === record.email) return true;
+    if (
+      record.email &&
+      item.email &&
+      record.email.trim().toLowerCase() === item.email.trim().toLowerCase()
+    ) {
+      return true;
+    }
     return false;
   });
 
@@ -120,8 +136,100 @@ export function saveSubscription(
   return merged;
 }
 
-export function isUserPro(query: { userId?: string; email?: string }): boolean {
-  const record = getSubscription(query);
+export function getAllSubscriptions(): SubscriptionRecord[] {
+  return readAll();
+}
+
+/**
+ * Query subscription: primary source is Cloudflare D1 database.
+ * Falls back to local filesystem store if network query fails.
+ */
+export async function getSubscription(query: {
+  userId?: string;
+  email?: string;
+}): Promise<SubscriptionRecord | null> {
+  if (!query || (!query.userId && !query.email)) return null;
+
+  try {
+    const params = new URLSearchParams();
+    if (query.email) params.set('email', query.email.trim().toLowerCase());
+    if (query.userId) params.set('userId', query.userId);
+
+    const dispatcher = getFetchDispatcher();
+    const res = await fetch(`${D1_API_BASE}/api/subscriptions/get?${params.toString()}`, {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' },
+      cache: 'no-store',
+      ...(dispatcher ? { dispatcher } : {}),
+    } as any);
+
+    if (res.ok) {
+      const data = (await res.json()) as {
+        success?: boolean;
+        data?: SubscriptionRecord | null;
+      };
+      if (data && data.success && data.data) {
+        saveToLocalCache(data.data);
+        return data.data;
+      }
+      if (data && data.success && data.data === null) {
+        return null;
+      }
+    }
+  } catch (err) {
+    console.warn(
+      '[subscriptionStore] Failed to query Cloudflare D1, falling back to local cache:',
+      err
+    );
+  }
+
+  const records = readAll();
+  const found = records.find((record) => matches(record, query));
+  return found || null;
+}
+
+/**
+ * Save subscription: saves to local cache and persists to Cloudflare D1 database.
+ */
+export async function saveSubscription(
+  record: Partial<SubscriptionRecord> & { status: string }
+): Promise<SubscriptionRecord> {
+  const localSaved = saveToLocalCache(record);
+
+  try {
+    const dispatcher = getFetchDispatcher();
+    const res = await fetch(`${D1_API_BASE}/api/subscriptions/save`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(record),
+      ...(dispatcher ? { dispatcher } : {}),
+    } as any);
+
+    if (res.ok) {
+      const data = (await res.json()) as {
+        success?: boolean;
+        data?: SubscriptionRecord;
+      };
+      if (data && data.success && data.data) {
+        saveToLocalCache(data.data);
+        return data.data;
+      }
+    }
+  } catch (err) {
+    console.warn(
+      '[subscriptionStore] Failed to persist subscription to Cloudflare D1, preserved in local cache:',
+      err
+    );
+  }
+
+  return localSaved;
+}
+
+export async function isUserPro(query: {
+  userId?: string;
+  email?: string;
+}): Promise<boolean> {
+  const record = await getSubscription(query);
   if (!record || record.status !== 'active') return false;
 
   if (record.currentPeriodEnd) {
@@ -150,15 +258,15 @@ export interface GrantGiftProResult {
   expiresAt: string;
 }
 
-export function grantGiftPro({
+export async function grantGiftPro({
   userId,
   email,
   days = 30,
   giftCode,
   note,
-}: GrantGiftProInput): GrantGiftProResult {
+}: GrantGiftProInput): Promise<GrantGiftProResult> {
   const now = Date.now();
-  const existing = getSubscription({ userId, email });
+  const existing = await getSubscription({ userId, email });
 
   const existingIsActive =
     !!existing &&
@@ -183,7 +291,7 @@ export function grantGiftPro({
 
   const subscriptionId = `gift_${Math.random().toString(36).slice(2, 10)}`;
 
-  const subscription = saveSubscription({
+  const subscription = await saveSubscription({
     userId,
     email,
     subscriptionId,
@@ -204,36 +312,33 @@ export interface HasClaimedGiftInput {
   giftCode?: string;
 }
 
-export function hasClaimedGift({
+export async function hasClaimedGift({
   userId,
   email,
   giftCode,
-}: HasClaimedGiftInput): { claimed: boolean; record: SubscriptionRecord | null } {
+}: HasClaimedGiftInput): Promise<{
+  claimed: boolean;
+  record: SubscriptionRecord | null;
+}> {
   if (!userId && !email) return { claimed: false, record: null };
 
-  const records = readAll();
+  const record = await getSubscription({ userId, email });
+  if (!record || record.status !== 'active') return { claimed: false, record: null };
+
   const now = Date.now();
+  const isGift =
+    record.productId === GIFT_PRODUCT_ID ||
+    (!!record.subscriptionId && record.subscriptionId.startsWith('gift_')) ||
+    (!!giftCode && record.productId === giftCode);
 
-  const match = records.find((record) => {
-    if (!matches(record, { userId, email })) return false;
-    if (record.status !== 'active') return false;
+  if (!isGift) return { claimed: false, record: null };
 
-    const isGift =
-      record.productId === GIFT_PRODUCT_ID ||
-      (!!record.subscriptionId && record.subscriptionId.startsWith('gift_')) ||
-      (!!giftCode && record.productId === giftCode);
+  if (record.currentPeriodEnd) {
+    const end = new Date(record.currentPeriodEnd).getTime();
+    if (!Number.isNaN(end) && end < now) return { claimed: false, record: null };
+  }
 
-    if (!isGift) return false;
-
-    if (record.currentPeriodEnd) {
-      const end = new Date(record.currentPeriodEnd).getTime();
-      if (!Number.isNaN(end) && end < now) return false;
-    }
-
-    return true;
-  });
-
-  return { claimed: !!match, record: match || null };
+  return { claimed: true, record };
 }
 
 export default {
@@ -244,4 +349,3 @@ export default {
   grantGiftPro,
   hasClaimedGift,
 };
-
