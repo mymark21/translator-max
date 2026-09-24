@@ -35,7 +35,7 @@ RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nextjs
 
 # Copy public assets and self-contained standalone server
-RUN mkdir -p .next && chown nextjs:nodejs .next
+RUN mkdir -p data .next && chown -R nextjs:nodejs data .next
 COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
