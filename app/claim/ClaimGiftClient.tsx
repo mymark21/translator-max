@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Gift, Crown, Check, Loader2, Sparkles } from 'lucide-react';
+import { Gift, Crown, Lock, Check, Loader2, Sparkles } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSubscription } from '../../contexts/SubscriptionContext';
 
@@ -26,13 +26,25 @@ export default function ClaimGiftClient() {
   const searchParams = useSearchParams();
   const code = searchParams.get('code') || DEFAULT_CODE;
 
-  const { user, openAuthDialog } = useAuth();
+  const { user, openAuthDialog, logout } = useAuth();
   const { isPro, refreshSubscription } = useSubscription();
 
   const [claiming, setClaiming] = useState(false);
   const [claimed, setClaimed] = useState(false);
+  const [notWhitelisted, setNotWhitelisted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [expiry, setExpiry] = useState<string | null>(null);
+
+  // Reset the not-whitelisted state whenever the signed-in user changes.
+  useEffect(() => {
+    setNotWhitelisted(false);
+  }, [user]);
+
+  const handleSwitchAccount = async () => {
+    await logout();
+    setNotWhitelisted(false);
+    openAuthDialog();
+  };
 
   const handleClaim = async () => {
     if (!user || claiming) return;
@@ -52,9 +64,16 @@ export default function ClaimGiftClient() {
         success?: boolean;
         claimed?: boolean;
         alreadyClaimed?: boolean;
+        notWhitelisted?: boolean;
         expiresAt?: string;
         error?: string;
       };
+
+      // The account is not on the invited core-supporter whitelist.
+      if (res.status === 403 || data.notWhitelisted) {
+        setNotWhitelisted(true);
+        return;
+      }
 
       if (data.alreadyClaimed) {
         setExpiry(data.expiresAt ?? null);
@@ -83,7 +102,9 @@ export default function ClaimGiftClient() {
     <div className="min-h-[70vh] bg-gradient-to-b from-indigo-50 via-slate-50 to-slate-100 py-10 px-4 sm:px-6 flex items-center justify-center">
       <div className="w-full max-w-lg">
         {/* Card */}
-        {claimed ? (
+        {notWhitelisted ? (
+          <NotWhitelistedCard email={user?.email} onSwitchAccount={handleSwitchAccount} />
+        ) : claimed ? (
           <SuccessCard expiry={expiry} />
         ) : isPro ? (
           <AlreadyProCard />
@@ -271,6 +292,63 @@ function SuccessCard({ expiry }: { expiry: string | null }) {
       >
         Start Translating Now
       </Link>
+    </div>
+  );
+}
+
+function NotWhitelistedCard({
+  email,
+  onSwitchAccount,
+}: {
+  email?: string | null;
+  onSwitchAccount: () => Promise<void>;
+}) {
+  return (
+    <div className="relative rounded-3xl border border-amber-200 bg-white p-8 text-center shadow-[0_30px_80px_-40px_rgba(79,70,229,0.55)] sm:p-10">
+      <div className="absolute -top-6 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 px-4 py-1.5 text-xs font-bold text-white shadow-lg shadow-amber-500/30">
+        <Lock size={12} className="text-white" />
+        🔒 Early Supporter Exclusive
+        <span className="hidden sm:inline">(早期核心用户专属礼遇)</span>
+      </div>
+
+      <div className="mt-4 flex flex-col items-center text-center">
+        <div className="inline-flex items-center justify-center rounded-full bg-amber-50 p-3 text-amber-500">
+          <Lock size={30} className="text-amber-500" />
+        </div>
+        <h1 className="mt-4 text-xl font-bold tracking-tight text-slate-900">
+          🎁 Reserved for Invited Core Users
+        </h1>
+        <p className="mt-3 text-sm leading-6 text-slate-600">
+          This gift is reserved for our first cohort of invited early supporters. The logged-in
+          account
+          {email ? (
+            <>
+              {' '}
+              <span className="font-semibold text-slate-800">({email})</span>
+            </>
+          ) : null}{' '}
+          is not in the whitelist.
+        </p>
+        <p className="mt-2 text-sm text-slate-500">
+          If you received this invitation at another email address, please switch accounts below.
+        </p>
+      </div>
+
+      <div className="mt-6 flex flex-col gap-3">
+        <button
+          type="button"
+          onClick={onSwitchAccount}
+          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/25 transition hover:from-indigo-700 hover:to-violet-700"
+        >
+          Switch Account (切换账号)
+        </button>
+        <Link
+          href="/"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+        >
+          Back to Home (返回首页)
+        </Link>
+      </div>
     </div>
   );
 }
