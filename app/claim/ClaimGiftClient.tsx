@@ -157,7 +157,7 @@ export default function ClaimGiftClient() {
             {!user ? (
               <>
                 <p className="text-center text-sm text-slate-500">
-                  Sign in with your Google account to claim your gift.
+                  Sign in to your account to claim your gift.
                 </p>
                 <button
                   type="button"
@@ -165,7 +165,7 @@ export default function ClaimGiftClient() {
                   className="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/25 transition hover:from-indigo-700 hover:to-violet-700"
                 >
                   <Gift size={16} className="text-amber-300" />
-                  Sign In with Google to Claim 🎁
+                  Sign In to Claim 🎁
                 </button>
               </>
             ) : (
@@ -308,7 +308,6 @@ function NotWhitelistedCard({
       <div className="absolute -top-6 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 px-4 py-1.5 text-xs font-bold text-white shadow-lg shadow-amber-500/30">
         <Lock size={12} className="text-white" />
         🔒 Early Supporter Exclusive
-        <span className="hidden sm:inline">(早期核心用户专属礼遇)</span>
       </div>
 
       <div className="mt-4 flex flex-col items-center text-center">
@@ -340,13 +339,13 @@ function NotWhitelistedCard({
           onClick={onSwitchAccount}
           className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/25 transition hover:from-indigo-700 hover:to-violet-700"
         >
-          Switch Account (切换账号)
+          Switch Account
         </button>
         <Link
           href="/"
           className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
         >
-          Back to Home (返回首页)
+          Back to Home
         </Link>
       </div>
     </div>
