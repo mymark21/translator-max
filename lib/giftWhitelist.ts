@@ -70,6 +70,8 @@ export const CORE_USER_EMAILS: string[] = [
   'mathhandymanllc@gmail.com',
 ];
 
+import { TIER1_USER_EMAILS } from './tier1Whitelist';
+
 function normalizeEmail(email?: string | null): string {
   return typeof email === 'string' ? email.trim().toLowerCase() : '';
 }
@@ -85,6 +87,9 @@ function getEnvWhitelist(): string[] {
 
 export function getWhitelistedEmails(): string[] {
   const merged = new Set<string>(CORE_USER_EMAILS.map((e) => e.toLowerCase()));
+  for (const email of TIER1_USER_EMAILS) {
+    merged.add(email.toLowerCase());
+  }
   for (const email of getEnvWhitelist()) {
     merged.add(email);
   }
@@ -99,6 +104,7 @@ export function isEmailWhitelisted(email?: string | null): boolean {
 
 export default {
   CORE_USER_EMAILS,
+  TIER1_USER_EMAILS,
   isEmailWhitelisted,
   getWhitelistedEmails,
 };
