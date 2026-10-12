@@ -2,12 +2,12 @@
 
 import React, { useEffect } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { ArrowLeft } from 'lucide-react';
 import TranslationArea from '../../../components/TranslationArea';
 import HyperTranslator from '../../../components/hyper/HyperTranslator';
 import hyperEnabledIds from '../../../data/hypertranslator_enabled.json';
 import TranslatorCard from '../../../components/TranslatorCard';
-import CommentSection from '../../../components/CommentSection';
 import MarkdownRenderer from '../../../components/MarkdownRenderer';
 import AdSlot from "@/components/ads/AdSlot";
 import { AD_CONFIG } from "@/lib/adConfig";
@@ -17,6 +17,13 @@ import { Translator } from '../../../types';
 import { useTranslatorI18n } from '../../../components/translator/TranslatorI18nProvider';
 import TranslatorLocaleSwitcher from '../../../components/translator/TranslatorLocaleSwitcher';
 import { DEFAULT_TRANSLATOR_LOCALE, TranslatorLocale } from '../../../lib/translatorLocalesCore';
+
+// INP: the comment thread is below the fold and only needed after the user
+// scrolls/engages. Load it lazily on the client so it never blocks first
+// interaction. `ssr: false` keeps the thread out of the initial HTML payload.
+const CommentSection = dynamic(() => import('../../../components/CommentSection'), {
+  ssr: false,
+});
 
 interface ClientTranslatorPageProps {
   translator: Translator;
