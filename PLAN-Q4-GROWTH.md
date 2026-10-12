@@ -2,7 +2,7 @@
 
 > 目标：Q4 月 PV 翻倍（100% 增长），仅做站内优化（技术 SEO + 内容 SEO），不做外链。
 > 数据基础：`data-gsc/` 下真实 GSC 数据（1,174 页 + 1,312 查询词，3 个月对比 + 近 28 天）。
-> 关键结论：**真实月 PV 基线 ≈ 15.1K（不是猜的 20K）**，Q4 末目标 ≈ 30K。
+> 关键结论：**真实月 PV 基线 ≈ 15.1K（不是猜的 20K）**，Q4 末目标 ≈ 29K（集群扩页经审计下调，见 §4 P1-内3 修订）。
 
 ---
 
@@ -83,7 +83,7 @@
 |---|---|---|---|---|
 | **10 月（基建月）** | **17K** | +1.9K | 4 页保留英文页 CTR 改写 + INP 修复保排名 | `data-serp/serp-findings.md`、`gsc_pages.json` |
 | **11 月（本地化月）** | **23K** | +6K | TOP100 translator 本地化（800 URL）+ 首批集群扩页 + GEO 结构化数据 | `gsc_pages.json` |
-| **12 月（冲量月）** | **30K** | +7K | TOP200 translator 本地化（1,600 URL）+ 集群 22 页 + GEO 见效 | `gsc_pages.json`、`data-serp/serp-findings.md` |
+| **12 月（冲量月）** | **29K** | +6K | TOP200 translator 本地化（1,600 URL）+ 集群 8 动作 + GEO 见效 | `gsc_pages.json`、`data-serp/serp-findings.md` |
 
 ### 增量来源测算（12 月 vs 基线，+15K）
 
@@ -93,9 +93,9 @@
 | ② 其余 60 页英文页 CTR 优化 | +500 | 按 SERP 实测逻辑外推：多数被 AI Overview 压制，仅少数娱乐化翻译器有空间 |
 | ③ TOP200 translator 本地化 | +8,000 | `gsc_pages.json`：当前本地化页 252 页贡献 16K 点击（63/页），TOP200 × 8 语言 = 1,600 新 URL，新 URL 平均 50% 成熟度（30 点击/页）× 1,600 ≈ 48K 点击/3 月 = 16K/月，保守打 5 折 ≈ 8K |
 | ④ INP 修复排名上浮 | +1,500 | 779 URL 中 30% 上升 2 位（pos 8→6），CTR +25%，这些页面当前贡献 ≈ 6K/月 → +1.5K |
-| ⑤ 高增长集群内容承接 | +3,000 | `gsc_queries_cmp.json`：100 times +1,850、gaster 日语 +1,663、sindarin +1,229 等；SERP 实测显示这些娱乐化 query AI Overview 覆盖弱，点击向工具页回流 |
+| ⑤ 高增长集群内容承接 | +1,500 | `data-cluster/cluster-audit.md` 审计去重后：真新建 5 + 现有页本地化 4 + 优化 2（8 个同义重复候选不建防 cannibalization） |
 | ⑥ GEO 策略（AI Overview 引用） | +1,000 | `data-serp/serp-findings.md`：结构化数据 + 权威引用，争取被 AI Overview 引用（新增长来源） |
-| **合计** | **≈ +16K** | 基线 15.1K → 目标 **30K**（**100% 增长**），较原方案 +15K 上调 1K |
+| **合计** | **≈ +14.2K** | 基线 15.1K → 目标 **29K**（约 92% 增长，集群审计后保守报 29K） |
 
 ---
 
@@ -220,19 +220,22 @@
 
 ### P1-内 3：高增长集群扩页（11 月–12 月）
 
-**基于 `gsc_queries_cmp.json` 真实增长数据，重新排序优先级：**
+> ⚠️ **2026-10-13 修订（经 `data-cluster/cluster-audit.md` 对照 migrate_temp 现状 + supervisor 复核）**：原「扩 22 页 +3,000」高估。审计发现 8 个目标 slug 是同义重复候选（会 cannibalization）、cybertronian/sindarin 等集群已有存量页承接、gaster 日语增量已被 ja/undertale-gaster（全站第 2 高流量页 2,653 点击）100% 承接。修订为 **8 个动作、+1,500**。
 
-| 集群 | 查询词增长（点击） | 当前承接 | 行动 |
+| 子项 | 页数 | 预期 PV/月 | 依据 |
 |---|---|---|---|
-| **100 times 集群** | +1,850 | 已有 4 页（100-times、google-translated-100-times 等） | 扩 5 个变体页：`translate-200-times`、`translate-500-times`、`translate-1000-times-emoji`、`google-translate-50-times`、`translate-100-times-reverse` |
-| **Gaster/Undertale 集群** | +1,663（日语）+116（英语） | 已有 ja/undertale-gaster-translator（2,653 点击） | 扩 4 页：`gaster-speak-translator`、`wingdings-to-gaster`、`undertale-wd-gaster-alphabet`（英文）、`gaster-language-dictionary` |
-| **Sindarin/Elvish 集群** | +1,229 | 已有 en + es/fr/it/pt 多语言页 | 扩 3 页：`quenya-translator`、`tengwar-translator`、`sindarin-dictionary` |
-| **Cybertronian 集群** | +978 | 无承接页 | 新建 `cybertronian-translator`、`transformers-cybertronian-language` |
-| **Khuzdul 集群** | +543 | 已有 khuzdul-translator | 扩 2 页：`khuzdul-dictionary`、`dwarven-khuzdul-translator` |
-| **Flower language 集群** | +343 | 无承接页 | 新建 `flower-language-translator`、`hanakotoba-translator` |
-| **Roblox/hood/bypass 集群** | +150（远低于诊断预期） | 已有 roblox-chat-bypasser、hood 等 | **降级为 P2**，只做 3 页测试：`roblox-bypass-2026`、`hood-slang-dictionary`、`tiktok-slang-translator` |
+| 新建 `translate-1000-times-emoji` | 1 | +200 | 集群基数 1,123 点击/3月，emoji 角度分流 |
+| 新建 `translate-200-times` | 1 | +80 | 46 点击/3月，新页承接 50% |
+| 现有 gaster 页补 es/pt 本地化 | 2 页×2 语言 | +300 | 多语言 CTR 4.5× 效应，gaster 集群已证明 |
+| 现有 khuzdul/sindarin 补本地化 | 2 页×2-3 语言 | +250 | `khuzdul traductor` 21 点击无 es 本地化页 |
+| 新建 `sindarin-dictionary` / `khuzdul-dictionary` | 2 | +250 | 词典型差异化，长尾 30-50 PV/页 |
+| 新建 `hanakotoba-translator` | 1 | +100 | +343 flower 集群中的日语子需求 |
+| 现有 cybertronian/quenya 页优化 title/内链 | 0 | +150 | 已存在页 CTR 提升 |
+| **合计** | **8 动作** | **≈ +1,500** | — |
 
-预期增量：拆解⑤，+1,000 PV/月。
+**明确不建（审计判定同义重复，防 cannibalization + SEO 壳）**：
+`flower-language-translator`(≈flower-translator)、`dwarven-khuzdul-translator`(≈khuzdul-translator)、`undertale-wd-gaster-alphabet`(≈w-d-gaster-alphabet-translator)、`hood-slang-dictionary`(≈hood-slang-translator)、`transformers-cybertronian-language`(≈cybertronian-translator)、`tengwar-translator`(≈2个存量tengwar页)、`roblox-bypass-2026`(年份壳)、`tiktok-slang-translator`(query零命中)。
+**降级不建（query <30 点击）**：`translate-500-times`、`google-translate-50-times`、`translate-100-times-reverse`。
 
 ### P1-内 4：PAA / Featured Snippet 问答块（11 月–12 月）
 
