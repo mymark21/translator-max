@@ -1,4 +1,480 @@
 {
-  "khuzdul-translator": ["es", "zh-tw", "de", "fr"],
-  "google-translated-100-times-translator": ["es", "zh-tw", "de", "fr"]
+  "1-million-times-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "100-times-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "18-fictional-languages-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "1800s-english-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "1920s-english-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "1930s-slang-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "3-letters-back-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "a-million-words-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "a1z26-decoder": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "abbreviation-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "abyssal-language-dnd-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "abyssal-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "african-american-english-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "african-english-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "airplane-jive-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "akateko-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "akkadian-to-english-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "akkadian-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "aleut-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "algerian-arabic-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "algonquian-language-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "algonquin-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "alien-human-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "alien-language-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "alien-to-english-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "american-english-to-indian-english-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "american-sign-language-gloss-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "american-to-british-english-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "amish-speaking-style-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "ancient-english-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "ancient-hebrew-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "pt",
+    "zh-tw"
+  ],
+  "caveman-language-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "cybertronian-glyphics-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "dwarvish-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "ganglish-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "google-translate-1000-times-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "google-translated-100-times-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "iroquoian-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "khuzdul-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "kryptonian-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "orcish-language-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "paleo-hebrew-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "shovel-knight": [
+    "es"
+  ],
+  "sindarin-elvish-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "tagalog-bicol-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "teochew-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "the-phoenician-translator": [
+    "de",
+    "es",
+    "fr",
+    "zh-tw"
+  ],
+  "undertale-gaster-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ],
+  "zomi-translator": [
+    "de",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "pt",
+    "zh-tw"
+  ]
 }

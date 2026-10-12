@@ -6,6 +6,39 @@ const languagesData = require('../data/languages.json');
 // 读取配置
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://translatormax.com';
 
+// 支持的译者本地化 locale（与 lib/translatorLocalesCore.ts 保持一致）
+const DEFAULT_TRANSLATOR_LOCALE = 'en';
+const SUPPORTED_TRANSLATOR_LOCALES = ['en', 'es', 'zh-tw', 'de', 'fr', 'it', 'pt', 'ja', 'ko'];
+
+// locale -> hreflang 值（zh-tw 需用 BCP-47 的 zh-TW）
+function toHreflang(locale) {
+  return locale === 'zh-tw' ? 'zh-TW' : locale;
+}
+
+// 译者 URL 构造（与 lib/translatorLocalesCore.ts 的 buildTranslatorUrl 保持一致）
+function buildTranslatorRoute(translatorId, locale) {
+  return locale === DEFAULT_TRANSLATOR_LOCALE
+    ? `/translator/${translatorId}`
+    : `/translator/${locale}/${translatorId}`;
+}
+
+// 扫描单个译者目录下实际存在的非 en locale JSON 文件
+function scanTranslatorLocales(dir) {
+  const locales = [];
+  try {
+    const files = fs.readdirSync(dir);
+    files.forEach((file) => {
+      const match = file.match(/^(.*)\.json$/i);
+      if (!match) return;
+      const locale = match[1].toLowerCase();
+      if (!SUPPORTED_TRANSLATOR_LOCALES.includes(locale)) return;
+      if (locale === DEFAULT_TRANSLATOR_LOCALE) return;
+      if (!locales.includes(locale)) locales.push(locale);
+    });
+  } catch {}
+  return locales.sort();
+}
+
 // 静态路由定义
 const staticRoutes = [
   '/',
@@ -96,6 +129,9 @@ function scanBlogRoutes() {
 function scanDynamicRoutes() {
   const routes = [];
   const translatorIndex = [];
+  // 本地化 URL 分组：每个译者 id -> { en: '/translator/{id}', <locale>: '/translator/{locale}/{id}' }
+  const translatorAlternateGroups = [];
+  let localizedCount = 0;
   
   try {
     const translatorSource = resolveTranslatorSource();
@@ -109,6 +145,23 @@ function scanDynamicRoutes() {
           .map(d => d.name);
         ids.forEach(id => {
           routes.push(`/translator/${id}`);
+
+          // 该 id 实际存在的非 en locale JSON
+          const locales = scanTranslatorLocales(path.join(baseDir, id));
+          if (locales.length > 0) {
+            const group = {
+              default: buildTranslatorRoute(id, DEFAULT_TRANSLATOR_LOCALE),
+              locales: {},
+            };
+            locales.forEach(locale => {
+              const route = buildTranslatorRoute(id, locale);
+              routes.push(route);
+              group.locales[locale] = route;
+              localizedCount++;
+            });
+            translatorAlternateGroups.push(group);
+          }
+
           // Build search index entry from en.json
           try {
             const enPath = path.join(baseDir, id, 'en.json');
@@ -124,6 +177,7 @@ function scanDynamicRoutes() {
           count++;
         });
         console.log(`✅ 扫描到 ${count} 个译者页面`);
+        console.log(`✅ 扫描到 ${localizedCount} 个译者本地化 URL（${translatorAlternateGroups.length} 个 id 有非 en 本地化）`);
       } else {
         console.log('ℹ️  temp 目录不存在，跳过译者页面扫描');
       }
@@ -151,7 +205,7 @@ function scanDynamicRoutes() {
     console.error('❌ 扫描动态路由时出错:', error.message);
   }
   
-  return { routes, translatorIndex };
+  return { routes, translatorIndex, translatorAlternateGroups };
 }
 
 // 扫描 app 目录中的页面文件
@@ -193,11 +247,27 @@ function scanAppDirectory() {
 }
 
 // 生成 XML sitemap
-function generateXMLSitemap(routes) {
+// alternateGroups: [{ default: '/translator/{id}', locales: { es: '/translator/es/{id}', ... } }]
+// 同一个 URL 组的每个成员都互相声明 hreflang 互链（en 为 x-default）
+function generateXMLSitemap(routes, alternateGroups = []) {
   const now = new Date().toISOString();
-  
+  const hasAlternates = alternateGroups.length > 0;
+
+  // route -> 该 route 所属 URL 组的 hreflang 链接列表
+  const alternateMap = new Map();
+  alternateGroups.forEach(group => {
+    const links = [];
+    links.push({ hreflang: 'x-default', href: `${baseUrl}${group.default}` });
+    links.push({ hreflang: toHreflang(DEFAULT_TRANSLATOR_LOCALE), href: `${baseUrl}${group.default}` });
+    Object.keys(group.locales).sort().forEach(locale => {
+      links.push({ hreflang: toHreflang(locale), href: `${baseUrl}${group.locales[locale]}` });
+    });
+    const members = [group.default, ...Object.values(group.locales)];
+    members.forEach(route => alternateMap.set(route, links));
+  });
+
   let xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`;
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${hasAlternates ? '\n        xmlns:xhtml="http://www.w3.org/1999/xhtml"' : ''}>`;
 
   routes.forEach(route => {
     // 确定优先级和更新频率
@@ -226,7 +296,17 @@ function generateXMLSitemap(routes) {
     <loc>${baseUrl}${route}</loc>
     <lastmod>${now}</lastmod>
     <changefreq>${changefreq}</changefreq>
-    <priority>${priority}</priority>
+    <priority>${priority}</priority>`;
+
+    const links = alternateMap.get(route);
+    if (links) {
+      links.forEach(link => {
+        xml += `
+    <xhtml:link rel="alternate" hreflang="${link.hreflang}" href="${link.href}"/>`;
+      });
+    }
+
+    xml += `
   </url>`;
   });
 
@@ -253,7 +333,7 @@ function generateSitemap() {
   console.log(`✅ 添加了 ${staticRoutes.length} 个静态路由`);
   
   // 添加动态路由
-  const { routes: dynamicRoutes, translatorIndex } = scanDynamicRoutes();
+  const { routes: dynamicRoutes, translatorIndex, translatorAlternateGroups } = scanDynamicRoutes();
   dynamicRoutes.forEach(route => allRoutes.add(route));
   console.log(`✅ 添加了 ${dynamicRoutes.length} 个动态路由`);
   
@@ -284,8 +364,8 @@ function generateSitemap() {
     fs.writeFileSync(path.join(publicDir, 'sitemap.txt'), txtSitemap);
     console.log('✅ 成功生成 /public/sitemap.txt');
 
-    // 生成 main-sitemap.xml (静态 URL 列表)
-    const mainXml = generateXMLSitemap(sortedRoutes);
+    // 生成 main-sitemap.xml (静态 URL 列表 + 译者本地化 hreflang 互链)
+    const mainXml = generateXMLSitemap(sortedRoutes, translatorAlternateGroups);
     fs.writeFileSync(path.join(publicDir, 'main-sitemap.xml'), mainXml);
     console.log('✅ 成功生成 /public/main-sitemap.xml');
 
