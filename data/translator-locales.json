@@ -368,6 +368,10 @@
     "pt",
     "zh-tw"
   ],
+  "hanakotoba-translator": [
+    "es",
+    "pt"
+  ],
   "iroquoian-translator": [
     "de",
     "es",
@@ -377,6 +381,10 @@
     "ko",
     "pt",
     "zh-tw"
+  ],
+  "khuzdul-dictionary": [
+    "es",
+    "pt"
   ],
   "khuzdul-translator": [
     "de",
@@ -420,6 +428,10 @@
   ],
   "shovel-knight": [
     "es"
+  ],
+  "sindarin-dictionary": [
+    "es",
+    "pt"
   ],
   "sindarin-elvish-translator": [
     "de",
@@ -466,6 +478,11 @@
     "ko",
     "pt",
     "zh-tw"
+  ],
+  "w-d-gaster-alphabet-translator": [
+    "es",
+    "ja",
+    "pt"
   ],
   "zomi-translator": [
     "de",
