@@ -120,7 +120,60 @@ const staticRoutes = [
 - **静态路由**: 11 个
 - **译者页面**: 657 个
 - **字母过滤页面**: 27 个
-- **总计**: 695 个唯一路由
+- **总计**: 709 个唯一路由（main-sitemap.xml / sitemap.txt）
+- **语言对页面**: lang-sitemap.xml 去重 + 过滤后 98 个（见下节）
+
+## lang-sitemap.xml 去重与低价值过滤（M4b）
+
+`public/lang-sitemap.xml` 由 `scripts/generate-sitemap.js` 中的 `generateLangSitemapXml()` 生成，候选 URL 来自
+`data/languages.json`（`getLanguageSlug()` + `generateLanguagePairUrl()`），popular pairs 优先级 0.8，其余 0.6。
+生成时现在会做两步修正：
+
+### 1. 去重（按 path）
+
+`buildLangUrlEntries()` 用 `Set` 按归一化 path 去重，同一 path 只保留首次出现的记录（popular pair 优先）。
+
+> 旧 bug 根因：`Chinese (Simplified)` 与 `Chinese (Traditional)` 经 `getLanguageSlug()` 都会得到 `chinese`，
+> 而 popular pair 的 `isPopular` 是按语言全名精确匹配的，匹配不到带括号的名字，于是同一个 `/lang/english-to-chinese-translator`
+> 被输出 3 次，共产生 65 个重复 path。
+
+### 2. 低价值过滤
+
+低价值 /lang/ URL 会从 sitemap 中排除，判定规则：
+
+| 判定 | 条件 |
+| --- | --- |
+| GSC 无数据 | 近 3 个月 GSC 页面级导出中完全没有该 URL |
+| 零点击低曝光 | 点击 = 0 且 曝光 < 阈值（默认 100） |
+
+数据源支持两种，结果为并集，均按 path 归一化匹配（忽略 host / www、大小写、尾斜杠、query）：
+
+1. **GSC 页面级导出**（首选）：默认自动发现 `data/gsc-pages-3m.csv`（也支持 `data/gsc-pages.json`）。
+   CSV 需包含 `page`、`clicks`、`impressions` 列（列名可含 `_3m` 等后缀）；JSON 支持带表头的二维数组，
+   或 GSC 原始「无表头」数组（位置：page=0, clicks=1, impressions=4）。GSC UI 复制出来的
+   `... Copy URL to clipboard ...` 噪声会被自动清理。
+2. **手工排除清单**：`--prune <file>`，每行一个 URL 或 path（`#` 开头为注释）。
+
+刷新 GSC 数据：重新从 Search Console 导出页面级数据，覆盖 `data/gsc-pages-3m.csv` 即可（保持三列格式）。
+
+### 命令行参数
+
+```bash
+node scripts/generate-sitemap.js                       # 自动发现 GSC/prune 文件并过滤
+node scripts/generate-sitemap.js --gsc data/gsc-pages-3m.csv
+node scripts/generate-sitemap.js --prune data/lang-sitemap-prune.txt
+node scripts/generate-sitemap.js --min-impressions 100 # 调整「低曝光」阈值
+```
+
+对应环境变量：`SITEMAP_GSC_FILE`、`SITEMAP_PRUNE_FILE`、`SITEMAP_MIN_IMPRESSIONS`。
+若两类数据源都不存在，则只去重、不过滤（保持向后兼容）。
+
+### 当前结果（基于仓库内 GSC 3 个月导出 `data/gsc-pages-3m.csv`）
+
+- 去重后候选：2024 个唯一 `/lang/` URL
+- 过滤低价值：1926 个（GSC 判定）
+- 最终保留：98 个（其中 keep 28 个、review 70 个）
+- 重复 path：0
 
 ## 维护说明
 

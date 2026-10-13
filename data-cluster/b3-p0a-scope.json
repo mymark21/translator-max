@@ -1,0 +1,159 @@
+{
+  "batch": "B3-P0a-首批",
+  "revision": "2026-10-13 supervisor 修正：原 P0a 25×8=200 太粗，改为小批。本地化的真杠杆是『高展现×低CTR』slug（非题材语言），cybertronian/hood/anime 因 en CTR 已高被砍（增益边际递减）。",
+  "description": "首批 3 个高展现低CTR slug。arabic-numbers es/pt、hokkien zh-tw/ja、cybertronian ja/es（supervisor 裁定加es，en CTR 20.6% 赢家多语言扩展边际低）。预期 +2,090 PV/月。",
+  "languages_per_slug": {
+    "arabic-numbers-translator": [
+      "es",
+      "pt"
+    ],
+    "hokkien-translator": [
+      "zh-tw",
+      "ja"
+    ],
+    "cybertronian-translator": [
+      "ja",
+      "es"
+    ]
+  },
+  "rules": {
+    "promptTemplate": "翻译成目标语言（对齐仓库376/376约定；getPromptTemplateTemp只读en.json故locale PT运行时不消费，翻译无害）",
+    "description": "≥3000字符，示例表保留并本地化",
+    "name": "≤60字符，地道本地化",
+    "shortDescription": "≤155字符，地道本地化",
+    "topic_language": "题材相关slug优先精翻（人工感），其他5语言标准LLM+术语表",
+    "exclude": "已有本地化的25个id不重复做"
+  },
+  "acceptance_scripts": [
+    "每文件 description ≥3000 字符",
+    "术语grep（êl/aran/Khazâd/Baruk/カーネーション 等按slug匹配）",
+    "JSON合法 + name≤60 + shortDesc≤155"
+  ],
+  "slugs": [
+    {
+      "id": "cybertronian-translator",
+      "clicks": 1173,
+      "topic_lang": null
+    },
+    {
+      "id": "arabic-numbers-translator",
+      "clicks": 1068,
+      "topic_lang": null
+    },
+    {
+      "id": "hood-slang-translator",
+      "clicks": 858,
+      "topic_lang": null
+    },
+    {
+      "id": "hokkien-translator",
+      "clicks": 807,
+      "topic_lang": "zh-tw"
+    },
+    {
+      "id": "prussian-translator",
+      "clicks": 605,
+      "topic_lang": "de"
+    },
+    {
+      "id": "bicol-to-tagalog-translator",
+      "clicks": 419,
+      "topic_lang": "es"
+    },
+    {
+      "id": "anime-language-japanese-translator",
+      "clicks": 377,
+      "topic_lang": "ja"
+    },
+    {
+      "id": "flower-translator",
+      "clicks": 364,
+      "topic_lang": "ja"
+    },
+    {
+      "id": "st-lucian-creole-translator",
+      "clicks": 363,
+      "topic_lang": "es/fr"
+    },
+    {
+      "id": "gagged-translator",
+      "clicks": 294,
+      "topic_lang": null
+    },
+    {
+      "id": "high-gothic-warhammer-40k-translator",
+      "clicks": 291,
+      "topic_lang": "de"
+    },
+    {
+      "id": "roblox-chat-bypasser-translator",
+      "clicks": 290,
+      "topic_lang": null
+    },
+    {
+      "id": "argentinian-spanish-translator",
+      "clicks": 264,
+      "topic_lang": "es"
+    },
+    {
+      "id": "fremen-translator",
+      "clicks": 208,
+      "topic_lang": null
+    },
+    {
+      "id": "google-translated-1000x-times-translator",
+      "clicks": 207,
+      "topic_lang": null
+    },
+    {
+      "id": "cape-verdean-creole-translator",
+      "clicks": 196,
+      "topic_lang": "pt"
+    },
+    {
+      "id": "poetic-language-translator",
+      "clicks": 185,
+      "topic_lang": null
+    },
+    {
+      "id": "hangul-to-hanja",
+      "clicks": 174,
+      "topic_lang": "ko"
+    },
+    {
+      "id": "proto-indo-european-translator",
+      "clicks": 173,
+      "topic_lang": "de"
+    },
+    {
+      "id": "eldritch-translator",
+      "clicks": 163,
+      "topic_lang": null
+    },
+    {
+      "id": "cowboy-talk-translator",
+      "clicks": 143,
+      "topic_lang": null
+    },
+    {
+      "id": "hyper-translator",
+      "clicks": 136,
+      "topic_lang": null
+    },
+    {
+      "id": "the-enochian-translator",
+      "clicks": 128,
+      "topic_lang": null
+    },
+    {
+      "id": "huttese-translator",
+      "clicks": 128,
+      "topic_lang": null
+    },
+    {
+      "id": "haryanvi-translator",
+      "clicks": 123,
+      "topic_lang": null
+    }
+  ]
+}

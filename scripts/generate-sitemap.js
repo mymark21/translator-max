@@ -6,6 +6,213 @@ const languagesData = require('../data/languages.json');
 // 读取配置
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://translatormax.com';
 
+// ============================================================================
+// lang-sitemap 去重 + 低价值过滤
+// ----------------------------------------------------------------------------
+// 背景：/lang/ 下有大量长尾语言对，GSC 近 3 个月窗口内无数据或零点击低曝光，
+// 继续提交只会稀释抓取预算。低价值 URL 支持两种来源（结果为并集）：
+//   1) --gsc <file>   GSC 页面级导出（CSV 或 JSON）：点击=0 且 曝光<阈值，
+//                     或 GSC 中完全没有该 URL 的数据，即判定低价值；
+//   2) --prune <file> 手工维护的排除清单，每行一个 URL 或 path。
+// 未显式传入时按默认路径自动发现（文件存在才生效）。
+// ============================================================================
+
+const DEFAULT_GSC_CANDIDATES = [
+  process.env.SITEMAP_GSC_FILE,
+  path.join(process.cwd(), 'data', 'gsc-pages-3m.csv'),
+  path.join(process.cwd(), 'data', 'gsc-pages.json'),
+].filter(Boolean);
+
+const DEFAULT_PRUNE_FILE = process.env.SITEMAP_PRUNE_FILE
+  || path.join(process.cwd(), 'data', 'lang-sitemap-prune.txt');
+
+const MAX_LANG_URLS = 1000;
+const DEFAULT_MIN_IMPRESSIONS = 100;
+
+function parseCliArgs(argv) {
+  const args = { gsc: null, prune: null, minImpressions: null };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    const next = () => argv[++i];
+    if (a === '--gsc') args.gsc = next();
+    else if (a.startsWith('--gsc=')) args.gsc = a.slice('--gsc='.length);
+    else if (a === '--prune') args.prune = next();
+    else if (a.startsWith('--prune=')) args.prune = a.slice('--prune='.length);
+    else if (a === '--min-impressions') args.minImpressions = Number(next());
+    else if (a.startsWith('--min-impressions=')) args.minImpressions = Number(a.slice('--min-impressions='.length));
+  }
+  return args;
+}
+
+// 归一化成可比较的 path：去 host、去 query/hash、去尾斜杠、小写。
+// 兼容 GSC UI 复制出来带 " Copy URL to clipboard..." 噪声的行。
+function normalizeUrlPath(value) {
+  if (value === null || value === undefined) return null;
+  let s = String(value).trim();
+  if (!s || s.startsWith('#')) return null;
+  const m = s.match(/https?:\/\/\S+/i);
+  if (m) {
+    try {
+      return new URL(m[0]).pathname.replace(/\/+$/, '').toLowerCase() || '/';
+    } catch {
+      /* 回落到按 path 处理 */
+    }
+  }
+  s = s.split(/\s+/)[0];
+  if (!s) return null;
+  if (!s.startsWith('/')) s = '/' + s;
+  return s.replace(/\/+$/, '').toLowerCase() || '/';
+}
+
+function toInt(value) {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
+  const n = parseInt(String(value == null ? '' : value).replace(/[^0-9-]/g, ''), 10);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function parseCsvLine(line) {
+  const out = [];
+  let cur = '';
+  let quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (quoted) {
+      if (ch === '"') {
+        if (line[i + 1] === '"') { cur += '"'; i++; } else { quoted = false; }
+      } else { cur += ch; }
+    } else if (ch === '"') { quoted = true; }
+    else if (ch === ',') { out.push(cur); cur = ''; }
+    else { cur += ch; }
+  }
+  out.push(cur);
+  return out;
+}
+
+function parseCsv(text) {
+  return text.split(/\r?\n/).filter(line => line.trim().length > 0).map(parseCsvLine);
+}
+
+// 读取 GSC 页面级导出，返回 Map<normPath, { clicks, impressions }>
+function loadGscMetrics(file) {
+  const metrics = new Map();
+  if (!file || !fs.existsSync(file)) return metrics;
+
+  let rows;
+  const ext = path.extname(file).toLowerCase();
+  if (ext === '.json') {
+    const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (Array.isArray(raw)) rows = raw;
+    else if (Array.isArray(raw.rows)) rows = raw.rows;
+    else rows = [];
+  } else {
+    rows = parseCsv(fs.readFileSync(file, 'utf8'));
+  }
+  if (!rows.length) return metrics;
+
+  // 判定表头：CSV/JSON 均可能带表头，也可能只有位置字段
+  const first = rows[0];
+  const header = Array.isArray(first) ? first.map(c => String(c).toLowerCase().trim()) : [];
+  const hasHeader = header.includes('page') || header.includes('url') || header.includes('页面');
+  const findIdx = (...names) => header.findIndex(h => names.some(n => h === n || h.includes(n)));
+
+  let idxPage = 0;
+  let idxClicks = 1;
+  let idxImpressions = 4;
+  if (hasHeader) {
+    idxPage = findIdx('page', 'url', '页面');
+    idxClicks = findIdx('clicks', '点击');
+    idxImpressions = findIdx('impressions', '曝光', '展现');
+    if (idxPage < 0) idxPage = 0;
+    if (idxClicks < 0) idxClicks = 1;
+    if (idxImpressions < 0) idxImpressions = 4;
+  }
+
+  const dataRows = hasHeader ? rows.slice(1) : rows;
+  for (const row of dataRows) {
+    if (!Array.isArray(row)) continue;
+    const p = normalizeUrlPath(row[idxPage]);
+    if (!p) continue;
+    const clicks = toInt(row[idxClicks]);
+    const impressions = toInt(row[idxImpressions]);
+    const prev = metrics.get(p);
+    if (prev) {
+      prev.clicks += clicks;
+      prev.impressions += impressions;
+    } else {
+      metrics.set(p, { clicks, impressions });
+    }
+  }
+  return metrics;
+}
+
+// 读取手工排除清单，返回 Set<normPath>
+function loadPruneSet(file) {
+  const set = new Set();
+  if (!file || !fs.existsSync(file)) return set;
+  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const p = normalizeUrlPath(line);
+    if (p) set.add(p);
+  }
+  return set;
+}
+
+// 按阈值从 GSC 数据计算低价值 path（无数据 或 点击=0 且 曝光<阈值）
+function computeLowValuePaths(metrics, candidatePaths, minImpressions) {
+  const low = new Set();
+  for (const p of candidatePaths) {
+    const m = metrics.get(p);
+    if (!m) { low.add(p); continue; } // GSC 无数据
+    if (m.clicks === 0 && m.impressions < minImpressions) low.add(p);
+  }
+  return low;
+}
+
+function resolveGscFile(explicit) {
+  if (explicit) return explicit;
+  for (const candidate of DEFAULT_GSC_CANDIDATES) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return null;
+}
+
+function resolvePruneFile(explicit) {
+  if (explicit) return explicit;
+  return fs.existsSync(DEFAULT_PRUNE_FILE) ? DEFAULT_PRUNE_FILE : null;
+}
+
+// 支持的译者本地化 locale（与 lib/translatorLocalesCore.ts 保持一致）
+const DEFAULT_TRANSLATOR_LOCALE = 'en';
+const SUPPORTED_TRANSLATOR_LOCALES = ['en', 'es', 'zh-tw', 'de', 'fr', 'it', 'pt', 'ja', 'ko'];
+
+// locale -> hreflang 值（zh-tw 需用 BCP-47 的 zh-TW）
+function toHreflang(locale) {
+  return locale === 'zh-tw' ? 'zh-TW' : locale;
+}
+
+// 译者 URL 构造（与 lib/translatorLocalesCore.ts 的 buildTranslatorUrl 保持一致）
+function buildTranslatorRoute(translatorId, locale) {
+  return locale === DEFAULT_TRANSLATOR_LOCALE
+    ? `/translator/${translatorId}`
+    : `/translator/${locale}/${translatorId}`;
+}
+
+// 扫描单个译者目录下实际存在的非 en locale JSON 文件
+function scanTranslatorLocales(dir) {
+  const locales = [];
+  try {
+    const files = fs.readdirSync(dir);
+    files.forEach((file) => {
+      const match = file.match(/^(.*)\.json$/i);
+      if (!match) return;
+      const locale = match[1].toLowerCase();
+      if (!SUPPORTED_TRANSLATOR_LOCALES.includes(locale)) return;
+      if (locale === DEFAULT_TRANSLATOR_LOCALE) return;
+      if (!locales.includes(locale)) locales.push(locale);
+    });
+  } catch {}
+  return locales.sort();
+}
+
 // 静态路由定义
 const staticRoutes = [
   '/',
@@ -96,6 +303,9 @@ function scanBlogRoutes() {
 function scanDynamicRoutes() {
   const routes = [];
   const translatorIndex = [];
+  // 本地化 URL 分组：每个译者 id -> { en: '/translator/{id}', <locale>: '/translator/{locale}/{id}' }
+  const translatorAlternateGroups = [];
+  let localizedCount = 0;
   
   try {
     const translatorSource = resolveTranslatorSource();
@@ -109,6 +319,23 @@ function scanDynamicRoutes() {
           .map(d => d.name);
         ids.forEach(id => {
           routes.push(`/translator/${id}`);
+
+          // 该 id 实际存在的非 en locale JSON
+          const locales = scanTranslatorLocales(path.join(baseDir, id));
+          if (locales.length > 0) {
+            const group = {
+              default: buildTranslatorRoute(id, DEFAULT_TRANSLATOR_LOCALE),
+              locales: {},
+            };
+            locales.forEach(locale => {
+              const route = buildTranslatorRoute(id, locale);
+              routes.push(route);
+              group.locales[locale] = route;
+              localizedCount++;
+            });
+            translatorAlternateGroups.push(group);
+          }
+
           // Build search index entry from en.json
           try {
             const enPath = path.join(baseDir, id, 'en.json');
@@ -124,6 +351,7 @@ function scanDynamicRoutes() {
           count++;
         });
         console.log(`✅ 扫描到 ${count} 个译者页面`);
+        console.log(`✅ 扫描到 ${localizedCount} 个译者本地化 URL（${translatorAlternateGroups.length} 个 id 有非 en 本地化）`);
       } else {
         console.log('ℹ️  temp 目录不存在，跳过译者页面扫描');
       }
@@ -151,7 +379,7 @@ function scanDynamicRoutes() {
     console.error('❌ 扫描动态路由时出错:', error.message);
   }
   
-  return { routes, translatorIndex };
+  return { routes, translatorIndex, translatorAlternateGroups };
 }
 
 // 扫描 app 目录中的页面文件
@@ -193,11 +421,27 @@ function scanAppDirectory() {
 }
 
 // 生成 XML sitemap
-function generateXMLSitemap(routes) {
+// alternateGroups: [{ default: '/translator/{id}', locales: { es: '/translator/es/{id}', ... } }]
+// 同一个 URL 组的每个成员都互相声明 hreflang 互链（en 为 x-default）
+function generateXMLSitemap(routes, alternateGroups = []) {
   const now = new Date().toISOString();
-  
+  const hasAlternates = alternateGroups.length > 0;
+
+  // route -> 该 route 所属 URL 组的 hreflang 链接列表
+  const alternateMap = new Map();
+  alternateGroups.forEach(group => {
+    const links = [];
+    links.push({ hreflang: 'x-default', href: `${baseUrl}${group.default}` });
+    links.push({ hreflang: toHreflang(DEFAULT_TRANSLATOR_LOCALE), href: `${baseUrl}${group.default}` });
+    Object.keys(group.locales).sort().forEach(locale => {
+      links.push({ hreflang: toHreflang(locale), href: `${baseUrl}${group.locales[locale]}` });
+    });
+    const members = [group.default, ...Object.values(group.locales)];
+    members.forEach(route => alternateMap.set(route, links));
+  });
+
   let xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`;
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${hasAlternates ? '\n        xmlns:xhtml="http://www.w3.org/1999/xhtml"' : ''}>`;
 
   routes.forEach(route => {
     // 确定优先级和更新频率
@@ -226,7 +470,17 @@ function generateXMLSitemap(routes) {
     <loc>${baseUrl}${route}</loc>
     <lastmod>${now}</lastmod>
     <changefreq>${changefreq}</changefreq>
-    <priority>${priority}</priority>
+    <priority>${priority}</priority>`;
+
+    const links = alternateMap.get(route);
+    if (links) {
+      links.forEach(link => {
+        xml += `
+    <xhtml:link rel="alternate" hreflang="${link.hreflang}" href="${link.href}"/>`;
+      });
+    }
+
+    xml += `
   </url>`;
   });
 
@@ -242,7 +496,7 @@ function generateTXTSitemap(routes) {
 }
 
 // 主函数
-function generateSitemap() {
+function generateSitemap(options = {}) {
   console.log('🚀 开始生成站点地图...');
   
   // 收集所有路由
@@ -253,7 +507,7 @@ function generateSitemap() {
   console.log(`✅ 添加了 ${staticRoutes.length} 个静态路由`);
   
   // 添加动态路由
-  const { routes: dynamicRoutes, translatorIndex } = scanDynamicRoutes();
+  const { routes: dynamicRoutes, translatorIndex, translatorAlternateGroups } = scanDynamicRoutes();
   dynamicRoutes.forEach(route => allRoutes.add(route));
   console.log(`✅ 添加了 ${dynamicRoutes.length} 个动态路由`);
   
@@ -284,8 +538,8 @@ function generateSitemap() {
     fs.writeFileSync(path.join(publicDir, 'sitemap.txt'), txtSitemap);
     console.log('✅ 成功生成 /public/sitemap.txt');
 
-    // 生成 main-sitemap.xml (静态 URL 列表)
-    const mainXml = generateXMLSitemap(sortedRoutes);
+    // 生成 main-sitemap.xml (静态 URL 列表 + 译者本地化 hreflang 互链)
+    const mainXml = generateXMLSitemap(sortedRoutes, translatorAlternateGroups);
     fs.writeFileSync(path.join(publicDir, 'main-sitemap.xml'), mainXml);
     console.log('✅ 成功生成 /public/main-sitemap.xml');
 
@@ -305,8 +559,8 @@ function generateSitemap() {
     fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), indexXml);
     console.log('✅ 成功生成 /public/sitemap.xml (sitemap index)');
 
-    // 生成 lang-sitemap.xml（静态）
-    const langXml = generateLangSitemapXml();
+    // 生成 lang-sitemap.xml（静态，去重 + 低价值过滤）
+    const langXml = generateLangSitemapXml(options);
     fs.writeFileSync(path.join(publicDir, 'lang-sitemap.xml'), langXml);
     console.log('✅ 成功生成 /public/lang-sitemap.xml');
 
@@ -369,19 +623,22 @@ const popularLanguagePairs = [
   { source: 'French', target: 'German' },
 ];
 
-function generateLangSitemapXml() {
-  const today = new Date().toISOString().split('T')[0];
-  const urls = [];
+// 构建 /lang/ 候选 URL 列表，按 path 去重（保留首次出现，即 popular 优先）
+function buildLangUrlEntries() {
+  const entries = [];
+  const seen = new Set();
+
+  const add = (route, priority, changefreq) => {
+    const norm = route.replace(/\/+$/, '').toLowerCase();
+    if (seen.has(norm)) return false;
+    seen.add(norm);
+    entries.push({ route, priority, changefreq });
+    return true;
+  };
 
   // Popular pairs (higher priority)
   for (const pair of popularLanguagePairs) {
-    const url = generateLanguagePairUrl(pair.source, pair.target);
-    urls.push(`  <url>
-    <loc>${baseUrl}${url}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>`);
+    add(generateLanguagePairUrl(pair.source, pair.target), '0.8', 'weekly');
   }
 
   // Other pairs without duplicates or reverse duplicates
@@ -400,25 +657,86 @@ function generateLangSitemapXml() {
       if (isPopular) continue;
       if (processed.has(key) || processed.has(rev)) continue;
       processed.add(key);
-      const url = generateLanguagePairUrl(src.name, dst.name);
-      urls.push(`  <url>
-    <loc>${baseUrl}${url}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>`);
+      add(generateLanguagePairUrl(src.name, dst.name), '0.6', 'monthly');
     }
   }
 
-  // Cap to 1000 like the original route
-  const limited = urls.slice(0, 1000).join('\n');
+  return entries;
+}
+
+function generateLangSitemapXml(options = {}) {
+  const today = new Date().toISOString().split('T')[0];
+  let gscFile = resolveGscFile(options.gsc || null);
+  const pruneFile = resolvePruneFile(options.prune || null);
+  const minImpressions = Number.isFinite(options.minImpressions)
+    ? options.minImpressions
+    : DEFAULT_MIN_IMPRESSIONS;
+
+  // 安全阀：显式指定的 GSC 文件不存在/为空时不做「无数据即删除」，
+  // 否则一个拼错的路径会把所有 URL 都判为低价值。
+  if (gscFile && !fs.existsSync(gscFile)) {
+    console.warn(`⚠️  GSC 文件不存在，已跳过 GSC 过滤: ${gscFile}`);
+    gscFile = null;
+  }
+
+  const entries = buildLangUrlEntries();
+  const candidatePaths = new Set(entries.map(e => e.route.toLowerCase()));
+
+  // 低价值 URL = 手工排除清单 ∪ GSC 判定结果
+  const lowValue = new Set(loadPruneSet(pruneFile));
+  const pruneCount = lowValue.size;
+
+  let gscCount = 0;
+  if (gscFile) {
+    const metrics = loadGscMetrics(gscFile);
+    if (metrics.size === 0) {
+      console.warn(`⚠️  GSC 文件无有效数据，已跳过 GSC 过滤: ${gscFile}`);
+    } else {
+      const fromGsc = computeLowValuePaths(metrics, candidatePaths, minImpressions);
+      for (const p of fromGsc) {
+        if (!lowValue.has(p)) gscCount++;
+        lowValue.add(p);
+      }
+    }
+  }
+
+  const kept = entries.filter(e => !lowValue.has(e.route.toLowerCase()));
+  const removed = entries.length - kept.length;
+
+  console.log(`🌐 lang-sitemap: 候选 ${entries.length} 条唯一 URL（已按 path 去重），`
+    + `过滤 ${removed} 条低价值（GSC ${gscCount}${pruneCount ? ` + prune ${pruneCount}` : ''}），`
+    + `保留 ${kept.length} 条`);
+  if (gscFile) {
+    console.log(`   数据源 GSC: ${path.relative(process.cwd(), gscFile)}（点击=0 且 曝光<${minImpressions}，或 GSC 无数据）`);
+  }
+  if (pruneFile) {
+    console.log(`   数据源 prune: ${path.relative(process.cwd(), pruneFile)}`);
+  }
+
+  const limited = kept.slice(0, MAX_LANG_URLS).map(e => `  <url>
+    <loc>${baseUrl}${e.route}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>${e.changefreq}</changefreq>
+    <priority>${e.priority}</priority>
+  </url>`).join('\n');
+
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${limited}
 </urlset>`;
 }
+
 if (require.main === module) {
-  generateSitemap();
+  generateSitemap(parseCliArgs(process.argv.slice(2)));
 }
 
-module.exports = { generateSitemap }; 
+module.exports = {
+  generateSitemap,
+  generateLangSitemapXml,
+  buildLangUrlEntries,
+  parseCliArgs,
+  normalizeUrlPath,
+  loadGscMetrics,
+  loadPruneSet,
+  computeLowValuePaths,
+};

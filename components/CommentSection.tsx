@@ -1,11 +1,18 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { Send, RefreshCw } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { canSubmit, recordSubmit } from '../utils/rateLimit';
-import TurnstileWidget from './TurnstileWidget';
 import { useTranslatorI18n } from './translator/TranslatorI18nProvider';
+
+// INP: Turnstile pulls in Cloudflare's script. It is only needed for verified
+// users right before posting, so load it client-side on demand instead of
+// blocking the comment section's first interaction.
+const TurnstileWidget = dynamic(() => import('./TurnstileWidget'), {
+  ssr: false,
+});
 
 interface Comment {
   email: string;

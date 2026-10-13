@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Loader2, AlertCircle, AlertTriangle, RefreshCw, Send } from 'lucide-react';
 import { performTranslation, performCustomTranslation } from '../utils/translationUtils';
 import { useAuth } from '../contexts/AuthContext';
@@ -13,6 +13,51 @@ interface TranslationAreaProps {
   translatorId?: string;
   customRules?: string;
 }
+
+interface TranslationOutputProps {
+  isTranslating: boolean;
+  translatedText: string;
+  emptyStateLabel: string;
+  workingLabel: string;
+}
+
+/**
+ * INP: the streaming callback appends to `translatedText` many times per
+ * request, re-rendering the whole TranslationArea. Isolating the result pane in
+ * a memoized component means only this subtree re-renders on each chunk — the
+ * input, buttons and rating bar are skipped.
+ */
+const TranslationOutput = memo(function TranslationOutput({
+  isTranslating,
+  translatedText,
+  emptyStateLabel,
+  workingLabel,
+}: TranslationOutputProps) {
+  if (isTranslating && !translatedText) {
+    return (
+      <div className="flex-1 flex justify-center items-center">
+        <div className="flex items-center space-x-3">
+          <Loader2 size={24} className="animate-spin text-blue-600" />
+          <span className="text-gray-600">{workingLabel}</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (translatedText) {
+    return (
+      <div className="flex-1 overflow-y-auto p-4 pb-24">
+        <p className="text-lg leading-relaxed whitespace-pre-wrap">{translatedText}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex-1 flex items-center justify-center">
+      <p className="text-gray-400 italic text-lg">{emptyStateLabel}</p>
+    </div>
+  );
+});
 
 const TranslationArea: React.FC<TranslationAreaProps> = ({
   translatorId,
@@ -32,6 +77,18 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const [resendingEmail, setResendingEmail] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
   const MAX_CHARS = 1500;
+
+  // INP: typing must stay urgent, but the derived character counter is not.
+  // Defer it so large pastes / fast typing never compete with the textarea's
+  // own paint. The textarea keeps the raw (urgent) `inputText` value.
+  const deferredInputText = useDeferredValue(inputText);
+  const charCount = deferredInputText.length;
+  const charCountLabel = useMemo(
+    () => t('translationArea.charCount', { count: charCount, max: MAX_CHARS }),
+    [t, charCount]
+  );
+  const emptyStateLabel = t('translationArea.emptyState');
+  const workingLabel = t('translationArea.buttons.working');
 
   // Persist input text per translator to localStorage
   useEffect(() => {
@@ -253,7 +310,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             />
             <div className="flex justify-between items-center mt-2 pt-2">
               <div className="text-sm text-gray-500">
-                {t('translationArea.charCount', { count: inputText.length, max: MAX_CHARS })}
+                {charCountLabel}
               </div>
               {inputText.length >= MAX_CHARS && (
                 <span className="text-sm text-red-500">{t('translationArea.charLimitReached')}</span>
@@ -381,22 +438,12 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             )}
 
             <div className="h-full flex flex-col">
-              {isTranslating && !translatedText ? (
-                <div className="flex-1 flex justify-center items-center">
-                  <div className="flex items-center space-x-3">
-                    <Loader2 size={24} className="animate-spin text-blue-600" />
-                    <span className="text-gray-600">{t('translationArea.buttons.working')}</span>
-                  </div>
-                </div>
-              ) : translatedText ? (
-                <div className="flex-1 overflow-y-auto p-4 pb-24">
-                  <p className="text-lg leading-relaxed whitespace-pre-wrap">{translatedText}</p>
-                </div>
-              ) : (
-                <div className="flex-1 flex items-center justify-center">
-                  <p className="text-gray-400 italic text-lg">{t('translationArea.emptyState')}</p>
-                </div>
-              )}
+              <TranslationOutput
+                isTranslating={isTranslating}
+                translatedText={translatedText}
+                emptyStateLabel={emptyStateLabel}
+                workingLabel={workingLabel}
+              />
             </div>
 
             {/* Copy Button - Right Bottom Corner */}
