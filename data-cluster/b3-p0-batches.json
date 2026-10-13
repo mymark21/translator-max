@@ -1,0 +1,1135 @@
+{
+  "batching_logic": "按『理论增益 = max(0, 11.7% - enCTR) × 月展现/3』降序（本地化均值CTR 11.7% 为天花板）。语言统一 es/pt/ja/fr 四语言（locale 点击 top4，覆盖 65% 本地化流量；zh-tw/de/it/ko 留 P1 阶段）。b1a/b1b 并行（slug 不重叠），b2/b3/b4 顺序。",
+  "batches": [
+    {
+      "batch_id": "P0-b1a",
+      "slugs": [
+        {
+          "id": "bisaya-translator",
+          "clicks": 89.0,
+          "impr": 70770.0,
+          "ctr": 0.1,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "arabic-numbers-translator",
+          "clicks": 1068.0,
+          "impr": 71642.0,
+          "ctr": 1.5,
+          "locales": [
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "bicol-to-tagalog-translator",
+          "clicks": 419.0,
+          "impr": 30729.0,
+          "ctr": 1.4,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "hokkien-translator",
+          "clicks": 807.0,
+          "impr": 29638.0,
+          "ctr": 2.7,
+          "locales": [
+            "es",
+            "pt",
+            "fr"
+          ]
+        },
+        {
+          "id": "argentinian-spanish-translator",
+          "clicks": 264.0,
+          "impr": 25103.0,
+          "ctr": 1.1,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "haryanvi-translator",
+          "clicks": 123.0,
+          "impr": 19859.0,
+          "ctr": 0.6,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "w-d-gaster-alphabet-translator",
+          "clicks": 165.0,
+          "impr": 11783.0,
+          "ctr": 1.4,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "colombian-english-translator",
+          "clicks": 43.0,
+          "impr": 10577.0,
+          "ctr": 0.4,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "romanized-japanese-translator",
+          "clicks": 70.0,
+          "impr": 8889.0,
+          "ctr": 0.8,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "overly-verbose-posh-translator",
+          "clicks": 39.0,
+          "impr": 8084.0,
+          "ctr": 0.5,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "person-name-translator",
+          "clicks": 108.0,
+          "impr": 8551.0,
+          "ctr": 1.3,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "royal-english-translator",
+          "clicks": 65.0,
+          "impr": 7551.0,
+          "ctr": 0.9,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        }
+      ],
+      "reason": "pot top12（≥200/mo）：bisaya/arabic-numbers/bicol/hokkien/argentinian 等，合计 pot ≈8,600/mo，占全 P0 缺口 2/3。先吃这波。"
+    },
+    {
+      "batch_id": "P0-b1b",
+      "slugs": [
+        {
+          "id": "hyper-translator",
+          "clicks": 136.0,
+          "impr": 7629.0,
+          "ctr": 1.8,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "english-to-romaji-translator",
+          "clicks": 55.0,
+          "impr": 6527.0,
+          "ctr": 0.8,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "google-translated-1000x-times-translator",
+          "clicks": 207.0,
+          "impr": 7177.0,
+          "ctr": 2.9,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "mandinka-translator",
+          "clicks": 94.0,
+          "impr": 5937.0,
+          "ctr": 1.6,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "elvish-translator",
+          "clicks": 100.0,
+          "impr": 5974.0,
+          "ctr": 1.7,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "elegant-english-translator",
+          "clicks": 57.0,
+          "impr": 4928.0,
+          "ctr": 1.2,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "romanized-korean-translator",
+          "clicks": 45.0,
+          "impr": 4645.0,
+          "ctr": 1.0,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "past-tense-translator",
+          "clicks": 54.0,
+          "impr": 4536.0,
+          "ctr": 1.2,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "cape-verdean-creole-translator",
+          "clicks": 196.0,
+          "impr": 5670.0,
+          "ctr": 3.5,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "formal-english-translator",
+          "clicks": 78.0,
+          "impr": 4572.0,
+          "ctr": 1.7,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        }
+      ],
+      "reason": "pot 150-200/mo：hyper/mandinka/elvish/elegant-english 等 10 个，合计 ≈4,000/mo。"
+    },
+    {
+      "batch_id": "P0-b2",
+      "slugs": [
+        {
+          "id": "modern-english-to-early-modern-english-translator",
+          "clicks": 65.0,
+          "impr": 4214.0,
+          "ctr": 1.5,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "gangster-slang-translator",
+          "clicks": 79.0,
+          "impr": 4163.0,
+          "ctr": 1.9,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "girl-language-translator",
+          "clicks": 63.0,
+          "impr": 3845.0,
+          "ctr": 1.6,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "hood-slang-translator",
+          "clicks": 858.0,
+          "impr": 10332.0,
+          "ctr": 8.3,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "sign-language-emoji-translator",
+          "clicks": 85.0,
+          "impr": 3411.0,
+          "ctr": 2.5,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "arabic-in-all-correct-harakat-translator",
+          "clicks": 118.0,
+          "impr": 3676.0,
+          "ctr": 3.2,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "poetic-language-translator",
+          "clicks": 185.0,
+          "impr": 4081.0,
+          "ctr": 4.5,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "the-phoenician-translator",
+          "clicks": 108.0,
+          "impr": 3352.0,
+          "ctr": 3.2,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "cowboy-talk-translator",
+          "clicks": 143.0,
+          "impr": 3479.0,
+          "ctr": 4.1,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "gibberish-to-english-translator",
+          "clicks": 60.0,
+          "impr": 2732.0,
+          "ctr": 2.2,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "hood-translator",
+          "clicks": 62.0,
+          "impr": 2672.0,
+          "ctr": 2.3,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "coptic-language-translator",
+          "clicks": 56.0,
+          "impr": 2528.0,
+          "ctr": 2.2,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "archaic-translator",
+          "clicks": 39.0,
+          "impr": 2302.0,
+          "ctr": 1.7,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "pulaar-translator",
+          "clicks": 40.0,
+          "impr": 2267.0,
+          "ctr": 1.8,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "broken-english-to-english-translator",
+          "clicks": 63.0,
+          "impr": 2409.0,
+          "ctr": 2.6,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "southern-accent-translator",
+          "clicks": 104.0,
+          "impr": 2685.0,
+          "ctr": 3.9,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "geez-translator",
+          "clicks": 81.0,
+          "impr": 2448.0,
+          "ctr": 3.3,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "parseltongue-language-translator",
+          "clicks": 42.0,
+          "impr": 2081.0,
+          "ctr": 2.0,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "the-enochian-translator",
+          "clicks": 128.0,
+          "impr": 2804.0,
+          "ctr": 4.6,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "black-speech",
+          "clicks": 39.0,
+          "impr": 1948.0,
+          "ctr": 2.0,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "dovahkiin-translator",
+          "clicks": 66.0,
+          "impr": 2134.0,
+          "ctr": 3.1,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        }
+      ],
+      "reason": "pot 60-150/mo：cape-verdean/past-tense/formal-english 等 21 个。"
+    },
+    {
+      "batch_id": "P0-b3",
+      "slugs": [
+        {
+          "id": "belizean-creole-translator",
+          "clicks": 57.0,
+          "impr": 1963.0,
+          "ctr": 2.9,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "monkey-translator",
+          "clicks": 114.0,
+          "impr": 2316.0,
+          "ctr": 4.9,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "enochian-translator",
+          "clicks": 92.0,
+          "impr": 2121.0,
+          "ctr": 4.3,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "huttese-translator",
+          "clicks": 128.0,
+          "impr": 2296.0,
+          "ctr": 5.6,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "north-korean-language-translator",
+          "clicks": 40.0,
+          "impr": 1466.0,
+          "ctr": 2.7,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "bridgerton-translator",
+          "clicks": 44.0,
+          "impr": 1457.0,
+          "ctr": 3.0,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "orc-translator",
+          "clicks": 42.0,
+          "impr": 1433.0,
+          "ctr": 2.9,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "gibberlink-translator",
+          "clicks": 75.0,
+          "impr": 1689.0,
+          "ctr": 4.4,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "old-spanish-translator",
+          "clicks": 52.0,
+          "impr": 1497.0,
+          "ctr": 3.5,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "magic-spell-translator",
+          "clicks": 113.0,
+          "impr": 1896.0,
+          "ctr": 6.0,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "high-gothic-warhammer-40k-translator",
+          "clicks": 291.0,
+          "impr": 3375.0,
+          "ctr": 8.6,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "minecraft-bedrock-command-generator",
+          "clicks": 86.0,
+          "impr": 1633.0,
+          "ctr": 5.3,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "bad-translator",
+          "clicks": 45.0,
+          "impr": 1221.0,
+          "ctr": 3.7,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "mongolian-but-traditional-mongolian-script-translator",
+          "clicks": 45.0,
+          "impr": 1198.0,
+          "ctr": 3.8,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "fantasy-translator",
+          "clicks": 45.0,
+          "impr": 1110.0,
+          "ctr": 4.1,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "muffled-speak-translator",
+          "clicks": 54.0,
+          "impr": 1186.0,
+          "ctr": 4.6,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "horror-translator",
+          "clicks": 45.0,
+          "impr": 1098.0,
+          "ctr": 4.1,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "bridgerton-english-translator",
+          "clicks": 99.0,
+          "impr": 1548.0,
+          "ctr": 6.4,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "hangul-to-hanja",
+          "clicks": 174.0,
+          "impr": 2171.0,
+          "ctr": 8.0,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "speaking-in-tongues-translator",
+          "clicks": 93.0,
+          "impr": 1462.0,
+          "ctr": 6.4,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "cryptic-message-translator",
+          "clicks": 54.0,
+          "impr": 1101.0,
+          "ctr": 4.9,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "ithkuil-translator",
+          "clicks": 44.0,
+          "impr": 944.0,
+          "ctr": 4.7,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "arawak-translator",
+          "clicks": 44.0,
+          "impr": 927.0,
+          "ctr": 4.7,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "proto-indo-european-translator",
+          "clicks": 173.0,
+          "impr": 2000.0,
+          "ctr": 8.6,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        }
+      ],
+      "reason": "pot 20-60/mo：长尾中段 24 个。"
+    },
+    {
+      "batch_id": "P0-b4",
+      "slugs": [
+        {
+          "id": "anime-language-japanese-translator",
+          "clicks": 377.0,
+          "impr": 3749.0,
+          "ctr": 10.1,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "chu-nom-script-translator",
+          "clicks": 59.0,
+          "impr": 1013.0,
+          "ctr": 5.8,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "roblox-chat-bypass-translator",
+          "clicks": 65.0,
+          "impr": 1054.0,
+          "ctr": 6.2,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "scientific-name-translator",
+          "clicks": 106.0,
+          "impr": 1383.0,
+          "ctr": 7.7,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "gagged-translator",
+          "clicks": 294.0,
+          "impr": 2965.0,
+          "ctr": 9.9,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "sylvarin",
+          "clicks": 79.0,
+          "impr": 1133.0,
+          "ctr": 7.0,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "osage-translator",
+          "clicks": 62.0,
+          "impr": 967.0,
+          "ctr": 6.4,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "babylonian-language-translator",
+          "clicks": 81.0,
+          "impr": 1112.0,
+          "ctr": 7.3,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "toronto-slang-translator",
+          "clicks": 78.0,
+          "impr": 1076.0,
+          "ctr": 7.2,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "fujian-translator",
+          "clicks": 60.0,
+          "impr": 929.0,
+          "ctr": 6.5,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "comanche-translator",
+          "clicks": 49.0,
+          "impr": 823.0,
+          "ctr": 6.0,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "atlantean-translator",
+          "clicks": 59.0,
+          "impr": 898.0,
+          "ctr": 6.6,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "h-p-lovecraft-style-speak-translator",
+          "clicks": 41.0,
+          "impr": 726.0,
+          "ctr": 5.6,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "st-lucian-creole-translator",
+          "clicks": 363.0,
+          "impr": 3458.0,
+          "ctr": 10.5,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "playboi-carti-translator",
+          "clicks": 51.0,
+          "impr": 743.0,
+          "ctr": 6.9,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "eldritch-translator",
+          "clicks": 163.0,
+          "impr": 1626.0,
+          "ctr": 10.0,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "junimo",
+          "clicks": 52.0,
+          "impr": 642.0,
+          "ctr": 8.1,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "namekian-translator",
+          "clicks": 104.0,
+          "impr": 978.0,
+          "ctr": 10.6,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "flower-translator",
+          "clicks": 364.0,
+          "impr": 3148.0,
+          "ctr": 11.6,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "cybertronian-translator",
+          "clicks": 1173.0,
+          "impr": 5699.0,
+          "ctr": 20.6,
+          "locales": [
+            "pt",
+            "fr"
+          ]
+        },
+        {
+          "id": "prussian-translator",
+          "clicks": 605.0,
+          "impr": 4251.0,
+          "ctr": 14.2,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "roblox-chat-bypasser-translator",
+          "clicks": 290.0,
+          "impr": 2429.0,
+          "ctr": 11.9,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "fremen-translator",
+          "clicks": 208.0,
+          "impr": 1491.0,
+          "ctr": 14.0,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "cockatiel-translator",
+          "clicks": 110.0,
+          "impr": 789.0,
+          "ctr": 13.9,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        },
+        {
+          "id": "old-polish-translator",
+          "clicks": 40.0,
+          "impr": 320.0,
+          "ctr": 12.5,
+          "locales": [
+            "es",
+            "pt",
+            "ja",
+            "fr"
+          ]
+        }
+      ],
+      "reason": "pot <20/mo：尾部 25 个（含 cybertronian 余下语言 roblox/fremen 等）。最后做，可做可不做——若 pi 产能紧，这批允许砍。"
+    }
+  ],
+  "estimated_pv_gain": "b1a+b1b ≈ +12,600/mo（上限）；全 P0 完成 ≈ +15,600/mo"
+}

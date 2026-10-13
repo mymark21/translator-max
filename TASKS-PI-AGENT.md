@@ -40,6 +40,19 @@ sitemap 收录本地化 URL + hreflang，380 URL / 49 id，test-sitemap + build 
 
 ---
 
-## 集群对照（Q4 产出物，非 commit）
+## 集群对照（✅ 完成 commit 67d823a，结论见 data-cluster/cluster-audit.md）
 
-对照方案 P1-内3 清单 × migrate_temp 现有 slug，输出「已存在/需新建」markdown 表，supervisor 确认后再定新建哪些。
+---
+
+## 第二批：内容生产（pi 做 + supervisor 多轮审校，不合 main）
+
+### B1 — 真新建 5 个集群页（本轮派）
+目标 slug：translate-1000-times-emoji、translate-200-times、sindarin-dictionary、khuzdul-dictionary、hanakotoba-translator
+每个需：promptTemplate（驱动翻译，参考现有同类页）+ description ≥2000字符 + name/shortDescription。
+**红线**：不做 SEO 壳，promptTemplate 必须真驱动翻译（参考 app/api/translate/route.ts 的调用方式）。
+
+### B2 — 现有页补 es/pt 本地化（gaster/khuzdul/sindarin）
+给 migrate_temp 里现有 gaster/khuzdul/sindarin 页补 es/pt 的 {locale}.json（name/shortDescription/description）。
+
+### B3 — TOP200 translator × 8 语言本地化（最大量，分期）
+按 gsc_pages.json TOP200 展现/点击，给每个 id 产出 8 个非 en locale JSON。分多轮做，每轮 supervisor 抽检。
