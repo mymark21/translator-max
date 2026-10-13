@@ -1,0 +1,235 @@
+{
+  "batch": "P0-r3",
+  "slugs": [
+    {
+      "id": "osage-translator",
+      "clicks": 62.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "gibberish-to-english-translator",
+      "clicks": 60.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "fujian-translator",
+      "clicks": 60.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "chu-nom-script-translator",
+      "clicks": 59.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "atlantean-translator",
+      "clicks": 59.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "belizean-creole-translator",
+      "clicks": 57.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "coptic-language-translator",
+      "clicks": 56.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "muffled-speak-translator",
+      "clicks": 54.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "cryptic-message-translator",
+      "clicks": 54.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "old-spanish-translator",
+      "clicks": 52.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "junimo",
+      "clicks": 52.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "playboi-carti-translator",
+      "clicks": 51.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "comanche-translator",
+      "clicks": 49.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "bad-translator",
+      "clicks": 45.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "mongolian-but-traditional-mongolian-script-translator",
+      "clicks": 45.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "fantasy-translator",
+      "clicks": 45.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "horror-translator",
+      "clicks": 45.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "bridgerton-translator",
+      "clicks": 44.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "ithkuil-translator",
+      "clicks": 44.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "arawak-translator",
+      "clicks": 44.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "parseltongue-language-translator",
+      "clicks": 42.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "orc-translator",
+      "clicks": 42.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "h-p-lovecraft-style-speak-translator",
+      "clicks": 41.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    }
+  ]
+}

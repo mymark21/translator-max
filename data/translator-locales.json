@@ -308,8 +308,94 @@
     "pt",
     "zh-tw"
   ],
+  "anime-language-japanese-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "arabic-in-all-correct-harakat-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
   "arabic-numbers-translator": [
     "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "arawak-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "argentinian-spanish-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "atlantean-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "babylonian-language-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "bad-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "belizean-creole-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "bicol-to-tagalog-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "bisaya-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "bridgerton-english-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "bridgerton-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "broken-english-to-english-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "cape-verdean-creole-translator": [
+    "es",
+    "fr",
+    "ja",
     "pt"
   ],
   "caveman-language-translator": [
@@ -321,6 +407,48 @@
     "ko",
     "pt",
     "zh-tw"
+  ],
+  "chu-nom-script-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "cockatiel-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "colombian-english-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "comanche-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "coptic-language-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "cowboy-talk-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "cryptic-message-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
   ],
   "cybertronian-glyphics-translator": [
     "de",
@@ -334,7 +462,15 @@
   ],
   "cybertronian-translator": [
     "es",
-    "ja"
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "dovahkiin-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
   ],
   "dwarvish-translator": [
     "de",
@@ -346,6 +482,72 @@
     "pt",
     "zh-tw"
   ],
+  "eldritch-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "elegant-english-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "elvish-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "english-to-romaji-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "enochian-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "fantasy-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "flower-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "formal-english-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "fremen-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "fujian-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "gagged-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
   "ganglish-translator": [
     "de",
     "es",
@@ -355,6 +557,36 @@
     "ko",
     "pt",
     "zh-tw"
+  ],
+  "gangster-slang-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "geez-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "gibberish-to-english-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "gibberlink-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "girl-language-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
   ],
   "google-translate-1000-times-translator": [
     "de",
@@ -369,6 +601,7 @@
   "google-translated-100-times-translator": [
     "de",
     "es",
+    "es_v2",
     "fr",
     "it",
     "ja",
@@ -376,13 +609,76 @@
     "pt",
     "zh-tw"
   ],
+  "google-translated-1000x-times-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "h-p-lovecraft-style-speak-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
   "hanakotoba-translator": [
     "es",
     "pt"
   ],
+  "hangul-to-hanja": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "haryanvi-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "high-gothic-warhammer-40k-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
   "hokkien-translator": [
-    "zh-tw",
-    "ja"
+    "es",
+    "fr",
+    "ja",
+    "pt",
+    "zh-tw"
+  ],
+  "hood-slang-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "hood-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "horror-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "huttese-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "hyper-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
   ],
   "iroquoian-translator": [
     "de",
@@ -393,6 +689,18 @@
     "ko",
     "pt",
     "zh-tw"
+  ],
+  "ithkuil-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "junimo": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
   ],
   "khuzdul-dictionary": [
     "es",
@@ -418,6 +726,69 @@
     "pt",
     "zh-tw"
   ],
+  "magic-spell-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "mandinka-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "minecraft-bedrock-command-generator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "modern-english-to-early-modern-english-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "mongolian-but-traditional-mongolian-script-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "monkey-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "muffled-speak-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "namekian-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "not-angry-guy": [
+    "es_native"
+  ],
+  "old-spanish-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "orc-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
   "orcish-language-translator": [
     "de",
     "es",
@@ -427,6 +798,18 @@
     "ko",
     "pt",
     "zh-tw"
+  ],
+  "osage-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "overly-verbose-posh-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
   ],
   "paleo-hebrew-translator": [
     "de",
@@ -438,8 +821,92 @@
     "pt",
     "zh-tw"
   ],
+  "parseltongue-language-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "past-tense-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "person-name-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "playboi-carti-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "poetic-language-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "proto-indo-european-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "prussian-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "roblox-chat-bypass-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "roblox-chat-bypasser-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "romanized-japanese-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "romanized-korean-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "royal-english-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "scientific-name-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
   "shovel-knight": [
     "es"
+  ],
+  "sign-language-emoji-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
   ],
   "sindarin-dictionary": [
     "es",
@@ -454,6 +921,30 @@
     "ko",
     "pt",
     "zh-tw"
+  ],
+  "southern-accent-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "speaking-in-tongues-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "st-lucian-creole-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
+  "sylvarin": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
   ],
   "tagalog-bicol-translator": [
     "de",
@@ -475,11 +966,25 @@
     "pt",
     "zh-tw"
   ],
+  "the-enochian-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
+  ],
   "the-phoenician-translator": [
     "de",
     "es",
     "fr",
+    "ja",
+    "pt",
     "zh-tw"
+  ],
+  "toronto-slang-translator": [
+    "es",
+    "fr",
+    "ja",
+    "pt"
   ],
   "undertale-gaster-translator": [
     "de",
@@ -493,6 +998,7 @@
   ],
   "w-d-gaster-alphabet-translator": [
     "es",
+    "fr",
     "ja",
     "pt"
   ],

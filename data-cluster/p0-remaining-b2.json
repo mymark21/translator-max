@@ -1,0 +1,223 @@
+{
+  "batch": "P0-r2",
+  "slugs": [
+    {
+      "id": "the-phoenician-translator",
+      "clicks": 108.0,
+      "need_locales": [
+        "pt",
+        "ja"
+      ]
+    },
+    {
+      "id": "scientific-name-translator",
+      "clicks": 106.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "southern-accent-translator",
+      "clicks": 104.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "namekian-translator",
+      "clicks": 104.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "bridgerton-english-translator",
+      "clicks": 99.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "speaking-in-tongues-translator",
+      "clicks": 93.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "enochian-translator",
+      "clicks": 92.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "minecraft-bedrock-command-generator",
+      "clicks": 86.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "sign-language-emoji-translator",
+      "clicks": 85.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "geez-translator",
+      "clicks": 81.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "babylonian-language-translator",
+      "clicks": 81.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "gangster-slang-translator",
+      "clicks": 79.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "sylvarin",
+      "clicks": 79.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "toronto-slang-translator",
+      "clicks": 78.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "gibberlink-translator",
+      "clicks": 75.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "dovahkiin-translator",
+      "clicks": 66.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "royal-english-translator",
+      "clicks": 65.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "modern-english-to-early-modern-english-translator",
+      "clicks": 65.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "roblox-chat-bypass-translator",
+      "clicks": 65.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "girl-language-translator",
+      "clicks": 63.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "broken-english-to-english-translator",
+      "clicks": 63.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "hood-translator",
+      "clicks": 62.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    }
+  ]
+}

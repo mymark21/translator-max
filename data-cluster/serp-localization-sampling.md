@@ -49,3 +49,16 @@
 - 题材语言 slug 各查 1 个：anime→ja、hangul→ko、prussian→de、high-gothic→de（4 个 query）
 - 随机 2 个高点击 slug 做基准（如 cybertronian→ja、haryanvi→hi... 但 haryanvi 不在 8 语言，改 cybertronian→de）
 - 共约 **6 个 query**，控制频率
+
+## 批量场景的抽检比例（B3-P0 各批适用）
+
+**原则：按比例抽检，不全量。** 全量 SERP 核验会触发风控 + 浪费带宽，且大部分翻译凭 LLM+术语表已够好。
+
+- **默认抽检比例：1/5 ~ 1/10**（每批 locale 文件抽 10-20%）
+- **必抽（不受比例限制）**：
+  - 题材相关语言（如 bisaya/bicol→es、romanized-japanese→ja、w-d-gaster→ja）
+  - 高价值 slug（pot top 级别的，如 bisaya/arabic-numbers）
+  - 拿不准的（小语种、文化特定概念）
+- **随机抽**：覆盖不同语言，别只抽一种
+- **参考 base**：`data-cluster/b3-p0a-serp-sampling.md`（arabic-numbers pt 的 arábigo 就是这么发现的）
+- **抽检后**：发现问题→让 pi 修复该问题（可能波及其他同语言文件，一并查）；没问题→通过

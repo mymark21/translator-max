@@ -1,0 +1,220 @@
+{
+  "batch": "P0-r1",
+  "slugs": [
+    {
+      "id": "cybertronian-translator",
+      "clicks": 1173.0,
+      "need_locales": [
+        "pt",
+        "fr"
+      ]
+    },
+    {
+      "id": "hood-slang-translator",
+      "clicks": 858.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "hokkien-translator",
+      "clicks": 807.0,
+      "need_locales": [
+        "pt"
+      ]
+    },
+    {
+      "id": "prussian-translator",
+      "clicks": 605.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "anime-language-japanese-translator",
+      "clicks": 377.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "flower-translator",
+      "clicks": 364.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "st-lucian-creole-translator",
+      "clicks": 363.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "gagged-translator",
+      "clicks": 294.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "high-gothic-warhammer-40k-translator",
+      "clicks": 291.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "roblox-chat-bypasser-translator",
+      "clicks": 290.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "fremen-translator",
+      "clicks": 208.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "poetic-language-translator",
+      "clicks": 185.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "hangul-to-hanja",
+      "clicks": 174.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "proto-indo-european-translator",
+      "clicks": 173.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "eldritch-translator",
+      "clicks": 163.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "cowboy-talk-translator",
+      "clicks": 143.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "the-enochian-translator",
+      "clicks": 128.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "huttese-translator",
+      "clicks": 128.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "arabic-in-all-correct-harakat-translator",
+      "clicks": 118.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "monkey-translator",
+      "clicks": 114.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "magic-spell-translator",
+      "clicks": 113.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    },
+    {
+      "id": "cockatiel-translator",
+      "clicks": 110.0,
+      "need_locales": [
+        "es",
+        "pt",
+        "ja",
+        "fr"
+      ]
+    }
+  ]
+}
