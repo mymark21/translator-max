@@ -1,0 +1,1518 @@
+{
+  "p0_rewrite": [
+    {
+      "id": "khuzdul-translator",
+      "locale": "fr",
+      "current_sd_len": 277
+    },
+    {
+      "id": "khuzdul-translator",
+      "locale": "es",
+      "current_sd_len": 262
+    },
+    {
+      "id": "khuzdul-translator",
+      "locale": "de",
+      "current_sd_len": 252
+    },
+    {
+      "id": "khuzdul-translator",
+      "locale": "it",
+      "current_sd_len": 248
+    },
+    {
+      "id": "khuzdul-translator",
+      "locale": "pt",
+      "current_sd_len": 241
+    },
+    {
+      "id": "google-translated-100-times-translator",
+      "locale": "fr",
+      "current_sd_len": 309
+    },
+    {
+      "id": "google-translated-100-times-translator",
+      "locale": "es_v2",
+      "current_sd_len": 296
+    },
+    {
+      "id": "google-translated-100-times-translator",
+      "locale": "es",
+      "current_sd_len": 278
+    },
+    {
+      "id": "google-translated-100-times-translator",
+      "locale": "de",
+      "current_sd_len": 301
+    },
+    {
+      "id": "google-translated-100-times-translator",
+      "locale": "it",
+      "current_sd_len": 295
+    },
+    {
+      "id": "google-translated-100-times-translator",
+      "locale": "pt",
+      "current_sd_len": 280
+    },
+    {
+      "id": "ganglish-translator",
+      "locale": "fr",
+      "current_sd_len": 256
+    },
+    {
+      "id": "ganglish-translator",
+      "locale": "es",
+      "current_sd_len": 244
+    },
+    {
+      "id": "ganglish-translator",
+      "locale": "de",
+      "current_sd_len": 241
+    },
+    {
+      "id": "ganglish-translator",
+      "locale": "it",
+      "current_sd_len": 260
+    },
+    {
+      "id": "ganglish-translator",
+      "locale": "pt",
+      "current_sd_len": 235
+    },
+    {
+      "id": "bridgerton-english-translator",
+      "locale": "fr",
+      "current_sd_len": 268
+    },
+    {
+      "id": "bridgerton-english-translator",
+      "locale": "es",
+      "current_sd_len": 262
+    },
+    {
+      "id": "bridgerton-english-translator",
+      "locale": "pt",
+      "current_sd_len": 251
+    },
+    {
+      "id": "minecraft-bedrock-command-generator",
+      "locale": "fr",
+      "current_sd_len": 241
+    },
+    {
+      "id": "minecraft-bedrock-command-generator",
+      "locale": "es",
+      "current_sd_len": 225
+    },
+    {
+      "id": "minecraft-bedrock-command-generator",
+      "locale": "pt",
+      "current_sd_len": 210
+    },
+    {
+      "id": "tagalog-bicol-translator",
+      "locale": "fr",
+      "current_sd_len": 333
+    },
+    {
+      "id": "tagalog-bicol-translator",
+      "locale": "es",
+      "current_sd_len": 275
+    },
+    {
+      "id": "tagalog-bicol-translator",
+      "locale": "de",
+      "current_sd_len": 294
+    },
+    {
+      "id": "tagalog-bicol-translator",
+      "locale": "it",
+      "current_sd_len": 288
+    },
+    {
+      "id": "tagalog-bicol-translator",
+      "locale": "pt",
+      "current_sd_len": 271
+    },
+    {
+      "id": "roblox-chat-bypass-translator",
+      "locale": "fr",
+      "current_sd_len": 284
+    },
+    {
+      "id": "roblox-chat-bypass-translator",
+      "locale": "es",
+      "current_sd_len": 252
+    },
+    {
+      "id": "roblox-chat-bypass-translator",
+      "locale": "pt",
+      "current_sd_len": 249
+    },
+    {
+      "id": "namekian-translator",
+      "locale": "fr",
+      "current_sd_len": 260
+    },
+    {
+      "id": "namekian-translator",
+      "locale": "es",
+      "current_sd_len": 237
+    },
+    {
+      "id": "namekian-translator",
+      "locale": "pt",
+      "current_sd_len": 218
+    },
+    {
+      "id": "the-phoenician-translator",
+      "locale": "fr",
+      "current_sd_len": 268
+    },
+    {
+      "id": "the-phoenician-translator",
+      "locale": "es",
+      "current_sd_len": 272
+    },
+    {
+      "id": "the-phoenician-translator",
+      "locale": "de",
+      "current_sd_len": 265
+    },
+    {
+      "id": "the-phoenician-translator",
+      "locale": "pt",
+      "current_sd_len": 256
+    },
+    {
+      "id": "google-translate-1000-times-translator",
+      "locale": "fr",
+      "current_sd_len": 255
+    },
+    {
+      "id": "google-translate-1000-times-translator",
+      "locale": "es",
+      "current_sd_len": 245
+    },
+    {
+      "id": "google-translate-1000-times-translator",
+      "locale": "de",
+      "current_sd_len": 238
+    },
+    {
+      "id": "google-translate-1000-times-translator",
+      "locale": "it",
+      "current_sd_len": 240
+    },
+    {
+      "id": "google-translate-1000-times-translator",
+      "locale": "pt",
+      "current_sd_len": 234
+    },
+    {
+      "id": "speaking-in-tongues-translator",
+      "locale": "fr",
+      "current_sd_len": 267
+    },
+    {
+      "id": "speaking-in-tongues-translator",
+      "locale": "es",
+      "current_sd_len": 252
+    },
+    {
+      "id": "speaking-in-tongues-translator",
+      "locale": "pt",
+      "current_sd_len": 236
+    },
+    {
+      "id": "1-million-times-translator",
+      "locale": "fr",
+      "current_sd_len": 228
+    },
+    {
+      "id": "1-million-times-translator",
+      "locale": "es",
+      "current_sd_len": 229
+    },
+    {
+      "id": "1-million-times-translator",
+      "locale": "de",
+      "current_sd_len": 211
+    },
+    {
+      "id": "1-million-times-translator",
+      "locale": "it",
+      "current_sd_len": 208
+    },
+    {
+      "id": "1-million-times-translator",
+      "locale": "pt",
+      "current_sd_len": 210
+    },
+    {
+      "id": "sign-language-emoji-translator",
+      "locale": "fr",
+      "current_sd_len": 255
+    },
+    {
+      "id": "sign-language-emoji-translator",
+      "locale": "es",
+      "current_sd_len": 248
+    },
+    {
+      "id": "sign-language-emoji-translator",
+      "locale": "pt",
+      "current_sd_len": 243
+    },
+    {
+      "id": "1930s-slang-translator",
+      "locale": "fr",
+      "current_sd_len": 315
+    },
+    {
+      "id": "1930s-slang-translator",
+      "locale": "es",
+      "current_sd_len": 278
+    },
+    {
+      "id": "1930s-slang-translator",
+      "locale": "de",
+      "current_sd_len": 275
+    },
+    {
+      "id": "1930s-slang-translator",
+      "locale": "it",
+      "current_sd_len": 295
+    },
+    {
+      "id": "1930s-slang-translator",
+      "locale": "pt",
+      "current_sd_len": 265
+    },
+    {
+      "id": "scientific-name-translator",
+      "locale": "fr",
+      "current_sd_len": 300
+    },
+    {
+      "id": "scientific-name-translator",
+      "locale": "es",
+      "current_sd_len": 305
+    },
+    {
+      "id": "scientific-name-translator",
+      "locale": "pt",
+      "current_sd_len": 275
+    },
+    {
+      "id": "enochian-translator",
+      "locale": "fr",
+      "current_sd_len": 259
+    },
+    {
+      "id": "enochian-translator",
+      "locale": "es",
+      "current_sd_len": 260
+    },
+    {
+      "id": "enochian-translator",
+      "locale": "pt",
+      "current_sd_len": 245
+    },
+    {
+      "id": "abyssal-language-dnd-translator",
+      "locale": "fr",
+      "current_sd_len": 188
+    },
+    {
+      "id": "abyssal-language-dnd-translator",
+      "locale": "es",
+      "current_sd_len": 190
+    },
+    {
+      "id": "abyssal-language-dnd-translator",
+      "locale": "de",
+      "current_sd_len": 197
+    },
+    {
+      "id": "abyssal-language-dnd-translator",
+      "locale": "it",
+      "current_sd_len": 190
+    },
+    {
+      "id": "abyssal-language-dnd-translator",
+      "locale": "pt",
+      "current_sd_len": 170
+    },
+    {
+      "id": "royal-english-translator",
+      "locale": "fr",
+      "current_sd_len": 269
+    },
+    {
+      "id": "royal-english-translator",
+      "locale": "es",
+      "current_sd_len": 259
+    },
+    {
+      "id": "royal-english-translator",
+      "locale": "pt",
+      "current_sd_len": 246
+    },
+    {
+      "id": "sylvarin",
+      "locale": "fr",
+      "current_sd_len": 241
+    },
+    {
+      "id": "sylvarin",
+      "locale": "es",
+      "current_sd_len": 224
+    },
+    {
+      "id": "sylvarin",
+      "locale": "pt",
+      "current_sd_len": 228
+    },
+    {
+      "id": "akkadian-translator",
+      "locale": "fr",
+      "current_sd_len": 290
+    },
+    {
+      "id": "akkadian-translator",
+      "locale": "es",
+      "current_sd_len": 262
+    },
+    {
+      "id": "akkadian-translator",
+      "locale": "de",
+      "current_sd_len": 272
+    },
+    {
+      "id": "akkadian-translator",
+      "locale": "it",
+      "current_sd_len": 247
+    },
+    {
+      "id": "akkadian-translator",
+      "locale": "pt",
+      "current_sd_len": 249
+    },
+    {
+      "id": "undertale-gaster-translator",
+      "locale": "fr",
+      "current_sd_len": 268
+    },
+    {
+      "id": "undertale-gaster-translator",
+      "locale": "es",
+      "current_sd_len": 272
+    },
+    {
+      "id": "undertale-gaster-translator",
+      "locale": "de",
+      "current_sd_len": 257
+    },
+    {
+      "id": "undertale-gaster-translator",
+      "locale": "it",
+      "current_sd_len": 241
+    },
+    {
+      "id": "undertale-gaster-translator",
+      "locale": "pt",
+      "current_sd_len": 232
+    },
+    {
+      "id": "1800s-english-translator",
+      "locale": "fr",
+      "current_sd_len": 239
+    },
+    {
+      "id": "1800s-english-translator",
+      "locale": "es",
+      "current_sd_len": 236
+    },
+    {
+      "id": "1800s-english-translator",
+      "locale": "de",
+      "current_sd_len": 261
+    },
+    {
+      "id": "1800s-english-translator",
+      "locale": "it",
+      "current_sd_len": 241
+    },
+    {
+      "id": "1800s-english-translator",
+      "locale": "pt",
+      "current_sd_len": 231
+    },
+    {
+      "id": "iroquoian-translator",
+      "locale": "fr",
+      "current_sd_len": 304
+    },
+    {
+      "id": "iroquoian-translator",
+      "locale": "es",
+      "current_sd_len": 267
+    },
+    {
+      "id": "iroquoian-translator",
+      "locale": "de",
+      "current_sd_len": 303
+    },
+    {
+      "id": "iroquoian-translator",
+      "locale": "it",
+      "current_sd_len": 298
+    },
+    {
+      "id": "iroquoian-translator",
+      "locale": "pt",
+      "current_sd_len": 273
+    },
+    {
+      "id": "dovahkiin-translator",
+      "locale": "fr",
+      "current_sd_len": 273
+    },
+    {
+      "id": "dovahkiin-translator",
+      "locale": "es",
+      "current_sd_len": 253
+    },
+    {
+      "id": "dovahkiin-translator",
+      "locale": "pt",
+      "current_sd_len": 243
+    },
+    {
+      "id": "algerian-arabic-translator",
+      "locale": "fr",
+      "current_sd_len": 283
+    },
+    {
+      "id": "algerian-arabic-translator",
+      "locale": "es",
+      "current_sd_len": 241
+    },
+    {
+      "id": "algerian-arabic-translator",
+      "locale": "de",
+      "current_sd_len": 286
+    },
+    {
+      "id": "algerian-arabic-translator",
+      "locale": "it",
+      "current_sd_len": 243
+    },
+    {
+      "id": "algerian-arabic-translator",
+      "locale": "pt",
+      "current_sd_len": 245
+    },
+    {
+      "id": "paleo-hebrew-translator",
+      "locale": "fr",
+      "current_sd_len": 240
+    },
+    {
+      "id": "paleo-hebrew-translator",
+      "locale": "es",
+      "current_sd_len": 245
+    },
+    {
+      "id": "paleo-hebrew-translator",
+      "locale": "de",
+      "current_sd_len": 234
+    },
+    {
+      "id": "paleo-hebrew-translator",
+      "locale": "it",
+      "current_sd_len": 238
+    },
+    {
+      "id": "paleo-hebrew-translator",
+      "locale": "pt",
+      "current_sd_len": 225
+    },
+    {
+      "id": "cybertronian-glyphics-translator",
+      "locale": "fr",
+      "current_sd_len": 307
+    },
+    {
+      "id": "cybertronian-glyphics-translator",
+      "locale": "es",
+      "current_sd_len": 262
+    },
+    {
+      "id": "cybertronian-glyphics-translator",
+      "locale": "de",
+      "current_sd_len": 273
+    },
+    {
+      "id": "cybertronian-glyphics-translator",
+      "locale": "it",
+      "current_sd_len": 254
+    },
+    {
+      "id": "cybertronian-glyphics-translator",
+      "locale": "pt",
+      "current_sd_len": 263
+    },
+    {
+      "id": "ancient-hebrew-translator",
+      "locale": "fr",
+      "current_sd_len": 250
+    },
+    {
+      "id": "ancient-hebrew-translator",
+      "locale": "es",
+      "current_sd_len": 238
+    },
+    {
+      "id": "ancient-hebrew-translator",
+      "locale": "de",
+      "current_sd_len": 261
+    },
+    {
+      "id": "ancient-hebrew-translator",
+      "locale": "it",
+      "current_sd_len": 232
+    },
+    {
+      "id": "ancient-hebrew-translator",
+      "locale": "pt",
+      "current_sd_len": 234
+    },
+    {
+      "id": "gibberlink-translator",
+      "locale": "fr",
+      "current_sd_len": 295
+    },
+    {
+      "id": "gibberlink-translator",
+      "locale": "es",
+      "current_sd_len": 270
+    },
+    {
+      "id": "gibberlink-translator",
+      "locale": "pt",
+      "current_sd_len": 270
+    },
+    {
+      "id": "caveman-language-translator",
+      "locale": "fr",
+      "current_sd_len": 276
+    },
+    {
+      "id": "caveman-language-translator",
+      "locale": "es",
+      "current_sd_len": 262
+    },
+    {
+      "id": "caveman-language-translator",
+      "locale": "de",
+      "current_sd_len": 273
+    },
+    {
+      "id": "caveman-language-translator",
+      "locale": "it",
+      "current_sd_len": 261
+    },
+    {
+      "id": "caveman-language-translator",
+      "locale": "pt",
+      "current_sd_len": 260
+    },
+    {
+      "id": "gangster-slang-translator",
+      "locale": "fr",
+      "current_sd_len": 269
+    },
+    {
+      "id": "gangster-slang-translator",
+      "locale": "es",
+      "current_sd_len": 243
+    },
+    {
+      "id": "gangster-slang-translator",
+      "locale": "pt",
+      "current_sd_len": 239
+    },
+    {
+      "id": "teochew-translator",
+      "locale": "fr",
+      "current_sd_len": 305
+    },
+    {
+      "id": "teochew-translator",
+      "locale": "es",
+      "current_sd_len": 269
+    },
+    {
+      "id": "teochew-translator",
+      "locale": "de",
+      "current_sd_len": 288
+    },
+    {
+      "id": "teochew-translator",
+      "locale": "it",
+      "current_sd_len": 268
+    },
+    {
+      "id": "teochew-translator",
+      "locale": "pt",
+      "current_sd_len": 255
+    },
+    {
+      "id": "sindarin-elvish-translator",
+      "locale": "fr",
+      "current_sd_len": 290
+    },
+    {
+      "id": "sindarin-elvish-translator",
+      "locale": "es",
+      "current_sd_len": 245
+    },
+    {
+      "id": "sindarin-elvish-translator",
+      "locale": "de",
+      "current_sd_len": 251
+    },
+    {
+      "id": "sindarin-elvish-translator",
+      "locale": "it",
+      "current_sd_len": 256
+    },
+    {
+      "id": "sindarin-elvish-translator",
+      "locale": "pt",
+      "current_sd_len": 235
+    },
+    {
+      "id": "geez-translator",
+      "locale": "fr",
+      "current_sd_len": 296
+    },
+    {
+      "id": "geez-translator",
+      "locale": "es",
+      "current_sd_len": 272
+    },
+    {
+      "id": "geez-translator",
+      "locale": "pt",
+      "current_sd_len": 260
+    },
+    {
+      "id": "babylonian-language-translator",
+      "locale": "fr",
+      "current_sd_len": 272
+    },
+    {
+      "id": "babylonian-language-translator",
+      "locale": "es",
+      "current_sd_len": 277
+    },
+    {
+      "id": "babylonian-language-translator",
+      "locale": "pt",
+      "current_sd_len": 260
+    },
+    {
+      "id": "zomi-translator",
+      "locale": "fr",
+      "current_sd_len": 271
+    },
+    {
+      "id": "zomi-translator",
+      "locale": "es",
+      "current_sd_len": 257
+    },
+    {
+      "id": "zomi-translator",
+      "locale": "de",
+      "current_sd_len": 264
+    },
+    {
+      "id": "zomi-translator",
+      "locale": "it",
+      "current_sd_len": 256
+    },
+    {
+      "id": "zomi-translator",
+      "locale": "pt",
+      "current_sd_len": 242
+    },
+    {
+      "id": "dwarvish-translator",
+      "locale": "fr",
+      "current_sd_len": 289
+    },
+    {
+      "id": "dwarvish-translator",
+      "locale": "es",
+      "current_sd_len": 250
+    },
+    {
+      "id": "dwarvish-translator",
+      "locale": "de",
+      "current_sd_len": 243
+    },
+    {
+      "id": "dwarvish-translator",
+      "locale": "it",
+      "current_sd_len": 238
+    },
+    {
+      "id": "dwarvish-translator",
+      "locale": "pt",
+      "current_sd_len": 253
+    },
+    {
+      "id": "a1z26-decoder",
+      "locale": "fr",
+      "current_sd_len": 315
+    },
+    {
+      "id": "a1z26-decoder",
+      "locale": "es",
+      "current_sd_len": 290
+    },
+    {
+      "id": "a1z26-decoder",
+      "locale": "de",
+      "current_sd_len": 292
+    },
+    {
+      "id": "a1z26-decoder",
+      "locale": "it",
+      "current_sd_len": 298
+    },
+    {
+      "id": "a1z26-decoder",
+      "locale": "pt",
+      "current_sd_len": 280
+    },
+    {
+      "id": "southern-accent-translator",
+      "locale": "fr",
+      "current_sd_len": 337
+    },
+    {
+      "id": "southern-accent-translator",
+      "locale": "es",
+      "current_sd_len": 306
+    },
+    {
+      "id": "southern-accent-translator",
+      "locale": "pt",
+      "current_sd_len": 308
+    },
+    {
+      "id": "abbreviation-translator",
+      "locale": "fr",
+      "current_sd_len": 264
+    },
+    {
+      "id": "abbreviation-translator",
+      "locale": "es",
+      "current_sd_len": 249
+    },
+    {
+      "id": "abbreviation-translator",
+      "locale": "de",
+      "current_sd_len": 246
+    },
+    {
+      "id": "abbreviation-translator",
+      "locale": "it",
+      "current_sd_len": 254
+    },
+    {
+      "id": "abbreviation-translator",
+      "locale": "pt",
+      "current_sd_len": 242
+    },
+    {
+      "id": "18-fictional-languages-translator",
+      "locale": "fr",
+      "current_sd_len": 294
+    },
+    {
+      "id": "18-fictional-languages-translator",
+      "locale": "es",
+      "current_sd_len": 274
+    },
+    {
+      "id": "18-fictional-languages-translator",
+      "locale": "de",
+      "current_sd_len": 292
+    },
+    {
+      "id": "18-fictional-languages-translator",
+      "locale": "it",
+      "current_sd_len": 259
+    },
+    {
+      "id": "18-fictional-languages-translator",
+      "locale": "pt",
+      "current_sd_len": 257
+    },
+    {
+      "id": "broken-english-to-english-translator",
+      "locale": "fr",
+      "current_sd_len": 239
+    },
+    {
+      "id": "broken-english-to-english-translator",
+      "locale": "es",
+      "current_sd_len": 232
+    },
+    {
+      "id": "broken-english-to-english-translator",
+      "locale": "pt",
+      "current_sd_len": 238
+    },
+    {
+      "id": "orcish-language-translator",
+      "locale": "fr",
+      "current_sd_len": 254
+    },
+    {
+      "id": "orcish-language-translator",
+      "locale": "es",
+      "current_sd_len": 236
+    },
+    {
+      "id": "orcish-language-translator",
+      "locale": "de",
+      "current_sd_len": 258
+    },
+    {
+      "id": "orcish-language-translator",
+      "locale": "it",
+      "current_sd_len": 246
+    },
+    {
+      "id": "orcish-language-translator",
+      "locale": "pt",
+      "current_sd_len": 224
+    },
+    {
+      "id": "modern-english-to-early-modern-english-translator",
+      "locale": "fr",
+      "current_sd_len": 299
+    },
+    {
+      "id": "modern-english-to-early-modern-english-translator",
+      "locale": "es",
+      "current_sd_len": 260
+    },
+    {
+      "id": "modern-english-to-early-modern-english-translator",
+      "locale": "pt",
+      "current_sd_len": 258
+    },
+    {
+      "id": "kryptonian-translator",
+      "locale": "fr",
+      "current_sd_len": 248
+    },
+    {
+      "id": "kryptonian-translator",
+      "locale": "es",
+      "current_sd_len": 225
+    },
+    {
+      "id": "kryptonian-translator",
+      "locale": "de",
+      "current_sd_len": 236
+    },
+    {
+      "id": "kryptonian-translator",
+      "locale": "it",
+      "current_sd_len": 225
+    },
+    {
+      "id": "kryptonian-translator",
+      "locale": "pt",
+      "current_sd_len": 227
+    },
+    {
+      "id": "alien-language-translator",
+      "locale": "fr",
+      "current_sd_len": 299
+    },
+    {
+      "id": "alien-language-translator",
+      "locale": "es",
+      "current_sd_len": 286
+    },
+    {
+      "id": "alien-language-translator",
+      "locale": "de",
+      "current_sd_len": 259
+    },
+    {
+      "id": "alien-language-translator",
+      "locale": "it",
+      "current_sd_len": 279
+    },
+    {
+      "id": "alien-language-translator",
+      "locale": "pt",
+      "current_sd_len": 277
+    },
+    {
+      "id": "african-american-english-translator",
+      "locale": "fr",
+      "current_sd_len": 316
+    },
+    {
+      "id": "african-american-english-translator",
+      "locale": "es",
+      "current_sd_len": 266
+    },
+    {
+      "id": "african-american-english-translator",
+      "locale": "de",
+      "current_sd_len": 273
+    },
+    {
+      "id": "african-american-english-translator",
+      "locale": "it",
+      "current_sd_len": 282
+    },
+    {
+      "id": "african-american-english-translator",
+      "locale": "pt",
+      "current_sd_len": 265
+    },
+    {
+      "id": "girl-language-translator",
+      "locale": "fr",
+      "current_sd_len": 261
+    },
+    {
+      "id": "girl-language-translator",
+      "locale": "es",
+      "current_sd_len": 246
+    },
+    {
+      "id": "girl-language-translator",
+      "locale": "pt",
+      "current_sd_len": 234
+    },
+    {
+      "id": "100-times-translator",
+      "locale": "fr",
+      "current_sd_len": 320
+    },
+    {
+      "id": "100-times-translator",
+      "locale": "es",
+      "current_sd_len": 279
+    },
+    {
+      "id": "100-times-translator",
+      "locale": "de",
+      "current_sd_len": 273
+    },
+    {
+      "id": "100-times-translator",
+      "locale": "it",
+      "current_sd_len": 249
+    },
+    {
+      "id": "100-times-translator",
+      "locale": "pt",
+      "current_sd_len": 282
+    },
+    {
+      "id": "toronto-slang-translator",
+      "locale": "fr",
+      "current_sd_len": 265
+    },
+    {
+      "id": "toronto-slang-translator",
+      "locale": "es",
+      "current_sd_len": 252
+    },
+    {
+      "id": "toronto-slang-translator",
+      "locale": "pt",
+      "current_sd_len": 238
+    }
+  ],
+  "p1_rewrite": [
+    {
+      "id": "abyssal-translator",
+      "locale": "fr",
+      "current_sd_len": 265
+    },
+    {
+      "id": "abyssal-translator",
+      "locale": "es",
+      "current_sd_len": 243
+    },
+    {
+      "id": "abyssal-translator",
+      "locale": "de",
+      "current_sd_len": 220
+    },
+    {
+      "id": "abyssal-translator",
+      "locale": "it",
+      "current_sd_len": 251
+    },
+    {
+      "id": "abyssal-translator",
+      "locale": "pt",
+      "current_sd_len": 247
+    },
+    {
+      "id": "akateko-translator",
+      "locale": "fr",
+      "current_sd_len": 318
+    },
+    {
+      "id": "akateko-translator",
+      "locale": "es",
+      "current_sd_len": 268
+    },
+    {
+      "id": "akateko-translator",
+      "locale": "de",
+      "current_sd_len": 198
+    },
+    {
+      "id": "akateko-translator",
+      "locale": "it",
+      "current_sd_len": 247
+    },
+    {
+      "id": "akateko-translator",
+      "locale": "pt",
+      "current_sd_len": 267
+    },
+    {
+      "id": "african-english-translator",
+      "locale": "fr",
+      "current_sd_len": 300
+    },
+    {
+      "id": "african-english-translator",
+      "locale": "es",
+      "current_sd_len": 288
+    },
+    {
+      "id": "african-english-translator",
+      "locale": "de",
+      "current_sd_len": 312
+    },
+    {
+      "id": "african-english-translator",
+      "locale": "it",
+      "current_sd_len": 270
+    },
+    {
+      "id": "african-english-translator",
+      "locale": "pt",
+      "current_sd_len": 266
+    },
+    {
+      "id": "ancient-english-translator",
+      "locale": "fr",
+      "current_sd_len": 285
+    },
+    {
+      "id": "ancient-english-translator",
+      "locale": "es",
+      "current_sd_len": 255
+    },
+    {
+      "id": "ancient-english-translator",
+      "locale": "de",
+      "current_sd_len": 260
+    },
+    {
+      "id": "ancient-english-translator",
+      "locale": "it",
+      "current_sd_len": 260
+    },
+    {
+      "id": "ancient-english-translator",
+      "locale": "pt",
+      "current_sd_len": 248
+    },
+    {
+      "id": "1920s-english-translator",
+      "locale": "fr",
+      "current_sd_len": 231
+    },
+    {
+      "id": "1920s-english-translator",
+      "locale": "es",
+      "current_sd_len": 211
+    },
+    {
+      "id": "1920s-english-translator",
+      "locale": "de",
+      "current_sd_len": 223
+    },
+    {
+      "id": "1920s-english-translator",
+      "locale": "it",
+      "current_sd_len": 211
+    },
+    {
+      "id": "1920s-english-translator",
+      "locale": "pt",
+      "current_sd_len": 212
+    },
+    {
+      "id": "american-to-british-english-translator",
+      "locale": "fr",
+      "current_sd_len": 291
+    },
+    {
+      "id": "american-to-british-english-translator",
+      "locale": "es",
+      "current_sd_len": 256
+    },
+    {
+      "id": "american-to-british-english-translator",
+      "locale": "de",
+      "current_sd_len": 249
+    },
+    {
+      "id": "american-to-british-english-translator",
+      "locale": "it",
+      "current_sd_len": 262
+    },
+    {
+      "id": "american-to-british-english-translator",
+      "locale": "pt",
+      "current_sd_len": 248
+    },
+    {
+      "id": "alien-human-translator",
+      "locale": "fr",
+      "current_sd_len": 366
+    },
+    {
+      "id": "alien-human-translator",
+      "locale": "es",
+      "current_sd_len": 340
+    },
+    {
+      "id": "alien-human-translator",
+      "locale": "de",
+      "current_sd_len": 315
+    },
+    {
+      "id": "alien-human-translator",
+      "locale": "it",
+      "current_sd_len": 350
+    },
+    {
+      "id": "alien-human-translator",
+      "locale": "pt",
+      "current_sd_len": 312
+    }
+  ],
+  "p2_truncate": [
+    {
+      "id": "3-letters-back-translator",
+      "locale": "fr",
+      "current_sd_len": 217
+    },
+    {
+      "id": "3-letters-back-translator",
+      "locale": "es",
+      "current_sd_len": 220
+    },
+    {
+      "id": "3-letters-back-translator",
+      "locale": "de",
+      "current_sd_len": 240
+    },
+    {
+      "id": "3-letters-back-translator",
+      "locale": "it",
+      "current_sd_len": 185
+    },
+    {
+      "id": "3-letters-back-translator",
+      "locale": "pt",
+      "current_sd_len": 198
+    },
+    {
+      "id": "alien-to-english-translator",
+      "locale": "fr",
+      "current_sd_len": 314
+    },
+    {
+      "id": "alien-to-english-translator",
+      "locale": "es",
+      "current_sd_len": 291
+    },
+    {
+      "id": "alien-to-english-translator",
+      "locale": "de",
+      "current_sd_len": 299
+    },
+    {
+      "id": "alien-to-english-translator",
+      "locale": "it",
+      "current_sd_len": 298
+    },
+    {
+      "id": "alien-to-english-translator",
+      "locale": "pt",
+      "current_sd_len": 297
+    },
+    {
+      "id": "american-sign-language-gloss-translator",
+      "locale": "fr",
+      "current_sd_len": 296
+    },
+    {
+      "id": "american-sign-language-gloss-translator",
+      "locale": "es",
+      "current_sd_len": 273
+    },
+    {
+      "id": "american-sign-language-gloss-translator",
+      "locale": "de",
+      "current_sd_len": 262
+    },
+    {
+      "id": "american-sign-language-gloss-translator",
+      "locale": "it",
+      "current_sd_len": 273
+    },
+    {
+      "id": "american-sign-language-gloss-translator",
+      "locale": "pt",
+      "current_sd_len": 270
+    },
+    {
+      "id": "a-million-words-translator",
+      "locale": "fr",
+      "current_sd_len": 339
+    },
+    {
+      "id": "a-million-words-translator",
+      "locale": "es",
+      "current_sd_len": 323
+    },
+    {
+      "id": "a-million-words-translator",
+      "locale": "de",
+      "current_sd_len": 306
+    },
+    {
+      "id": "a-million-words-translator",
+      "locale": "it",
+      "current_sd_len": 291
+    },
+    {
+      "id": "a-million-words-translator",
+      "locale": "pt",
+      "current_sd_len": 290
+    },
+    {
+      "id": "amish-speaking-style-translator",
+      "locale": "fr",
+      "current_sd_len": 332
+    },
+    {
+      "id": "amish-speaking-style-translator",
+      "locale": "es",
+      "current_sd_len": 295
+    },
+    {
+      "id": "amish-speaking-style-translator",
+      "locale": "de",
+      "current_sd_len": 287
+    },
+    {
+      "id": "amish-speaking-style-translator",
+      "locale": "it",
+      "current_sd_len": 317
+    },
+    {
+      "id": "amish-speaking-style-translator",
+      "locale": "pt",
+      "current_sd_len": 277
+    },
+    {
+      "id": "american-english-to-indian-english-translator",
+      "locale": "fr",
+      "current_sd_len": 248
+    },
+    {
+      "id": "american-english-to-indian-english-translator",
+      "locale": "es",
+      "current_sd_len": 228
+    },
+    {
+      "id": "american-english-to-indian-english-translator",
+      "locale": "de",
+      "current_sd_len": 250
+    },
+    {
+      "id": "american-english-to-indian-english-translator",
+      "locale": "it",
+      "current_sd_len": 230
+    },
+    {
+      "id": "american-english-to-indian-english-translator",
+      "locale": "pt",
+      "current_sd_len": 208
+    },
+    {
+      "id": "not-angry-guy",
+      "locale": "es_native",
+      "current_sd_len": 269
+    },
+    {
+      "id": "akkadian-to-english-translator",
+      "locale": "fr",
+      "current_sd_len": 270
+    },
+    {
+      "id": "akkadian-to-english-translator",
+      "locale": "es",
+      "current_sd_len": 268
+    },
+    {
+      "id": "akkadian-to-english-translator",
+      "locale": "de",
+      "current_sd_len": 250
+    },
+    {
+      "id": "akkadian-to-english-translator",
+      "locale": "it",
+      "current_sd_len": 254
+    },
+    {
+      "id": "akkadian-to-english-translator",
+      "locale": "pt",
+      "current_sd_len": 251
+    },
+    {
+      "id": "airplane-jive-translator",
+      "locale": "fr",
+      "current_sd_len": 348
+    },
+    {
+      "id": "airplane-jive-translator",
+      "locale": "es",
+      "current_sd_len": 289
+    },
+    {
+      "id": "airplane-jive-translator",
+      "locale": "de",
+      "current_sd_len": 314
+    },
+    {
+      "id": "airplane-jive-translator",
+      "locale": "it",
+      "current_sd_len": 335
+    },
+    {
+      "id": "airplane-jive-translator",
+      "locale": "pt",
+      "current_sd_len": 322
+    },
+    {
+      "id": "aleut-translator",
+      "locale": "fr",
+      "current_sd_len": 249
+    },
+    {
+      "id": "aleut-translator",
+      "locale": "es",
+      "current_sd_len": 233
+    },
+    {
+      "id": "aleut-translator",
+      "locale": "de",
+      "current_sd_len": 238
+    },
+    {
+      "id": "aleut-translator",
+      "locale": "it",
+      "current_sd_len": 239
+    },
+    {
+      "id": "aleut-translator",
+      "locale": "pt",
+      "current_sd_len": 222
+    },
+    {
+      "id": "shovel-knight",
+      "locale": "es",
+      "current_sd_len": 262
+    },
+    {
+      "id": "algonquin-translator",
+      "locale": "fr",
+      "current_sd_len": 300
+    },
+    {
+      "id": "algonquin-translator",
+      "locale": "es",
+      "current_sd_len": 273
+    },
+    {
+      "id": "algonquin-translator",
+      "locale": "de",
+      "current_sd_len": 289
+    },
+    {
+      "id": "algonquin-translator",
+      "locale": "it",
+      "current_sd_len": 289
+    },
+    {
+      "id": "algonquin-translator",
+      "locale": "pt",
+      "current_sd_len": 256
+    },
+    {
+      "id": "algonquian-language-translator",
+      "locale": "fr",
+      "current_sd_len": 274
+    },
+    {
+      "id": "algonquian-language-translator",
+      "locale": "es",
+      "current_sd_len": 231
+    },
+    {
+      "id": "algonquian-language-translator",
+      "locale": "de",
+      "current_sd_len": 283
+    },
+    {
+      "id": "algonquian-language-translator",
+      "locale": "it",
+      "current_sd_len": 256
+    },
+    {
+      "id": "algonquian-language-translator",
+      "locale": "pt",
+      "current_sd_len": 253
+    }
+  ]
+}
