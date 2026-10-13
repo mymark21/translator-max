@@ -308,6 +308,10 @@
     "pt",
     "zh-tw"
   ],
+  "arabic-numbers-translator": [
+    "es",
+    "pt"
+  ],
   "caveman-language-translator": [
     "de",
     "es",
@@ -327,6 +331,10 @@
     "ko",
     "pt",
     "zh-tw"
+  ],
+  "cybertronian-translator": [
+    "es",
+    "ja"
   ],
   "dwarvish-translator": [
     "de",
@@ -371,6 +379,10 @@
   "hanakotoba-translator": [
     "es",
     "pt"
+  ],
+  "hokkien-translator": [
+    "zh-tw",
+    "ja"
   ],
   "iroquoian-translator": [
     "de",

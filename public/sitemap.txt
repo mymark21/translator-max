@@ -325,8 +325,10 @@ https://translatormax.com/translator/es/american-to-british-english-translator
 https://translatormax.com/translator/es/amish-speaking-style-translator
 https://translatormax.com/translator/es/ancient-english-translator
 https://translatormax.com/translator/es/ancient-hebrew-translator
+https://translatormax.com/translator/es/arabic-numbers-translator
 https://translatormax.com/translator/es/caveman-language-translator
 https://translatormax.com/translator/es/cybertronian-glyphics-translator
+https://translatormax.com/translator/es/cybertronian-translator
 https://translatormax.com/translator/es/dwarvish-translator
 https://translatormax.com/translator/es/ganglish-translator
 https://translatormax.com/translator/es/google-translate-1000-times-translator
@@ -586,10 +588,12 @@ https://translatormax.com/translator/ja/ancient-english-translator
 https://translatormax.com/translator/ja/ancient-hebrew-translator
 https://translatormax.com/translator/ja/caveman-language-translator
 https://translatormax.com/translator/ja/cybertronian-glyphics-translator
+https://translatormax.com/translator/ja/cybertronian-translator
 https://translatormax.com/translator/ja/dwarvish-translator
 https://translatormax.com/translator/ja/ganglish-translator
 https://translatormax.com/translator/ja/google-translate-1000-times-translator
 https://translatormax.com/translator/ja/google-translated-100-times-translator
+https://translatormax.com/translator/ja/hokkien-translator
 https://translatormax.com/translator/ja/iroquoian-translator
 https://translatormax.com/translator/ja/khuzdul-translator
 https://translatormax.com/translator/ja/kryptonian-translator
@@ -839,6 +843,7 @@ https://translatormax.com/translator/pt/american-to-british-english-translator
 https://translatormax.com/translator/pt/amish-speaking-style-translator
 https://translatormax.com/translator/pt/ancient-english-translator
 https://translatormax.com/translator/pt/ancient-hebrew-translator
+https://translatormax.com/translator/pt/arabic-numbers-translator
 https://translatormax.com/translator/pt/caveman-language-translator
 https://translatormax.com/translator/pt/cybertronian-glyphics-translator
 https://translatormax.com/translator/pt/dwarvish-translator
@@ -1061,6 +1066,7 @@ https://translatormax.com/translator/zh-tw/dwarvish-translator
 https://translatormax.com/translator/zh-tw/ganglish-translator
 https://translatormax.com/translator/zh-tw/google-translate-1000-times-translator
 https://translatormax.com/translator/zh-tw/google-translated-100-times-translator
+https://translatormax.com/translator/zh-tw/hokkien-translator
 https://translatormax.com/translator/zh-tw/iroquoian-translator
 https://translatormax.com/translator/zh-tw/khuzdul-translator
 https://translatormax.com/translator/zh-tw/kryptonian-translator
