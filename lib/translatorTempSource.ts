@@ -50,6 +50,8 @@ export async function getTranslatorByIdTemp(id: string, locale?: TranslatorLocal
     name: en.name || id,
     shortDescription: en.shortDescription || '',
     description: en.description || '',
+    seoTitle: en.seoTitle,
+    seoDescription: en.seoDescription,
     promptTemplate: en.promptTemplate,
   };
 
@@ -62,6 +64,8 @@ export async function getTranslatorByIdTemp(id: string, locale?: TranslatorLocal
         name: loc.name,
         shortDescription: loc.shortDescription,
         description: loc.description,
+        seoTitle: loc.seoTitle,
+        seoDescription: loc.seoDescription,
       };
       (base as any).localized = { [locale]: localized };
     }

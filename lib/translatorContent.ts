@@ -22,6 +22,11 @@ export function getLocalizedTranslator(translator: Translator, locale: Translato
     name: localized.name || translator.name,
     shortDescription: localized.shortDescription || translator.shortDescription,
     description: localized.description || translator.description,
+    // SEO 覆盖字段为「按 locale 生效」：只采用当前 locale 自己定义的值，
+    // 绝不回退到 en 的 seoTitle/seoDescription（否则本地化页面会被英文 meta 覆盖）。
+    // 未定义时置为 undefined，由 page-helpers 回退到该 locale 自己的 name/shortDescription。
+    seoTitle: localized.seoTitle,
+    seoDescription: localized.seoDescription,
   };
 
   return {
