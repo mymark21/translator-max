@@ -18,6 +18,7 @@
     "build-skip-fetch": "npm run build",
     "generate-sitemap": "npm run content:sitemap",
     "test-sitemap": "node scripts/test-sitemap.js",
+    "audit:redirects": "node scripts/audit-redirects.js",
     "comments:stats": "node scripts/comments-db.js stats",
     "comments:list": "node scripts/comments-db.js list",
     "comments:approve": "node scripts/comments-db.js approve",
