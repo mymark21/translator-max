@@ -1,0 +1,326 @@
+[
+  {
+    "source": "/translator/fancy-britsh-translator",
+    "destination": "/translator/fancy-english-translator",
+    "permanent": true,
+    "type": "typo_fix",
+    "reason": "拼写错误修复：'britsh' 系 'British' 拼写错误（无实际流量价值），301 合并至正确 slug fancy-english-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/de/fancy-britsh-translator",
+    "destination": "/translator/fancy-english-translator",
+    "permanent": true,
+    "type": "typo_fix",
+    "reason": "拼写错误修复：'britsh' 系 'British' 拼写错误（无实际流量价值），301 合并至正确 slug fancy-english-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/es/fancy-britsh-translator",
+    "destination": "/translator/fancy-english-translator",
+    "permanent": true,
+    "type": "typo_fix",
+    "reason": "拼写错误修复：'britsh' 系 'British' 拼写错误（无实际流量价值），301 合并至正确 slug fancy-english-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/fr/fancy-britsh-translator",
+    "destination": "/translator/fancy-english-translator",
+    "permanent": true,
+    "type": "typo_fix",
+    "reason": "拼写错误修复：'britsh' 系 'British' 拼写错误（无实际流量价值），301 合并至正确 slug fancy-english-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/it/fancy-britsh-translator",
+    "destination": "/translator/fancy-english-translator",
+    "permanent": true,
+    "type": "typo_fix",
+    "reason": "拼写错误修复：'britsh' 系 'British' 拼写错误（无实际流量价值），301 合并至正确 slug fancy-english-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/ja/fancy-britsh-translator",
+    "destination": "/translator/fancy-english-translator",
+    "permanent": true,
+    "type": "typo_fix",
+    "reason": "拼写错误修复：'britsh' 系 'British' 拼写错误（无实际流量价值），301 合并至正确 slug fancy-english-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/ko/fancy-britsh-translator",
+    "destination": "/translator/fancy-english-translator",
+    "permanent": true,
+    "type": "typo_fix",
+    "reason": "拼写错误修复：'britsh' 系 'British' 拼写错误（无实际流量价值），301 合并至正确 slug fancy-english-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/pt/fancy-britsh-translator",
+    "destination": "/translator/fancy-english-translator",
+    "permanent": true,
+    "type": "typo_fix",
+    "reason": "拼写错误修复：'britsh' 系 'British' 拼写错误（无实际流量价值），301 合并至正确 slug fancy-english-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/zh-tw/fancy-britsh-translator",
+    "destination": "/translator/fancy-english-translator",
+    "permanent": true,
+    "type": "typo_fix",
+    "reason": "拼写错误修复：'britsh' 系 'British' 拼写错误（无实际流量价值），301 合并至正确 slug fancy-english-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/japanese-romaji-translator",
+    "destination": "/translator/english-to-romaji-translator",
+    "permanent": true,
+    "type": "low_traffic",
+    "reason": "低流量废弃词序变体合并（174 曝光），统一至主 slug english-to-romaji-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/de/japanese-romaji-translator",
+    "destination": "/translator/english-to-romaji-translator",
+    "permanent": true,
+    "type": "low_traffic",
+    "reason": "低流量废弃词序变体合并（174 曝光），统一至主 slug english-to-romaji-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/es/japanese-romaji-translator",
+    "destination": "/translator/es/english-to-romaji-translator",
+    "permanent": true,
+    "type": "low_traffic",
+    "reason": "低流量废弃词序变体合并（174 曝光），统一至主 slug english-to-romaji-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/fr/japanese-romaji-translator",
+    "destination": "/translator/fr/english-to-romaji-translator",
+    "permanent": true,
+    "type": "low_traffic",
+    "reason": "低流量废弃词序变体合并（174 曝光），统一至主 slug english-to-romaji-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/it/japanese-romaji-translator",
+    "destination": "/translator/english-to-romaji-translator",
+    "permanent": true,
+    "type": "low_traffic",
+    "reason": "低流量废弃词序变体合并（174 曝光），统一至主 slug english-to-romaji-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/ja/japanese-romaji-translator",
+    "destination": "/translator/ja/english-to-romaji-translator",
+    "permanent": true,
+    "type": "low_traffic",
+    "reason": "低流量废弃词序变体合并（174 曝光），统一至主 slug english-to-romaji-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/ko/japanese-romaji-translator",
+    "destination": "/translator/english-to-romaji-translator",
+    "permanent": true,
+    "type": "low_traffic",
+    "reason": "低流量废弃词序变体合并（174 曝光），统一至主 slug english-to-romaji-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/pt/japanese-romaji-translator",
+    "destination": "/translator/pt/english-to-romaji-translator",
+    "permanent": true,
+    "type": "low_traffic",
+    "reason": "低流量废弃词序变体合并（174 曝光），统一至主 slug english-to-romaji-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/zh-tw/japanese-romaji-translator",
+    "destination": "/translator/english-to-romaji-translator",
+    "permanent": true,
+    "type": "low_traffic",
+    "reason": "低流量废弃词序变体合并（174 曝光），统一至主 slug english-to-romaji-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/elvish-sindarin-translator",
+    "destination": "/translator/sindarin-elvish-translator",
+    "permanent": true,
+    "type": "low_traffic",
+    "reason": "低流量词序变体合并（212 曝光），统一至主 slug sindarin-elvish-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/de/elvish-sindarin-translator",
+    "destination": "/translator/de/sindarin-elvish-translator",
+    "permanent": true,
+    "type": "low_traffic",
+    "reason": "低流量词序变体合并（212 曝光），统一至主 slug sindarin-elvish-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/es/elvish-sindarin-translator",
+    "destination": "/translator/es/sindarin-elvish-translator",
+    "permanent": true,
+    "type": "low_traffic",
+    "reason": "低流量词序变体合并（212 曝光），统一至主 slug sindarin-elvish-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/fr/elvish-sindarin-translator",
+    "destination": "/translator/fr/sindarin-elvish-translator",
+    "permanent": true,
+    "type": "low_traffic",
+    "reason": "低流量词序变体合并（212 曝光），统一至主 slug sindarin-elvish-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/it/elvish-sindarin-translator",
+    "destination": "/translator/it/sindarin-elvish-translator",
+    "permanent": true,
+    "type": "low_traffic",
+    "reason": "低流量词序变体合并（212 曝光），统一至主 slug sindarin-elvish-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/ja/elvish-sindarin-translator",
+    "destination": "/translator/ja/sindarin-elvish-translator",
+    "permanent": true,
+    "type": "low_traffic",
+    "reason": "低流量词序变体合并（212 曝光），统一至主 slug sindarin-elvish-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/ko/elvish-sindarin-translator",
+    "destination": "/translator/ko/sindarin-elvish-translator",
+    "permanent": true,
+    "type": "low_traffic",
+    "reason": "低流量词序变体合并（212 曝光），统一至主 slug sindarin-elvish-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/pt/elvish-sindarin-translator",
+    "destination": "/translator/pt/sindarin-elvish-translator",
+    "permanent": true,
+    "type": "low_traffic",
+    "reason": "低流量词序变体合并（212 曝光），统一至主 slug sindarin-elvish-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/zh-tw/elvish-sindarin-translator",
+    "destination": "/translator/zh-tw/sindarin-elvish-translator",
+    "permanent": true,
+    "type": "low_traffic",
+    "reason": "低流量词序变体合并（212 曝光），统一至主 slug sindarin-elvish-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/old-time-elvish-translator",
+    "destination": "/translator/sindarin-elvish-translator",
+    "permanent": true,
+    "type": "low_ctr",
+    "reason": "低 CTR 变体合并（1249 曝光 / 1 点击），301 导流至族长页 sindarin-elvish-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/de/old-time-elvish-translator",
+    "destination": "/translator/de/sindarin-elvish-translator",
+    "permanent": true,
+    "type": "low_ctr",
+    "reason": "低 CTR 变体合并（1249 曝光 / 1 点击），301 导流至族长页 sindarin-elvish-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/es/old-time-elvish-translator",
+    "destination": "/translator/es/sindarin-elvish-translator",
+    "permanent": true,
+    "type": "low_ctr",
+    "reason": "低 CTR 变体合并（1249 曝光 / 1 点击），301 导流至族长页 sindarin-elvish-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/fr/old-time-elvish-translator",
+    "destination": "/translator/fr/sindarin-elvish-translator",
+    "permanent": true,
+    "type": "low_ctr",
+    "reason": "低 CTR 变体合并（1249 曝光 / 1 点击），301 导流至族长页 sindarin-elvish-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/it/old-time-elvish-translator",
+    "destination": "/translator/it/sindarin-elvish-translator",
+    "permanent": true,
+    "type": "low_ctr",
+    "reason": "低 CTR 变体合并（1249 曝光 / 1 点击），301 导流至族长页 sindarin-elvish-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/ja/old-time-elvish-translator",
+    "destination": "/translator/ja/sindarin-elvish-translator",
+    "permanent": true,
+    "type": "low_ctr",
+    "reason": "低 CTR 变体合并（1249 曝光 / 1 点击），301 导流至族长页 sindarin-elvish-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/ko/old-time-elvish-translator",
+    "destination": "/translator/ko/sindarin-elvish-translator",
+    "permanent": true,
+    "type": "low_ctr",
+    "reason": "低 CTR 变体合并（1249 曝光 / 1 点击），301 导流至族长页 sindarin-elvish-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/pt/old-time-elvish-translator",
+    "destination": "/translator/pt/sindarin-elvish-translator",
+    "permanent": true,
+    "type": "low_ctr",
+    "reason": "低 CTR 变体合并（1249 曝光 / 1 点击），301 导流至族长页 sindarin-elvish-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  },
+  {
+    "source": "/translator/zh-tw/old-time-elvish-translator",
+    "destination": "/translator/zh-tw/sindarin-elvish-translator",
+    "permanent": true,
+    "type": "low_ctr",
+    "reason": "低 CTR 变体合并（1249 曝光 / 1 点击），301 导流至族长页 sindarin-elvish-translator",
+    "addedAt": "2026-10-14",
+    "enabled": true
+  }
+]

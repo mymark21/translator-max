@@ -1,4 +1,50 @@
+const fs = require('fs');
 const path = require('path');
+
+/**
+ * 读取 data/redirects.json，返回标准 Next.js redirect 规则数组。
+ *
+ * - 数据文件与代码解耦：重定向映射全部维护在 data/redirects.json（含
+ *   source / destination / permanent / type / reason / addedAt / enabled 审计字段）。
+ * - 仅过滤 enabled !== false 的条目；enabled 缺省视为启用。
+ * - 使用 statusCode: 301（永久）/ 302（临时）以输出明确的 301 状态码
+ *   （Next 的 `permanent: true` 会输出 308，为 SEO 明确使用 301）。
+ * - 文件缺失或解析失败时静默降级为空数组，避免阻断构建。
+ */
+function loadRedirects() {
+  const redirectsPath = path.join(__dirname, 'data', 'redirects.json');
+  try {
+    if (!fs.existsSync(redirectsPath)) {
+      return [];
+    }
+    const raw = fs.readFileSync(redirectsPath, 'utf-8');
+    const parsed = JSON.parse(raw);
+    const list = Array.isArray(parsed)
+      ? parsed
+      : Array.isArray(parsed && parsed.redirects)
+        ? parsed.redirects
+        : [];
+    return list
+      .filter((item) => item && item.enabled !== false)
+      .filter(
+        (item) =>
+          typeof item.source === 'string' &&
+          item.source.startsWith('/') &&
+          typeof item.destination === 'string' &&
+          item.destination.startsWith('/'),
+      )
+      .map((item) => ({
+        source: item.source,
+        destination: item.destination,
+        statusCode: item.permanent === false ? 302 : 301,
+      }));
+  } catch (error) {
+    console.warn(
+      `[next.config] Failed to load data/redirects.json: ${error && error.message ? error.message : error}`,
+    );
+    return [];
+  }
+}
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -22,6 +68,9 @@ const nextConfig = {
   },
   env: {
     NEXT_PUBLIC_NOCODB_API_URL: process.env.NEXT_PUBLIC_NOCODB_API_URL,
+  },
+  async redirects() {
+    return loadRedirects();
   },
 };
 
