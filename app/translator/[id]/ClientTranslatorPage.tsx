@@ -38,7 +38,13 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
   // Maintained in data/hypertranslator_enabled.json
 
   useEffect(() => {
-    document.title = `${translator.name} | ${t('common.siteName')}`;
+    // SEO Title 与可见 H1（translator.name）解耦：
+    // 有 seoTitle 时与 SSR 保持完全一致（含 '|' 判断 + 同一后缀），避免客户端二次覆盖；
+    // 无 seoTitle 时保持历史行为。
+    const seoTitle = translator.seoTitle;
+    document.title = seoTitle
+      ? (seoTitle.includes('|') ? seoTitle : `${seoTitle} | Free & AI-Powered`)
+      : `${translator.name} | ${t('common.siteName')}`;
     const lang = locale === 'zh-tw' ? 'zh-TW' : locale;
     document.documentElement.lang = lang;
     
@@ -46,7 +52,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
       document.title = t('common.siteName');
       document.documentElement.lang = 'en';
     };
-  }, [translator.name, t, locale]);
+  }, [translator.name, translator.seoTitle, t, locale]);
 
   return (
     <div className="bg-gray-50 pb-16">

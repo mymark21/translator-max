@@ -17,7 +17,7 @@ import {
 import { APP_CONFIG } from '../../lib/config';
 import { getTranslatorByIdTemp } from '../../lib/translatorTempSource';
 
-const SITE_URL = 'https://translatormax.com';
+const SITE_URL = 'https://www.translatormax.com';
 const localeMap: Record<TranslatorLocale, string> = {
   en: 'en_US',
   es: 'es_ES',
@@ -96,8 +96,16 @@ export async function buildTranslatorMetadata(translatorId: string, locale: Tran
 
   const { translator: localizedTranslator } = getLocalizedTranslator(translator, locale);
 
-  const title = `${localizedTranslator.name} | Free & AI-Powered`;
-  const description = localizedTranslator.shortDescription;
+  // SEO Title：优先取 seoTitle（与可见 H1/name 解耦）。
+  // - seoTitle 已含 '|' → 原样使用（自带后缀）；
+  // - seoTitle 不含 '|' → 追加 ' | Free & AI-Powered'；
+  // - 无 seoTitle → 回退到 `${name} | Free & AI-Powered`（历史行为不变）。
+  const seoTitle = localizedTranslator.seoTitle;
+  const title = seoTitle
+    ? (seoTitle.includes('|') ? seoTitle : `${seoTitle} | Free & AI-Powered`)
+    : `${localizedTranslator.name} | Free & AI-Powered`;
+  // Meta Description：优先取 seoDescription（与可见副标题 shortDescription 解耦）。
+  const description = localizedTranslator.seoDescription || localizedTranslator.shortDescription;
   const url = `${SITE_URL}${path}`;
   // Canonical should point to the current locale-specific URL, not always default
   const canonical = `${SITE_URL}${path}`;

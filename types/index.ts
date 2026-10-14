@@ -4,6 +4,8 @@ export interface TranslatorLocalizedCopy {
   name?: string;
   shortDescription?: string;
   description?: string;
+  seoTitle?: string; // SEO Title 覆盖（不含站点后缀，或自带竖线时原样使用）
+  seoDescription?: string; // SEO Meta Description 覆盖（与可见副标题 shortDescription 解耦）
 }
 
 export interface Translator {
@@ -11,6 +13,8 @@ export interface Translator {
   name: string;
   description: string;
   shortDescription: string;
+  seoTitle?: string; // SEO Title 覆盖（不含站点后缀，或自带竖线时原样使用）
+  seoDescription?: string; // SEO Meta Description 覆盖（与可见副标题 shortDescription 解耦）
   imageSrc?: string; // 可选字段，因为使用 geopattern 动态生成
   promptTemplate?: string;
   localized?: Partial<Record<TranslatorLocale, TranslatorLocalizedCopy>>;
