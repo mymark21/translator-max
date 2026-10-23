@@ -93,6 +93,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
+  // The sign-in <dialog> is mounted only once a user actually asks for it. Keeping
+  // it in the tree while closed still emits a full-screen `fixed inset-0` modal
+  // (password field, backdrop classes and all) into every page's HTML, which
+  // crawlers and automated reviewers read as a login wall. After the first open
+  // it stays mounted so closing still restores focus and the native dialog
+  // lifecycle (showModal/close) keeps working as before.
+  const [authDialogMounted, setAuthDialogMounted] = useState(false);
   // Bumped after in-place profile mutations so useAuth consumers re-render even
   // though the `user` object reference is unchanged.
   const [profileRevision, setProfileRevision] = useState(0);
@@ -110,7 +117,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     pendingGoogleEmailRef.current = null;
   }, []);
 
-  const openAuthDialog = useCallback(() => setAuthDialogOpen(true), []);
+  const openAuthDialog = useCallback(() => {
+    setAuthDialogMounted(true);
+    setAuthDialogOpen(true);
+  }, []);
   const closeAuthDialog = useCallback(() => {
     clearPendingGoogleLink();
     setAuthDialogOpen(false);
@@ -486,7 +496,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return (
     <AuthContext.Provider value={value}>
       {children}
-      <AuthDialog />
+      {authDialogMounted ? <AuthDialog /> : null}
     </AuthContext.Provider>
   );
 }
