@@ -64,7 +64,7 @@ const COMMENT_EN: Record<string, any> = {
     empty: 'No comments yet. Be the first to share your thoughts.',
     postButton: 'Post Comment',
     posting: 'Posting…',
-    turnstileVerifying: 'Verifying…',
+    turnstilePrompt: 'Please click the verification box first.',
     signInToComment: 'Sign in to Comment',
     viewAll: 'View all {{count}} comments',
     showLess: 'Show less',
@@ -144,7 +144,6 @@ const CommentSection: React.FC = () => {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
-  const [turnstileState, setTurnstileState] = useState<'verifying' | 'ready' | 'error'>('verifying');
   // Bumped after a successful submission so the widget re-mounts and fetches a
   // fresh token instead of re-using the one the server already consumed.
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
@@ -284,7 +283,6 @@ const CommentSection: React.FC = () => {
       ]);
       setComment('');
       setTurnstileToken(null);
-      setTurnstileState('verifying');
       setTurnstileResetKey((key) => key + 1);
       setTimeout(() => {
         setSubmitted(false);
@@ -359,48 +357,43 @@ const CommentSection: React.FC = () => {
               {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
               {submitted && <p className="mt-2 text-xs text-emerald-700">{t('comment.success')}</p>}
 
-              {/* Turnstile starts interaction-only and shows itself if needed. */}
-              {isVerifiedUser && (
-                <div className="mt-2">
-                  <TurnstileWidget
-                    key={turnstileResetKey}
-                    onSuccess={(token) => {
-                      setTurnstileToken(token);
-                      setTurnstileState('ready');
-                    }}
-                    onError={() => {
-                      setTurnstileToken(null);
-                      setTurnstileState('error');
-                      setError(t('comment.errors.turnstileFailed'));
-                    }}
-                    onExpire={() => {
-                      // The widget re-acquires a fresh token on its own.
-                      setTurnstileToken(null);
-                      setTurnstileState('verifying');
-                    }}
-                  />
-                </div>
-              )}
-
-              <div className="mt-3 flex justify-end">
-                {isVerifiedUser ? (
+              {/* Visible verification widget on the left, submit button on the right. */}
+              {isVerifiedUser ? (
+                <div className="mt-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                  <div className="space-y-1.5">
+                    {!turnstileToken && (
+                      <p className="text-xs text-gray-500">{t('comment.turnstilePrompt')}</p>
+                    )}
+                    <TurnstileWidget
+                      key={turnstileResetKey}
+                      onSuccess={(token) => {
+                        setTurnstileToken(token);
+                      }}
+                      onError={() => {
+                        setTurnstileToken(null);
+                        setError(t('comment.errors.turnstileFailed'));
+                      }}
+                      onExpire={() => {
+                        // The widget re-acquires a fresh token on its own.
+                        setTurnstileToken(null);
+                      }}
+                    />
+                  </div>
                   <button
                     type="submit"
                     disabled={isSubmitting || !turnstileToken}
-                    className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-indigo-400"
+                    className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition sm:w-auto ${
+                      !turnstileToken
+                        ? 'cursor-not-allowed bg-gray-200 text-gray-500'
+                        : 'bg-indigo-600 text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-indigo-400'
+                    }`}
                   >
-                    {isSubmitting || (!turnstileToken && turnstileState !== 'error') ? (
-                      <Loader2 size={15} className="animate-spin" />
-                    ) : (
-                      <Send size={15} />
-                    )}
-                    {isSubmitting
-                      ? t('comment.posting')
-                      : !turnstileToken && turnstileState !== 'error'
-                        ? t('comment.turnstileVerifying')
-                        : t('comment.postButton')}
+                    {isSubmitting ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
+                    {isSubmitting ? t('comment.posting') : t('comment.postButton')}
                   </button>
-                ) : (
+                </div>
+              ) : (
+                <div className="mt-3 flex justify-end">
                   <button
                     type="button"
                     onClick={handleCheckVerification}
@@ -410,8 +403,8 @@ const CommentSection: React.FC = () => {
                     <RefreshCw size={15} className={checkingVerification ? 'animate-spin' : undefined} />
                     {t('comment.verifyToPost')}
                   </button>
-                )}
-              </div>
+                </div>
+              )}
             </form>
           ) : (
             <div className="space-y-2">

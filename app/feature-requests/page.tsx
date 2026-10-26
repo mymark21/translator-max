@@ -17,6 +17,9 @@ export default function FeatureRequestsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  // Bumped after a successful submission so the widget re-mounts and fetches a
+  // fresh token instead of re-using the one the server already consumed.
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -87,6 +90,7 @@ export default function FeatureRequestsPage() {
           useCase: ''
         });
         setTurnstileToken(null);
+        setTurnstileResetKey((key) => key + 1);
       } catch (error) {
         setIsSubmitting(false);
         alert('Failed to submit. Please try again.');
@@ -188,35 +192,45 @@ export default function FeatureRequestsPage() {
                 />
               </div>
 
-              <div>
-                <TurnstileWidget
-                  onSuccess={(token) => setTurnstileToken(token)}
-                  onError={() => {
-                    setTurnstileToken(null);
-                    setErrors({ ...errors, turnstile: 'Verification failed. Please try again.' });
-                  }}
-                  onExpire={() => {
-                    // The widget refreshes an expired token on its own.
-                    setTurnstileToken(null);
-                  }}
-                />
-                {errors.turnstile && <p className="mt-1 text-red-500 text-sm">{errors.turnstile}</p>}
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <div className="space-y-1.5">
+                  {!turnstileToken && (
+                    <p className="text-sm text-gray-500">Please click the verification box first.</p>
+                  )}
+                  <TurnstileWidget
+                    key={turnstileResetKey}
+                    onSuccess={(token) => setTurnstileToken(token)}
+                    onError={() => {
+                      setTurnstileToken(null);
+                      setErrors({ ...errors, turnstile: 'Verification failed. Please try again.' });
+                    }}
+                    onExpire={() => {
+                      // The widget refreshes an expired token on its own.
+                      setTurnstileToken(null);
+                    }}
+                  />
+                  {errors.turnstile && <p className="mt-1 text-red-500 text-sm">{errors.turnstile}</p>}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting || !turnstileToken}
+                  className={`flex w-full items-center justify-center px-6 py-3 rounded-md transition-colors duration-200 sm:w-auto ${
+                    !turnstileToken
+                      ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
+                      : 'bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-indigo-400 disabled:cursor-not-allowed'
+                  }`}
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 size={20} className="mr-2 animate-spin" />
+                      Submitting...
+                    </>
+                  ) : (
+                    'Submit Feature Request'
+                  )}
+                </button>
               </div>
-              
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="bg-indigo-600 text-white px-6 py-3 rounded-md hover:bg-indigo-700 transition-colors duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center justify-center"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 size={20} className="mr-2 animate-spin" />
-                    Submitting...
-                  </>
-                ) : (
-                  'Submit Feature Request'
-                )}
-              </button>
             </form>
           )}
         </div>
