@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 import AD_CONFIG, { AdSlotName } from "@/lib/adConfig";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 
@@ -25,6 +26,9 @@ export interface AdSlotProps {
 }
 
 const DEFAULT_MIN_HEIGHT = 250;
+
+// English-only by design (kept out of the locale files on purpose).
+const REMOVE_ADS_LABEL = "Remove this ad forever";
 
 function resolveSlot(slot: AdSlotName | string): string {
   const slots = AD_CONFIG.SLOTS as Record<string, string>;
@@ -75,49 +79,85 @@ export default function AdSlot({
     <div
       className={className}
       style={{
-        minHeight: resolvedMinHeight,
         width: "100%",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
         ...style,
       }}
     >
-      {isPlaceholder ? (
+      {/* Single bordered frame wraps both the ad area and the remove link, so the
+          placeholder and the real <ins> share one visual treatment. */}
+      <div
+        style={{
+          width: "100%",
+          boxSizing: "border-box",
+          padding: 6,
+          border: "1px solid #e5e7eb",
+          borderRadius: 8,
+        }}
+      >
         <div
-          aria-hidden="true"
           style={{
-            width: "100%",
             minHeight: resolvedMinHeight,
+            width: "100%",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            border: "1px dashed #cbd5e1",
-            borderRadius: 8,
-            background: "#f8fafc",
-            color: "#94a3b8",
-            fontSize: 13,
-            letterSpacing: 0.2,
-            textAlign: "center",
-            padding: "12px 16px",
           }}
         >
-          AdSense Placement: {String(slot)}
+          {isPlaceholder ? (
+            <div
+              aria-hidden="true"
+              style={{
+                width: "100%",
+                minHeight: resolvedMinHeight,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                border: "1px dashed #cbd5e1",
+                borderRadius: 8,
+                background: "#f8fafc",
+                color: "#94a3b8",
+                fontSize: 13,
+                letterSpacing: 0.2,
+                textAlign: "center",
+                padding: "12px 16px",
+              }}
+            >
+              AdSense Placement: {String(slot)}
+            </div>
+          ) : (
+            <ins
+              className="adsbygoogle"
+              style={{
+                display: "block",
+                minHeight: resolvedMinHeight,
+                width: "100%",
+              }}
+              data-ad-client={AD_CONFIG.CLIENT_ID}
+              data-ad-slot={slotId}
+              data-ad-format={format}
+              data-full-width-responsive={responsive ? "true" : "false"}
+            />
+          )}
         </div>
-      ) : (
-        <ins
-          className="adsbygoogle"
+
+        {/* AdSense policy: the link sits on its own row below the ad, never
+            overlapping the <ins> and never styled as part of the ad itself. */}
+        <div
           style={{
-            display: "block",
-            minHeight: resolvedMinHeight,
-            width: "100%",
+            display: "flex",
+            justifyContent: "flex-end",
+            marginTop: 6,
+            paddingRight: 2,
           }}
-          data-ad-client={AD_CONFIG.CLIENT_ID}
-          data-ad-slot={slotId}
-          data-ad-format={format}
-          data-full-width-responsive={responsive ? "true" : "false"}
-        />
-      )}
+        >
+          <Link
+            href="/pricing"
+            className="text-xs text-gray-500 hover:text-indigo-600 underline-offset-2 hover:underline whitespace-nowrap"
+          >
+            {REMOVE_ADS_LABEL} →
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }
