@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { X, Sparkles, ShieldCheck, Crown, Zap, Check, Loader2, Lock } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSubscription } from '../../contexts/SubscriptionContext';
+import { track } from '../../utils/analytics';
 
 interface CheckoutSessionResponse {
   checkout_url?: string;
@@ -39,6 +40,8 @@ export default function PricingModal() {
         email: user.email,
         successUrl,
       });
+
+      track('checkout_start', { source: 'pricing_modal' });
 
       const res = await fetch('/api/checkout/create-session', {
         method: 'POST',

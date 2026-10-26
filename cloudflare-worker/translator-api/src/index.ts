@@ -3,6 +3,16 @@
  * Handles user submissions (comments and feature requests)
  */
 
+import {
+	USAGE_LIMITS,
+	resolveTier,
+	HOUR_MS,
+	startOfMonthUTC,
+	nextMonthStartUTC,
+} from './usage-config';
+
+type WorkerEnv = Env & { INTERNAL_API_SECRET?: string };
+
 interface CommentRequest {
 	email: string;
 	reply_content: string;
@@ -32,6 +42,30 @@ const corsHeaders = {
 	'Access-Control-Allow-Headers': 'Content-Type',
 };
 
+// Response helper for usage endpoints
+function jsonResponse(data: unknown, status = 200): Response {
+	return new Response(
+		JSON.stringify(data),
+		{
+			status,
+			headers: {
+				...corsHeaders,
+				'Content-Type': 'application/json',
+				'Cache-Control': 'no-store',
+			},
+		}
+	);
+}
+
+// Require internal API secret for protected endpoints
+function requireInternalSecret(request: Request, env: WorkerEnv): Response | null {
+	const secret = request.headers.get('x-internal-secret');
+	if (!env.INTERNAL_API_SECRET || !secret || secret !== env.INTERNAL_API_SECRET) {
+		return jsonResponse({ error: 'FORBIDDEN' }, 403);
+	}
+	return null;
+}
+
 // Verify Turnstile token
 async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
 	const formData = new FormData();
@@ -59,6 +93,204 @@ export default {
 		const clientIP = request.headers.get('CF-Connecting-IP') || 'unknown';
 
 		try {
+			// POST /api/usage/consume - Check and record usage
+			if (url.pathname === '/api/usage/consume' && request.method === 'POST') {
+				const authError = requireInternalSecret(request, env);
+				if (authError) return authError;
+
+				const body = (await request.json().catch(() => ({}))) as {
+					userKey?: string;
+					tier?: string;
+					chars?: number;
+				};
+
+				if (!body.userKey || typeof body.chars !== 'number' || !Number.isFinite(body.chars) || body.chars < 0) {
+					return jsonResponse({ error: 'userKey and numeric chars are required' }, 400);
+				}
+
+				const userKey = body.userKey;
+				const chars = Math.floor(body.chars);
+				const tier = resolveTier(body.tier);
+				const limit = USAGE_LIMITS[tier];
+				const perHour = limit.perHour;
+				const monthlyLimit = limit.monthlyChars;
+
+				const now = Date.now();
+				const monthStart = startOfMonthUTC(now);
+				const hourStart = now - HOUR_MS;
+
+				// 1. 月度字符数统计 (UTC月)
+				const monthRow = await env.DB.prepare(
+					'SELECT COALESCE(SUM(chars), 0) AS total FROM usage_events WHERE user_key = ? AND ts >= ?'
+				).bind(userKey, monthStart).first<{ total: number }>();
+				const monthlyUsed = Number(monthRow?.total ?? 0);
+
+				// 2. 滚动1小时请求次数与最早事件时间
+				const hourRow = await env.DB.prepare(
+					'SELECT COUNT(*) AS count, MIN(ts) AS min_ts FROM usage_events WHERE user_key = ? AND ts > ?'
+				).bind(userKey, hourStart).first<{ count: number; min_ts: number | null }>();
+				const hourCount = Number(hourRow?.count ?? 0);
+				const minTs = hourRow?.min_ts !== null && hourRow?.min_ts !== undefined ? Number(hourRow.min_ts) : null;
+
+				// 3. 检查月度字符限额
+				if (monthlyUsed >= monthlyLimit) {
+					return jsonResponse({
+						allowed: false,
+						reason: 'MONTHLY_CHAR_LIMIT',
+						limit: perHour,
+						used: hourCount,
+						remaining: 0,
+						resetAt: new Date(nextMonthStartUTC(now)).toISOString(),
+						monthlyUsed,
+						monthlyLimit,
+					});
+				}
+
+				// 4. 检查每小时次数限额
+				if (hourCount >= perHour) {
+					// 小时窗口精确释放时刻：第 (hourCount - perHour + 1) 早的事件的 ts + HOUR_MS
+					// 0-indexed OFFSET = hourCount - perHour
+					let releaseTs: number | null = null;
+					const offset = Math.max(0, hourCount - perHour);
+					const targetRow = await env.DB.prepare(
+						'SELECT ts FROM usage_events WHERE user_key = ? AND ts > ? ORDER BY ts ASC LIMIT 1 OFFSET ?'
+					).bind(userKey, hourStart, offset).first<{ ts: number }>();
+
+					if (targetRow && typeof targetRow.ts === 'number') {
+						releaseTs = targetRow.ts + HOUR_MS;
+					} else if (minTs !== null) {
+						// 近似回退：查不到偏移行时退回 MIN(ts) + HOUR_MS
+						releaseTs = minTs + HOUR_MS;
+					} else {
+						// 仍查不到退回 now + HOUR_MS
+						releaseTs = now + HOUR_MS;
+					}
+
+					return jsonResponse({
+						allowed: false,
+						reason: 'HOURLY_LIMIT',
+						limit: perHour,
+						used: hourCount,
+						remaining: 0,
+						resetAt: new Date(releaseTs).toISOString(),
+						monthlyUsed,
+						monthlyLimit,
+					});
+				}
+
+				// 5. 写入额度记录
+				const insertResult = await env.DB.prepare(
+					'INSERT INTO usage_events (user_key, ts, chars, kind) VALUES (?, ?, ?, \'translate\')'
+				).bind(userKey, now, chars).run();
+
+				const eventId = insertResult.meta.last_row_id;
+				// 成功放行时的 resetAt：当前窗口中最早事件的释放时间（用于展示何时恢复额度）
+				const resetTs = (minTs !== null ? minTs : now) + HOUR_MS;
+				const resetAt = new Date(resetTs).toISOString();
+
+				return jsonResponse({
+					allowed: true,
+					limit: perHour,
+					used: hourCount + 1,
+					remaining: perHour - (hourCount + 1),
+					resetAt,
+					monthlyUsed: monthlyUsed + chars,
+					monthlyLimit,
+					eventId,
+				});
+			}
+
+			// GET /api/usage/status - Query quota status (read-only)
+			if (url.pathname === '/api/usage/status' && request.method === 'GET') {
+				const authError = requireInternalSecret(request, env);
+				if (authError) return authError;
+
+				const userKey = url.searchParams.get('userKey');
+				if (!userKey) {
+					return jsonResponse({ error: 'userKey is required' }, 400);
+				}
+
+				const tierParam = url.searchParams.get('tier');
+				const tier = resolveTier(tierParam);
+				const limit = USAGE_LIMITS[tier];
+				const perHour = limit.perHour;
+				const monthlyLimit = limit.monthlyChars;
+
+				const now = Date.now();
+				const monthStart = startOfMonthUTC(now);
+				const hourStart = now - HOUR_MS;
+
+				// 1. 月度字符数统计 (UTC月)
+				const monthRow = await env.DB.prepare(
+					'SELECT COALESCE(SUM(chars), 0) AS total FROM usage_events WHERE user_key = ? AND ts >= ?'
+				).bind(userKey, monthStart).first<{ total: number }>();
+				const monthlyUsed = Number(monthRow?.total ?? 0);
+
+				// 2. 滚动1小时请求次数与最早事件时间
+				const hourRow = await env.DB.prepare(
+					'SELECT COUNT(*) AS count, MIN(ts) AS min_ts FROM usage_events WHERE user_key = ? AND ts > ?'
+				).bind(userKey, hourStart).first<{ count: number; min_ts: number | null }>();
+				const hourCount = Number(hourRow?.count ?? 0);
+				const minTs = hourRow?.min_ts !== null && hourRow?.min_ts !== undefined ? Number(hourRow.min_ts) : null;
+
+				const used = hourCount;
+				const remaining = Math.max(0, perHour - used);
+				const isAllowed = monthlyUsed < monthlyLimit && used < perHour;
+
+				let resetAt: string;
+				if (monthlyUsed >= monthlyLimit) {
+					resetAt = new Date(nextMonthStartUTC(now)).toISOString();
+				} else if (used >= perHour) {
+					let releaseTs: number | null = null;
+					const offset = Math.max(0, hourCount - perHour);
+					const targetRow = await env.DB.prepare(
+						'SELECT ts FROM usage_events WHERE user_key = ? AND ts > ? ORDER BY ts ASC LIMIT 1 OFFSET ?'
+					).bind(userKey, hourStart, offset).first<{ ts: number }>();
+
+					if (targetRow && typeof targetRow.ts === 'number') {
+						releaseTs = targetRow.ts + HOUR_MS;
+					} else if (minTs !== null) {
+						releaseTs = minTs + HOUR_MS;
+					} else {
+						releaseTs = now + HOUR_MS;
+					}
+					resetAt = new Date(releaseTs).toISOString();
+				} else {
+					const resetTs = (minTs !== null ? minTs : now) + HOUR_MS;
+					resetAt = new Date(resetTs).toISOString();
+				}
+
+				return jsonResponse({
+					allowed: isAllowed,
+					limit: perHour,
+					used,
+					remaining,
+					resetAt,
+					monthlyUsed,
+					monthlyLimit,
+				});
+			}
+
+			// POST /api/usage/release - Release/rollback an event (e.g. on translation failure)
+			if (url.pathname === '/api/usage/release' && request.method === 'POST') {
+				const authError = requireInternalSecret(request, env);
+				if (authError) return authError;
+
+				const body = (await request.json().catch(() => ({}))) as {
+					eventId?: number;
+				};
+
+				if (typeof body.eventId !== 'number' || !Number.isInteger(body.eventId) || body.eventId <= 0) {
+					return jsonResponse({ error: 'Valid eventId is required' }, 400);
+				}
+
+				await env.DB.prepare(
+					'DELETE FROM usage_events WHERE id = ?'
+				).bind(body.eventId).run();
+
+				return jsonResponse({ success: true });
+			}
+
 			// POST /api/reply - Submit comment
 			if (url.pathname === '/api/reply' && request.method === 'POST') {
 				const data = await request.json() as CommentRequest;
@@ -479,4 +711,12 @@ export default {
 			);
 		}
 	},
-} satisfies ExportedHandler<Env>;
+	async scheduled(event, env, ctx): Promise<void> {
+		const cutoff = Date.now() - 40 * 24 * 60 * 60 * 1000;
+		ctx.waitUntil(
+			env.DB.prepare('DELETE FROM usage_events WHERE ts < ?').bind(cutoff).run().catch((err: unknown) => {
+				console.error('Scheduled cleanup error for usage_events:', err);
+			})
+		);
+	},
+} satisfies ExportedHandler<WorkerEnv>;
