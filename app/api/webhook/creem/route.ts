@@ -55,8 +55,8 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const eventType: string = payload?.event || payload?.type || '';
-  const eventData = payload?.data || payload;
+  const eventType: string = payload?.eventType || payload?.event || payload?.type || '';
+  const eventData = payload?.object || payload?.data || payload;
 
   const metadata = eventData?.metadata || payload?.metadata || {};
 
@@ -80,7 +80,9 @@ export async function POST(req: NextRequest) {
       );
       const productId = pickString(eventData?.product?.id, eventData?.product_id);
       const currentPeriodEnd = pickString(
+        eventData?.subscription?.current_period_end_date,
         eventData?.subscription?.current_period_end,
+        eventData?.current_period_end_date,
         eventData?.current_period_end,
         eventData?.currentPeriodEnd
       );
@@ -111,6 +113,7 @@ export async function POST(req: NextRequest) {
       );
       const productId = pickString(eventData?.product?.id, eventData?.product_id);
       const currentPeriodEnd = pickString(
+        eventData?.current_period_end_date,
         eventData?.current_period_end,
         eventData?.currentPeriodEnd
       );
