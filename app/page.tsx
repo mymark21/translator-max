@@ -42,9 +42,9 @@ export default function Home() {
             {/* Right column: sticky companion ad (~25%) */}
             <aside className="hidden lg:block w-full lg:w-[320px] shrink-0 lg:sticky lg:top-24">
               <AdSlot 
-                slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} 
-                format="vertical" 
-                minHeight={600} 
+                slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR} 
+                format="rectangle" 
+                minHeight={250} 
               />
             </aside>
           </div>
