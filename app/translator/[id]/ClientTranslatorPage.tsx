@@ -12,7 +12,6 @@ import MarkdownRenderer from '../../../components/MarkdownRenderer';
 import AdSlot from "@/components/ads/AdSlot";
 import { AD_CONFIG } from "@/lib/adConfig";
 import ProductRecommendation from '../../../components/ProductRecommendation';
-import AdBlockDetector from '../../../components/AdBlockDetector';
 import { Translator } from '../../../types';
 import { useTranslatorI18n } from '../../../components/translator/TranslatorI18nProvider';
 import TranslatorLocaleSwitcher from '../../../components/translator/TranslatorLocaleSwitcher';
@@ -175,7 +174,6 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
           </aside>
         </div>
       </div>
-      <AdBlockDetector />
     </div>
   );
-} 
+}

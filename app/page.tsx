@@ -12,7 +12,6 @@ import CTASection from "@/components/home/CTASection";
 import AllTranslatorsPreview from "@/components/home/AllTranslatorsPreview";
 import PopularLanguagePairs from "@/components/home/PopularLanguagePairs";
 import HomePricingSection from "@/components/home/HomePricingSection";
-import AdBlockDetector from "@/components/AdBlockDetector";
 import AdSlot from "@/components/ads/AdSlot";
 import { AD_CONFIG } from "@/lib/adConfig";
 
@@ -64,7 +63,6 @@ export default function Home() {
       <BlogSection />
       <TechnicalFeaturesSection />
       <CTASection />
-      <AdBlockDetector />
     </div>
   );
 }
