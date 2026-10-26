@@ -68,8 +68,9 @@ const Navbar: React.FC = () => {
               <Link href="/blog" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
                 Blog
               </Link>
-              <Link href="/pricing" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
+              <Link href="/pricing" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors relative whitespace-nowrap">
                 Pricing
+                <span className="absolute -top-4 right-0 px-1.5 py-0.5 text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70 rounded-full uppercase leading-none">No Ads</span>
               </Link>
             </div>
 
@@ -175,10 +176,11 @@ const Navbar: React.FC = () => {
               </Link>
               <Link
                 href="/pricing"
-                className="block px-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-100"
+                className="flex items-center justify-between px-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-100"
                 onClick={() => setIsMenuOpen(false)}
               >
-                Pricing
+                <span>Pricing</span>
+                <span className="px-1.5 py-0.5 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70 rounded-full uppercase leading-none">No Ads</span>
               </Link>
 
               <div className="px-3 py-3 border-t border-slate-100 space-y-2.5">
