@@ -4,6 +4,7 @@
  */
 
 import { reconcileSubscriptions } from './creemReconcile';
+import { mapCreemEvent, verifyCreemSignature } from './creemWebhook';
 
 interface CommentRequest {
 	email: string;
@@ -432,6 +433,37 @@ export default {
 				JSON.stringify({ success: true, data: results }),
 				{ status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
 			);
+		}
+
+		// POST /api/webhook/creem - Receive Creem webhooks (HMAC-SHA256 signed)
+		if (url.pathname === '/api/webhook/creem' && request.method === 'POST') {
+			const secret = (env as any).CREEM_WEBHOOK_SECRET as string | undefined;
+			if (!secret) {
+				return json({ success: false, error: 'Webhook secret not configured' }, 503);
+			}
+
+			const rawBody = await request.text();
+			const isValid = await verifyCreemSignature(
+				rawBody,
+				request.headers.get('creem-signature'),
+				secret
+			);
+			if (!isValid) {
+				return json({ success: false, error: 'Invalid signature' }, 400);
+			}
+
+			try {
+				const record = mapCreemEvent(JSON.parse(rawBody));
+				if (!record) {
+					return json({ success: true, ignored: true });
+				}
+
+				await upsertSubscription(env, record);
+				return json({ success: true });
+			} catch (error: any) {
+				console.error('[creem-webhook] processing failed:', error?.message || String(error));
+				return json({ success: false, error: 'Webhook processing failed' }, 500);
+			}
 		}
 
 		// POST /api/subscriptions/save - Upsert subscription in Cloudflare D1
