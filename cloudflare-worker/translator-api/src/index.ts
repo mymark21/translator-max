@@ -3,6 +3,8 @@
  * Handles user submissions (comments and feature requests)
  */
 
+import { reconcileSubscriptions } from './creemReconcile';
+
 interface CommentRequest {
 	email: string;
 	reply_content: string;
@@ -46,6 +48,84 @@ async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
 
 	const outcome = await result.json() as { success: boolean };
 	return outcome.success;
+}
+
+// JSON response helper
+function json(data: unknown, status = 200): Response {
+	return new Response(JSON.stringify(data), {
+		status,
+		headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+	});
+}
+
+// Internal secret authentication helper
+function requireInternalSecret(request: Request, env: Env): Response | null {
+	const expected = (env as any).INTERNAL_API_SECRET as string | undefined;
+	if (!expected) return json({ success: false, error: 'Server not configured' }, 503);
+	if (request.headers.get('x-internal-secret') !== expected) return json({ success: false, error: 'Unauthorized' }, 401);
+	return null;
+}
+
+export interface SubscriptionUpsertInput {
+	userId?: string;
+	email: string;
+	subscriptionId?: string;
+	customerId?: string;
+	productId?: string;
+	status?: string;
+	currentPeriodEnd?: string | null;
+}
+
+export async function upsertSubscription(
+	env: Env,
+	record: SubscriptionUpsertInput
+): Promise<Record<string, unknown>> {
+	const normalizedEmail = typeof record.email === 'string' ? record.email.trim().toLowerCase() : '';
+	if (!normalizedEmail) {
+		throw new Error('email is required for subscription upsert');
+	}
+
+	const normalizedStatus = record.status || 'active';
+	const now = new Date().toISOString();
+
+	await env.DB.prepare(`
+		INSERT INTO subscriptions (user_id, email, subscription_id, customer_id, product_id, status, current_period_end, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+		ON CONFLICT(email) DO UPDATE SET
+			user_id = COALESCE(excluded.user_id, subscriptions.user_id),
+			subscription_id = COALESCE(excluded.subscription_id, subscriptions.subscription_id),
+			customer_id = COALESCE(excluded.customer_id, subscriptions.customer_id),
+			product_id = COALESCE(excluded.product_id, subscriptions.product_id),
+			status = excluded.status,
+			current_period_end = COALESCE(excluded.current_period_end, subscriptions.current_period_end),
+			updated_at = excluded.updated_at
+	`).bind(
+		record.userId || null,
+		normalizedEmail,
+		record.subscriptionId || null,
+		record.customerId || null,
+		record.productId || null,
+		normalizedStatus,
+		record.currentPeriodEnd || null,
+		now,
+		now
+	).run();
+
+	const row = await env.DB.prepare(
+		'SELECT user_id, email, subscription_id, customer_id, product_id, status, current_period_end, created_at, updated_at FROM subscriptions WHERE email = ? LIMIT 1'
+	).bind(normalizedEmail).first();
+
+	return row ? {
+		userId: row.user_id,
+		email: row.email,
+		subscriptionId: row.subscription_id,
+		customerId: row.customer_id,
+		productId: row.product_id,
+		status: row.status,
+		currentPeriodEnd: row.current_period_end,
+		createdAt: row.created_at,
+		updatedAt: row.updated_at,
+	} : {};
 }
 
 export default {
@@ -356,77 +436,46 @@ export default {
 
 		// POST /api/subscriptions/save - Upsert subscription in Cloudflare D1
 		if (url.pathname === '/api/subscriptions/save' && request.method === 'POST') {
+			const authErr = requireInternalSecret(request, env);
+			if (authErr) return authErr;
+
 			const body = (await request.json().catch(() => ({}))) as any;
 			const { userId, email, subscriptionId, customerId, productId, status, currentPeriodEnd } = body || {};
 
 			if (!email && !userId) {
-				return new Response(
-					JSON.stringify({ success: false, error: 'email or userId is required' }),
-					{ status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-				);
+				return json({ success: false, error: 'email or userId is required' }, 400);
 			}
 
-			const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
-			const normalizedStatus = status || 'active';
-			const now = new Date().toISOString();
+			if (!email) {
+				return json({ success: false, error: 'email is required' }, 400);
+			}
 
-			// Upsert subscription into D1
-			await env.DB.prepare(`
-				INSERT INTO subscriptions (user_id, email, subscription_id, customer_id, product_id, status, current_period_end, created_at, updated_at)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-				ON CONFLICT(email) DO UPDATE SET
-					user_id = COALESCE(excluded.user_id, subscriptions.user_id),
-					subscription_id = COALESCE(excluded.subscription_id, subscriptions.subscription_id),
-					customer_id = COALESCE(excluded.customer_id, subscriptions.customer_id),
-					product_id = COALESCE(excluded.product_id, subscriptions.product_id),
-					status = excluded.status,
-					current_period_end = excluded.current_period_end,
-					updated_at = excluded.updated_at
-			`).bind(
-				userId || null,
-				normalizedEmail,
-				subscriptionId || null,
-				customerId || null,
-				productId || null,
-				normalizedStatus,
-				currentPeriodEnd || null,
-				now,
-				now
-			).run();
+			const record = await upsertSubscription(env, {
+				userId,
+				email,
+				subscriptionId,
+				customerId,
+				productId,
+				status,
+				currentPeriodEnd,
+			});
 
-			const record = await env.DB.prepare(
-				'SELECT user_id, email, subscription_id, customer_id, product_id, status, current_period_end, created_at, updated_at FROM subscriptions WHERE email = ? LIMIT 1'
-			).bind(normalizedEmail).first();
-
-			return new Response(
-				JSON.stringify({
-					success: true,
-					data: record ? {
-						userId: record.user_id,
-						email: record.email,
-						subscriptionId: record.subscription_id,
-						customerId: record.customer_id,
-						productId: record.product_id,
-						status: record.status,
-						currentPeriodEnd: record.current_period_end,
-						createdAt: record.created_at,
-						updatedAt: record.updated_at,
-					} : null,
-				}),
-				{ status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-			);
+			return json({
+				success: true,
+				data: Object.keys(record).length > 0 ? record : null,
+			});
 		}
 
 		// GET /api/subscriptions/get - Query subscription from Cloudflare D1
 		if (url.pathname === '/api/subscriptions/get' && request.method === 'GET') {
+			const authErr = requireInternalSecret(request, env);
+			if (authErr) return authErr;
+
 			const email = url.searchParams.get('email');
 			const userId = url.searchParams.get('userId');
 
 			if (!email && !userId) {
-				return new Response(
-					JSON.stringify({ success: false, error: 'email or userId is required' }),
-					{ status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-				);
+				return json({ success: false, error: 'email or userId is required' }, 400);
 			}
 
 			const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
@@ -442,24 +491,30 @@ export default {
 				).bind(userId).first();
 			}
 
-			return new Response(
-				JSON.stringify({
-					success: true,
-					data: record ? {
-						userId: record.user_id,
-						email: record.email,
-						subscriptionId: record.subscription_id,
-						customerId: record.customer_id,
-						productId: record.product_id,
-						status: record.status,
-						currentPeriodEnd: record.current_period_end,
-						createdAt: record.created_at,
-						updatedAt: record.updated_at,
-					} : null,
-				}),
-				{ status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-			);
+			return json({
+				success: true,
+				data: record ? {
+					userId: record.user_id,
+					email: record.email,
+					subscriptionId: record.subscription_id,
+					customerId: record.customer_id,
+					productId: record.product_id,
+					status: record.status,
+					currentPeriodEnd: record.current_period_end,
+					createdAt: record.created_at,
+					updatedAt: record.updated_at,
+				} : null,
+			});
 		}
+
+			// Hello World and random UUID test endpoints
+			if (url.pathname === '/message') {
+				return new Response('Hello, World!');
+			}
+
+			if (url.pathname === '/random') {
+				return new Response(crypto.randomUUID());
+			}
 
 			// Health check
 			if (url.pathname === '/health') {
@@ -478,5 +533,23 @@ export default {
 				{ status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
 			);
 		}
+	},
+
+	async scheduled(controller, env, ctx) {
+		if (controller.cron !== '0 5 * * *') return;
+		const apiKey = (env as any).CREEM_API_KEY as string | undefined;
+		if (!apiKey) {
+			console.error('[reconcile] CREEM_API_KEY missing');
+			return;
+		}
+		ctx.waitUntil(
+			reconcileSubscriptions({
+				apiKey,
+				baseUrl: 'https://api.creem.io',
+				upsert: (r) => upsertSubscription(env, r),
+			})
+				.then((s) => console.log('[reconcile]', JSON.stringify(s)))
+				.catch((e) => console.error('[reconcile] failed', String(e)))
+		);
 	},
 } satisfies ExportedHandler<Env>;
