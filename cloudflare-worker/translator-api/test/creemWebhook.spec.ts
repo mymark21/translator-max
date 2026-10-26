@@ -75,6 +75,92 @@ describe('creemWebhook module', () => {
 			expect(res?.status).toBe('active');
 		});
 
+		it('uses the nested subscription id for a real checkout.completed payload', () => {
+			const res = mapCreemEvent({
+				id: 'evt_ch_1',
+				eventType: 'checkout.completed',
+				created_at: '2026-10-26T00:00:00.000Z',
+				object: {
+					id: 'ch_2tS7Gcmqup5eCCmnWqIqmn',
+					object: 'checkout',
+					customer: {
+						id: 'cust_1',
+						email: 'adrian.hills@glasgow.ac.uk',
+						metadata: { email: 'adrian.hills@glasgow.ac.uk', userId: 'usr_1' },
+					},
+					product: { id: 'prod_1' },
+					subscription: {
+						id: 'sub_7cWYDFOZjHy8t2BFqlrBlw',
+						object: 'subscription',
+						customer: 'cust_1',
+						product: 'prod_1',
+						status: 'active',
+						current_period_end_date: '2026-11-26T00:00:00.000Z',
+					},
+					metadata: { email: 'adrian.hills@glasgow.ac.uk', userId: 'usr_1' },
+				},
+			});
+
+			expect(res).toEqual({
+				userId: 'usr_1',
+				email: 'adrian.hills@glasgow.ac.uk',
+				subscriptionId: 'sub_7cWYDFOZjHy8t2BFqlrBlw',
+				customerId: 'cust_1',
+				productId: 'prod_1',
+				status: 'active',
+				currentPeriodEnd: '2026-11-26T00:00:00.000Z',
+			});
+			expect(res?.subscriptionId).not.toBe('ch_2tS7Gcmqup5eCCmnWqIqmn');
+		});
+
+		it('reads string customer/product ids from the nested subscription', () => {
+			const res = mapCreemEvent({
+				eventType: 'checkout.completed',
+				object: {
+					id: 'ch_str_1',
+					subscription: { id: 'sub_str_1', customer: 'cust_str_1', product: 'prod_str_1' },
+					metadata: { email: 'str@example.com' },
+				},
+			});
+
+			expect(res?.subscriptionId).toBe('sub_str_1');
+			expect(res?.customerId).toBe('cust_str_1');
+			expect(res?.productId).toBe('prod_str_1');
+		});
+
+		it('keeps subscription.canceled working when customer/product are string ids', () => {
+			const res = mapCreemEvent({
+				eventType: 'subscription.canceled',
+				object: {
+					id: 'sub_cancel_1',
+					object: 'subscription',
+					customer: 'cust_cancel_1',
+					product: 'prod_cancel_1',
+					status: 'canceled',
+					current_period_end_date: '2026-12-01T00:00:00.000Z',
+					metadata: { email: 'Canceled@Example.com', userId: 'usr_cancel_1' },
+				},
+			});
+
+			expect(res?.email).toBe('canceled@example.com');
+			expect(res?.userId).toBe('usr_cancel_1');
+			expect(res?.status).toBe('canceled');
+			expect(res?.subscriptionId).toBe('sub_cancel_1');
+			expect(res?.customerId).toBe('cust_cancel_1');
+			expect(res?.productId).toBe('prod_cancel_1');
+			expect(res?.currentPeriodEnd).toBe('2026-12-01T00:00:00.000Z');
+		});
+
+		it('falls back to resource.id for checkout.completed without a nested subscription', () => {
+			const res = mapCreemEvent({
+				eventType: 'checkout.completed',
+				object: { id: 'sub_legacy_1', metadata: { email: 'legacy@example.com' } },
+			});
+
+			expect(res?.status).toBe('active');
+			expect(res?.subscriptionId).toBe('sub_legacy_1');
+		});
+
 		it('maps subscription.canceled to canceled while keeping the period end', () => {
 			const res = mapCreemEvent({
 				eventType: 'subscription.canceled',

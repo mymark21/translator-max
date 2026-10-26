@@ -121,17 +121,32 @@ export function mapCreemEvent(payload: unknown): SubscriptionUpsertInput | null 
 		? resource.product as Record<string, unknown>
 		: {};
 
-	const rawEmail = metadata.email || customer.email;
+	// `checkout.completed` delivers a checkout session: the real subscription lives in
+	// the nested `subscription` object. For `subscription.*` events the resource itself
+	// is the subscription, so `sub` falls back to it.
+	const nested = (resource.subscription && typeof resource.subscription === 'object' && !Array.isArray(resource.subscription))
+		? resource.subscription as Record<string, unknown>
+		: undefined;
+	const sub = nested ?? resource;
+	const subCustomer = (sub.customer && typeof sub.customer === 'object')
+		? sub.customer as Record<string, unknown>
+		: {};
+	const subMetadata = (sub.metadata && typeof sub.metadata === 'object')
+		? sub.metadata as Record<string, unknown>
+		: {};
+
+	const rawEmail = metadata.email || customer.email || subCustomer.email;
 	const email = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : '';
 	if (!email) return null;
 
 	return {
-		userId: readString(metadata.userId),
+		userId: readString(metadata.userId) ?? readString(subMetadata.userId),
 		email,
-		subscriptionId: readString(resource.id),
-		customerId: readString(customer.id),
-		productId: readString(product.id),
+		subscriptionId: readString(sub.id) ?? readString(resource.id),
+		customerId: readString(customer.id) ?? readString(sub.customer) ?? readString(resource.customer),
+		productId: readString(product.id) ?? readString(sub.product) ?? readString(resource.product),
 		status,
-		currentPeriodEnd: parsePeriodEnd(resource.current_period_end_date),
+		currentPeriodEnd:
+			parsePeriodEnd(sub.current_period_end_date) ?? parsePeriodEnd(resource.current_period_end_date),
 	};
 }
