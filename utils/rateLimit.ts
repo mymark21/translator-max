@@ -1,3 +1,19 @@
+export function getRemaining(action: string, maxPerHour = 3): number {
+  if (typeof window === 'undefined') return maxPerHour;
+  const key = `rate_limit_${action}`;
+  const now = Date.now();
+  const oneHour = 60 * 60 * 1000;
+  let timestamps: number[] = [];
+  try {
+    timestamps = JSON.parse(localStorage.getItem(key) || '[]');
+  } catch {
+    return maxPerHour;
+  }
+  if (!Array.isArray(timestamps)) return maxPerHour;
+  const recent = timestamps.filter(ts => typeof ts === 'number' && now - ts < oneHour);
+  return Math.max(0, maxPerHour - recent.length);
+}
+
 export function canSubmit(action: string, maxPerHour = 3): boolean {
   if (typeof window === 'undefined') return true;
   const key = `rate_limit_${action}`;

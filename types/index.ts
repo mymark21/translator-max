@@ -20,9 +20,36 @@ export interface Translator {
   localized?: Partial<Record<TranslatorLocale, TranslatorLocalizedCopy>>;
 }
 
+export interface TranslationErrorInfo {
+  status: number;
+  code: string;
+  tier?: string;
+  limit?: number;
+  used?: number;
+  remaining?: number;
+  resetAt?: string | null;
+  monthlyUsed?: number | null;
+  monthlyLimit?: number | null;
+  maxChars?: number;
+  textLength?: number;
+  upgradeUrl?: string;
+}
+
+export interface TranslationUsage {
+  tier?: string;
+  limit?: number;
+  used?: number;
+  remaining?: number;
+  resetAt?: string | null;
+  monthlyUsed?: number | null;
+  monthlyLimit?: number | null;
+}
+
 export interface TranslationResult {
   original: string;
   translated: string;
+  error?: TranslationErrorInfo;
+  usage?: TranslationUsage;
 }
 
 export interface TranslatorSettings {
