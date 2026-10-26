@@ -380,7 +380,7 @@ export default {
 					customer_id = COALESCE(excluded.customer_id, subscriptions.customer_id),
 					product_id = COALESCE(excluded.product_id, subscriptions.product_id),
 					status = excluded.status,
-					current_period_end = excluded.current_period_end,
+					current_period_end = COALESCE(excluded.current_period_end, subscriptions.current_period_end),
 					updated_at = excluded.updated_at
 			`).bind(
 				userId || null,
