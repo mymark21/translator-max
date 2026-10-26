@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useAuth } from '../../contexts/AuthContext';
+import { useSubscription } from '../../contexts/SubscriptionContext';
 import LoginButton from '../../components/auth/LoginButton';
-import { AlertTriangle, BadgeCheck, CheckCircle2, RefreshCw, Send } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, CheckCircle2, Crown, RefreshCw, Send } from 'lucide-react';
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -14,9 +16,25 @@ interface UserTranslator {
   created_at: string;
 }
 
+interface UsageStatus {
+  tier?: 'guest' | 'verified' | 'pro' | string;
+  limit?: number;
+  used?: number;
+  remaining?: number | null;
+  resetAt?: string;
+  monthlyUsed?: number;
+  monthlyLimit?: number;
+  degraded?: boolean;
+}
+
 export default function ProfilePage() {
-  const { user, loading, isVerifiedUser, reloadUser, resendVerificationEmail, profileRevision } =
-    useAuth();
+  const auth = useAuth() as ReturnType<typeof useAuth> & {
+    getIdToken?: () => Promise<string | null>;
+  };
+  const { user, loading, isVerifiedUser, reloadUser, resendVerificationEmail, profileRevision, getIdToken } =
+    auth;
+  const { isPro } = useSubscription();
+  const [usage, setUsage] = useState<UsageStatus | null>(null);
   const [translators, setTranslators] = useState<UserTranslator[]>([]);
   const [loadingTranslators, setLoadingTranslators] = useState(true);
   const [checking, setChecking] = useState(false);
@@ -75,6 +93,36 @@ export default function ProfilePage() {
       .catch(() => {})
       .finally(() => setLoadingTranslators(false));
   }, [user?.email, loading, profileRevision]);
+
+  useEffect(() => {
+    if (!user) {
+      setUsage(null);
+      return;
+    }
+
+    let isMounted = true;
+    (async () => {
+      try {
+        const token = (getIdToken ? await getIdToken() : await user.getIdToken?.()) || null;
+        const headers: Record<string, string> = {};
+        if (token) {
+          headers['Authorization'] = `Bearer ${token}`;
+        }
+        const res = await fetch('/api/usage/status', { headers });
+        if (!res.ok) return;
+        const data = (await res.json()) as UsageStatus;
+        if (isMounted) {
+          setUsage(data);
+        }
+      } catch {
+        // Silently keep null on failure
+      }
+    })();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [user, getIdToken, isPro, profileRevision]);
 
   if (loading) {
     return (
@@ -172,6 +220,57 @@ export default function ProfilePage() {
                 {resendMessage ? (
                   <p className="mt-2 text-sm text-amber-800">{resendMessage}</p>
                 ) : null}
+              </div>
+            )}
+          </div>
+
+          {/* Plan & Usage */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 mb-8">
+            <h2 className="text-xl font-semibold text-slate-900 mb-4">Plan &amp; usage</h2>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium text-slate-500">Tier:</span>
+              {isPro ? (
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200/80 px-3 py-1 text-sm font-semibold text-indigo-700">
+                  <Crown size={15} className="text-indigo-600" aria-hidden="true" />
+                  Pro
+                </span>
+              ) : isVerifiedUser ? (
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700">
+                  Verified
+                </span>
+              ) : (
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700">
+                  Free
+                </span>
+              )}
+            </div>
+
+            {usage && usage.remaining !== null && usage.remaining !== undefined && (
+              <p className="mt-3 text-sm text-slate-600">
+                {usage.remaining} of {usage.limit} translations left this hour
+              </p>
+            )}
+
+            {isPro &&
+              usage &&
+              typeof usage.monthlyUsed === 'number' &&
+              typeof usage.monthlyLimit === 'number' &&
+              usage.monthlyLimit > 0 &&
+              usage.monthlyUsed / usage.monthlyLimit >= 0.8 && (
+                <p className="mt-2 text-sm font-medium text-amber-700">
+                  {usage.monthlyUsed.toLocaleString('en-US')} of{' '}
+                  {usage.monthlyLimit.toLocaleString('en-US')} characters used this month
+                </p>
+            )}
+
+            {!isPro && (
+              <div className="mt-4 pt-4 border-t border-slate-100">
+                <Link
+                  href="/pricing"
+                  className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-700 hover:underline"
+                >
+                  Get 3,000-character translations and 60 translations per hour &rarr;
+                </Link>
               </div>
             )}
           </div>
