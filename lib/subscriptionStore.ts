@@ -26,6 +26,18 @@ const D1_API_BASE =
   process.env.CLOUDFLARE_WORKER_API_BASE ||
   'https://translator-api.tangchijin.workers.dev';
 
+let internalSecretWarned = false;
+function getInternalSecret(): string | undefined {
+  const secret = process.env.INTERNAL_API_SECRET;
+  if (!secret && !internalSecretWarned) {
+    console.warn(
+      '[subscriptionStore] INTERNAL_API_SECRET is not configured; Cloudflare D1 requests will fail (401) and fall back to local cache'
+    );
+    internalSecretWarned = true;
+  }
+  return secret;
+}
+
 function getFetchDispatcher() {
   const proxyUrl = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
   if (!proxyUrl) return undefined;
@@ -155,10 +167,14 @@ export async function getSubscription(query: {
     if (query.email) params.set('email', query.email.trim().toLowerCase());
     if (query.userId) params.set('userId', query.userId);
 
+    const secret = getInternalSecret();
     const dispatcher = getFetchDispatcher();
     const res = await fetch(`${D1_API_BASE}/api/subscriptions/get?${params.toString()}`, {
       method: 'GET',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(secret ? { 'x-internal-secret': secret } : {}),
+      },
       cache: 'no-store',
       ...(dispatcher ? { dispatcher } : {}),
     } as any);
@@ -197,10 +213,14 @@ export async function saveSubscription(
   const localSaved = saveToLocalCache(record);
 
   try {
+    const secret = getInternalSecret();
     const dispatcher = getFetchDispatcher();
     const res = await fetch(`${D1_API_BASE}/api/subscriptions/save`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(secret ? { 'x-internal-secret': secret } : {}),
+      },
       body: JSON.stringify(record),
       ...(dispatcher ? { dispatcher } : {}),
     } as any);

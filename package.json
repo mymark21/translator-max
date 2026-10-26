@@ -26,6 +26,7 @@
     "comments:approve-all": "node scripts/comments-db.js approve-all"
   },
   "dependencies": {
+    "@creem_io/nextjs": "^0.6.4",
     "@marsidev/react-turnstile": "^1.4.2",
     "dotenv": "^16.5.0",
     "firebase": "^11.6.0",
