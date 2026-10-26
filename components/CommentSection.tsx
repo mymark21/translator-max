@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { Send, RefreshCw } from 'lucide-react';
+import { Send, RefreshCw, Loader2 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { canSubmit, recordSubmit } from '../utils/rateLimit';
 import { useTranslatorI18n } from './translator/TranslatorI18nProvider';
@@ -64,6 +64,7 @@ const COMMENT_EN: Record<string, any> = {
     empty: 'No comments yet. Be the first to share your thoughts.',
     postButton: 'Post Comment',
     posting: 'Posting…',
+    turnstileVerifying: 'Verifying…',
     signInToComment: 'Sign in to Comment',
     viewAll: 'View all {{count}} comments',
     showLess: 'Show less',
@@ -143,6 +144,10 @@ const CommentSection: React.FC = () => {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileState, setTurnstileState] = useState<'verifying' | 'ready' | 'error'>('verifying');
+  // Bumped after a successful submission so the widget re-mounts and fetches a
+  // fresh token instead of re-using the one the server already consumed.
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [comments, setComments] = useState<Comment[]>([]);
   const [showAll, setShowAll] = useState(false);
   const [checkingVerification, setCheckingVerification] = useState(false);
@@ -249,7 +254,21 @@ const CommentSection: React.FC = () => {
         }),
       });
 
-      if (!res.ok) throw new Error('Failed to submit comment.');
+      if (!res.ok) {
+        // Surface the server's error message when it sends one.
+        let message = t('comment.errors.submitFailed');
+        try {
+          const payload = (await res.json()) as { error?: string };
+          if (typeof payload?.error === 'string' && payload.error.trim()) {
+            message = payload.error;
+          }
+        } catch {
+          // Non-JSON body — keep the generic message.
+        }
+        setIsSubmitting(false);
+        setError(message);
+        return;
+      }
 
       recordSubmit('comment');
       setIsSubmitting(false);
@@ -265,10 +284,12 @@ const CommentSection: React.FC = () => {
       ]);
       setComment('');
       setTurnstileToken(null);
+      setTurnstileState('verifying');
+      setTurnstileResetKey((key) => key + 1);
       setTimeout(() => {
         setSubmitted(false);
       }, 5000);
-    } catch (err) {
+    } catch {
       setIsSubmitting(false);
       setError(t('comment.errors.submitFailed'));
     }
@@ -338,18 +359,24 @@ const CommentSection: React.FC = () => {
               {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
               {submitted && <p className="mt-2 text-xs text-emerald-700">{t('comment.success')}</p>}
 
-              {/* Invisible Turnstile — no visible box; token fires silently. */}
+              {/* Turnstile starts interaction-only and shows itself if needed. */}
               {isVerifiedUser && (
                 <div className="mt-2">
                   <TurnstileWidget
-                    onSuccess={(token) => setTurnstileToken(token)}
+                    key={turnstileResetKey}
+                    onSuccess={(token) => {
+                      setTurnstileToken(token);
+                      setTurnstileState('ready');
+                    }}
                     onError={() => {
                       setTurnstileToken(null);
+                      setTurnstileState('error');
                       setError(t('comment.errors.turnstileFailed'));
                     }}
                     onExpire={() => {
+                      // The widget re-acquires a fresh token on its own.
                       setTurnstileToken(null);
-                      setError(t('comment.errors.turnstileExpired'));
+                      setTurnstileState('verifying');
                     }}
                   />
                 </div>
@@ -362,8 +389,16 @@ const CommentSection: React.FC = () => {
                     disabled={isSubmitting || !turnstileToken}
                     className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-indigo-400"
                   >
-                    <Send size={15} />
-                    {isSubmitting ? t('comment.posting') : t('comment.postButton')}
+                    {isSubmitting || (!turnstileToken && turnstileState !== 'error') ? (
+                      <Loader2 size={15} className="animate-spin" />
+                    ) : (
+                      <Send size={15} />
+                    )}
+                    {isSubmitting
+                      ? t('comment.posting')
+                      : !turnstileToken && turnstileState !== 'error'
+                        ? t('comment.turnstileVerifying')
+                        : t('comment.postButton')}
                   </button>
                 ) : (
                   <button
