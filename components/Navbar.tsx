@@ -95,7 +95,26 @@ const Navbar: React.FC = () => {
               {user ? <UserProfile /> : <LoginButton />}
             </div>
 
-            <div className="lg:hidden flex items-center">
+            <div className="lg:hidden flex items-center gap-2">
+              {isPro ? (
+                <span
+                  className="inline-flex items-center gap-1 rounded-full bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 shadow-2xs select-none"
+                  title="Translator Max Pro Member"
+                >
+                  <Crown size={12} className="text-indigo-600 fill-indigo-600" />
+                  <span>PRO</span>
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={openPricingModal}
+                  aria-label="Upgrade to Pro"
+                  className="inline-flex items-center gap-1 rounded-full border border-indigo-200/80 bg-indigo-50/90 px-2.5 py-1 text-xs font-semibold text-indigo-700 shadow-2xs transition-all hover:bg-indigo-100 active:scale-95"
+                >
+                  <Sparkles size={12} className="text-indigo-600" />
+                  <span>Pro</span>
+                </button>
+              )}
               <button
                 onClick={toggleMenu}
                 className="text-slate-600 p-2 rounded-lg hover:bg-slate-100 focus:outline-none"

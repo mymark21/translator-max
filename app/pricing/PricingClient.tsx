@@ -182,6 +182,22 @@ export default function PricingClient() {
                     <Check size={13} strokeWidth={3} />
                   </div>
                   <div>
+                    <strong className="text-slate-900">3,000-character inputs:</strong> Translate long documents in a single pass (1,500 on the free plan).
+                  </div>
+                </li>
+                <li className="flex items-start gap-3">
+                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 mt-0.5">
+                    <Check size={13} strokeWidth={3} />
+                  </div>
+                  <div>
+                    <strong className="text-slate-900">60 translations per hour:</strong> Five times the verified-member allowance of 15 per hour.
+                  </div>
+                </li>
+                <li className="flex items-start gap-3">
+                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 mt-0.5">
+                    <Check size={13} strokeWidth={3} />
+                  </div>
+                  <div>
                     <strong className="text-slate-900">100% Ad-Free Experience:</strong> Completely remove all banner and popup advertisements across Translator Max.
                   </div>
                 </li>
@@ -191,14 +207,6 @@ export default function PricingClient() {
                   </div>
                   <div>
                     <strong className="text-slate-900">Creator Privilege:</strong> Any custom translator you build is 100% ad-free for all your audience and external visitors.
-                  </div>
-                </li>
-                <li className="flex items-start gap-3">
-                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 mt-0.5">
-                    <Check size={13} strokeWidth={3} />
-                  </div>
-                  <div>
-                    <strong className="text-slate-900">Priority AI Pipeline:</strong> Lightning-fast response speeds with dedicated priority throughput during peak hours.
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
