@@ -14,7 +14,15 @@ import {
 } from './usage-config';
 
 // Worker env = generated Env plus secrets configured via `wrangler secret put`.
-type WorkerEnv = Env & { INTERNAL_API_SECRET?: string };
+type WorkerEnv = Env & { INTERNAL_API_SECRET?: string; TURNSTILE_SECRET?: string };
+
+// Fallback secret for local/dev runs where TURNSTILE_SECRET is not configured.
+// Production should set the secret via `wrangler secret put TURNSTILE_SECRET`.
+const TURNSTILE_SECRET_FALLBACK = '0x4AAAAAACnm_y9558pnyl9BhpqAJnSQGSY';
+
+export function getTurnstileSecret(env: WorkerEnv): string {
+	return env.TURNSTILE_SECRET || TURNSTILE_SECRET_FALLBACK;
+}
 
 interface CommentRequest {
 	email: string;
@@ -46,9 +54,9 @@ const corsHeaders = {
 };
 
 // Verify Turnstile token
-async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
+async function verifyTurnstile(token: string, ip: string, env: WorkerEnv): Promise<boolean> {
 	const formData = new FormData();
-	formData.append('secret', '0x4AAAAAACnm_y9558pnyl9BhpqAJnSQGSY');
+	formData.append('secret', getTurnstileSecret(env));
 	formData.append('response', token);
 	formData.append('remoteip', ip);
 
@@ -363,7 +371,7 @@ export default {
 				}
 
 				// Verify Turnstile token
-				const isValid = await verifyTurnstile(data.turnstile_token, clientIP);
+				const isValid = await verifyTurnstile(data.turnstile_token, clientIP, env);
 				if (!isValid) {
 					return new Response(
 						JSON.stringify({ error: 'Verification failed. Please try again.' }),
@@ -395,7 +403,7 @@ export default {
 				}
 
 				// Verify Turnstile token
-				const isValid = await verifyTurnstile(data.turnstile_token, clientIP);
+				const isValid = await verifyTurnstile(data.turnstile_token, clientIP, env);
 				if (!isValid) {
 					return new Response(
 						JSON.stringify({ error: 'Verification failed. Please try again.' }),

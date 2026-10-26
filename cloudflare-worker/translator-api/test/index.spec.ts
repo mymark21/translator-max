@@ -1,6 +1,20 @@
 import { env, createExecutionContext } from 'cloudflare:test';
 import { describe, it, expect, beforeAll } from 'vitest';
-import worker from '../src';
+import worker, { getTurnstileSecret } from '../src';
+
+describe('turnstile secret resolution', () => {
+	it('uses TURNSTILE_SECRET from env when configured', () => {
+		const resolved = getTurnstileSecret({ TURNSTILE_SECRET: 'configured-secret' } as any);
+		expect(resolved).toBe('configured-secret');
+	});
+
+	it('falls back to the built-in secret when TURNSTILE_SECRET is missing', () => {
+		const resolved = getTurnstileSecret({} as any);
+		expect(typeof resolved).toBe('string');
+		expect(resolved.length).toBeGreaterThan(0);
+		expect(resolved).not.toBe('configured-secret');
+	});
+});
 
 describe('worker core endpoints and subscription auth', () => {
 	beforeAll(async () => {

@@ -196,8 +196,8 @@ export default function FeatureRequestsPage() {
                     setErrors({ ...errors, turnstile: 'Verification failed. Please try again.' });
                   }}
                   onExpire={() => {
+                    // The widget refreshes an expired token on its own.
                     setTurnstileToken(null);
-                    setErrors({ ...errors, turnstile: 'Verification expired. Please complete it again.' });
                   }}
                 />
                 {errors.turnstile && <p className="mt-1 text-red-500 text-sm">{errors.turnstile}</p>}
