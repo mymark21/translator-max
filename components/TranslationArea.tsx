@@ -283,18 +283,17 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
 
       recordSubmit('translate');
 
+      if (result.usage && typeof result.usage.remaining === 'number') {
+        setHourlyRemaining(result.usage.remaining);
+      } else if (TIER === 'guest') {
+        setHourlyRemaining(getRemaining('translate', maxPerHour));
+      }
+
       if (result.usage) {
-        if (typeof result.usage.remaining === 'number') {
-          setHourlyRemaining(result.usage.remaining);
-        }
-        if (result.usage.resetAt) {
-          setQuotaResetAt(result.usage.resetAt);
-        }
+        if (result.usage.resetAt) setQuotaResetAt(result.usage.resetAt);
         if (result.usage.monthlyLimit !== undefined && result.usage.monthlyLimit !== null) {
           setMonthlyLimit(result.usage.monthlyLimit);
         }
-      } else if (TIER === 'guest') {
-        setHourlyRemaining(getRemaining('translate', maxPerHour));
       }
 
       // 异步写入翻译日志，不阻塞用户操作
