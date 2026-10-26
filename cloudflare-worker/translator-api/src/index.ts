@@ -154,10 +154,10 @@ export default {
 					const offset = Math.max(0, hourCount - perHour);
 					const targetRow = await env.DB.prepare(
 						'SELECT ts FROM usage_events WHERE user_key = ? AND ts > ? ORDER BY ts ASC LIMIT 1 OFFSET ?'
-					).bind(userKey, hourStart, offset).first<{ ts: number }>();
+					).bind(userKey, hourStart, offset).first<{ ts: number | string }>();
 
-					if (targetRow && typeof targetRow.ts === 'number') {
-						releaseTs = targetRow.ts + HOUR_MS;
+					if (targetRow && targetRow.ts != null) {
+						releaseTs = Number(targetRow.ts) + HOUR_MS;
 					} else if (minTs !== null) {
 						// 近似回退：查不到偏移行时退回 MIN(ts) + HOUR_MS
 						releaseTs = minTs + HOUR_MS;
@@ -237,7 +237,7 @@ export default {
 				const remaining = Math.max(0, perHour - used);
 				const isAllowed = monthlyUsed < monthlyLimit && used < perHour;
 
-				let resetAt: string;
+				let resetAt: string | null;
 				if (monthlyUsed >= monthlyLimit) {
 					resetAt = new Date(nextMonthStartUTC(now)).toISOString();
 				} else if (used >= perHour) {
@@ -245,16 +245,18 @@ export default {
 					const offset = Math.max(0, hourCount - perHour);
 					const targetRow = await env.DB.prepare(
 						'SELECT ts FROM usage_events WHERE user_key = ? AND ts > ? ORDER BY ts ASC LIMIT 1 OFFSET ?'
-					).bind(userKey, hourStart, offset).first<{ ts: number }>();
+					).bind(userKey, hourStart, offset).first<{ ts: number | string }>();
 
-					if (targetRow && typeof targetRow.ts === 'number') {
-						releaseTs = targetRow.ts + HOUR_MS;
+					if (targetRow && targetRow.ts != null) {
+						releaseTs = Number(targetRow.ts) + HOUR_MS;
 					} else if (minTs !== null) {
 						releaseTs = minTs + HOUR_MS;
 					} else {
 						releaseTs = now + HOUR_MS;
 					}
 					resetAt = new Date(releaseTs).toISOString();
+				} else if (used === 0) {
+					resetAt = null;
 				} else {
 					const resetTs = (minTs !== null ? minTs : now) + HOUR_MS;
 					resetAt = new Date(resetTs).toISOString();

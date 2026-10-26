@@ -41,8 +41,6 @@ export default function PricingModal() {
         successUrl,
       });
 
-      track('checkout_start', { source: 'pricing_modal' });
-
       const res = await fetch('/api/checkout/create-session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -61,6 +59,8 @@ export default function PricingModal() {
         setError('Checkout session URL was not returned. Please try again.');
         return;
       }
+
+      track('checkout_start', { source: 'pricing_modal' });
 
       window.location.href = checkoutUrl;
     } catch (err) {
