@@ -507,15 +507,6 @@ export default {
 			});
 		}
 
-			// Hello World and random UUID test endpoints
-			if (url.pathname === '/message') {
-				return new Response('Hello, World!');
-			}
-
-			if (url.pathname === '/random') {
-				return new Response(crypto.randomUUID());
-			}
-
 			// Health check
 			if (url.pathname === '/health') {
 				return new Response(
