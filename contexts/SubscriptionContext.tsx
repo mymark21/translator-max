@@ -6,9 +6,11 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { useAuth } from './AuthContext';
+import { track } from '../utils/analytics';
 
 interface SubscriptionContextType {
   /** Whether the currently signed-in user holds an active Translator Pro plan. */
@@ -38,6 +40,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   const [loading, setLoading] = useState(false);
   const [pricingModalOpen, setPricingModalOpen] = useState(false);
   const [subscriptionSuccess, setSubscriptionSuccess] = useState(false);
+  const checkoutTrackedRef = useRef(false);
 
   const openPricingModal = useCallback(() => setPricingModalOpen(true), []);
   const closePricingModal = useCallback(() => setPricingModalOpen(false), []);
@@ -86,6 +89,10 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
     if (params.get('payment') !== 'success') return;
 
     setSubscriptionSuccess(true);
+    if (!checkoutTrackedRef.current) {
+      checkoutTrackedRef.current = true;
+      track('checkout_success', { source: 'pricing_modal' });
+    }
     refreshSubscription();
 
     // Clean the marker off the URL so a manual refresh doesn't re-trigger.

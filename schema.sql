@@ -24,3 +24,14 @@ CREATE INDEX idx_comments_email ON comments(email);
 CREATE INDEX idx_comments_created_at ON comments(created_at);
 CREATE INDEX idx_feature_requests_email ON feature_requests(email);
 CREATE INDEX idx_feature_requests_created_at ON feature_requests(created_at);
+
+-- 额度使用记录表
+CREATE TABLE IF NOT EXISTS usage_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_key TEXT NOT NULL,
+  ts INTEGER NOT NULL,
+  chars INTEGER NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'translate'
+);
+CREATE INDEX IF NOT EXISTS idx_usage_user_ts ON usage_events(user_key, ts);
+

@@ -1,13 +1,18 @@
 'use client';
 
-import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, AlertCircle, AlertTriangle, RefreshCw, Send } from 'lucide-react';
 import { performTranslation, performCustomTranslation } from '../utils/translationUtils';
 import { useAuth } from '../contexts/AuthContext';
-import { canSubmit, recordSubmit } from '../utils/rateLimit';
+import { useSubscription } from '../contexts/SubscriptionContext';
+import { canSubmit, recordSubmit, getRemaining } from '../utils/rateLimit';
+import { track } from '../utils/analytics';
 import LoginButton from '../components/auth/LoginButton';
 import { useTranslatorI18n } from './translator/TranslatorI18nProvider';
 import TranslatorRating from './TranslatorRating';
+import ProUpsellModal, { ProWallVariant } from './pro/ProUpsellModal';
+import QuotaBadge from './pro/QuotaBadge';
+import ProInlineCta from './pro/ProInlineCta';
 
 interface TranslationAreaProps {
   translatorId?: string;
@@ -63,8 +68,14 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   translatorId,
   customRules,
 }) => {
-  const { user, isVerifiedUser, reloadUser, resendVerificationEmail } = useAuth();
+  const { user, isVerifiedUser, reloadUser, resendVerificationEmail, getIdToken } = useAuth();
+  const { isPro } = useSubscription();
   const { t } = useTranslatorI18n();
+
+  const TIER = isPro ? 'pro' : isVerifiedUser ? 'verified' : 'guest';
+  const MAX_CHARS = isPro ? 3000 : 1500;
+  const maxPerHour = isPro ? 60 : isVerifiedUser ? 15 : 3;
+
   const [inputText, setInputText] = useState('');
   const [translatedText, setTranslatedText] = useState('');
   const [isTranslating, setIsTranslating] = useState(false);
@@ -76,7 +87,14 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const [verificationMessage, setVerificationMessage] = useState<string | null>(null);
   const [resendingEmail, setResendingEmail] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
-  const MAX_CHARS = 1500;
+
+  // Pro & Quota states
+  const [hourlyRemaining, setHourlyRemaining] = useState<number | null>(null);
+  const [quotaResetAt, setQuotaResetAt] = useState<string | null>(null);
+  const [monthlyLimit, setMonthlyLimit] = useState<number | undefined>(undefined);
+  const [upsellOpen, setUpsellOpen] = useState(false);
+  const [upsellVariant, setUpsellVariant] = useState<ProWallVariant>('hourly');
+  const hasPromptedLongTextRef = useRef(false);
 
   // INP: typing must stay urgent, but the derived character counter is not.
   // Defer it so large pastes / fast typing never compete with the textarea's
@@ -85,10 +103,50 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const charCount = deferredInputText.length;
   const charCountLabel = useMemo(
     () => t('translationArea.charCount', { count: charCount, max: MAX_CHARS }),
-    [t, charCount]
+    [t, charCount, MAX_CHARS]
   );
   const emptyStateLabel = t('translationArea.emptyState');
   const workingLabel = t('translationArea.buttons.working');
+
+  // Initial fetch for verified/pro server remaining, or guest localStorage remaining
+  useEffect(() => {
+    if (TIER === 'guest') {
+      setHourlyRemaining(getRemaining('translate', maxPerHour));
+      return;
+    }
+
+    let active = true;
+    async function initUsage() {
+      try {
+        const token = await getIdToken();
+        if (!token || !active) return;
+        const res = await fetch('/api/usage/status', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (active && data) {
+            if (typeof data.remaining === 'number') {
+              setHourlyRemaining(data.remaining);
+            }
+            if (data.resetAt) {
+              setQuotaResetAt(data.resetAt);
+            }
+            if (typeof data.monthlyLimit === 'number') {
+              setMonthlyLimit(data.monthlyLimit);
+            }
+          }
+        }
+      } catch {
+        // Silently keep remaining as null on error
+      }
+    }
+
+    initUsage();
+    return () => {
+      active = false;
+    };
+  }, [TIER, getIdToken, maxPerHour]);
 
   // Persist input text per translator to localStorage
   useEffect(() => {
@@ -119,20 +177,40 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     const text = e.target.value;
     if (text.length > MAX_CHARS) {
       setInputText(text.slice(0, MAX_CHARS));
+      if (!hasPromptedLongTextRef.current) {
+        hasPromptedLongTextRef.current = true;
+        setUpsellVariant('longText');
+        setUpsellOpen(true);
+        track('pro_wall_long_text', { tier: TIER });
+      }
     } else {
       setInputText(text);
     }
   };
 
+  const handleBadgeClick = useCallback(() => {
+    track('pro_cta_click', { placement: 'quota_badge' });
+    setUpsellVariant(isPro ? 'proHourly' : 'hourly');
+    setUpsellOpen(true);
+  }, [isPro]);
+
   const handleTranslate = async () => {
     if (!inputText.trim()) return;
     
-    const maxPerHour = isVerifiedUser ? 30 : 3;
-
     if (!canSubmit('translate', maxPerHour)) {
       const quotaKey = isVerifiedUser ? 'quotaSignedIn' : 'quotaGuest';
       setErrorKey(quotaKey);
       setErrorMessage(t(`translationArea.errors.${quotaKey}`));
+
+      if (isPro) {
+        setUpsellVariant('proHourly');
+        setUpsellOpen(true);
+        track('pro_wall_pro_hourly', {});
+      } else {
+        setUpsellVariant('hourly');
+        setUpsellOpen(true);
+        track('pro_wall_free_hourly', { tier: TIER });
+      }
       return;
     }
 
@@ -143,22 +221,80 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     setErrorMessage(null);
 
     try {
+      const idToken = await getIdToken();
       let result;
       if (customRules) {
-        result = await performCustomTranslation(inputText, customRules, (chunk) => {
-          setTranslatedText(prev => prev + chunk);
-        });
+        result = await performCustomTranslation(
+          inputText,
+          customRules,
+          (chunk) => {
+            setTranslatedText((prev) => prev + chunk);
+          },
+          idToken
+        );
       } else {
         result = await performTranslation(
           inputText,
           translatorId!,
           (chunk) => {
-            setTranslatedText(prev => prev + chunk);
-          }
+            setTranslatedText((prev) => prev + chunk);
+          },
+          idToken
         );
       }
 
+      if (result.error) {
+        const err = result.error;
+        if (err.resetAt) setQuotaResetAt(err.resetAt);
+        if (err.monthlyLimit !== undefined && err.monthlyLimit !== null) {
+          setMonthlyLimit(err.monthlyLimit);
+        }
+        if (typeof err.remaining === 'number') {
+          setHourlyRemaining(err.remaining);
+        }
+
+        if (err.code === 'PRO_REQUIRED_LONG_TEXT') {
+          setUpsellVariant('longText');
+          setUpsellOpen(true);
+          track('pro_wall_long_text', { tier: TIER });
+        } else if (err.code === 'HOURLY_LIMIT') {
+          if (isPro) {
+            setUpsellVariant('proHourly');
+            setUpsellOpen(true);
+            track('pro_wall_pro_hourly', {});
+          } else {
+            setUpsellVariant('hourly');
+            setUpsellOpen(true);
+            track('pro_wall_free_hourly', { tier: TIER });
+          }
+        } else if (err.code === 'MONTHLY_CHAR_LIMIT') {
+          setUpsellVariant('monthly');
+          setUpsellOpen(true);
+          track('pro_wall_pro_monthly', {
+            used: err.monthlyUsed,
+            limit: err.monthlyLimit,
+          });
+        } else {
+          setErrorKey('unexpected');
+          setErrorMessage(t('translationArea.errors.unexpected'));
+        }
+        return;
+      }
+
       recordSubmit('translate');
+
+      if (result.usage && typeof result.usage.remaining === 'number') {
+        setHourlyRemaining(result.usage.remaining);
+      } else if (TIER === 'guest') {
+        setHourlyRemaining(getRemaining('translate', maxPerHour));
+      }
+
+      if (result.usage) {
+        if (result.usage.resetAt) setQuotaResetAt(result.usage.resetAt);
+        if (result.usage.monthlyLimit !== undefined && result.usage.monthlyLimit !== null) {
+          setMonthlyLimit(result.usage.monthlyLimit);
+        }
+      }
 
       // 异步写入翻译日志，不阻塞用户操作
       fetch('https://translator-api.tangchijin.workers.dev/api/translation-logs', {
@@ -308,13 +444,34 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
               placeholder={t('translationArea.placeholders.input')}
               style={{ minHeight: '300px' }}
             />
-            <div className="flex justify-between items-center mt-2 pt-2">
-              <div className="text-sm text-gray-500">
-                {charCountLabel}
+            <div className="flex flex-wrap justify-between items-center gap-2 mt-2 pt-2 pr-16">
+              <div className="flex items-center gap-3 flex-wrap">
+                <QuotaBadge
+                  remaining={hourlyRemaining}
+                  limit={maxPerHour}
+                  isPro={isPro}
+                  onClick={handleBadgeClick}
+                />
+                {!isPro && (
+                  <span className="text-xs text-gray-500">
+                    {t('quota.upgradeHint')}
+                  </span>
+                )}
               </div>
-              {inputText.length >= MAX_CHARS && (
-                <span className="text-sm text-red-500">{t('translationArea.charLimitReached')}</span>
-              )}
+              <div className="flex items-center gap-2 ml-auto">
+                {inputText.length >= MAX_CHARS && (
+                  <span className="text-sm text-red-500 font-medium">
+                    {t('translationArea.charLimitReached')}
+                  </span>
+                )}
+                <div
+                  className={`text-sm ${
+                    inputText.length >= MAX_CHARS ? 'text-red-500 font-medium' : 'text-gray-500'
+                  }`}
+                >
+                  {charCountLabel}
+                </div>
+              </div>
             </div>
             
             {/* Clear Button - Right Bottom Corner */}
@@ -437,13 +594,18 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
               )
             )}
 
-            <div className="h-full flex flex-col">
+            <div className="h-full flex flex-col justify-between">
               <TranslationOutput
                 isTranslating={isTranslating}
                 translatedText={translatedText}
                 emptyStateLabel={emptyStateLabel}
                 workingLabel={workingLabel}
               />
+              {translatedText && !isPro && (
+                <div className="p-4 pt-0 pr-20">
+                  <ProInlineCta placement="result_inline" />
+                </div>
+              )}
             </div>
 
             {/* Copy Button - Right Bottom Corner */}
@@ -488,6 +650,14 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
           </button>
         </div>
       </div>
+      {/* Pro Upsell Modal */}
+      <ProUpsellModal
+        open={upsellOpen}
+        variant={upsellVariant}
+        onClose={() => setUpsellOpen(false)}
+        resetAt={quotaResetAt}
+        monthlyLimit={monthlyLimit}
+      />
     </div>
   );
 };

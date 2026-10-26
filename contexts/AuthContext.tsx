@@ -65,6 +65,10 @@ interface AuthContextType {
    * when there is no signed-in user or the reload fails).
    */
   reloadUser: () => Promise<boolean>;
+  /**
+   * Return Firebase ID token for the current user, or null if unauthenticated / failed.
+   */
+  getIdToken: () => Promise<string | null>;
   logout: () => Promise<void>;
 }
 
@@ -459,6 +463,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  /**
+   * Return Firebase ID token for the current user, or null if unauthenticated / failed.
+   */
+  const getIdToken = useCallback(async (): Promise<string | null> => {
+    try {
+      const a = getAuthClient();
+      const currentUser = a?.currentUser;
+      if (!currentUser) return null;
+      return await currentUser.getIdToken();
+    } catch {
+      return null;
+    }
+  }, []);
+
   // Sign out
   const logout = async () => {
     try {
@@ -490,6 +508,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     updateDisplayName,
     isVerifiedUser,
     reloadUser,
+    getIdToken,
     logout,
   };
 

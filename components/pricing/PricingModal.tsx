@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { X, Sparkles, ShieldCheck, Crown, Zap, Check, Loader2, Lock } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSubscription } from '../../contexts/SubscriptionContext';
+import { track } from '../../utils/analytics';
 
 interface CheckoutSessionResponse {
   checkout_url?: string;
@@ -58,6 +59,8 @@ export default function PricingModal() {
         setError('Checkout session URL was not returned. Please try again.');
         return;
       }
+
+      track('checkout_start', { source: 'pricing_modal' });
 
       window.location.href = checkoutUrl;
     } catch (err) {
