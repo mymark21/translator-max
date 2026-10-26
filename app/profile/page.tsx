@@ -251,8 +251,7 @@ export default function ProfilePage() {
               </p>
             )}
 
-            {isPro &&
-              usage &&
+            {usage &&
               typeof usage.monthlyUsed === 'number' &&
               typeof usage.monthlyLimit === 'number' &&
               usage.monthlyLimit > 0 &&
