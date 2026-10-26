@@ -9,22 +9,16 @@ interface TurnstileWidgetProps {
   onExpire?: () => void;
 }
 
-/** Wait this long for a silent token before showing the widget for a click. */
-const SILENT_TIMEOUT_MS = 8000;
-
 /**
- * Turnstile challenge. Starts in `interaction-only` mode (the widget stays
- * hidden unless Cloudflare needs the user to interact) and falls back to an
- * always-visible widget exactly once if no token arrives within the timeout.
- * The widget renders inside a closed shadow DOM, so token/error callbacks are
- * the only reliable signal — never probe the DOM.
+ * Turnstile challenge rendered as an always-visible widget so the user can see
+ * the box they need to click before submitting. The widget renders inside a
+ * closed shadow DOM, so token/error callbacks are the only reliable signal —
+ * never probe the DOM.
  */
 export default function TurnstileWidget({ onSuccess, onError, onExpire }: TurnstileWidgetProps) {
   const [siteKey, setSiteKey] = useState('');
   const [isLoading, setIsLoading] = useState(true);
-  const [appearance, setAppearance] = useState<'interaction-only' | 'always'>('interaction-only');
   const [renderNonce, setRenderNonce] = useState(0);
-  const [hasToken, setHasToken] = useState(false);
 
   // Keep the latest callbacks in refs so the config loader runs once and the
   // parent's inline arrow props don't re-trigger it on every render.
@@ -68,22 +62,7 @@ export default function TurnstileWidget({ onSuccess, onError, onExpire }: Turnst
     };
   }, []);
 
-  // Fallback: if no token arrives while interaction-only is active, switch to
-  // the always-visible widget once so the user can see and click it.
-  useEffect(() => {
-    if (isLoading || !siteKey || hasToken || appearance !== 'interaction-only') {
-      return;
-    }
-
-    const timer = window.setTimeout(() => {
-      setAppearance('always');
-    }, SILENT_TIMEOUT_MS);
-
-    return () => window.clearTimeout(timer);
-  }, [isLoading, siteKey, hasToken, appearance]);
-
   const handleSuccess = (token: string) => {
-    setHasToken(true);
     onSuccessRef.current(token);
   };
 
@@ -95,7 +74,6 @@ export default function TurnstileWidget({ onSuccess, onError, onExpire }: Turnst
   const handleExpire = () => {
     // Expired token: re-mount the widget to fetch a fresh one instead of
     // leaving the user stuck on an error state.
-    setHasToken(false);
     setRenderNonce((n) => n + 1);
     onExpireRef.current?.();
   };
@@ -107,7 +85,7 @@ export default function TurnstileWidget({ onSuccess, onError, onExpire }: Turnst
 
   return (
     <Turnstile
-      key={`${siteKey}-${appearance}-${renderNonce}`}
+      key={`${siteKey}-${renderNonce}`}
       siteKey={siteKey}
       onSuccess={handleSuccess}
       onError={handleError}
@@ -115,7 +93,7 @@ export default function TurnstileWidget({ onSuccess, onError, onExpire }: Turnst
       options={{
         theme: 'light',
         size: 'flexible',
-        appearance,
+        appearance: 'always',
         retry: 'auto',
         refreshExpired: 'auto',
         refreshTimeout: 'auto',

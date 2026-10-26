@@ -116,7 +116,7 @@
       "guestLoginHint": "Draft your comment first. Sign in only when you are ready to share your take.",
       "postButton": "Post Comment",
       "posting": "Posting...",
-      "turnstileVerifying": "Verifying...",
+      "turnstilePrompt": "Please click the verification box first.",
       "verifyToPost": "Verify Email to Post",
       "success": "Your comment was submitted. Thanks for helping others decide.",
       "errors": {
