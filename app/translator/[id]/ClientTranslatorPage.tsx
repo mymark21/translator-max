@@ -1,9 +1,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { ArrowLeft } from 'lucide-react';
 import TranslationArea from '../../../components/TranslationArea';
 import HyperTranslator from '../../../components/hyper/HyperTranslator';
 import hyperEnabledIds from '../../../data/hypertranslator_enabled.json';
@@ -72,14 +70,6 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-12">
         <div className="flex flex-col lg:flex-row gap-8 items-start">
           <div className="flex-1 min-w-0 max-w-4xl">
-            <Link
-              href="/"
-              className="inline-flex items-center text-sm text-slate-500 hover:text-slate-800 transition-colors mb-3"
-            >
-              <ArrowLeft size={16} className="mr-1.5" />
-              {t('common.backToHome')}
-            </Link>
-
             <div className="flex items-start justify-between gap-4 mb-1.5">
               <h1 className="text-2xl md:text-3xl font-bold text-slate-900 min-w-0 flex-1 break-words tracking-tight">
                 {translator.name}
