@@ -463,7 +463,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   return (
     <div id="translator" ref={cardRef} className="bg-white rounded-lg shadow-lg border border-gray-200 pb-[calc(80px+env(safe-area-inset-bottom,0px))] lg:pb-0">
       {/* Main Translation Areas */}
-      <div className="flex flex-col lg:flex-row min-h-[500px] lg:h-[540px]">
+      <div className="flex flex-col lg:flex-row min-h-[500px] lg:h-[clamp(400px,54vh,520px)]">
         {/* Input Section */}
         <div className="flex-1 flex flex-col border-r-0 lg:border-r border-gray-200 relative min-h-0">
           <div className="flex items-center justify-between p-4 lg:py-2.5 lg:px-4 border-b border-gray-200">
