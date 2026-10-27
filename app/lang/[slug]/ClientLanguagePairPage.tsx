@@ -125,7 +125,7 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
       
       <div className="page-container py-12">
         {/* AI Translator Component */}
-        <div className="mb-16 flex flex-col xl:flex-row xl:items-stretch gap-8">
+        <div className="mb-16 flex flex-col lg:flex-row lg:items-stretch gap-8">
           <div className="w-full flex-1 max-w-[970px] mx-auto min-w-0">
             <LanguageTranslator 
               defaultSource={source}

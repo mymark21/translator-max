@@ -57,7 +57,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
   return (
     <div className="bg-gray-50 pb-16">
       <div className="page-container pt-6 sm:pt-8 pb-12">
-        <div className="flex flex-col xl:flex-row xl:items-stretch gap-8">
+        <div className="flex flex-col lg:flex-row lg:items-stretch gap-8">
           <div className="w-full flex-1 max-w-[970px] mx-auto min-w-0">
             <Link
               href="/"
@@ -98,7 +98,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
               <CommentSection />
             </div>
 
-            <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL} minHeight={250} className="my-10 xl:hidden" />
+            <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL} minHeight={250} className="my-10 lg:hidden" />
 
             <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 mt-6 text-sm text-yellow-800">
               <p>{t('translatorPage.entertainmentNotice')}</p>

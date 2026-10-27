@@ -22,7 +22,7 @@ export default function Home() {
       {/* Language Translator Section */}
       <section id="language-translator" className="bg-white pt-6 sm:pt-8 pb-16 border-b border-slate-200/80">
         <div className="page-container">
-          <div className="flex flex-col xl:flex-row xl:items-stretch gap-8">
+          <div className="flex flex-col lg:flex-row lg:items-stretch gap-8">
             {/* Left column: F-shape primary interaction area (~75%) */}
             <div className="w-full flex-1 max-w-[970px] mx-auto min-w-0">
               <div className="mb-6">
@@ -40,7 +40,7 @@ export default function Home() {
               <div className="mt-6 sm:mt-8">
                 <CommentSection />
               </div>
-              <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={250} className="my-8 xl:hidden" />
+              <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={250} className="my-8 lg:hidden" />
             </div>
 
             <DesktopAdRail />
