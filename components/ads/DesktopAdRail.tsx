@@ -13,7 +13,10 @@ export default function DesktopAdRail({ className = '' }: { className?: string }
 
   return (
     <aside className={`hidden lg:block w-[300px] shrink-0 ${className}`.trim()}>
-      <div className="[@media(min-height:800px)]:sticky [@media(min-height:800px)]:top-20">
+      {/* Sticky at every desktop viewport height: the old >=800px gate made the
+          rail scroll away on shorter windows. top-16 clears the compact 48px
+          desktop navbar with a little breathing room. */}
+      <div className="sticky top-16">
         <AdSlot
           slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR}
           format="vertical"
