@@ -426,7 +426,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const showVerifyPrompt = !!user && !isVerifiedUser && errorKey === 'quotaGuest';
 
   return (
-    <div id="translator" className="bg-white rounded-lg shadow-lg border border-gray-200">
+    <div id="translator" className="bg-white rounded-lg shadow-lg border border-gray-200 pb-[calc(80px+env(safe-area-inset-bottom,0px))] lg:pb-0">
       {/* Main Translation Areas */}
       <div className="flex flex-col lg:flex-row min-h-[500px] lg:h-[540px]">
         {/* Input Section */}
@@ -491,22 +491,24 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             </div>
 
             {/* Main Translate Button Action Bar */}
-            <div className="sticky bottom-0 z-20 -mx-4 -mb-4 px-4 py-3 bg-white/95 backdrop-blur-sm border-t border-gray-100 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] lg:static lg:z-auto lg:mx-0 lg:mb-0 lg:px-0 lg:py-0 lg:bg-transparent lg:border-0 lg:shadow-none lg:mt-4">
-              <button
-                type="button"
-                onClick={handleTranslate}
-                disabled={isTranslating || !inputText.trim()}
-                className="w-full h-[54px] min-h-[54px] bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-all duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2 font-medium text-base shadow-sm hover:shadow"
-              >
-                {isTranslating ? (
-                  <>
-                    <Loader2 size={20} className="animate-spin" />
-                    <span>{t('translationArea.buttons.working')}</span>
-                  </>
-                ) : (
-                  <span>{t('translationArea.buttons.idle')}</span>
-                )}
-              </button>
+            <div className="fixed inset-x-0 bottom-0 z-40 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] py-3 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:border-0 lg:shadow-none lg:p-0 lg:mt-4">
+              <div className="max-w-4xl mx-auto w-full">
+                <button
+                  type="button"
+                  onClick={handleTranslate}
+                  disabled={isTranslating || !inputText.trim()}
+                  className="w-full h-[54px] min-h-[54px] bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-all duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2 font-medium text-base shadow-sm hover:shadow"
+                >
+                  {isTranslating ? (
+                    <>
+                      <Loader2 size={20} className="animate-spin" />
+                      <span>{t('translationArea.buttons.working')}</span>
+                    </>
+                  ) : (
+                    <span>{t('translationArea.buttons.idle')}</span>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </div>
