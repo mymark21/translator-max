@@ -48,7 +48,7 @@ const Navbar: React.FC = () => {
               </Link>
             </div>
 
-            <div className="hidden lg:flex items-center space-x-6 xl:space-x-7 shrink-0">
+            <div className="hidden lg:flex items-center space-x-3 xl:space-x-7 shrink-0">
               <Link href="/" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
                 Home
               </Link>
@@ -74,7 +74,7 @@ const Navbar: React.FC = () => {
               </Link>
             </div>
 
-            <div className="hidden lg:flex items-center ml-4 shrink-0 gap-3">
+            <div className="hidden lg:flex items-center ml-2 xl:ml-4 shrink-0 gap-2 xl:gap-3">
               {isPro ? (
                 <span
                   className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200/80 px-2.5 py-1 text-xs font-semibold text-indigo-700 shadow-2xs"
@@ -87,7 +87,7 @@ const Navbar: React.FC = () => {
                 <button
                   type="button"
                   onClick={openPricingModal}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200/80 bg-indigo-50/80 px-3.5 py-1.5 text-xs font-semibold text-indigo-700 shadow-2xs transition-all hover:bg-indigo-100 hover:border-indigo-300 active:scale-[0.98]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200/80 bg-indigo-50/80 px-3 xl:px-3.5 py-1.5 text-xs font-semibold text-indigo-700 shadow-2xs transition-all hover:bg-indigo-100 hover:border-indigo-300 active:scale-[0.98]"
                 >
                   <Sparkles size={13} className="text-indigo-600" />
                   <span>Go Pro</span>

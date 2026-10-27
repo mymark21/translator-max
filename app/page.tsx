@@ -24,7 +24,7 @@ export default function Home() {
         <div className="page-container">
           <div className="flex flex-col lg:flex-row lg:items-stretch gap-8">
             {/* Left column: F-shape primary interaction area (~75%) */}
-            <div className="w-full flex-1 max-w-[970px] mx-auto min-w-0">
+            <div className="w-full flex-1 min-w-0">
               <div className="mb-6">
                 <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mb-1.5 tracking-tight">
                   Free AI Translator - Fast &amp; Accurate Online Translation
@@ -35,7 +35,7 @@ export default function Home() {
               </div>
               <LanguageTranslator />
               <div className="my-6">
-                <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_BETWEEN_TOOL_COMMENTS} format="horizontal" minHeight={90} responsive={false} className="w-full" style={{ maxWidth: 970 }} />
+                <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_BETWEEN_TOOL_COMMENTS} format="horizontal" minHeight={90} className="w-full" />
               </div>
               <div className="mt-6 sm:mt-8">
                 <CommentSection />
