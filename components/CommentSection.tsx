@@ -75,6 +75,8 @@ const COMMENT_EN: Record<string, any> = {
     success: 'Your comment was submitted. Thanks for helping others decide.',
     charCount: '{{count}}/1000',
     status: {
+      protected: 'Protected',
+      interactive: 'Tap the box to verify',
       verifying: 'Verifying…',
       verified: 'Verified',
       expired: 'Verification expired · Tap to verify',
@@ -151,12 +153,13 @@ const CommentSection: React.FC = () => {
   const t = useCommentI18n();
   const { user, isVerifiedUser, reloadUser, resendVerificationEmail, openAuthDialog } = useAuth();
   const [comment, setComment] = useState('');
+  const [composerEngaged, setComposerEngaged] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [tokenTimestamp, setTokenTimestamp] = useState<number>(0);
-  const [turnstileStatus, setTurnstileStatus] = useState<TurnstileStatus>('loading');
+  const [turnstileStatus, setTurnstileStatus] = useState<TurnstileStatus>('idle');
   const widgetRef = useRef<TurnstileWidgetHandle | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
   const [showAll, setShowAll] = useState(false);
@@ -406,12 +409,34 @@ const CommentSection: React.FC = () => {
   };
 
   const renderStatusChip = () => {
+    if (!composerEngaged) {
+      return null;
+    }
+
     switch (turnstileStatus) {
       case 'ready':
         return (
           <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 text-xs font-medium text-emerald-700">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
             {t('comment.status.verified')}
+          </span>
+        );
+      case 'interactive':
+        return (
+          <button
+            type="button"
+            onClick={handleRefreshChip}
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 text-xs font-medium text-amber-800 transition hover:bg-amber-100 cursor-pointer"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+            {t('comment.status.interactive')}
+          </button>
+        );
+      case 'verifying':
+        return (
+          <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 text-xs font-medium text-gray-500">
+            <Loader2 size={12} className="animate-spin text-gray-400" aria-hidden="true" />
+            {t('comment.status.verifying')}
           </span>
         );
       case 'expired':
@@ -436,18 +461,13 @@ const CommentSection: React.FC = () => {
             {t('comment.status.failed')}
           </button>
         );
-      case 'loading':
-      case 'verifying':
       case 'idle':
+      case 'loading':
       default:
         return (
           <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 text-xs font-medium text-gray-500">
-            {!isSubmitting ? (
-              <Loader2 size={12} className="animate-spin text-gray-400" aria-hidden="true" />
-            ) : (
-              <span className="h-1.5 w-1.5 rounded-full bg-gray-400" aria-hidden="true" />
-            )}
-            {t('comment.status.verifying')}
+            <span className="h-1.5 w-1.5 rounded-full bg-gray-400" aria-hidden="true" />
+            {t('comment.status.protected')}
           </span>
         );
     }
@@ -472,7 +492,10 @@ const CommentSection: React.FC = () => {
                 id="comment"
                 data-comment-input="true"
                 value={comment}
-                onChange={(e) => setComment(e.target.value)}
+                onChange={(e) => {
+                  setComment(e.target.value);
+                  if (e.target.value.length > 0) setComposerEngaged(true);
+                }}
                 maxLength={1000}
                 className="min-h-[80px] w-full resize-none rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 shadow-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
                 placeholder={t('comment.inputPlaceholder')}
@@ -548,27 +571,29 @@ const CommentSection: React.FC = () => {
                   <div className="flex items-center gap-2 min-h-[32px]">
                     {renderStatusChip()}
                     <div className="empty:hidden">
-                      <TurnstileWidget
-                        onReady={(handle) => {
-                          widgetRef.current = handle;
-                        }}
-                        onSuccess={(token: string) => {
-                          setTurnstileToken(token);
-                          setTokenTimestamp(Date.now());
-                          setTurnstileStatus('ready');
-                        }}
-                        onError={() => {
-                          setTurnstileToken(null);
-                          setTurnstileStatus('error');
-                        }}
-                        onExpire={() => {
-                          setTurnstileToken(null);
-                          setTurnstileStatus('expired');
-                        }}
-                        onStatusChange={(status: TurnstileStatus) => {
-                          setTurnstileStatus(status);
-                        }}
-                      />
+                      {composerEngaged && (
+                        <TurnstileWidget
+                          onReady={(handle) => {
+                            widgetRef.current = handle;
+                          }}
+                          onSuccess={(token: string) => {
+                            setTurnstileToken(token);
+                            setTokenTimestamp(Date.now());
+                            setTurnstileStatus('ready');
+                          }}
+                          onError={() => {
+                            setTurnstileToken(null);
+                            setTurnstileStatus('error');
+                          }}
+                          onExpire={() => {
+                            setTurnstileToken(null);
+                            setTurnstileStatus('expired');
+                          }}
+                          onStatusChange={(status: TurnstileStatus) => {
+                            setTurnstileStatus(status);
+                          }}
+                        />
+                      )}
                     </div>
                   </div>
                   <button
@@ -604,7 +629,10 @@ const CommentSection: React.FC = () => {
                 id="comment-draft"
                 data-comment-input="true"
                 value={comment}
-                onChange={(e) => setComment(e.target.value)}
+                onChange={(e) => {
+                  setComment(e.target.value);
+                  if (e.target.value.length > 0) setComposerEngaged(true);
+                }}
                 maxLength={1000}
                 className="min-h-[80px] w-full resize-none rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 shadow-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
                 placeholder={t('comment.guestPlaceholder')}

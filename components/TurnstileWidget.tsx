@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { Turnstile } from '@marsidev/react-turnstile';
 
-export type TurnstileStatus = 'loading' | 'idle' | 'verifying' | 'ready' | 'expired' | 'error';
+export type TurnstileStatus = 'loading' | 'idle' | 'verifying' | 'interactive' | 'ready' | 'expired' | 'error';
 
 export interface TurnstileWidgetHandle {
   /** Throw away the current token and run a fresh challenge. Resolves with the new token, or null on failure. */
@@ -51,16 +51,25 @@ interface InFlightRefresh {
  *        ┌────────┴────────┐
  *     failure           success
  *        ▼                 ▼
- *     [error]         [verifying] ◄──────────────┐
+ *     [error]           [idle] ◄─────────────────┐
  *                          │                     │
- *                 ┌────────┴────────┐            │ refresh()
- *              success           failure         │
- *                 ▼                 ▼            │
- *              [ready]           [error] ────────┤
- *                 │                              │
- *              onExpire                          │
- *                 ▼                              │
- *             [expired] ─────────────────────────┘
+ *                 ┌────────┴────────┐            │
+ *              silent          interactive       │
+ *                 ▼                 ▼            │ refresh()
+ *            [verifying]      [interactive]      │
+ *                 │                 │            │
+ *                 │            afterInteract     │
+ *                 │                 ▼            │
+ *                 └───────────►[verifying]       │
+ *                                   │            │
+ *                          ┌────────┴────────┐   │
+ *                       success           failure│
+ *                          ▼                 ▼   │
+ *                       [ready]           [error]┤
+ *                          │                     │
+ *                       onExpire                 │
+ *                          ▼                     │
+ *                      [expired] ────────────────┘
  *
  * All recovery is driven imperatively via `refresh()` on the forwarded ref handle.
  * Automatic retries and refreshes are disabled (`retry: 'never'`, `refreshExpired: 'manual'`)
@@ -136,7 +145,7 @@ const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidgetProps>(
           if (!cancelled && isMountedRef.current) {
             siteKeyRef.current = data.siteKey;
             setSiteKey(data.siteKey);
-            setStatus('verifying');
+            setStatus('idle');
           }
         } catch {
           if (!cancelled && isMountedRef.current) {
@@ -181,6 +190,14 @@ const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidgetProps>(
       onExpireRef.current?.();
       settleInFlightRefresh(null);
     }, [setStatus, settleInFlightRefresh]);
+
+    const handleBeforeInteractive = useCallback(() => {
+      setStatus('interactive');
+    }, [setStatus]);
+
+    const handleAfterInteractive = useCallback(() => {
+      setStatus('verifying');
+    }, [setStatus]);
 
     const refresh = useCallback((): Promise<string | null> => {
       if (!isMountedRef.current || configFailedRef.current) {
@@ -252,6 +269,8 @@ const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidgetProps>(
         onSuccess={handleSuccess}
         onError={handleError}
         onExpire={handleExpire}
+        onBeforeInteractive={handleBeforeInteractive}
+        onAfterInteractive={handleAfterInteractive}
         options={{
           theme: 'light',
           size: 'flexible',
