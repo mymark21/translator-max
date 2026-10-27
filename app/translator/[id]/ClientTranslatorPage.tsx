@@ -170,6 +170,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
               slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR} 
               format="rectangle" 
               minHeight={250} 
+              responsive={false}
             />
           </aside>
         </div>
