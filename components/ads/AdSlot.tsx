@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
 import AD_CONFIG, { AdSlotName } from "@/lib/adConfig";
 import { useSubscription } from "@/contexts/SubscriptionContext";
-import { useAdFreeTrial } from "@/contexts/AdFreeTrialContext";
 
 declare global {
   interface Window {
@@ -28,9 +26,6 @@ export interface AdSlotProps {
 
 const DEFAULT_MIN_HEIGHT = 250;
 
-// English-only by design (kept out of the locale files on purpose).
-const REMOVE_ADS_LABEL = "Remove this ad forever";
-
 function resolveSlot(slot: AdSlotName | string): string {
   const slots = AD_CONFIG.SLOTS as Record<string, string>;
   return slots[slot] ?? slot;
@@ -49,8 +44,7 @@ export default function AdSlot({
   responsive = true,
   suppressed = false,
 }: AdSlotProps) {
-  const { isPro, loading: subscriptionLoading } = useSubscription();
-  const { adFree } = useAdFreeTrial();
+  const { isPro, resolved } = useSubscription();
   const slotId = resolveSlot(slot);
   const pushed = useRef(false);
 
@@ -63,7 +57,7 @@ export default function AdSlot({
   const resolvedMinHeight = toCssSize(minHeight);
 
   useEffect(() => {
-    if (isPlaceholder || subscriptionLoading || adFree) return;
+    if (isPlaceholder || !resolved) return;
     if (pushed.current) return;
     pushed.current = true;
 
@@ -75,10 +69,10 @@ export default function AdSlot({
         console.warn("[AdSlot] AdSense push skipped:", err);
       }
     }
-  }, [isPlaceholder, subscriptionLoading, adFree]);
+  }, [isPlaceholder, resolved]);
 
-  // While subscription status is loading, render same-height placeholder and do not push ads
-  if (subscriptionLoading) {
+  // Before subscription status is resolved, render same-height placeholder and do not push ads
+  if (!resolved) {
     return (
       <div
         className={className}
@@ -97,65 +91,6 @@ export default function AdSlot({
             justifyContent: "center",
           }}
         />
-      </div>
-    );
-  }
-
-  // During ad-free trial and after it ends on current page view, render placeholder without pushing or rendering ins
-  if (adFree) {
-    return (
-      <div
-        className={className}
-        style={{
-          width: "100%",
-          ...style,
-        }}
-      >
-        <div
-          style={{
-            minHeight: resolvedMinHeight,
-            width: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <div
-            aria-hidden="true"
-            style={{
-              width: "100%",
-              minHeight: resolvedMinHeight,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              border: "1px dashed #cbd5e1",
-              borderRadius: 8,
-              background: "#f8fafc",
-              color: "#94a3b8",
-              fontSize: 13,
-              letterSpacing: 0.2,
-              textAlign: "center",
-              padding: "12px 16px",
-            }}
-          >
-            Ad removed
-          </div>
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "flex-end",
-            marginTop: 16,
-          }}
-        >
-          <Link
-            href="/pricing"
-            className="text-xs text-gray-500 hover:text-indigo-600 underline-offset-2 hover:underline whitespace-nowrap"
-          >
-            {REMOVE_ADS_LABEL} →
-          </Link>
-        </div>
       </div>
     );
   }
@@ -212,21 +147,6 @@ export default function AdSlot({
             data-full-width-responsive={responsive ? "true" : "false"}
           />
         )}
-      </div>
-
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "flex-end",
-          marginTop: 16,
-        }}
-      >
-        <Link
-          href="/pricing"
-          className="text-xs text-gray-500 hover:text-indigo-600 underline-offset-2 hover:underline whitespace-nowrap"
-        >
-          {REMOVE_ADS_LABEL} →
-        </Link>
       </div>
     </div>
   );

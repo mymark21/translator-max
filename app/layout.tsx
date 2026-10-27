@@ -7,10 +7,9 @@ import Footer from "../components/Footer";
 import FontLoader from "../components/FontLoader";
 import { AuthProvider } from "../contexts/AuthContext";
 import { SubscriptionProvider } from "../contexts/SubscriptionContext";
-import { AdFreeTrialProvider } from "@/contexts/AdFreeTrialContext";
+import AdSenseScript from "@/components/ads/AdSenseScript";
 import PricingModal from "../components/pricing/PricingModal";
 import Script from "next/script";
-import AD_CONFIG from "@/lib/adConfig";
 
 const inter = Inter({
   subsets: ["latin", "latin-ext"],
@@ -148,30 +147,23 @@ export default async function RootLayout({
             </Script>
           </>
         )}
-        <Script
-          id="google-adsense"
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${AD_CONFIG.CLIENT_ID}`}
-          crossOrigin="anonymous"
-          strategy="afterInteractive"
-        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="icon" type="image/x-icon" href="https://translatormax.com/favicon.ico" />
       </head>
       <body className={`${inter.variable} ${robotoMono.variable} antialiased flex flex-col min-h-screen font-sans bg-slate-50 text-slate-900`}>
         <FontLoader />
-        <AdFreeTrialProvider>
-          <AuthProvider>
-            <SubscriptionProvider>
-              <Navbar />
-              <main className="flex-grow pb-[70px] lg:pb-0">
-                {children}
-              </main>
-              <Footer />
-              <PricingModal />
-            </SubscriptionProvider>
-          </AuthProvider>
-        </AdFreeTrialProvider>
+        <AuthProvider>
+          <SubscriptionProvider>
+            <AdSenseScript />
+            <Navbar />
+            <main className="flex-grow pb-[70px] lg:pb-0">
+              {children}
+            </main>
+            <Footer />
+            <PricingModal />
+          </SubscriptionProvider>
+        </AuthProvider>
         <Script
           id="dmca-badge"
           src="https://images.dmca.com/Badges/DMCABadgeHelper.min.js"
