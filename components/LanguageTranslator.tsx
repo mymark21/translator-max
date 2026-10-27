@@ -10,7 +10,6 @@ import languages from '../data/languages.json';
 import TranslatorRating from './TranslatorRating';
 import ProUpsellModal, { ProWallVariant } from './pro/ProUpsellModal';
 import QuotaBadge from './pro/QuotaBadge';
-import ProInlineCta from './pro/ProInlineCta';
 import { track } from '../utils/analytics';
 import { TranslatorI18nProvider } from './translator/TranslatorI18nProvider';
 import uiLocales from '../data/ui-locales.json';
@@ -791,16 +790,9 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
                     </div>
                   </div>
                 ) : translatedText ? (
-                  <>
-                    <div className="flex-1 overflow-y-auto p-4 pb-24">
-                      <p className="text-lg leading-relaxed whitespace-pre-wrap">{translatedText}</p>
-                    </div>
-                    {!isPro && (
-                      <div className="p-4 pt-0 pr-20">
-                        <ProInlineCta placement="result_inline_home" />
-                      </div>
-                    )}
-                  </>
+                  <div className="flex-1 overflow-y-auto p-4 pb-24">
+                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{translatedText}</p>
+                  </div>
                 ) : (
                   <div className="flex-1 flex items-center justify-center">
                     <p className="text-gray-400 italic text-lg">Translation will appear here...</p>

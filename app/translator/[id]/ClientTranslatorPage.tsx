@@ -10,14 +10,13 @@ import hyperEnabledIds from '../../../data/hypertranslator_enabled.json';
 import TranslatorCard from '../../../components/TranslatorCard';
 import MarkdownRenderer from '../../../components/MarkdownRenderer';
 import AdSlot from "@/components/ads/AdSlot";
+import DesktopAdRail from '@/components/ads/DesktopAdRail';
 import { AD_CONFIG } from "@/lib/adConfig";
 import ProductRecommendation from '../../../components/ProductRecommendation';
 import { Translator } from '../../../types';
 import { useTranslatorI18n } from '../../../components/translator/TranslatorI18nProvider';
 import TranslatorLocaleSwitcher from '../../../components/translator/TranslatorLocaleSwitcher';
 import { DEFAULT_TRANSLATOR_LOCALE, TranslatorLocale } from '../../../lib/translatorLocalesCore';
-import { useSubscription } from '../../../contexts/SubscriptionContext';
-import { track } from '../../../utils/analytics';
 
 // INP: the comment thread is below the fold and only needed after the user
 // scrolls/engages. Load it lazily on the client so it never blocks first
@@ -35,18 +34,6 @@ interface ClientTranslatorPageProps {
 
 export default function ClientTranslatorPage({ translator, otherTranslators, availableLocales, otherEnabledInLocaleIds }: ClientTranslatorPageProps) {
   const { t, locale } = useTranslatorI18n();
-  const { isPro, openPricingModal } = useSubscription();
-
-  useEffect(() => {
-    if (!isPro) {
-      track('pro_cta_view', { placement: 'translator_sidebar' });
-    }
-  }, [isPro]);
-
-  const handleSidebarCtaClick = () => {
-    track('pro_cta_click', { placement: 'translator_sidebar' });
-    openPricingModal();
-  };
   // Allowlist of translator pages to show HyperTranslator on (array of translator IDs)
   // Maintained in data/hypertranslator_enabled.json
 
@@ -70,8 +57,8 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
   return (
     <div className="bg-gray-50 pb-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-12">
-        <div className="flex flex-col lg:flex-row gap-8 items-start">
-          <div className="flex-1 min-w-0 max-w-4xl">
+        <div className="flex flex-col xl:flex-row xl:items-stretch gap-8">
+          <div className="w-full flex-1 max-w-[970px] mx-auto min-w-0">
             <Link
               href="/"
               className="inline-flex items-center text-sm text-slate-500 hover:text-slate-800 transition-colors mb-3"
@@ -91,15 +78,6 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
 
             <p className="text-sm text-slate-600 leading-relaxed mb-6">{translator.shortDescription}</p>
 
-            <div className="mb-6">
-              <AdSlot
-                slot={AD_CONFIG.SLOTS.TRANSLATOR_BEFORE_TOOL}
-                format="horizontal"
-                minHeight={90}
-                className="hidden lg:block w-full"
-              />
-            </div>
-
             {/* Conditionally insert HyperTranslator above the translation area */}
             {hyperEnabledIds?.includes(translator.id) && (
               <div className="mb-8">
@@ -111,12 +89,16 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
             {/* ProductRecommendation temporarily disabled to improve user experience 
                 and reduce advertising clutter. Can be manually re-enabled in the future if needed. */}
             {/* <ProductRecommendation /> */}
+
+            <div className="my-6">
+              <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_BETWEEN_TOOL_COMMENTS} format="horizontal" minHeight={90} responsive={false} className="w-full" style={{ maxWidth: 970 }} />
+            </div>
             
             <div className="mt-6 sm:mt-8">
               <CommentSection />
             </div>
 
-            <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL} minHeight={250} className="my-10 lg:hidden" />
+            <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL} minHeight={250} className="my-10 xl:hidden" />
 
             <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 mt-6 text-sm text-yellow-800">
               <p>{t('translatorPage.entertainmentNotice')}</p>
@@ -148,31 +130,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
             </section>
           </div>
 
-          <aside className="hidden lg:block w-full lg:w-[320px] shrink-0 lg:sticky lg:top-24">
-            {!isPro && (
-              <div className="mb-4 rounded-xl border border-indigo-100 bg-indigo-50/60 p-4">
-                <h3 className="text-sm font-semibold text-indigo-950">
-                  {t('proCta.sidebarTitle')}
-                </h3>
-                <p className="mt-1.5 text-xs text-indigo-900/80 leading-relaxed">
-                  {t('proCta.sidebarBody')}
-                </p>
-                <button
-                  type="button"
-                  onClick={handleSidebarCtaClick}
-                  className="mt-3.5 inline-flex w-full items-center justify-center rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-2xs hover:bg-indigo-700 active:scale-[0.99] transition-all"
-                >
-                  {t('proCta.upgrade')}
-                </button>
-              </div>
-            )}
-            <AdSlot 
-              slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR} 
-              format="rectangle" 
-              minHeight={250} 
-              responsive={false}
-            />
-          </aside>
+          <DesktopAdRail />
         </div>
       </div>
     </div>
