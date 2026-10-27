@@ -56,7 +56,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
 
   return (
     <div className="bg-gray-50 pb-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-12">
+      <div className="page-container pt-6 sm:pt-8 pb-12">
         <div className="flex flex-col xl:flex-row xl:items-stretch gap-8">
           <div className="w-full flex-1 max-w-[970px] mx-auto min-w-0">
             <Link
