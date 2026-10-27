@@ -19,9 +19,9 @@ export default function DesktopAdRail({
     return null;
   }
 
-  // Left rail is displayed on ultra-wide viewports (2xl: >=1536px) to form a symmetrical couplet layout;
+  // Left rail is displayed on ultra-wide viewports (xl: >=1280px) to form a symmetrical couplet layout;
   // right rail retains the default desktop visibility (lg: >=1024px).
-  const displayClass = side === 'left' ? 'hidden 2xl:block' : 'hidden lg:block';
+  const displayClass = side === 'left' ? 'hidden xl:block' : 'hidden lg:block';
   const slot =
     side === 'left'
       ? AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR_LEFT

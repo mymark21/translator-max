@@ -21,7 +21,7 @@ export default function Home() {
     <div className="bg-gray-50">
       {/* Language Translator Section */}
       <section id="language-translator" className="bg-white pt-6 sm:pt-8 pb-16 border-b border-slate-200/80">
-        <div className="page-container 2xl:max-w-[1836px]">
+        <div className="page-container xl:max-w-[1836px]">
           <div className="flex flex-col lg:flex-row lg:items-stretch gap-8">
             <DesktopAdRail side="left" />
 
