@@ -55,6 +55,7 @@ export default function BlogPost({ post }: BlogPostProps) {
           slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR} 
           format="vertical" 
           minHeight={600} 
+          responsive={false}
         />
       </aside>
     </div>
