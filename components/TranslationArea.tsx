@@ -12,7 +12,6 @@ import { useTranslatorI18n } from './translator/TranslatorI18nProvider';
 import TranslatorRating from './TranslatorRating';
 import ProUpsellModal, { ProWallVariant } from './pro/ProUpsellModal';
 import QuotaBadge from './pro/QuotaBadge';
-import ProInlineCta from './pro/ProInlineCta';
 
 interface TranslationAreaProps {
   translatorId?: string;
@@ -636,11 +635,6 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                 emptyStateLabel={emptyStateLabel}
                 workingLabel={workingLabel}
               />
-              {translatedText && !isPro && (
-                <div className="p-4 pt-0 pr-20 shrink-0">
-                  <ProInlineCta placement="result_inline" />
-                </div>
-              )}
             </div>
 
             {/* Copy Button - Right Bottom Corner */}

@@ -35,7 +35,7 @@ export default function AllTranslatorsPreview() {
   if (isLoading) {
     return (
       <section className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="page-container">
           <div className="text-center">
             <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-indigo-600 mx-auto"></div>
             <p className="mt-4 text-gray-600">Loading translators...</p>
@@ -47,7 +47,7 @@ export default function AllTranslatorsPreview() {
 
   return (
     <section className="py-16 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="page-container">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold text-gray-900 mb-4">Discover All Our Translators</h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
