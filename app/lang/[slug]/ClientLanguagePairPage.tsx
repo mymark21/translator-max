@@ -6,7 +6,7 @@ import { ArrowLeft, Globe, Users, BookOpen, TrendingUp } from 'lucide-react';
 import LanguageTranslator from '../../../components/LanguageTranslator';
 import CommentSection from '../../../components/CommentSection';
 import AdSlot from '../../../components/ads/AdSlot';
-import ProCard from '@/components/ads/ProCard';
+import DesktopAdRail from '@/components/ads/DesktopAdRail';
 import AD_CONFIG from '../../../lib/adConfig';
 import { Language, getLanguageSlug, generateLanguagePairUrl } from '../../../utils/languageUtils';
 
@@ -92,7 +92,7 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
     <div className="bg-gray-50 pb-16">
       {/* Header Section */}
       <section className="bg-white py-8 border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="page-container">
           <Link 
             href="/" 
             className="inline-flex items-center text-slate-500 hover:text-slate-800 mb-6 transition-colors"
@@ -123,25 +123,20 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
         </div>
       </section>
       
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="page-container py-12">
         {/* AI Translator Component */}
-        <div className="mb-16 flex flex-col lg:flex-row gap-8 items-start">
-          <div className="w-full lg:flex-1 min-w-0">
+        <div className="mb-16 flex flex-col xl:flex-row xl:items-stretch gap-8">
+          <div className="w-full flex-1 max-w-[970px] mx-auto min-w-0">
             <LanguageTranslator 
               defaultSource={source}
               defaultTarget={target}
             />
-            <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={250} className="my-8 lg:hidden" />
+            <div className="my-6">
+              <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_BETWEEN_TOOL_COMMENTS} format="horizontal" minHeight={90} responsive={false} className="w-full" style={{ maxWidth: 970 }} />
+            </div>
+            <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={250} className="my-8 xl:hidden" />
           </div>
-          <aside className="hidden lg:block w-full lg:w-[320px] shrink-0 lg:sticky lg:top-24">
-            <ProCard className="mb-4" />
-            <AdSlot 
-              slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR} 
-              format="rectangle" 
-              minHeight={250} 
-              responsive={false}
-            />
-          </aside>
+          <DesktopAdRail />
         </div>
 
         {/* Language Information Section */}
