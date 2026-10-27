@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import AD_CONFIG, { AdSlotName } from "@/lib/adConfig";
 import { useSubscription } from "@/contexts/SubscriptionContext";
+import { useAdFreeTrial } from "@/contexts/AdFreeTrialContext";
 
 declare global {
   interface Window {
@@ -48,7 +49,8 @@ export default function AdSlot({
   responsive = true,
   suppressed = false,
 }: AdSlotProps) {
-  const { isPro } = useSubscription();
+  const { isPro, loading: subscriptionLoading } = useSubscription();
+  const { adFree } = useAdFreeTrial();
   const slotId = resolveSlot(slot);
   const pushed = useRef(false);
 
@@ -61,7 +63,7 @@ export default function AdSlot({
   const resolvedMinHeight = toCssSize(minHeight);
 
   useEffect(() => {
-    if (isPlaceholder) return;
+    if (isPlaceholder || subscriptionLoading || adFree) return;
     if (pushed.current) return;
     pushed.current = true;
 
@@ -73,25 +75,40 @@ export default function AdSlot({
         console.warn("[AdSlot] AdSense push skipped:", err);
       }
     }
-  }, [isPlaceholder]);
+  }, [isPlaceholder, subscriptionLoading, adFree]);
 
-  return (
-    <div
-      className={className}
-      style={{
-        width: "100%",
-        ...style,
-      }}
-    >
-      {/* Single bordered frame wraps both the ad area and the remove link, so the
-          placeholder and the real <ins> share one visual treatment. */}
+  // While subscription status is loading, render same-height placeholder and do not push ads
+  if (subscriptionLoading) {
+    return (
       <div
+        className={className}
         style={{
           width: "100%",
-          boxSizing: "border-box",
-          padding: 6,
-          border: "1px solid #e5e7eb",
-          borderRadius: 8,
+          ...style,
+        }}
+      >
+        <div
+          aria-hidden="true"
+          style={{
+            minHeight: resolvedMinHeight,
+            width: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        />
+      </div>
+    );
+  }
+
+  // During ad-free trial and after it ends on current page view, render placeholder without pushing or rendering ins
+  if (adFree) {
+    return (
+      <div
+        className={className}
+        style={{
+          width: "100%",
+          ...style,
         }}
       >
         <div
@@ -103,51 +120,33 @@ export default function AdSlot({
             justifyContent: "center",
           }}
         >
-          {isPlaceholder ? (
-            <div
-              aria-hidden="true"
-              style={{
-                width: "100%",
-                minHeight: resolvedMinHeight,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                border: "1px dashed #cbd5e1",
-                borderRadius: 8,
-                background: "#f8fafc",
-                color: "#94a3b8",
-                fontSize: 13,
-                letterSpacing: 0.2,
-                textAlign: "center",
-                padding: "12px 16px",
-              }}
-            >
-              AdSense Placement: {String(slot)}
-            </div>
-          ) : (
-            <ins
-              className="adsbygoogle"
-              style={{
-                display: "block",
-                minHeight: resolvedMinHeight,
-                width: "100%",
-              }}
-              data-ad-client={AD_CONFIG.CLIENT_ID}
-              data-ad-slot={slotId}
-              data-ad-format={format}
-              data-full-width-responsive={responsive ? "true" : "false"}
-            />
-          )}
+          <div
+            aria-hidden="true"
+            style={{
+              width: "100%",
+              minHeight: resolvedMinHeight,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              border: "1px dashed #cbd5e1",
+              borderRadius: 8,
+              background: "#f8fafc",
+              color: "#94a3b8",
+              fontSize: 13,
+              letterSpacing: 0.2,
+              textAlign: "center",
+              padding: "12px 16px",
+            }}
+          >
+            Ad removed
+          </div>
         </div>
 
-        {/* AdSense policy: the link sits on its own row below the ad, never
-            overlapping the <ins> and never styled as part of the ad itself. */}
         <div
           style={{
             display: "flex",
             justifyContent: "flex-end",
-            marginTop: 6,
-            paddingRight: 2,
+            marginTop: 16,
           }}
         >
           <Link
@@ -157,6 +156,77 @@ export default function AdSlot({
             {REMOVE_ADS_LABEL} →
           </Link>
         </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={className}
+      style={{
+        width: "100%",
+        ...style,
+      }}
+    >
+      <div
+        style={{
+          minHeight: resolvedMinHeight,
+          width: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        {isPlaceholder ? (
+          <div
+            aria-hidden="true"
+            style={{
+              width: "100%",
+              minHeight: resolvedMinHeight,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              border: "1px dashed #cbd5e1",
+              borderRadius: 8,
+              background: "#f8fafc",
+              color: "#94a3b8",
+              fontSize: 13,
+              letterSpacing: 0.2,
+              textAlign: "center",
+              padding: "12px 16px",
+            }}
+          >
+            AdSense Placement: {String(slot)}
+          </div>
+        ) : (
+          <ins
+            className="adsbygoogle"
+            style={{
+              display: "block",
+              minHeight: resolvedMinHeight,
+              width: "100%",
+            }}
+            data-ad-client={AD_CONFIG.CLIENT_ID}
+            data-ad-slot={slotId}
+            data-ad-format={format}
+            data-full-width-responsive={responsive ? "true" : "false"}
+          />
+        )}
+      </div>
+
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "flex-end",
+          marginTop: 16,
+        }}
+      >
+        <Link
+          href="/pricing"
+          className="text-xs text-gray-500 hover:text-indigo-600 underline-offset-2 hover:underline whitespace-nowrap"
+        >
+          {REMOVE_ADS_LABEL} →
+        </Link>
       </div>
     </div>
   );

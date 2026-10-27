@@ -7,6 +7,7 @@ import Footer from "../components/Footer";
 import FontLoader from "../components/FontLoader";
 import { AuthProvider } from "../contexts/AuthContext";
 import { SubscriptionProvider } from "../contexts/SubscriptionContext";
+import { AdFreeTrialProvider } from "@/contexts/AdFreeTrialContext";
 import PricingModal from "../components/pricing/PricingModal";
 import Script from "next/script";
 import AD_CONFIG from "@/lib/adConfig";
@@ -159,16 +160,18 @@ export default async function RootLayout({
       </head>
       <body className={`${inter.variable} ${robotoMono.variable} antialiased flex flex-col min-h-screen font-sans bg-slate-50 text-slate-900`}>
         <FontLoader />
-        <AuthProvider>
-          <SubscriptionProvider>
-            <Navbar />
-            <main className="flex-grow">
-              {children}
-            </main>
-            <Footer />
-            <PricingModal />
-          </SubscriptionProvider>
-        </AuthProvider>
+        <AdFreeTrialProvider>
+          <AuthProvider>
+            <SubscriptionProvider>
+              <Navbar />
+              <main className="flex-grow pb-[70px] lg:pb-0">
+                {children}
+              </main>
+              <Footer />
+              <PricingModal />
+            </SubscriptionProvider>
+          </AuthProvider>
+        </AdFreeTrialProvider>
         <Script
           id="dmca-badge"
           src="https://images.dmca.com/Badges/DMCABadgeHelper.min.js"
