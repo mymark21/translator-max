@@ -88,12 +88,12 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
 
   return (
     <div className="bg-gray-50 pb-16">
-      <div className="page-container pt-6 sm:pt-8 lg:pt-4 pb-12 min-[1440px]:max-w-[1836px]">
-        <div className="flex flex-col lg:flex-row lg:items-stretch gap-8">
+      <div className="page-container pt-6 sm:pt-8 lg:pt-3 pb-12 lg:px-3 min-[1440px]:max-w-[1836px]">
+        <div className="flex flex-col lg:flex-row lg:items-stretch gap-8 lg:gap-4">
           <DesktopAdRail side="left" />
           <div className="w-full flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-4 mb-1.5 lg:mb-1">
-              <h1 className="text-2xl md:text-3xl font-bold text-slate-900 min-w-0 flex-1 break-words tracking-tight">
+            <div className="flex items-start justify-between gap-4 mb-1.5 lg:mb-0.5">
+              <h1 className="text-2xl md:text-3xl lg:text-2xl xl:text-3xl font-bold text-slate-900 min-w-0 flex-1 break-words tracking-tight">
                 {translator.name}
               </h1>
               <div className="shrink-0 pt-0.5 sm:pt-1">
@@ -101,10 +101,10 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
               </div>
             </div>
 
-            <div className="mb-6 lg:mb-3">
+            <div className="mb-6 lg:mb-1">
               <p
                 ref={descRef}
-                className={`text-sm text-slate-600 leading-relaxed ${
+                className={`text-sm text-slate-600 leading-relaxed lg:leading-snug ${
                   descExpanded ? 'line-clamp-none' : 'line-clamp-2'
                 }`}
               >
@@ -134,7 +134,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
                 and reduce advertising clutter. Can be manually re-enabled in the future if needed. */}
             {/* <ProductRecommendation /> */}
 
-            <div className="my-6">
+            <div className="my-3 lg:my-1">
               <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_BETWEEN_TOOL_COMMENTS} format="horizontal" minHeight={90} className="w-full" />
             </div>
             

@@ -461,9 +461,9 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const showVerifyPrompt = !!user && !isVerifiedUser && errorKey === 'quotaGuest';
 
   return (
-    <div id="translator" ref={cardRef} className="bg-white rounded-lg shadow-lg border border-gray-200 pb-[calc(80px+env(safe-area-inset-bottom,0px))] lg:pb-0">
+    <div id="translator" ref={cardRef} className="bg-white rounded-lg shadow-lg border border-gray-200 pb-[calc(104px+env(safe-area-inset-bottom,0px))] lg:pb-0">
       {/* Main Translation Areas */}
-      <div className="flex flex-col lg:flex-row min-h-[500px] lg:h-[540px]">
+      <div className="flex flex-col lg:flex-row min-h-[500px] lg:h-[clamp(400px,54vh,520px)]">
         {/* Input Section */}
         <div className="flex-1 flex flex-col border-r-0 lg:border-r border-gray-200 relative min-h-0">
           <div className="flex items-center justify-between p-4 lg:py-2.5 lg:px-4 border-b border-gray-200">
@@ -513,7 +513,11 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                   </div>
                 </div>
                 {!isPro && (
-                  <p className="mt-1.5 text-xs text-gray-500">
+                  // Below lg the action bar is pinned to the viewport bottom,
+                  // so this copy would sit inside the bar's covered band on
+                  // short viewports (phones with browser chrome). It is rendered
+                  // inside the bar instead (<lg), and here only on desktop.
+                  <p className="mt-1.5 hidden text-xs text-gray-500 lg:block">
                     {t('quota.upgradeHint')}
                   </p>
                 )}
@@ -523,6 +527,14 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             {/* Main Translate Button Action Bar */}
             <div className={`fixed inset-x-0 bottom-0 z-40 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] py-3 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:border-0 lg:shadow-none lg:p-0 lg:mt-2.5 transition-transform duration-200 ${toolInView ? '' : 'translate-y-full'} lg:translate-y-0`}>
               <div className="max-w-4xl mx-auto w-full">
+                {!isPro && (
+                  // Only rendered while the bar is pinned (<lg). Keeping the
+                  // quota hint inside the action bar guarantees it can never be
+                  // covered by the bar: it always sits above the button.
+                  <p className="mb-3 text-center text-xs text-gray-500 lg:hidden">
+                    {t('quota.upgradeHint')}
+                  </p>
+                )}
                 <button
                   type="button"
                   onClick={handleTranslate}
