@@ -51,7 +51,7 @@ const TranslationOutput = memo(function TranslationOutput({
 
   if (translatedText) {
     return (
-      <div className="flex-1 overflow-y-auto p-4 pb-24">
+      <div className="flex-1 overflow-y-auto min-h-0 p-4 pb-24">
         <p className="text-lg leading-relaxed whitespace-pre-wrap">{translatedText}</p>
       </div>
     );
@@ -426,98 +426,102 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const showVerifyPrompt = !!user && !isVerifiedUser && errorKey === 'quotaGuest';
 
   return (
-    <div id="translator" className="bg-white rounded-lg shadow-lg border border-gray-200">
+    <div id="translator" className="bg-white rounded-lg shadow-lg border border-gray-200 pb-[calc(80px+env(safe-area-inset-bottom,0px))] lg:pb-0">
       {/* Main Translation Areas */}
-      <div className="flex flex-col lg:flex-row min-h-[500px]">
+      <div className="flex flex-col lg:flex-row min-h-[500px] lg:h-[540px]">
         {/* Input Section */}
-        <div className="flex-1 flex flex-col border-r-0 lg:border-r border-gray-200 relative">
+        <div className="flex-1 flex flex-col border-r-0 lg:border-r border-gray-200 relative min-h-0">
           <div className="flex items-center justify-between p-4 border-b border-gray-200">
             <span className="text-lg font-medium text-gray-700">{t('translationArea.labels.input')}</span>
           </div>
 
-          <div className="flex-1 p-4 flex flex-col relative">
-            <textarea
-              id="inputText"
-              value={inputText}
-              onChange={handleInputChange}
-              className="flex-1 w-full p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed placeholder-gray-400"
-              placeholder={t('translationArea.placeholders.input')}
-              style={{ minHeight: '300px' }}
-            />
-            <div className="flex flex-wrap justify-between items-center gap-2 mt-2 pt-2 pr-16">
-              <div className="flex items-center gap-3 flex-wrap">
-                <QuotaBadge
-                  remaining={hourlyRemaining}
-                  limit={maxPerHour}
-                  isPro={isPro}
-                  onClick={handleBadgeClick}
-                />
-                {!isPro && (
-                  <span className="text-xs text-gray-500">
-                    {t('quota.upgradeHint')}
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-2 ml-auto">
-                {inputText.length >= MAX_CHARS && (
-                  <span className="text-sm text-red-500 font-medium">
-                    {t('translationArea.charLimitReached')}
-                  </span>
-                )}
-                <div
-                  className={`text-sm ${
-                    inputText.length >= MAX_CHARS ? 'text-red-500 font-medium' : 'text-gray-500'
-                  }`}
-                >
-                  {charCountLabel}
+          <div className="flex-1 p-4 flex flex-col min-h-0">
+            <div className="flex-1 flex flex-col relative min-h-0">
+              <textarea
+                id="inputText"
+                value={inputText}
+                onChange={handleInputChange}
+                className="flex-1 w-full p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed placeholder-gray-400"
+                placeholder={t('translationArea.placeholders.input')}
+                style={{ minHeight: '300px' }}
+              />
+              <div className="flex flex-wrap justify-between items-center gap-2 mt-2 pt-2 pr-16">
+                <div className="flex items-center gap-3 flex-wrap">
+                  <QuotaBadge
+                    remaining={hourlyRemaining}
+                    limit={maxPerHour}
+                    isPro={isPro}
+                    onClick={handleBadgeClick}
+                  />
+                  {!isPro && (
+                    <span className="text-xs text-gray-500">
+                      {t('quota.upgradeHint')}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 ml-auto">
+                  {inputText.length >= MAX_CHARS && (
+                    <span className="text-sm text-red-500 font-medium">
+                      {t('translationArea.charLimitReached')}
+                    </span>
+                  )}
+                  <div
+                    className={`text-sm ${
+                      inputText.length >= MAX_CHARS ? 'text-red-500 font-medium' : 'text-gray-500'
+                    }`}
+                  >
+                    {charCountLabel}
+                  </div>
                 </div>
               </div>
+              
+              {/* Clear Button - Right Bottom Corner */}
+              <button
+                type="button"
+                onClick={handleClearInput}
+                disabled={!inputText}
+                className="absolute bottom-0 right-0 w-12 h-12 bg-gray-400 bg-opacity-30 hover:bg-indigo-600 disabled:bg-gray-300 disabled:bg-opacity-50 text-gray-600 hover:text-white disabled:text-gray-400 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group disabled:cursor-not-allowed"
+                title={t('translationArea.clearAll')}
+              >
+                <ClearIcon />
+                <span className="absolute bottom-14 right-0 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
+                  {t('translationArea.clearTooltip')}
+                </span>
+              </button>
             </div>
-            
-            {/* Clear Button - Right Bottom Corner */}
-            <button
-              onClick={handleClearInput}
-              disabled={!inputText}
-              className="absolute bottom-4 right-4 w-12 h-12 bg-gray-400 bg-opacity-30 hover:bg-indigo-600 disabled:bg-gray-300 disabled:bg-opacity-50 text-gray-600 hover:text-white disabled:text-gray-400 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group disabled:cursor-not-allowed"
-              title={t('translationArea.clearAll')}
-            >
-              <ClearIcon />
-              <span className="absolute bottom-14 right-0 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
-                {t('translationArea.clearTooltip')}
-              </span>
-            </button>
-          </div>
-        </div>
 
-        {/* Mobile Action Bar (between input and output) */}
-        <div className="p-4 border-t border-b border-gray-200 bg-gray-50 lg:hidden">
-          <div className="flex justify-center">
-            <button
-              onClick={handleTranslate}
-              disabled={isTranslating || !inputText.trim()}
-              className="px-8 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-colors duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center space-x-2 font-medium shadow-sm"
-            >
-              {isTranslating ? (
-                <>
-                  <Loader2 size={20} className="animate-spin" />
-                  <span>{t('translationArea.buttons.working')}</span>
-                </>
-              ) : (
-                <span>{t('translationArea.buttons.idle')}</span>
-              )}
-            </button>
+            {/* Main Translate Button Action Bar */}
+            <div className="fixed inset-x-0 bottom-0 z-40 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] py-3 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:border-0 lg:shadow-none lg:p-0 lg:mt-4">
+              <div className="max-w-4xl mx-auto w-full">
+                <button
+                  type="button"
+                  onClick={handleTranslate}
+                  disabled={isTranslating || !inputText.trim()}
+                  className="w-full h-[54px] min-h-[54px] bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-all duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2 font-medium text-base shadow-sm hover:shadow"
+                >
+                  {isTranslating ? (
+                    <>
+                      <Loader2 size={20} className="animate-spin" />
+                      <span>{t('translationArea.buttons.working')}</span>
+                    </>
+                  ) : (
+                    <span>{t('translationArea.buttons.idle')}</span>
+                  )}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Output Section */}
-        <div className="flex-1 flex flex-col bg-gray-50 relative min-h-[400px] lg:min-h-0">
+        <div className="flex-1 flex flex-col bg-gray-50 relative h-[450px] lg:h-[540px] min-h-0 border-t lg:border-t-0 border-gray-200">
           <div className="flex items-center justify-between p-4 border-b border-gray-200">
             <span className="text-lg font-medium text-gray-700">{t('translationArea.labels.output')}</span>
           </div>
 
-          <div className="flex-1 p-4 relative min-h-[300px] lg:min-h-0">
+          <div className="flex-1 p-4 relative min-h-0 flex flex-col">
             {showVerifyPrompt ? (
-              <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50/95 p-4 text-amber-900">
+              <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50/95 p-4 text-amber-900 shrink-0">
                 <div className="flex items-start gap-2">
                   <AlertTriangle size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
                   <div className="min-w-0 flex-1">
@@ -578,7 +582,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
               </div>
             ) : (
               errorMessage && (
-                <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md flex flex-col items-start">
+                <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md flex flex-col items-start shrink-0">
                   <div className="flex items-start">
                     <AlertCircle size={20} className="text-red-500 mr-2 mt-0.5 flex-shrink-0" />
                     <p className="text-red-700">{errorMessage}</p>
@@ -594,7 +598,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
               )
             )}
 
-            <div className="h-full flex flex-col justify-between">
+            <div className="flex-1 min-h-0 flex flex-col justify-between">
               <TranslationOutput
                 isTranslating={isTranslating}
                 translatedText={translatedText}
@@ -602,7 +606,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                 workingLabel={workingLabel}
               />
               {translatedText && !isPro && (
-                <div className="p-4 pt-0 pr-20">
+                <div className="p-4 pt-0 pr-20 shrink-0">
                   <ProInlineCta placement="result_inline" />
                 </div>
               )}
@@ -630,26 +634,6 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
           <TranslatorRating translatorId={translatorId} resetKey={ratingResetKey} onTryAnother={handleTryAnother} />
         </div>
       )}
-
-      {/* Desktop Action Bar */}
-      <div className="p-6 border-t border-gray-200 bg-gray-50 rounded-b-lg hidden lg:block">
-        <div className="flex justify-center">
-          <button
-            onClick={handleTranslate}
-            disabled={isTranslating || !inputText.trim()}
-            className="px-12 py-4 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-all duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center space-x-3 font-medium text-lg shadow-sm hover:shadow"
-          >
-            {isTranslating ? (
-              <>
-                <Loader2 size={22} className="animate-spin" />
-                <span>{t('translationArea.buttons.working')}</span>
-              </>
-            ) : (
-              <span>{t('translationArea.buttons.idle')}</span>
-            )}
-          </button>
-        </div>
-      </div>
       {/* Pro Upsell Modal */}
       <ProUpsellModal
         open={upsellOpen}
