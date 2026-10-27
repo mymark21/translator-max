@@ -13,7 +13,7 @@ import AllTranslatorsPreview from "@/components/home/AllTranslatorsPreview";
 import PopularLanguagePairs from "@/components/home/PopularLanguagePairs";
 import HomePricingSection from "@/components/home/HomePricingSection";
 import AdSlot from "@/components/ads/AdSlot";
-import AdFreeTrialChip from "@/components/ads/AdFreeTrialChip";
+import ProCard from "@/components/ads/ProCard";
 import { AD_CONFIG } from "@/lib/adConfig";
 
 export default function Home() {
@@ -42,11 +42,12 @@ export default function Home() {
 
             {/* Right column: sticky companion ad (~25%) */}
             <aside className="hidden lg:block w-full lg:w-[320px] shrink-0 lg:sticky lg:top-24">
-              <AdFreeTrialChip className="mb-4" />
+              <ProCard className="mb-4" />
               <AdSlot 
                 slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR} 
                 format="rectangle" 
                 minHeight={250} 
+                responsive={false}
               />
             </aside>
           </div>

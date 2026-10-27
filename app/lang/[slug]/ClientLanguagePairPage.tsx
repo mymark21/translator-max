@@ -6,7 +6,7 @@ import { ArrowLeft, Globe, Users, BookOpen, TrendingUp } from 'lucide-react';
 import LanguageTranslator from '../../../components/LanguageTranslator';
 import CommentSection from '../../../components/CommentSection';
 import AdSlot from '../../../components/ads/AdSlot';
-import AdFreeTrialChip from '@/components/ads/AdFreeTrialChip';
+import ProCard from '@/components/ads/ProCard';
 import AD_CONFIG from '../../../lib/adConfig';
 import { Language, getLanguageSlug, generateLanguagePairUrl } from '../../../utils/languageUtils';
 
@@ -134,11 +134,12 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
             <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={250} className="my-8 lg:hidden" />
           </div>
           <aside className="hidden lg:block w-full lg:w-[320px] shrink-0 lg:sticky lg:top-24">
-            <AdFreeTrialChip className="mb-4" />
+            <ProCard className="mb-4" />
             <AdSlot 
               slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR} 
               format="rectangle" 
               minHeight={250} 
+              responsive={false}
             />
           </aside>
         </div>
