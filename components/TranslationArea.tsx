@@ -12,7 +12,6 @@ import { useTranslatorI18n } from './translator/TranslatorI18nProvider';
 import TranslatorRating from './TranslatorRating';
 import ProUpsellModal, { ProWallVariant } from './pro/ProUpsellModal';
 import QuotaBadge from './pro/QuotaBadge';
-import ProInlineCta from './pro/ProInlineCta';
 
 interface TranslationAreaProps {
   translatorId?: string;
@@ -52,14 +51,14 @@ const TranslationOutput = memo(function TranslationOutput({
   if (translatedText) {
     return (
       <div className="flex-1 overflow-y-auto min-h-0 p-4 pb-24">
-        <p className="text-lg leading-relaxed whitespace-pre-wrap">{translatedText}</p>
+        <p className="text-lg lg:text-base leading-relaxed whitespace-pre-wrap">{translatedText}</p>
       </div>
     );
   }
 
   return (
     <div className="flex-1 flex items-center justify-center">
-      <p className="text-gray-400 italic text-lg">{emptyStateLabel}</p>
+      <p className="text-gray-400 italic text-lg lg:text-base">{emptyStateLabel}</p>
     </div>
   );
 });
@@ -467,8 +466,8 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
       <div className="flex flex-col lg:flex-row min-h-[500px] lg:h-[540px]">
         {/* Input Section */}
         <div className="flex-1 flex flex-col border-r-0 lg:border-r border-gray-200 relative min-h-0">
-          <div className="flex items-center justify-between p-4 border-b border-gray-200">
-            <span className="text-lg font-medium text-gray-700">{t('translationArea.labels.input')}</span>
+          <div className="flex items-center justify-between p-4 lg:py-2.5 lg:px-4 border-b border-gray-200">
+            <span className="text-lg lg:text-sm font-medium lg:font-semibold text-gray-700">{t('translationArea.labels.input')}</span>
           </div>
 
           <div className="flex-1 p-4 flex flex-col min-h-0">
@@ -477,7 +476,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                 id="inputText"
                 value={inputText}
                 onChange={handleInputChange}
-                className="flex-1 w-full p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed placeholder-gray-400"
+                className="flex-1 w-full p-4 border-0 resize-none focus:outline-none text-lg lg:text-base leading-relaxed lg:leading-normal placeholder-gray-400"
                 placeholder={t('translationArea.placeholders.input')}
                 style={{ minHeight: '300px' }}
               />
@@ -522,7 +521,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             </div>
 
             {/* Main Translate Button Action Bar */}
-            <div className={`fixed inset-x-0 bottom-0 z-40 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] py-3 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:border-0 lg:shadow-none lg:p-0 lg:mt-4 transition-transform duration-200 ${toolInView ? '' : 'translate-y-full'} lg:translate-y-0`}>
+            <div className={`fixed inset-x-0 bottom-0 z-40 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] py-3 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:border-0 lg:shadow-none lg:p-0 lg:mt-2.5 transition-transform duration-200 ${toolInView ? '' : 'translate-y-full'} lg:translate-y-0`}>
               <div className="max-w-4xl mx-auto w-full">
                 <button
                   type="button"
@@ -546,8 +545,8 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
 
         {/* Output Section */}
         <div ref={outputRef} className="flex flex-col bg-gray-50 relative h-[450px] lg:h-auto lg:flex-1 min-h-0 border-t lg:border-t-0 border-gray-200">
-          <div className="flex items-center justify-between p-4 border-b border-gray-200">
-            <span className="text-lg font-medium text-gray-700">{t('translationArea.labels.output')}</span>
+          <div className="flex items-center justify-between p-4 lg:py-2.5 lg:px-4 border-b border-gray-200">
+            <span className="text-lg lg:text-sm font-medium lg:font-semibold text-gray-700">{t('translationArea.labels.output')}</span>
           </div>
 
           <div className="flex-1 p-4 relative min-h-0 flex flex-col">
@@ -636,11 +635,6 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                 emptyStateLabel={emptyStateLabel}
                 workingLabel={workingLabel}
               />
-              {translatedText && !isPro && (
-                <div className="p-4 pt-0 pr-20 shrink-0">
-                  <ProInlineCta placement="result_inline" />
-                </div>
-              )}
             </div>
 
             {/* Copy Button - Right Bottom Corner */}
