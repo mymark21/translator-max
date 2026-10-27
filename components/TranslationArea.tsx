@@ -445,49 +445,44 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                 placeholder={t('translationArea.placeholders.input')}
                 style={{ minHeight: '300px' }}
               />
-              <div className="flex flex-wrap justify-between items-center gap-2 mt-2 pt-2 pr-16">
-                <div className="flex items-center gap-3 flex-wrap">
+              <div className="mt-3 pt-3 border-t border-gray-100">
+                <div className="flex items-center justify-between gap-3">
                   <QuotaBadge
                     remaining={hourlyRemaining}
                     limit={maxPerHour}
                     isPro={isPro}
                     onClick={handleBadgeClick}
                   />
-                  {!isPro && (
-                    <span className="text-xs text-gray-500">
-                      {t('quota.upgradeHint')}
+                  <div className="flex items-center gap-2 shrink-0">
+                    {inputText.length >= MAX_CHARS && (
+                      <span className="text-sm text-red-500 font-medium">
+                        {t('translationArea.charLimitReached')}
+                      </span>
+                    )}
+                    <span
+                      className={`text-sm tabular-nums ${
+                        inputText.length >= MAX_CHARS ? 'text-red-500 font-medium' : 'text-gray-500'
+                      }`}
+                    >
+                      {charCountLabel}
                     </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-2 ml-auto">
-                  {inputText.length >= MAX_CHARS && (
-                    <span className="text-sm text-red-500 font-medium">
-                      {t('translationArea.charLimitReached')}
-                    </span>
-                  )}
-                  <div
-                    className={`text-sm ${
-                      inputText.length >= MAX_CHARS ? 'text-red-500 font-medium' : 'text-gray-500'
-                    }`}
-                  >
-                    {charCountLabel}
+                    <button
+                      type="button"
+                      onClick={handleClearInput}
+                      disabled={!inputText}
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:bg-transparent"
+                      title={t('translationArea.clearAll')}
+                    >
+                      <ClearIcon />
+                    </button>
                   </div>
                 </div>
+                {!isPro && (
+                  <p className="mt-1.5 text-xs text-gray-500">
+                    {t('quota.upgradeHint')}
+                  </p>
+                )}
               </div>
-              
-              {/* Clear Button - Right Bottom Corner */}
-              <button
-                type="button"
-                onClick={handleClearInput}
-                disabled={!inputText}
-                className="absolute bottom-0 right-0 w-12 h-12 bg-gray-400 bg-opacity-30 hover:bg-indigo-600 disabled:bg-gray-300 disabled:bg-opacity-50 text-gray-600 hover:text-white disabled:text-gray-400 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group disabled:cursor-not-allowed"
-                title={t('translationArea.clearAll')}
-              >
-                <ClearIcon />
-                <span className="absolute bottom-14 right-0 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
-                  {t('translationArea.clearTooltip')}
-                </span>
-              </button>
             </div>
 
             {/* Main Translate Button Action Bar */}
