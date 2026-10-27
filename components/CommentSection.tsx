@@ -1,16 +1,24 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Send, RefreshCw, Loader2 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { canSubmit, recordSubmit } from '../utils/rateLimit';
 import { useTranslatorI18n } from './translator/TranslatorI18nProvider';
 
+// Local types for TurnstileWidget v2 contract (avoids build breaks before w1 merges)
+type TurnstileStatus = 'loading' | 'idle' | 'verifying' | 'ready' | 'expired' | 'error';
+
+type WidgetHandle = {
+  refresh(): Promise<string | null>;
+  getToken(): string | null;
+};
+
 // INP: Turnstile pulls in Cloudflare's script. It is only needed for verified
 // users right before posting, so load it client-side on demand instead of
 // blocking the comment section's first interaction.
-const TurnstileWidget = dynamic(() => import('./TurnstileWidget'), {
+const TurnstileWidget = dynamic<any>(() => import('./TurnstileWidget'), {
   ssr: false,
 });
 
@@ -70,8 +78,16 @@ const COMMENT_EN: Record<string, any> = {
     showLess: 'Show less',
     verifyToPost: 'Verify Email to Post',
     success: 'Your comment was submitted. Thanks for helping others decide.',
+    charCount: '{{count}}/1000',
+    status: {
+      verifying: 'Verifying…',
+      verified: 'Verified',
+      expired: 'Verification expired · Tap to verify',
+      failed: 'Verification failed · Tap to retry',
+    },
     errors: {
       turnstileChallenge: 'Please complete the verification challenge.',
+      turnstileRetry: "Verification didn't go through. Try again in a moment.",
       rateLimited: 'Your account has been rate limited. Please try again later.',
       userNotFound: 'User not found. Please sign in again.',
       verificationRequired: 'Email verification required. Please verify your email before posting a comment.',
@@ -144,9 +160,9 @@ const CommentSection: React.FC = () => {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
-  // Bumped after a successful submission so the widget re-mounts and fetches a
-  // fresh token instead of re-using the one the server already consumed.
-  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const [tokenTimestamp, setTokenTimestamp] = useState<number>(0);
+  const [turnstileStatus, setTurnstileStatus] = useState<TurnstileStatus>('loading');
+  const widgetRef = useRef<WidgetHandle | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
   const [showAll, setShowAll] = useState(false);
   const [checkingVerification, setCheckingVerification] = useState(false);
@@ -168,10 +184,10 @@ const CommentSection: React.FC = () => {
   const handleCheckVerification = useCallback(async () => {
     setCheckingVerification(true);
     setVerificationMessage(null);
+    setError(null);
     const verified = await reloadUser();
     setCheckingVerification(false);
     if (verified) {
-      setError(null);
       setVerificationMessage(t('comment.verify.verified'));
     } else {
       setVerificationMessage(t('comment.verify.stillUnverified'));
@@ -182,6 +198,7 @@ const CommentSection: React.FC = () => {
     if (resendCooldown > 0 || resendingEmail) return;
     setResendingEmail(true);
     setVerificationMessage(null);
+    setError(null);
     const result = await resendVerificationEmail();
     setResendingEmail(false);
     if (result.ok) {
@@ -208,37 +225,51 @@ const CommentSection: React.FC = () => {
     };
   }, []);
 
+  const handleRefreshChip = useCallback(async () => {
+    if (isSubmitting) return;
+    setError(null);
+    setTurnstileStatus('verifying');
+    try {
+      const freshToken = (await widgetRef.current?.refresh()) ?? null;
+      if (freshToken) {
+        setTurnstileToken(freshToken);
+        setTokenTimestamp(Date.now());
+        setTurnstileStatus('ready');
+      } else {
+        setTurnstileToken(null);
+        setTurnstileStatus('error');
+      }
+    } catch {
+      setTurnstileToken(null);
+      setTurnstileStatus('error');
+    }
+  }, [isSubmitting]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
+    if (!comment.trim()) return;
+
     setError(null);
     setSubmitted(false);
 
-    if (!turnstileToken) {
-      setIsSubmitting(false);
-      setError(t('comment.errors.turnstileChallenge'));
-      return;
-    }
-
     if (!canSubmit('comment')) {
-      setIsSubmitting(false);
       setError(t('comment.errors.rateLimited'));
       return;
     }
 
     if (!user) {
       setError(t('comment.errors.userNotFound'));
-      setIsSubmitting(false);
       return;
     }
 
     if (!isVerifiedUser) {
       setError(t('comment.errors.verificationRequired'));
-      setIsSubmitting(false);
       return;
     }
 
-    try {
+    setIsSubmitting(true);
+
+    const postPayload = async (tokenToSend: string) => {
       const email = user.email ?? 'anonymous@example.com';
       const res = await fetch('https://translator-api.tangchijin.workers.dev/api/reply', {
         method: 'POST',
@@ -249,26 +280,25 @@ const CommentSection: React.FC = () => {
           email,
           reply_content: comment,
           from_url: getCurrentPageUrl(),
-          turnstile_token: turnstileToken,
+          turnstile_token: tokenToSend,
         }),
       });
 
-      if (!res.ok) {
-        // Surface the server's error message when it sends one.
-        let message = t('comment.errors.submitFailed');
-        try {
-          const payload = (await res.json()) as { error?: string };
-          if (typeof payload?.error === 'string' && payload.error.trim()) {
-            message = payload.error;
-          }
-        } catch {
-          // Non-JSON body — keep the generic message.
-        }
-        setIsSubmitting(false);
-        setError(message);
-        return;
+      let payload: { error?: string; code?: string } | null = null;
+      try {
+        payload = (await res.json()) as { error?: string; code?: string };
+      } catch {
+        // Non-JSON response
       }
 
+      return { res, payload, email };
+    };
+
+    const isTurnstileFailure = (status: number, code?: string) => {
+      return status === 403 || status === 409 || (Boolean(code) && String(code).startsWith('TURNSTILE_'));
+    };
+
+    const handleSuccess = (email: string) => {
       recordSubmit('comment');
       setIsSubmitting(false);
       setSubmitted(true);
@@ -283,13 +313,148 @@ const CommentSection: React.FC = () => {
       ]);
       setComment('');
       setTurnstileToken(null);
-      setTurnstileResetKey((key) => key + 1);
+      setTokenTimestamp(0);
+      void widgetRef.current?.refresh();
       setTimeout(() => {
         setSubmitted(false);
       }, 5000);
+    };
+
+    try {
+      // 3. Submit-at-intent: if missing or > 240s old, refresh first
+      let currentToken = turnstileToken || widgetRef.current?.getToken() || null;
+      const now = Date.now();
+
+      if (!currentToken || now - tokenTimestamp > 240 * 1000) {
+        setTurnstileStatus('verifying');
+        const freshToken = (await widgetRef.current?.refresh()) ?? null;
+        if (!freshToken) {
+          setIsSubmitting(false);
+          setTurnstileToken(null);
+          setTurnstileStatus('error');
+          setError(t('comment.errors.turnstileChallenge'));
+          return;
+        }
+        currentToken = freshToken;
+        setTurnstileToken(freshToken);
+        setTokenTimestamp(Date.now());
+        setTurnstileStatus('ready');
+      }
+
+      // First attempt
+      const attempt1 = await postPayload(currentToken);
+
+      if (attempt1.res.ok) {
+        handleSuccess(attempt1.email);
+        return;
+      }
+
+      // 4. Self-healing 403 / TURNSTILE_*
+      if (isTurnstileFailure(attempt1.res.status, attempt1.payload?.code)) {
+        setTurnstileToken(null);
+        setTurnstileStatus('verifying');
+        const retryToken = (await widgetRef.current?.refresh()) ?? null;
+
+        if (retryToken) {
+          setTurnstileToken(retryToken);
+          setTokenTimestamp(Date.now());
+          setTurnstileStatus('ready');
+
+          // Second POST attempt
+          const attempt2 = await postPayload(retryToken);
+
+          if (attempt2.res.ok) {
+            handleSuccess(attempt2.email);
+            return;
+          }
+
+          // Second attempt also failed
+          setIsSubmitting(false);
+          setTurnstileToken(null);
+          setTokenTimestamp(0);
+          setTurnstileStatus('error');
+          void widgetRef.current?.refresh();
+
+          if (isTurnstileFailure(attempt2.res.status, attempt2.payload?.code)) {
+            setError(t('comment.errors.turnstileRetry'));
+          } else {
+            setError(attempt2.payload?.error || t('comment.errors.submitFailed'));
+          }
+          return;
+        } else {
+          // Token refresh failed on retry
+          setIsSubmitting(false);
+          setTurnstileToken(null);
+          setTokenTimestamp(0);
+          setTurnstileStatus('error');
+          void widgetRef.current?.refresh();
+          setError(t('comment.errors.turnstileRetry'));
+          return;
+        }
+      }
+
+      // Non-turnstile error on attempt 1
+      setIsSubmitting(false);
+      setTurnstileToken(null);
+      setTokenTimestamp(0);
+      setTurnstileStatus('error');
+      void widgetRef.current?.refresh();
+      setError(attempt1.payload?.error || t('comment.errors.submitFailed'));
     } catch {
       setIsSubmitting(false);
+      setTurnstileToken(null);
+      setTokenTimestamp(0);
+      setTurnstileStatus('error');
+      void widgetRef.current?.refresh();
       setError(t('comment.errors.submitFailed'));
+    }
+  };
+
+  const renderStatusChip = () => {
+    switch (turnstileStatus) {
+      case 'ready':
+        return (
+          <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 text-xs font-medium text-emerald-700">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+            {t('comment.status.verified')}
+          </span>
+        );
+      case 'expired':
+        return (
+          <button
+            type="button"
+            onClick={handleRefreshChip}
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 text-xs font-medium text-amber-800 transition hover:bg-amber-100 cursor-pointer"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+            {t('comment.status.expired')}
+          </button>
+        );
+      case 'error':
+        return (
+          <button
+            type="button"
+            onClick={handleRefreshChip}
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 text-xs font-medium text-red-700 transition hover:bg-red-100 cursor-pointer"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden="true" />
+            {t('comment.status.failed')}
+          </button>
+        );
+      case 'loading':
+      case 'verifying':
+      case 'idle':
+      default:
+        return (
+          <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 text-xs font-medium text-gray-500">
+            {!isSubmitting ? (
+              <Loader2 size={12} className="animate-spin text-gray-400" aria-hidden="true" />
+            ) : (
+              <span className="h-1.5 w-1.5 rounded-full bg-gray-400" aria-hidden="true" />
+            )}
+            {t('comment.status.verifying')}
+          </span>
+        );
     }
   };
 
@@ -313,10 +478,18 @@ const CommentSection: React.FC = () => {
                 data-comment-input="true"
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
+                maxLength={1000}
                 className="min-h-[80px] w-full resize-none rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 shadow-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
                 placeholder={t('comment.inputPlaceholder')}
                 required
               />
+
+              {/* Character counter under the textarea */}
+              <div className="mt-1 flex items-center justify-end">
+                <span className="text-xs text-gray-400">
+                  {t('comment.charCount', { count: comment.length })}
+                </span>
+              </div>
 
               {!isVerifiedUser && (
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
@@ -353,39 +526,61 @@ const CommentSection: React.FC = () => {
                   </div>
                 </div>
               )}
-              {verificationMessage ? <p className="mt-1.5 text-xs text-amber-700">{verificationMessage}</p> : null}
-              {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
-              {submitted && <p className="mt-2 text-xs text-emerald-700">{t('comment.success')}</p>}
 
-              {/* Visible verification widget on the left, submit button on the right. */}
+              {/* Single non-stacking message line */}
+              {error ? (
+                <div className="mt-2 flex items-center justify-between gap-2 text-xs text-red-600">
+                  <span>{error}</span>
+                  {error === t('comment.errors.turnstileRetry') && (
+                    <button
+                      type="button"
+                      onClick={handleRefreshChip}
+                      className="shrink-0 font-medium underline hover:text-red-700 cursor-pointer"
+                    >
+                      Retry
+                    </button>
+                  )}
+                </div>
+              ) : verificationMessage ? (
+                <p className="mt-2 text-xs text-amber-700">{verificationMessage}</p>
+              ) : submitted ? (
+                <p className="mt-2 text-xs text-emerald-700">{t('comment.success')}</p>
+              ) : null}
+
+              {/* Verification status chip on the left, post button on the right */}
               {isVerifiedUser ? (
-                <div className="mt-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                  <div className="space-y-1.5">
-                    {!turnstileToken && (
-                      <p className="text-xs text-gray-500">{t('comment.turnstilePrompt')}</p>
-                    )}
-                    <TurnstileWidget
-                      key={turnstileResetKey}
-                      onSuccess={(token) => {
-                        setTurnstileToken(token);
-                      }}
-                      onError={() => {
-                        setTurnstileToken(null);
-                        setError(t('comment.errors.turnstileFailed'));
-                      }}
-                      onExpire={() => {
-                        // The widget re-acquires a fresh token on its own.
-                        setTurnstileToken(null);
-                      }}
-                    />
+                <div className="mt-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-center min-h-[42px]">
+                  <div className="flex items-center gap-2 min-h-[32px]">
+                    {renderStatusChip()}
+                    <div className="empty:hidden">
+                      <TurnstileWidget
+                        ref={widgetRef as any}
+                        onSuccess={(token: string) => {
+                          setTurnstileToken(token);
+                          setTokenTimestamp(Date.now());
+                          setTurnstileStatus('ready');
+                        }}
+                        onError={() => {
+                          setTurnstileToken(null);
+                          setTurnstileStatus('error');
+                        }}
+                        onExpire={() => {
+                          setTurnstileToken(null);
+                          setTurnstileStatus('expired');
+                        }}
+                        onStatusChange={(status: TurnstileStatus) => {
+                          setTurnstileStatus(status);
+                        }}
+                      />
+                    </div>
                   </div>
                   <button
                     type="submit"
-                    disabled={isSubmitting || !turnstileToken}
+                    disabled={isSubmitting || !comment.trim()}
                     className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition sm:w-auto ${
-                      !turnstileToken
-                        ? 'cursor-not-allowed bg-gray-200 text-gray-500'
-                        : 'bg-indigo-600 text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-indigo-400'
+                      isSubmitting || !comment.trim()
+                        ? 'cursor-not-allowed bg-gray-200 text-gray-400'
+                        : 'bg-indigo-600 text-white hover:bg-indigo-700'
                     }`}
                   >
                     {isSubmitting ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
@@ -413,9 +608,15 @@ const CommentSection: React.FC = () => {
                 data-comment-input="true"
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
+                maxLength={1000}
                 className="min-h-[80px] w-full resize-none rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 shadow-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
                 placeholder={t('comment.guestPlaceholder')}
               />
+              <div className="mt-1 flex items-center justify-end">
+                <span className="text-xs text-gray-400">
+                  {t('comment.charCount', { count: comment.length })}
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={openAuthDialog}
