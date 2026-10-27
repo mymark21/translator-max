@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Loader2 } from 'lucide-react';
-import TurnstileWidget from '../../components/TurnstileWidget';
+import TurnstileWidget, { TurnstileWidgetHandle } from '../../components/TurnstileWidget';
 
 export default function FeatureRequestsPage() {
   const [formData, setFormData] = useState({
@@ -17,9 +17,8 @@ export default function FeatureRequestsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
-  // Bumped after a successful submission so the widget re-mounts and fetches a
-  // fresh token instead of re-using the one the server already consumed.
-  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const [tokenTimestamp, setTokenTimestamp] = useState<number>(0);
+  const widgetRef = useRef<TurnstileWidgetHandle>(null);
   
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -56,30 +55,73 @@ export default function FeatureRequestsPage() {
     return Object.keys(newErrors).length === 0;
   };
   
+  const isTurnstileFailure = (status: number, code?: string) => {
+    return status === 403 || status === 409 || (Boolean(code) && String(code).startsWith('TURNSTILE_'));
+  };
+
+  const postFeatureRequest = async (token: string) => {
+    const res = await fetch('https://translator-api.tangchijin.workers.dev/api/feature-requests', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        ...formData,
+        turnstile_token: token,
+      }),
+    });
+
+    let payload: { code?: string; error?: string } | null = null;
+    try {
+      payload = await res.json();
+    } catch {
+      payload = null;
+    }
+
+    return { res, payload };
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!turnstileToken) {
-      setErrors({ ...errors, turnstile: 'Please complete the verification challenge.' });
+    if (!validateForm()) {
       return;
     }
 
-    if (validateForm()) {
-      setIsSubmitting(true);
+    setIsSubmitting(true);
+    setErrors((prev) => {
+      const newErrors = { ...prev };
+      delete newErrors.turnstile;
+      return newErrors;
+    });
 
-      try {
-        const res = await fetch('https://translator-api.tangchijin.workers.dev/api/feature-requests', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            ...formData,
-            turnstile_token: turnstileToken,
-          })
-        });
+    try {
+      // 4. Before POSTing, if there is no token or the token is older than 240s, refresh first
+      let currentToken = turnstileToken || widgetRef.current?.getToken() || null;
+      const now = Date.now();
 
-        if (!res.ok) throw new Error('Failed to submit feature request');
+      if (!currentToken || now - tokenTimestamp > 240 * 1000) {
+        const freshToken = (await widgetRef.current?.refresh()) ?? null;
+        if (!freshToken) {
+          setIsSubmitting(false);
+          setTurnstileToken(null);
+          setTokenTimestamp(0);
+          setErrors((prev) => ({ ...prev, turnstile: 'Verification failed. Please try again.' }));
+          return;
+        }
+        currentToken = freshToken;
+        setTurnstileToken(freshToken);
+        setTokenTimestamp(Date.now());
+      }
+
+      // First attempt
+      const attempt1 = await postFeatureRequest(currentToken);
+
+      if (attempt1.res.ok) {
+        // Invalidate token after any attempt
+        setTurnstileToken(null);
+        setTokenTimestamp(0);
+        void widgetRef.current?.refresh();
 
         setIsSubmitting(false);
         setSubmitted(true);
@@ -87,14 +129,71 @@ export default function FeatureRequestsPage() {
           name: '',
           email: '',
           featureRequest: '',
-          useCase: ''
+          useCase: '',
         });
-        setTurnstileToken(null);
-        setTurnstileResetKey((key) => key + 1);
-      } catch (error) {
-        setIsSubmitting(false);
-        alert('Failed to submit. Please try again.');
+        return;
       }
+
+      // 5. On a 403 / 409 / code.startsWith('TURNSTILE_') response, refresh once and retry the POST once
+      if (isTurnstileFailure(attempt1.res.status, attempt1.payload?.code)) {
+        setTurnstileToken(null);
+        setTokenTimestamp(0);
+
+        const retryToken = (await widgetRef.current?.refresh()) ?? null;
+        if (retryToken) {
+          setTurnstileToken(retryToken);
+          setTokenTimestamp(Date.now());
+
+          // Second POST attempt
+          const attempt2 = await postFeatureRequest(retryToken);
+
+          // Invalidate retry token after attempt
+          setTurnstileToken(null);
+          setTokenTimestamp(0);
+          void widgetRef.current?.refresh();
+
+          if (attempt2.res.ok) {
+            setIsSubmitting(false);
+            setSubmitted(true);
+            setFormData({
+              name: '',
+              email: '',
+              featureRequest: '',
+              useCase: '',
+            });
+            return;
+          }
+
+          setIsSubmitting(false);
+          if (isTurnstileFailure(attempt2.res.status, attempt2.payload?.code)) {
+            setErrors((prev) => ({ ...prev, turnstile: 'Verification failed. Please try again.' }));
+          } else {
+            alert(attempt2.payload?.error || 'Failed to submit. Please try again.');
+          }
+          return;
+        } else {
+          // Token refresh failed on retry
+          setIsSubmitting(false);
+          setTurnstileToken(null);
+          setTokenTimestamp(0);
+          void widgetRef.current?.refresh();
+          setErrors((prev) => ({ ...prev, turnstile: 'Verification failed. Please try again.' }));
+          return;
+        }
+      }
+
+      // Non-turnstile failure on attempt 1
+      setTurnstileToken(null);
+      setTokenTimestamp(0);
+      void widgetRef.current?.refresh();
+      setIsSubmitting(false);
+      alert(attempt1.payload?.error || 'Failed to submit. Please try again.');
+    } catch {
+      setTurnstileToken(null);
+      setTokenTimestamp(0);
+      void widgetRef.current?.refresh();
+      setIsSubmitting(false);
+      alert('Failed to submit. Please try again.');
     }
   };
   
@@ -198,15 +297,24 @@ export default function FeatureRequestsPage() {
                     <p className="text-sm text-gray-500">Please click the verification box first.</p>
                   )}
                   <TurnstileWidget
-                    key={turnstileResetKey}
-                    onSuccess={(token) => setTurnstileToken(token)}
+                    ref={widgetRef}
+                    onSuccess={(token) => {
+                      setTurnstileToken(token);
+                      setTokenTimestamp(Date.now());
+                      setErrors((prev) => {
+                        const newErrors = { ...prev };
+                        delete newErrors.turnstile;
+                        return newErrors;
+                      });
+                    }}
                     onError={() => {
                       setTurnstileToken(null);
-                      setErrors({ ...errors, turnstile: 'Verification failed. Please try again.' });
+                      setTokenTimestamp(0);
+                      setErrors((prev) => ({ ...prev, turnstile: 'Verification failed. Please try again.' }));
                     }}
                     onExpire={() => {
-                      // The widget refreshes an expired token on its own.
                       setTurnstileToken(null);
+                      setTokenTimestamp(0);
                     }}
                   />
                   {errors.turnstile && <p className="mt-1 text-red-500 text-sm">{errors.turnstile}</p>}
@@ -214,12 +322,8 @@ export default function FeatureRequestsPage() {
 
                 <button
                   type="submit"
-                  disabled={isSubmitting || !turnstileToken}
-                  className={`flex w-full items-center justify-center px-6 py-3 rounded-md transition-colors duration-200 sm:w-auto ${
-                    !turnstileToken
-                      ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
-                      : 'bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-indigo-400 disabled:cursor-not-allowed'
-                  }`}
+                  disabled={isSubmitting}
+                  className="flex w-full items-center justify-center px-6 py-3 rounded-md transition-colors duration-200 sm:w-auto bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-indigo-400 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? (
                     <>
