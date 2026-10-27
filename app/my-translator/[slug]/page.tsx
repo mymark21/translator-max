@@ -66,7 +66,7 @@ function MyTranslatorContent({
             slot={AD_CONFIG.SLOTS.TRANSLATOR_BEFORE_TOOL}
             format="horizontal"
             minHeight={90}
-            className="w-full"
+            className="hidden lg:block w-full"
             suppressed={creatorIsPro}
           />
         </div>
