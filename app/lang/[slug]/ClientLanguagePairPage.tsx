@@ -123,7 +123,7 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
         </div>
       </section>
       
-      <div className="page-container py-12 xl:max-w-[1836px]">
+      <div className="page-container py-12 min-[1440px]:max-w-[1836px]">
         {/* AI Translator Component */}
         <div className="mb-16 flex flex-col lg:flex-row lg:items-stretch gap-8">
           <DesktopAdRail side="left" />

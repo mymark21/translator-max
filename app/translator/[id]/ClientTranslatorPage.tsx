@@ -88,7 +88,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
 
   return (
     <div className="bg-gray-50 pb-16">
-      <div className="page-container pt-6 sm:pt-8 lg:pt-4 pb-12 xl:max-w-[1836px]">
+      <div className="page-container pt-6 sm:pt-8 lg:pt-4 pb-12 min-[1440px]:max-w-[1836px]">
         <div className="flex flex-col lg:flex-row lg:items-stretch gap-8">
           <DesktopAdRail side="left" />
           <div className="w-full flex-1 min-w-0">
