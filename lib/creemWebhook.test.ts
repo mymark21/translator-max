@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-// @ts-ignore
+// @ts-expect-error - importing a .ts file directly in node:test
 import { buildGrantRecord, buildRevokeRecord, toIsoString } from './creemWebhook.ts';
 import type { GrantAccessContext, RevokeAccessContext } from '@creem_io/nextjs';
 

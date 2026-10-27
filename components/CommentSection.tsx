@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import { Send, RefreshCw, Loader2 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { canSubmit, recordSubmit } from '../utils/rateLimit';
-import { useTranslatorI18n } from './translator/TranslatorI18nProvider';
+import { useOptionalTranslatorI18n } from './translator/TranslatorI18nProvider';
 
 import type { TurnstileStatus, TurnstileWidgetHandle } from './TurnstileWidget';
 
@@ -128,12 +128,11 @@ function translateWithFallback(key: string, vars?: Record<string, string | numbe
 
 /** Use the translator i18n when a Provider exists; otherwise fall back to English. */
 function useCommentI18n() {
-  let contextT: ((key: string, vars?: Record<string, string | number>) => string) | null = null;
-  try {
-    contextT = useTranslatorI18n().t;
-  } catch {
-    contextT = null;
-  }
+  // Hook must run unconditionally; the optional variant returns null when no
+  // TranslatorI18nProvider is mounted, so no try/catch is needed.
+  const i18n = useOptionalTranslatorI18n();
+  const contextT: ((key: string, vars?: Record<string, string | number>) => string) | null =
+    i18n?.t ?? null;
 
   return useCallback(
     (key: string, vars?: Record<string, string | number>) => {

@@ -48,15 +48,13 @@ export default function AdSlot({
   const slotId = resolveSlot(slot);
   const pushed = useRef(false);
 
-  // Pro users and explicitly-suppressed slots render nothing (zero DOM, zero placeholder).
-  if (isPro || suppressed) {
-    return null;
-  }
-
   const isPlaceholder = AD_CONFIG.ENABLE_MOCK || !slotId || slotId === "";
   const resolvedMinHeight = toCssSize(minHeight);
 
   useEffect(() => {
+    // Pro users and suppressed slots never request ads; the early returns
+    // below must stay *after* this hook to keep hook order stable.
+    if (isPro || suppressed) return;
     if (isPlaceholder || !resolved) return;
     if (pushed.current) return;
     pushed.current = true;
@@ -69,7 +67,13 @@ export default function AdSlot({
         console.warn("[AdSlot] AdSense push skipped:", err);
       }
     }
-  }, [isPlaceholder, resolved]);
+  }, [isPlaceholder, isPro, suppressed, resolved]);
+
+  // Pro users and explicitly-suppressed slots render nothing (zero DOM, zero placeholder).
+  // Kept below the hooks above so hook order stays stable across renders.
+  if (isPro || suppressed) {
+    return null;
+  }
 
   // Before subscription status is resolved, render same-height placeholder and do not push ads
   if (!resolved) {

@@ -44,6 +44,40 @@ export function TranslatorI18nProvider({ locale, messages, children }: Translato
   );
 }
 
+/**
+ * Non-throwing variant: returns null when no provider is mounted.
+ * Call this instead of wrapping `useTranslatorI18n` in try/catch — a hook
+ * must be called unconditionally on every render.
+ */
+export function useOptionalTranslatorI18n() {
+  const context = useContext(TranslatorI18nContext);
+  const messages = context?.messages;
+
+  const t = useCallback(
+    (key: string, vars?: Record<string, string | number>) => {
+      if (!messages) return key;
+      const value = getNestedValue(messages, key);
+      return typeof value === 'string' ? interpolate(value, vars) : key;
+    },
+    [messages],
+  );
+
+  const get = useCallback(
+    <T = unknown>(key: string): T | undefined => {
+      return messages ? (getNestedValue(messages, key) as T | undefined) : undefined;
+    },
+    [messages],
+  );
+
+  if (!context) return null;
+
+  return {
+    locale: context.locale,
+    t,
+    get,
+  };
+}
+
 export function useTranslatorI18n() {
   const context = useContext(TranslatorI18nContext);
 
