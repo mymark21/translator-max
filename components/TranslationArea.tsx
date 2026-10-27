@@ -531,7 +531,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                   // Only rendered while the bar is pinned (<lg). Keeping the
                   // quota hint inside the action bar guarantees it can never be
                   // covered by the bar: it always sits above the button.
-                  <p className="mb-2 text-center text-xs text-gray-500 lg:hidden">
+                  <p className="mb-3 text-center text-xs text-gray-500 lg:hidden">
                     {t('quota.upgradeHint')}
                   </p>
                 )}
