@@ -7,12 +7,12 @@ import { useAuth } from '../contexts/AuthContext';
 import { canSubmit, recordSubmit } from '../utils/rateLimit';
 import { useTranslatorI18n } from './translator/TranslatorI18nProvider';
 
-import type { TurnstileStatus, TurnstileWidgetHandle, TurnstileWidgetProps } from './TurnstileWidget';
+import type { TurnstileStatus, TurnstileWidgetHandle } from './TurnstileWidget';
 
 // INP: Turnstile pulls in Cloudflare's script. It is only needed for verified
 // users right before posting, so load it client-side on demand instead of
 // blocking the comment section's first interaction.
-const TurnstileWidget = dynamic<TurnstileWidgetProps & React.RefAttributes<TurnstileWidgetHandle>>(
+const TurnstileWidget = dynamic(
   () => import('./TurnstileWidget'),
   { ssr: false }
 );
@@ -549,7 +549,9 @@ const CommentSection: React.FC = () => {
                     {renderStatusChip()}
                     <div className="empty:hidden">
                       <TurnstileWidget
-                        ref={widgetRef}
+                        onReady={(handle) => {
+                          widgetRef.current = handle;
+                        }}
                         onSuccess={(token: string) => {
                           setTurnstileToken(token);
                           setTokenTimestamp(Date.now());
