@@ -8,11 +8,10 @@ export const AD_CONFIG = {
    * share the same ad unit id as a temporary state.
    */
   SLOTS: {
-    // Mirror of the right-hand 300x600 rail (TRANSLATOR_DESKTOP_SIDEBAR).
-    // Intentionally empty string: causes AdSlot to render a dashed placeholder box
-    // for layout acceptance until a dedicated unit is created.
-    // TODO: create a dedicated 300x600 ad unit in AdSense console and fill its id here.
-    TRANSLATOR_DESKTOP_SIDEBAR_LEFT: "",
+    // Dedicated 300x600 unit in AdSense, mirroring the right-hand
+    // translator_desktop_sidebar (2031576970). Uses an independent unit id
+    // following the convention that each physical placement maps to its own unit.
+    TRANSLATOR_DESKTOP_SIDEBAR_LEFT: "9105429784",
     TRANSLATOR_DESKTOP_SIDEBAR: "2031576970",
     TRANSLATOR_BEFORE_TOOL: "6538807359",
     TRANSLATOR_AFTER_TOOL: "6538807359",
