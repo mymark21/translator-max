@@ -1,6 +1,17 @@
 export const AD_CONFIG = {
   CLIENT_ID: "ca-pub-8051200444440795",
+  /**
+   * Slot naming and reuse conventions:
+   * A physical placement should ideally correspond to an independent ad unit id
+   * to facilitate per-placement CTR / eCPM analysis in the AdSense console.
+   * Currently, BEFORE_TOOL / AFTER_TOOL / BETWEEN_TOOL_COMMENTS intentionally
+   * share the same ad unit id as a temporary state.
+   */
   SLOTS: {
+    // Dedicated 300x600 unit in AdSense, mirroring the right-hand
+    // translator_desktop_sidebar (2031576970). Uses an independent unit id
+    // following the convention that each physical placement maps to its own unit.
+    TRANSLATOR_DESKTOP_SIDEBAR_LEFT: "9105429784",
     TRANSLATOR_DESKTOP_SIDEBAR: "2031576970",
     TRANSLATOR_BEFORE_TOOL: "6538807359",
     TRANSLATOR_AFTER_TOOL: "6538807359",
