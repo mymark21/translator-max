@@ -23,6 +23,9 @@ export interface TurnstileWidgetProps {
   onSuccess?(token: string): void;
   onError?(code?: string): void;
   onStatusChange?(status: TurnstileStatus): void;
+  /** Called once after mount with the imperative handle. Prefer this over ref when the
+   *  component is imported through next/dynamic, which does not reliably forward refs. */
+  onReady?(handle: TurnstileWidgetHandle): void;
   /** @deprecated Expiry is communicated via onStatusChange('expired'); kept for backward compatibility */
   onExpire?(): void;
 }
@@ -64,7 +67,7 @@ interface InFlightRefresh {
  * to eliminate races between internal widget refreshes and parent component re-renders.
  */
 const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidgetProps>(
-  function TurnstileWidget({ onSuccess, onError, onStatusChange, onExpire }, ref) {
+  function TurnstileWidget({ onSuccess, onError, onStatusChange, onReady, onExpire }, ref) {
     const [siteKey, setSiteKey] = useState('');
     const [renderNonce, setRenderNonce] = useState(0);
 
@@ -79,10 +82,12 @@ const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidgetProps>(
     const onSuccessRef = useRef(onSuccess);
     const onErrorRef = useRef(onError);
     const onStatusChangeRef = useRef(onStatusChange);
+    const onReadyRef = useRef(onReady);
     const onExpireRef = useRef(onExpire);
     onSuccessRef.current = onSuccess;
     onErrorRef.current = onError;
     onStatusChangeRef.current = onStatusChange;
+    onReadyRef.current = onReady;
     onExpireRef.current = onExpire;
 
     const setStatus = useCallback((nextStatus: TurnstileStatus) => {
@@ -229,6 +234,11 @@ const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidgetProps>(
       }),
       [refresh, getToken]
     );
+
+    // Deliver the imperative handle through the explicit onReady prop once mounted
+    useEffect(() => {
+      onReadyRef.current?.({ refresh, getToken });
+    }, [refresh, getToken]);
 
     // Render nothing while loading or while there is no site key
     if (!siteKey || currentStatusRef.current === 'loading') {

@@ -18,7 +18,7 @@ export default function FeatureRequestsPage() {
   const [submitted, setSubmitted] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [tokenTimestamp, setTokenTimestamp] = useState<number>(0);
-  const widgetRef = useRef<TurnstileWidgetHandle>(null);
+  const widgetRef = useRef<TurnstileWidgetHandle | null>(null);
   
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -297,7 +297,9 @@ export default function FeatureRequestsPage() {
                     <p className="text-sm text-gray-500">Please click the verification box first.</p>
                   )}
                   <TurnstileWidget
-                    ref={widgetRef}
+                    onReady={(handle) => {
+                      widgetRef.current = handle;
+                    }}
                     onSuccess={(token) => {
                       setTurnstileToken(token);
                       setTokenTimestamp(Date.now());
