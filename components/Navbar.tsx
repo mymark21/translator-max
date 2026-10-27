@@ -30,7 +30,7 @@ const Navbar: React.FC = () => {
       {showVerificationBanner ? (
         <EmailVerificationBanner />
       ) : (
-        <div className="border-b border-slate-200/80 bg-slate-50 text-slate-600 text-xs py-1.5">
+        <div className="border-b border-slate-200/80 bg-slate-50 text-slate-600 text-xs py-1.5 lg:hidden">
           <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
             <a href="/create" className="transition-colors hover:text-blue-600 hover:underline">
               Create your own AI translator now — it&apos;s free and takes seconds!
@@ -40,7 +40,7 @@ const Navbar: React.FC = () => {
       )}
       <nav className="bg-white/90 backdrop-blur-md text-slate-800 border-b border-slate-200/80 sticky top-0 z-40 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16">
+          <div className="flex justify-between h-16 lg:h-12">
             <div className="flex items-center shrink-0">
               <Link href="/" className="flex items-center space-x-2 shrink-0">
                 <TranslatorMaxIcon size={28} className="text-blue-600 shrink-0" />
@@ -70,7 +70,7 @@ const Navbar: React.FC = () => {
               </Link>
               <Link href="/pricing" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors relative whitespace-nowrap">
                 Pricing
-                <span className="absolute -top-4 right-0 px-1.5 py-0.5 text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70 rounded-full uppercase leading-none">No Ads</span>
+                <span className="absolute -top-3 right-0 px-1.5 py-0.5 text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70 rounded-full uppercase leading-none">No Ads</span>
               </Link>
             </div>
 
