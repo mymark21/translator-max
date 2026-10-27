@@ -58,6 +58,11 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   const [upsellOpen, setUpsellOpen] = useState(false);
   const [upsellVariant, setUpsellVariant] = useState<ProWallVariant>('hourly');
   const hasPromptedLongTextRef = useRef(false);
+  // Mobile: the observed card decides when to hide the fixed bottom action
+  // bar, and the output section is the scroll anchor after tapping translate.
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const outputRef = useRef<HTMLDivElement | null>(null);
+  const [toolInView, setToolInView] = useState(true);
 
   // Initialize remaining quota
   useEffect(() => {
@@ -120,6 +125,19 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
       // ignore
     }
   }, [inputText]);
+
+  // Mobile: the fixed bottom action bar should only exist while the translator
+  // card is on screen. Once the user scrolls past the tool, slide it away so
+  // it never covers reading content. Desktop uses a static footer instead.
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setToolInView(entry.isIntersecting),
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Searchable dropdown states
   const [sourceDropdownOpen, setSourceDropdownOpen] = useState(false);
@@ -245,6 +263,21 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     setError(null);
   };
 
+  // Mobile: after tapping translate, bring the output area into view so the
+  // streamed translation is visible right away. Skips when the output is
+  // already on screen and on desktop where both panes sit side by side.
+  const anchorToOutput = () => {
+    const el = outputRef.current;
+    if (!el || typeof window === 'undefined') return;
+    if (window.matchMedia('(min-width: 1024px)').matches) return;
+    const rect = el.getBoundingClientRect();
+    const barSpace = 88; // fixed bottom action bar height
+    const visible = rect.bottom > barSpace && rect.top < window.innerHeight - barSpace;
+    if (!visible) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   const handleTranslate = async () => {
     if (!inputText.trim()) return;
 
@@ -272,6 +305,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     setRatingResetKey((current) => current + 1);
     setTranslatedText('');
     setError(null);
+    anchorToOutput();
 
     try {
       // Abort previous request if any to避免重复调用浪费
@@ -580,7 +614,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
 
   return (
     <TranslatorI18nProvider locale="en" messages={uiLocales.en}>
-      <div id="translator" className="bg-white rounded-lg shadow-lg border border-gray-200">
+      <div id="translator" ref={cardRef} className="bg-white rounded-lg shadow-lg border border-gray-200 pb-[calc(80px+env(safe-area-inset-bottom,0px))] lg:pb-0">
         {/* Language Selection Header */}
         <div className="p-4 border-b border-gray-200 bg-gray-50 rounded-t-lg">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -654,52 +688,50 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
                 placeholder="Type your text here..."
                 style={{ minHeight: '300px' }}
               />
-              <div className="flex flex-wrap justify-between items-center gap-2 mt-2 pt-2 pr-16">
-                <div className="flex items-center gap-3 flex-wrap">
+              <div className="mt-3 pt-3 border-t border-gray-100">
+                <div className="flex items-center justify-between gap-3">
                   <QuotaBadge
                     remaining={hourlyRemaining}
                     limit={maxPerHour}
                     isPro={isPro}
                     onClick={() => openPricingModal()}
                   />
-                  {!isPro && (
-                    <span className="text-xs text-gray-500">
-                      Free plan: 1,500 characters. Pro: 3,000.
+                  <div className="flex items-center gap-2 shrink-0">
+                    {inputText.length >= MAX_CHARS && (
+                      <span className="text-sm text-red-500 font-medium">Maximum limit reached</span>
+                    )}
+                    <span className="text-sm text-gray-500 tabular-nums">
+                      {inputText.length}/{MAX_CHARS} characters
                     </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-2 ml-auto">
-                  {inputText.length >= MAX_CHARS && (
-                    <span className="text-sm text-red-500 font-medium">Maximum limit reached</span>
-                  )}
-                  <div className="text-sm text-gray-500">
-                    {inputText.length}/{MAX_CHARS} characters
+                    <button
+                      type="button"
+                      onClick={handleClearInput}
+                      disabled={!inputText}
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:bg-transparent"
+                      title="Clear all text"
+                    >
+                      <ClearIcon />
+                    </button>
                   </div>
                 </div>
+                {!isPro && (
+                  <p className="mt-1.5 text-xs text-gray-500">
+                    Free plan: 1,500 characters. Pro: 3,000.
+                  </p>
+                )}
               </div>
-              
-              {/* Clear Button - Right Bottom Corner */}
-              <button
-                onClick={handleClearInput}
-                disabled={!inputText}
-                className="absolute bottom-4 right-4 w-12 h-12 bg-gray-400 bg-opacity-30 hover:bg-indigo-600 disabled:bg-gray-300 disabled:bg-opacity-50 text-gray-600 hover:text-white disabled:text-gray-400 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group disabled:cursor-not-allowed"
-                title="Clear all text"
-              >
-                <ClearIcon />
-                <span className="absolute bottom-14 right-0 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
-                  Clear all
-                </span>
-              </button>
             </div>
           </div>
 
-          {/* Mobile Action Bar (between input and output) */}
-          <div className="p-4 border-t border-b border-gray-200 bg-gray-50 lg:hidden">
-            <div className="flex justify-center">
+          {/* Mobile: fixed bottom action bar — slides away once the tool card
+              scrolls out of view so it never covers reading content. Desktop
+              keeps its static footer below. */}
+          <div className={`fixed inset-x-0 bottom-0 z-40 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] py-3 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] lg:hidden transition-transform duration-200 ${toolInView ? '' : 'translate-y-full'}`}>
+            <div className="max-w-4xl mx-auto w-full">
               <button
                 onClick={handleTranslate}
                 disabled={isTranslating || !inputText.trim() || isSameLanguage}
-                className="px-8 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center space-x-2 font-medium"
+                className="w-full px-8 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2 font-medium"
                 title={isSameLanguage ? 'Please select different languages' : ''}
               >
                 {isTranslating ? (
@@ -715,7 +747,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
           </div>
 
           {/* Output Section */}
-          <div className="flex-1 flex flex-col bg-gray-50 relative min-h-[400px] lg:min-h-0">
+          <div ref={outputRef} className="flex flex-col bg-gray-50 relative h-[450px] lg:h-auto lg:flex-1 min-h-0">
             <div className="flex items-center justify-between p-4 border-b border-gray-200">
               <span className="text-lg font-medium text-gray-700">Translation</span>
             </div>

@@ -10,7 +10,7 @@ interface MarkdownRendererProps {
 
 export default function MarkdownRenderer({ content, className = "prose prose-lg max-w-4xl text-gray-700" }: MarkdownRendererProps) {
   return (
-    <div className={className}>
+    <div className={`${className} [overflow-wrap:anywhere]`}>
       <ReactMarkdown 
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw]}

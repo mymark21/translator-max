@@ -95,6 +95,10 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const [upsellOpen, setUpsellOpen] = useState(false);
   const [upsellVariant, setUpsellVariant] = useState<ProWallVariant>('hourly');
   const hasPromptedLongTextRef = useRef(false);
+  // The translator card — observed on mobile to decide when to hide the fixed action bar.
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const outputRef = useRef<HTMLDivElement | null>(null);
+  const [toolInView, setToolInView] = useState(true);
 
   // INP: typing must stay urgent, but the derived character counter is not.
   // Defer it so large pastes / fast typing never compete with the textarea's
@@ -173,6 +177,21 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     }
   }, [inputText, translatorId]);
 
+  // Mobile: the fixed bottom action bar should only exist while the translator
+  // card is on screen. Once the user scrolls past the tool (comments / about),
+  // slide it away so it never covers reading content. The observer runs at any
+  // width — on desktop the transform is neutralized by lg:translate-y-0, and
+  // this keeps the bar correct across rotation / devtools device toggling.
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setToolInView(entry.isIntersecting),
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const text = e.target.value;
     if (text.length > MAX_CHARS) {
@@ -193,6 +212,22 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     setUpsellVariant(isPro ? 'proHourly' : 'hourly');
     setUpsellOpen(true);
   }, [isPro]);
+
+  // Mobile: after tapping translate, bring the output area into view so the
+  // streamed translation is visible right away. Skips when the output is
+  // already on screen (e.g. re-translating while reading it) and on desktop
+  // where both panes sit side by side.
+  const anchorToOutput = () => {
+    const el = outputRef.current;
+    if (!el || typeof window === 'undefined') return;
+    if (window.matchMedia('(min-width: 1024px)').matches) return;
+    const rect = el.getBoundingClientRect();
+    const barSpace = 88; // fixed bottom action bar height
+    const visible = rect.bottom > barSpace && rect.top < window.innerHeight - barSpace;
+    if (!visible) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   const handleTranslate = async () => {
     if (!inputText.trim()) return;
@@ -219,6 +254,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     setTranslatedText('');
     setErrorKey(null);
     setErrorMessage(null);
+    anchorToOutput();
 
     try {
       const idToken = await getIdToken();
@@ -426,7 +462,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const showVerifyPrompt = !!user && !isVerifiedUser && errorKey === 'quotaGuest';
 
   return (
-    <div id="translator" className="bg-white rounded-lg shadow-lg border border-gray-200 pb-[calc(80px+env(safe-area-inset-bottom,0px))] lg:pb-0">
+    <div id="translator" ref={cardRef} className="bg-white rounded-lg shadow-lg border border-gray-200 pb-[calc(80px+env(safe-area-inset-bottom,0px))] lg:pb-0">
       {/* Main Translation Areas */}
       <div className="flex flex-col lg:flex-row min-h-[500px] lg:h-[540px]">
         {/* Input Section */}
@@ -486,7 +522,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             </div>
 
             {/* Main Translate Button Action Bar */}
-            <div className="fixed inset-x-0 bottom-0 z-40 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] py-3 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:border-0 lg:shadow-none lg:p-0 lg:mt-4">
+            <div className={`fixed inset-x-0 bottom-0 z-40 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] py-3 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:border-0 lg:shadow-none lg:p-0 lg:mt-4 transition-transform duration-200 ${toolInView ? '' : 'translate-y-full'} lg:translate-y-0`}>
               <div className="max-w-4xl mx-auto w-full">
                 <button
                   type="button"
@@ -509,7 +545,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
         </div>
 
         {/* Output Section */}
-        <div className="flex-1 flex flex-col bg-gray-50 relative h-[450px] lg:h-[540px] min-h-0 border-t lg:border-t-0 border-gray-200">
+        <div ref={outputRef} className="flex flex-col bg-gray-50 relative h-[450px] lg:h-auto lg:flex-1 min-h-0 border-t lg:border-t-0 border-gray-200">
           <div className="flex items-center justify-between p-4 border-b border-gray-200">
             <span className="text-lg font-medium text-gray-700">{t('translationArea.labels.output')}</span>
           </div>
