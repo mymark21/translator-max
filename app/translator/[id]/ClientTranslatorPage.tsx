@@ -96,7 +96,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
                 slot={AD_CONFIG.SLOTS.TRANSLATOR_BEFORE_TOOL}
                 format="horizontal"
                 minHeight={90}
-                className="w-full"
+                className="hidden lg:block w-full"
               />
             </div>
 
@@ -116,7 +116,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
               <CommentSection />
             </div>
 
-            <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL} minHeight={100} className="my-10 lg:hidden" />
+            <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL} minHeight={250} className="my-10 lg:hidden" />
 
             <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 mt-6 text-sm text-yellow-800">
               <p>{t('translatorPage.entertainmentNotice')}</p>
@@ -168,8 +168,8 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
             )}
             <AdSlot 
               slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR} 
-              format="vertical" 
-              minHeight={600} 
+              format="rectangle" 
+              minHeight={250} 
             />
           </aside>
         </div>
