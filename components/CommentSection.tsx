@@ -7,20 +7,15 @@ import { useAuth } from '../contexts/AuthContext';
 import { canSubmit, recordSubmit } from '../utils/rateLimit';
 import { useTranslatorI18n } from './translator/TranslatorI18nProvider';
 
-// Local types for TurnstileWidget v2 contract (avoids build breaks before w1 merges)
-type TurnstileStatus = 'loading' | 'idle' | 'verifying' | 'ready' | 'expired' | 'error';
-
-type WidgetHandle = {
-  refresh(): Promise<string | null>;
-  getToken(): string | null;
-};
+import type { TurnstileStatus, TurnstileWidgetHandle, TurnstileWidgetProps } from './TurnstileWidget';
 
 // INP: Turnstile pulls in Cloudflare's script. It is only needed for verified
 // users right before posting, so load it client-side on demand instead of
 // blocking the comment section's first interaction.
-const TurnstileWidget = dynamic<any>(() => import('./TurnstileWidget'), {
-  ssr: false,
-});
+const TurnstileWidget = dynamic<TurnstileWidgetProps & React.RefAttributes<TurnstileWidgetHandle>>(
+  () => import('./TurnstileWidget'),
+  { ssr: false }
+);
 
 interface Comment {
   email: string;
@@ -162,7 +157,7 @@ const CommentSection: React.FC = () => {
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [tokenTimestamp, setTokenTimestamp] = useState<number>(0);
   const [turnstileStatus, setTurnstileStatus] = useState<TurnstileStatus>('loading');
-  const widgetRef = useRef<WidgetHandle | null>(null);
+  const widgetRef = useRef<TurnstileWidgetHandle | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
   const [showAll, setShowAll] = useState(false);
   const [checkingVerification, setCheckingVerification] = useState(false);
@@ -554,7 +549,7 @@ const CommentSection: React.FC = () => {
                     {renderStatusChip()}
                     <div className="empty:hidden">
                       <TurnstileWidget
-                        ref={widgetRef as any}
+                        ref={widgetRef}
                         onSuccess={(token: string) => {
                           setTurnstileToken(token);
                           setTokenTimestamp(Date.now());
