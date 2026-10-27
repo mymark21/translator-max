@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import TranslationArea from '../../../components/TranslationArea';
 import HyperTranslator from '../../../components/hyper/HyperTranslator';
 import hyperEnabledIds from '../../../data/hypertranslator_enabled.json';
@@ -34,6 +35,39 @@ interface ClientTranslatorPageProps {
 export default function ClientTranslatorPage({ translator, otherTranslators, availableLocales, otherEnabledInLocaleIds }: ClientTranslatorPageProps) {
   const { t, locale } = useTranslatorI18n();
   const { isPro, openPricingModal } = useSubscription();
+  const [descExpanded, setDescExpanded] = useState(false);
+  const [descOverflowing, setDescOverflowing] = useState(false);
+  const descRef = useRef<HTMLParagraphElement | null>(null);
+
+  useEffect(() => {
+    const el = descRef.current;
+    if (!el) return;
+
+    setDescExpanded(false);
+
+    const checkOverflow = () => {
+      const target = descRef.current;
+      if (target) {
+        setDescOverflowing(target.scrollHeight > target.clientHeight);
+      }
+    };
+
+    checkOverflow();
+    const rafId = requestAnimationFrame(checkOverflow);
+
+    const handleResize = () => {
+      const target = descRef.current;
+      if (target && target.classList.contains('line-clamp-2')) {
+        setDescOverflowing(target.scrollHeight > target.clientHeight);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [translator.shortDescription]);
 
   useEffect(() => {
     if (!isPro) {
@@ -79,8 +113,25 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
               </div>
             </div>
 
-            <div className="lg:hidden">
-              <p className="text-sm text-slate-600 leading-relaxed mb-6 lg:mb-3">{translator.shortDescription}</p>
+            <div className="mb-6 lg:mb-3">
+              <p
+                ref={descRef}
+                className={`text-sm text-slate-600 leading-relaxed ${
+                  descExpanded ? 'line-clamp-none' : 'line-clamp-2'
+                }`}
+              >
+                {translator.shortDescription}
+              </p>
+              {descOverflowing && (
+                <button
+                  type="button"
+                  onClick={() => setDescExpanded((prev) => !prev)}
+                  className="mt-1 inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 transition-colors"
+                >
+                  <span>{descExpanded ? '收起' : '展开'}</span>
+                  {descExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                </button>
+              )}
             </div>
 
             {/* Conditionally insert HyperTranslator above the translation area */}
