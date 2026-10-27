@@ -67,10 +67,10 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
 
   return (
     <div className="bg-gray-50 pb-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 lg:pt-4 pb-12">
         <div className="flex flex-col lg:flex-row gap-8 items-start">
           <div className="flex-1 min-w-0 max-w-4xl">
-            <div className="flex items-start justify-between gap-4 mb-1.5">
+            <div className="flex items-start justify-between gap-4 mb-1.5 lg:mb-1">
               <h1 className="text-2xl md:text-3xl font-bold text-slate-900 min-w-0 flex-1 break-words tracking-tight">
                 {translator.name}
               </h1>
@@ -79,15 +79,8 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
               </div>
             </div>
 
-            <p className="text-sm text-slate-600 leading-relaxed mb-6">{translator.shortDescription}</p>
-
-            <div className="mb-6">
-              <AdSlot
-                slot={AD_CONFIG.SLOTS.TRANSLATOR_BEFORE_TOOL}
-                format="horizontal"
-                minHeight={90}
-                className="hidden lg:block w-full"
-              />
+            <div className="lg:hidden">
+              <p className="text-sm text-slate-600 leading-relaxed mb-6 lg:mb-3">{translator.shortDescription}</p>
             </div>
 
             {/* Conditionally insert HyperTranslator above the translation area */}
@@ -97,6 +90,15 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
               </div>
             )}
             <TranslationArea translatorId={translator.id} />
+
+            <div className="mb-6">
+              <AdSlot
+                slot={AD_CONFIG.SLOTS.TRANSLATOR_BEFORE_TOOL}
+                format="horizontal"
+                minHeight={90}
+                className="hidden lg:block w-full"
+              />
+            </div>
             
             {/* ProductRecommendation temporarily disabled to improve user experience 
                 and reduce advertising clutter. Can be manually re-enabled in the future if needed. */}
