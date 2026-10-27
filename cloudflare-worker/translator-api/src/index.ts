@@ -53,20 +53,64 @@ const corsHeaders = {
 	'Access-Control-Allow-Headers': 'Content-Type',
 };
 
+export type TurnstileResult =
+	| { ok: true }
+	| { ok: false; codes: string[] };
+
+export interface TurnstileFailureInfo {
+	status: number;
+	code: string;
+	message: string;
+}
+
+export function turnstileFailure(
+	result: { ok?: boolean; codes?: string[] } | TurnstileResult
+): TurnstileFailureInfo {
+	const codes = 'codes' in result && Array.isArray(result.codes) ? result.codes : [];
+	if (codes.includes('timeout-or-duplicate')) {
+		return {
+			status: 409,
+			code: 'TURNSTILE_DUPLICATE',
+			message: 'That verification already expired or was already used. Please verify again.',
+		};
+	}
+	if (codes.includes('invalid-input-secret')) {
+		return {
+			status: 500,
+			code: 'TURNSTILE_MISCONFIGURED',
+			message: 'Verification is temporarily unavailable. Please try again later.',
+		};
+	}
+	return {
+		status: 403,
+		code: 'TURNSTILE_FAILED',
+		message: 'Verification failed. Please try again.',
+	};
+}
+
 // Verify Turnstile token
-async function verifyTurnstile(token: string, ip: string, env: WorkerEnv): Promise<boolean> {
-	const formData = new FormData();
-	formData.append('secret', getTurnstileSecret(env));
-	formData.append('response', token);
-	formData.append('remoteip', ip);
+export async function verifyTurnstile(token: string, ip: string, env: WorkerEnv): Promise<TurnstileResult> {
+	try {
+		const formData = new FormData();
+		formData.append('secret', getTurnstileSecret(env));
+		formData.append('response', token);
+		formData.append('remoteip', ip);
 
-	const result = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-		method: 'POST',
-		body: formData,
-	});
+		const result = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+			method: 'POST',
+			body: formData,
+		});
 
-	const outcome = await result.json() as { success: boolean };
-	return outcome.success;
+		const outcome = (await result.json()) as { success: boolean; 'error-codes'?: string[] };
+		if (outcome?.success) {
+			return { ok: true };
+		}
+		const rawCodes = outcome?.['error-codes'];
+		const codes = Array.isArray(rawCodes) ? rawCodes : ['unknown-error'];
+		return { ok: false, codes };
+	} catch {
+		return { ok: false, codes: ['network-error'] };
+	}
 }
 
 // JSON response helper
@@ -371,11 +415,16 @@ export default {
 				}
 
 				// Verify Turnstile token
-				const isValid = await verifyTurnstile(data.turnstile_token, clientIP, env);
-				if (!isValid) {
+				const turnstileResult = await verifyTurnstile(data.turnstile_token, clientIP, env);
+				if (!turnstileResult.ok) {
+					const path = url.pathname;
+					const codes = turnstileResult.codes;
+					const ip = clientIP;
+					console.error('[turnstile] rejected', { path, codes, ip });
+					const failure = turnstileFailure(turnstileResult);
 					return new Response(
-						JSON.stringify({ error: 'Verification failed. Please try again.' }),
-						{ status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+						JSON.stringify({ error: failure.message, code: failure.code }),
+						{ status: failure.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
 					);
 				}
 
@@ -403,11 +452,16 @@ export default {
 				}
 
 				// Verify Turnstile token
-				const isValid = await verifyTurnstile(data.turnstile_token, clientIP, env);
-				if (!isValid) {
+				const turnstileResult = await verifyTurnstile(data.turnstile_token, clientIP, env);
+				if (!turnstileResult.ok) {
+					const path = url.pathname;
+					const codes = turnstileResult.codes;
+					const ip = clientIP;
+					console.error('[turnstile] rejected', { path, codes, ip });
+					const failure = turnstileFailure(turnstileResult);
 					return new Response(
-						JSON.stringify({ error: 'Verification failed. Please try again.' }),
-						{ status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+						JSON.stringify({ error: failure.message, code: failure.code }),
+						{ status: failure.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
 					);
 				}
 
