@@ -58,7 +58,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
     <div className="bg-gray-50 pb-16">
       <div className="page-container pt-6 sm:pt-8 pb-12">
         <div className="flex flex-col lg:flex-row lg:items-stretch gap-8">
-          <div className="w-full flex-1 max-w-[970px] mx-auto min-w-0">
+          <div className="w-full flex-1 min-w-0">
             <Link
               href="/"
               className="inline-flex items-center text-sm text-slate-500 hover:text-slate-800 transition-colors mb-3"
@@ -91,7 +91,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
             {/* <ProductRecommendation /> */}
 
             <div className="my-6">
-              <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_BETWEEN_TOOL_COMMENTS} format="horizontal" minHeight={90} responsive={false} className="w-full" style={{ maxWidth: 970 }} />
+              <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_BETWEEN_TOOL_COMMENTS} format="horizontal" minHeight={90} className="w-full" />
             </div>
             
             <div className="mt-6 sm:mt-8">
