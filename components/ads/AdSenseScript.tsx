@@ -5,18 +5,18 @@ import { useSubscription } from '@/contexts/SubscriptionContext';
 import AD_CONFIG from '@/lib/adConfig';
 
 export default function AdSenseScript() {
-  const { isPro, loading } = useSubscription();
+  const { isPro, resolved } = useSubscription();
 
-  if (isPro || loading) {
-    return null;
+  if (!isPro && resolved) {
+    return (
+      <Script
+        id="google-adsense"
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${AD_CONFIG.CLIENT_ID}`}
+        crossOrigin="anonymous"
+        strategy="afterInteractive"
+      />
+    );
   }
 
-  return (
-    <Script
-      id="google-adsense"
-      src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${AD_CONFIG.CLIENT_ID}`}
-      crossOrigin="anonymous"
-      strategy="afterInteractive"
-    />
-  );
+  return null;
 }

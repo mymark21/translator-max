@@ -17,6 +17,8 @@ interface SubscriptionContextType {
   isPro: boolean;
   /** True while a subscription-status fetch is in flight. */
   loading: boolean;
+  /** Whether the subscription status has completed its initial check. */
+  resolved: boolean;
   /** Whether the global pricing modal should be visible. */
   pricingModalOpen: boolean;
   openPricingModal: () => void;
@@ -38,6 +40,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   const { user } = useAuth();
   const [isPro, setIsPro] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [resolved, setResolved] = useState(false);
   const [pricingModalOpen, setPricingModalOpen] = useState(false);
   const [subscriptionSuccess, setSubscriptionSuccess] = useState(false);
   const checkoutTrackedRef = useRef(false);
@@ -51,6 +54,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
     if (!user) {
       setIsPro(false);
       setLoading(false);
+      setResolved(true);
       return;
     }
 
@@ -73,6 +77,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       setIsPro(false);
     } finally {
       setLoading(false);
+      setResolved(true);
     }
   }, [user]);
 
@@ -109,6 +114,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
     () => ({
       isPro,
       loading,
+      resolved,
       pricingModalOpen,
       openPricingModal,
       closePricingModal,
@@ -119,6 +125,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
     [
       isPro,
       loading,
+      resolved,
       pricingModalOpen,
       openPricingModal,
       closePricingModal,

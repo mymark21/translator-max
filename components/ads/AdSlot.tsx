@@ -44,7 +44,7 @@ export default function AdSlot({
   responsive = true,
   suppressed = false,
 }: AdSlotProps) {
-  const { isPro, loading: subscriptionLoading } = useSubscription();
+  const { isPro, resolved } = useSubscription();
   const slotId = resolveSlot(slot);
   const pushed = useRef(false);
 
@@ -57,7 +57,7 @@ export default function AdSlot({
   const resolvedMinHeight = toCssSize(minHeight);
 
   useEffect(() => {
-    if (isPlaceholder || subscriptionLoading) return;
+    if (isPlaceholder || !resolved) return;
     if (pushed.current) return;
     pushed.current = true;
 
@@ -69,10 +69,10 @@ export default function AdSlot({
         console.warn("[AdSlot] AdSense push skipped:", err);
       }
     }
-  }, [isPlaceholder, subscriptionLoading]);
+  }, [isPlaceholder, resolved]);
 
-  // While subscription status is loading, render same-height placeholder and do not push ads
-  if (subscriptionLoading) {
+  // Before subscription status is resolved, render same-height placeholder and do not push ads
+  if (!resolved) {
     return (
       <div
         className={className}
