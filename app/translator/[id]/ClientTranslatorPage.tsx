@@ -121,17 +121,17 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
                 }`}
               >
                 {translator.shortDescription}
+                {descOverflowing && (
+                  <button
+                    type="button"
+                    onClick={() => setDescExpanded((prev) => !prev)}
+                    className="ml-1 inline-flex items-center gap-0.5 align-middle text-xs font-medium text-blue-600 hover:text-blue-700 transition-colors"
+                  >
+                    <span>{descExpanded ? 'Less' : 'More'}</span>
+                    {descExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                  </button>
+                )}
               </p>
-              {descOverflowing && (
-                <button
-                  type="button"
-                  onClick={() => setDescExpanded((prev) => !prev)}
-                  className="mt-1 inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 transition-colors"
-                >
-                  <span>{descExpanded ? '收起' : '展开'}</span>
-                  {descExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                </button>
-              )}
             </div>
 
             {/* Conditionally insert HyperTranslator above the translation area */}
