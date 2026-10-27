@@ -13,6 +13,7 @@ import AllTranslatorsPreview from "@/components/home/AllTranslatorsPreview";
 import PopularLanguagePairs from "@/components/home/PopularLanguagePairs";
 import HomePricingSection from "@/components/home/HomePricingSection";
 import AdSlot from "@/components/ads/AdSlot";
+import AdFreeTrialChip from "@/components/ads/AdFreeTrialChip";
 import { AD_CONFIG } from "@/lib/adConfig";
 
 export default function Home() {
@@ -36,11 +37,12 @@ export default function Home() {
               <div className="mt-6 sm:mt-8">
                 <CommentSection />
               </div>
-              <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={100} className="my-8 lg:hidden" />
+              <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={250} className="my-8 lg:hidden" />
             </div>
 
             {/* Right column: sticky companion ad (~25%) */}
             <aside className="hidden lg:block w-full lg:w-[320px] shrink-0 lg:sticky lg:top-24">
+              <AdFreeTrialChip className="mb-4" />
               <AdSlot 
                 slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR} 
                 format="rectangle" 
