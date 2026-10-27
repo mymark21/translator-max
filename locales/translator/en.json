@@ -179,7 +179,8 @@
       "verificationRequired": "Email verification required. Please verify your email before posting a comment.",
       "submitFailed": "Failed to submit your comment. Please try again.",
       "turnstileFailed": "Verification failed. Please try again.",
-      "turnstileExpired": "Verification expired. Please complete it again."
+      "turnstileExpired": "Verification expired. Please complete it again.",
+      "turnstileRetry": "Verification didn't go through. Try again in a moment."
     },
     "verify": {
       "statusLine": "Email verification required. Please verify {{email}} to join the discussion.",
@@ -192,7 +193,14 @@
       "stillUnverified": "Still unverified. Check your inbox and click the link.",
       "sent": "Verification email sent. Check your inbox.",
       "failed": "We couldn't send the email right now. Please try again shortly."
-    }
+    },
+    "status": {
+      "verifying": "Verifying…",
+      "verified": "Verified",
+      "expired": "Verification expired · Tap to verify",
+      "failed": "Verification failed · Tap to retry"
+    },
+    "charCount": "{{count}}/1000"
   },
   "localeUnavailable": "This language isn't ready yet for this translator. Showing English instead.",
   "localeSwitcherMessage": "Language availability may vary by translator."
