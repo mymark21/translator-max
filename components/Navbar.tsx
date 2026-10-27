@@ -31,7 +31,7 @@ const Navbar: React.FC = () => {
         <EmailVerificationBanner />
       ) : (
         <div className="border-b border-slate-200/80 bg-slate-50 text-slate-600 text-xs py-1.5">
-          <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+          <div className="page-container text-center">
             <a href="/create" className="transition-colors hover:text-blue-600 hover:underline">
               Create your own AI translator now — it&apos;s free and takes seconds!
             </a>
@@ -39,7 +39,7 @@ const Navbar: React.FC = () => {
         </div>
       )}
       <nav className="bg-white/90 backdrop-blur-md text-slate-800 border-b border-slate-200/80 sticky top-0 z-40 transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="page-container">
           <div className="flex justify-between h-16">
             <div className="flex items-center shrink-0">
               <Link href="/" className="flex items-center space-x-2 shrink-0">
