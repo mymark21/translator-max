@@ -483,7 +483,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             <span className="text-lg lg:text-sm font-medium lg:font-semibold text-gray-700">{t('translationArea.labels.input')}</span>
           </div>
 
-          <div className="flex-1 p-4 flex flex-col min-h-0">
+          <div className="flex-1 p-2 sm:p-4 flex flex-col min-h-0">
             <div className="flex-1 flex flex-col relative min-h-0">
               <div className="relative flex-1 flex flex-col min-h-0">
                 <textarea
@@ -492,31 +492,35 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                   onChange={handleInputChange}
                   onFocus={() => setIsInputFocused(true)}
                   onBlur={() => setIsInputFocused(false)}
-                  className="flex-1 w-full p-4 border-0 resize-none focus:outline-none text-lg lg:text-base leading-relaxed lg:leading-normal min-h-[150px] lg:min-h-[300px]"
+                  className="flex-1 w-full p-2 sm:p-4 border-0 resize-none focus:outline-none text-lg lg:text-base leading-relaxed lg:leading-normal min-h-[150px] lg:min-h-[300px]"
                   aria-label={t('translationArea.placeholders.input')}
                 />
                 {/* Overlay placeholder so it can carry a blinking caret; the native
                     placeholder cannot be animated and would duplicate the header. */}
                 {!inputText && !isInputFocused && (
-                  <div className="pointer-events-none absolute left-4 top-4 right-4 text-lg lg:text-base text-gray-400">
+                  <div className="pointer-events-none absolute left-2 top-2 right-2 text-lg lg:text-base text-gray-400">
                     {t('translationArea.placeholders.input')}
                     <span className="caret-blink ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[0.18em] bg-gray-400 align-baseline" />
                   </div>
                 )}
-                {/* Mirrors the output's copy button so both panes offer their
-                    one action from the same floating corner. */}
+                {/* Chatbot-style send control: a paper plane reads as "send"
+                    without explanation, which the plain arrow did not. */}
                 <button
                   type="button"
-                  onClick={handleClearInput}
-                  disabled={!inputText}
-                  className="absolute bottom-2 right-2 flex h-10 w-10 items-center justify-center rounded-lg bg-gray-400 bg-opacity-30 text-gray-600 shadow-lg transition-all duration-200 hover:bg-red-500 hover:text-white hover:shadow-xl disabled:cursor-not-allowed disabled:bg-gray-300 disabled:bg-opacity-50 disabled:text-gray-400"
-                  title={t('translationArea.clearAll')}
-                  aria-label={t('translationArea.clearAll')}
+                  onClick={handleTranslate}
+                  disabled={isTranslating || !inputText.trim()}
+                  className="absolute bottom-2 right-2 flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition-all duration-200 hover:bg-blue-700 hover:shadow-xl disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500"
+                  title={t('translationArea.buttons.idle')}
+                  aria-label={t('translationArea.buttons.idle')}
                 >
-                  <ClearIcon size={18} />
+                  {isTranslating ? (
+                    <Loader2 size={18} className="animate-spin" />
+                  ) : (
+                    <Send size={18} aria-hidden="true" />
+                  )}
                 </button>
               </div>
-              <div className="mt-3 pt-3 border-t border-gray-100">
+              <div className="mt-1 pt-1.5 border-t border-gray-100">
                 <div className="flex items-center justify-between gap-3">
                   <QuotaBadge
                     remaining={hourlyRemaining}
@@ -562,7 +566,9 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                   </p>
                 )}
                 <div className="flex items-center gap-2">
-                  {translatedText && (
+                  {/* Always available while there is anything to clear — the send
+                      affordance in the input replaced the old floating trash icon. */}
+                  {(inputText || translatedText) && (
                     <button
                       type="button"
                       onClick={handleClearAndFocus}
@@ -599,7 +605,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
 
         {/* Output Section */}
         <div ref={outputRef} className="flex flex-col bg-gray-50 relative h-[478px] lg:h-auto lg:flex-1 min-h-0 border-t lg:border-t-0 border-gray-200">
-          <div className="flex items-center justify-center lg:justify-between px-4 py-1.5 lg:py-2.5 lg:px-4 border-b border-gray-200">
+          <div className="flex items-center justify-center lg:justify-between px-2 py-1 lg:py-2.5 lg:px-4 border-b border-gray-200">
             <span className="text-sm lg:text-sm font-medium lg:font-semibold text-gray-700">
               <span className="lg:hidden" aria-hidden="true">⬇️ </span>
               {t('translationArea.labels.output')}
@@ -607,7 +613,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             </span>
           </div>
 
-          <div className="flex-1 p-4 relative min-h-0 flex flex-col">
+          <div className="flex-1 p-2 sm:p-4 relative min-h-0 flex flex-col">
             {showVerifyPrompt ? (
               <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50/95 p-4 text-amber-900 shrink-0">
                 <div className="flex items-start gap-2">

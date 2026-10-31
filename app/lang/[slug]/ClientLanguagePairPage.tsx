@@ -6,6 +6,7 @@ import { ArrowLeft, Globe, Users, BookOpen, TrendingUp } from 'lucide-react';
 import LanguageTranslator from '../../../components/LanguageTranslator';
 import CommentSection from '../../../components/CommentSection';
 import AdSlot from '../../../components/ads/AdSlot';
+import MobileTopAd from '../../../components/ads/MobileTopAd';
 import DesktopAdRail from '@/components/ads/DesktopAdRail';
 import AD_CONFIG from '../../../lib/adConfig';
 import { Language, getLanguageSlug, generateLanguagePairUrl } from '../../../utils/languageUtils';
@@ -120,9 +121,12 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
               </div>
             </div>
           </div>
+          <div className="mt-4">
+            <MobileTopAd />
+          </div>
         </div>
       </section>
-      
+
       <div className="page-container py-12 min-[1440px]:max-w-[1836px]">
         {/* AI Translator Component */}
         <div className="mb-16 flex flex-col lg:flex-row lg:items-stretch gap-8">

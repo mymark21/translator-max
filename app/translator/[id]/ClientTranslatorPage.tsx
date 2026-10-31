@@ -9,6 +9,7 @@ import hyperEnabledIds from '../../../data/hypertranslator_enabled.json';
 import TranslatorCard from '../../../components/TranslatorCard';
 import MarkdownRenderer from '../../../components/MarkdownRenderer';
 import AdSlot from "@/components/ads/AdSlot";
+import MobileTopAd from "@/components/ads/MobileTopAd";
 import DesktopAdRail from '@/components/ads/DesktopAdRail';
 import { AD_CONFIG } from "@/lib/adConfig";
 import ProductRecommendation from '../../../components/ProductRecommendation';
@@ -88,7 +89,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
 
   return (
     <div className="bg-gray-50 pb-16">
-      <div className="page-container pt-2 sm:pt-8 lg:pt-3 pb-12 lg:px-3 min-[1440px]:max-w-[1836px]">
+      <div className="page-container pt-1 sm:pt-8 lg:pt-3 pb-12 lg:px-3 min-[1440px]:max-w-[1836px]">
         <div className="flex flex-col lg:flex-row lg:items-stretch gap-8 lg:gap-4">
           <DesktopAdRail side="left" />
           <div className="w-full flex-1 min-w-0">
@@ -101,7 +102,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
               </div>
             </div>
 
-            <div className="mb-2 sm:mb-6 lg:mb-1">
+            <div className="mb-1 sm:mb-6 lg:mb-1">
               <p
                 ref={descRef}
                 className={`text-[13px] sm:text-sm text-slate-600 leading-snug lg:leading-snug ${
@@ -121,6 +122,8 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
                 )}
               </p>
             </div>
+
+            <MobileTopAd />
 
             {/* Conditionally insert HyperTranslator above the translation area */}
             {hyperEnabledIds?.includes(translator.id) && (
