@@ -1,7 +1,7 @@
 'use client';
 
 import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, AlertCircle, AlertTriangle, RefreshCw, Send } from 'lucide-react';
+import { Loader2, AlertCircle, AlertTriangle, RefreshCw, Send, Sparkles } from 'lucide-react';
 import { performTranslation, performCustomTranslation } from '../utils/translationUtils';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
@@ -57,8 +57,8 @@ const TranslationOutput = memo(function TranslationOutput({
   }
 
   return (
-    <div className="flex-1 flex items-center justify-center">
-      <p className="text-gray-400 italic text-lg lg:text-base">{emptyStateLabel}</p>
+    <div className="flex-1 flex items-start justify-start">
+      <p className="text-gray-400 italic text-base lg:text-base">{emptyStateLabel}</p>
     </div>
   );
 });
@@ -77,6 +77,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
 
   const [inputText, setInputText] = useState('');
   const [translatedText, setTranslatedText] = useState('');
+  const [isInputFocused, setIsInputFocused] = useState(false);
   const [isTranslating, setIsTranslating] = useState(false);
   const [copied, setCopied] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -446,8 +447,8 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   };
 
   // SVG Icons
-  const ClearIcon = () => (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  const ClearIcon = ({ size = 16 }: { size?: number } = {}) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M3 6h18" />
       <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
       <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
@@ -475,23 +476,46 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   return (
     <div id="translator" ref={cardRef} className="bg-white rounded-lg shadow-lg border border-gray-200 pb-[calc(104px+env(safe-area-inset-bottom,0px))] lg:pb-0">
       {/* Main Translation Areas */}
-      <div className="flex flex-col lg:flex-row min-h-[500px] lg:h-[clamp(400px,54vh,520px)]">
+      <div className="flex flex-col lg:flex-row lg:min-h-[500px] lg:h-[clamp(400px,54vh,520px)]">
         {/* Input Section */}
         <div className="flex-1 flex flex-col border-r-0 lg:border-r border-gray-200 relative min-h-0">
-          <div className="flex items-center justify-between p-4 lg:py-2.5 lg:px-4 border-b border-gray-200">
+          <div className="hidden lg:flex items-center justify-between p-4 lg:py-2.5 lg:px-4 border-b border-gray-200">
             <span className="text-lg lg:text-sm font-medium lg:font-semibold text-gray-700">{t('translationArea.labels.input')}</span>
           </div>
 
           <div className="flex-1 p-4 flex flex-col min-h-0">
             <div className="flex-1 flex flex-col relative min-h-0">
-              <textarea
-                id="inputText"
-                value={inputText}
-                onChange={handleInputChange}
-                className="flex-1 w-full p-4 border-0 resize-none focus:outline-none text-lg lg:text-base leading-relaxed lg:leading-normal placeholder-gray-400"
-                placeholder={t('translationArea.placeholders.input')}
-                style={{ minHeight: '300px' }}
-              />
+              <div className="relative flex-1 flex flex-col min-h-0">
+                <textarea
+                  id="inputText"
+                  value={inputText}
+                  onChange={handleInputChange}
+                  onFocus={() => setIsInputFocused(true)}
+                  onBlur={() => setIsInputFocused(false)}
+                  className="flex-1 w-full p-4 border-0 resize-none focus:outline-none text-lg lg:text-base leading-relaxed lg:leading-normal min-h-[150px] lg:min-h-[300px]"
+                  aria-label={t('translationArea.placeholders.input')}
+                />
+                {/* Overlay placeholder so it can carry a blinking caret; the native
+                    placeholder cannot be animated and would duplicate the header. */}
+                {!inputText && !isInputFocused && (
+                  <div className="pointer-events-none absolute left-4 top-4 right-4 text-lg lg:text-base text-gray-400">
+                    {t('translationArea.placeholders.input')}
+                    <span className="caret-blink ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[0.18em] bg-gray-400 align-baseline" />
+                  </div>
+                )}
+                {/* Mirrors the output's copy button so both panes offer their
+                    one action from the same floating corner. */}
+                <button
+                  type="button"
+                  onClick={handleClearInput}
+                  disabled={!inputText}
+                  className="absolute bottom-2 right-2 flex h-10 w-10 items-center justify-center rounded-lg bg-gray-400 bg-opacity-30 text-gray-600 shadow-lg transition-all duration-200 hover:bg-red-500 hover:text-white hover:shadow-xl disabled:cursor-not-allowed disabled:bg-gray-300 disabled:bg-opacity-50 disabled:text-gray-400"
+                  title={t('translationArea.clearAll')}
+                  aria-label={t('translationArea.clearAll')}
+                >
+                  <ClearIcon size={18} />
+                </button>
+              </div>
               <div className="mt-3 pt-3 border-t border-gray-100">
                 <div className="flex items-center justify-between gap-3">
                   <QuotaBadge
@@ -513,15 +537,6 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                     >
                       {charCountLabel}
                     </span>
-                    <button
-                      type="button"
-                      onClick={handleClearInput}
-                      disabled={!inputText}
-                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:bg-transparent"
-                      title={t('translationArea.clearAll')}
-                    >
-                      <ClearIcon />
-                    </button>
                   </div>
                 </div>
                 {!isPro && (
@@ -540,10 +555,9 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             <div className={`fixed inset-x-0 bottom-0 z-40 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] py-3 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:border-0 lg:shadow-none lg:p-0 lg:mt-2.5 transition-transform duration-200 ${toolInView ? '' : 'translate-y-full'} lg:translate-y-0`}>
               <div className="max-w-4xl mx-auto w-full">
                 {!isPro && (
-                  // Only rendered while the bar is pinned (<lg). Keeping the
-                  // quota hint inside the action bar guarantees it can never be
-                  // covered by the bar: it always sits above the button.
-                  <p className="mb-3 text-center text-xs text-gray-500 lg:hidden">
+                  // Kept in the bar so it can never be hidden behind it, but
+                  // slimmed down: the pinned bar should stay button-first.
+                  <p className="mb-1 text-center text-[11px] leading-tight text-gray-400 lg:hidden">
                     {t('quota.upgradeHint')}
                   </p>
                 )}
@@ -553,16 +567,17 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                       type="button"
                       onClick={handleClearAndFocus}
                       disabled={isTranslating}
-                      className="lg:hidden h-[54px] min-h-[54px] px-5 shrink-0 bg-white text-slate-700 border border-slate-300 rounded-xl hover:bg-slate-50 active:bg-slate-100 transition-colors duration-200 font-medium shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="lg:hidden h-14 min-h-14 px-6 shrink-0 flex items-center justify-center gap-2 bg-white text-slate-700 border border-slate-300 rounded-xl hover:bg-slate-50 active:bg-slate-100 transition-colors duration-200 font-medium text-base shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
                     >
-                      {t('translationArea.buttons.clear')}
+                      <ClearIcon size={18} />
+                      <span>{t('translationArea.buttons.clear')}</span>
                     </button>
                   )}
                   <button
                     type="button"
                     onClick={handleTranslate}
                     disabled={isTranslating || !inputText.trim()}
-                    className="flex-1 h-[54px] min-h-[54px] px-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-all duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2 font-medium text-base shadow-sm hover:shadow"
+                    className="flex-1 h-14 min-h-14 px-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-all duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2 font-medium text-base shadow-sm hover:shadow"
                   >
                     {isTranslating ? (
                       <>
@@ -570,7 +585,10 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                         <span>{t('translationArea.buttons.working')}</span>
                       </>
                     ) : (
-                      <span>{t('translationArea.buttons.idle')}</span>
+                      <>
+                        <Sparkles size={18} />
+                        <span>{t('translationArea.buttons.idle')}</span>
+                      </>
                     )}
                   </button>
                 </div>
@@ -580,9 +598,13 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
         </div>
 
         {/* Output Section */}
-        <div ref={outputRef} className="flex flex-col bg-gray-50 relative h-[450px] lg:h-auto lg:flex-1 min-h-0 border-t lg:border-t-0 border-gray-200">
-          <div className="flex items-center justify-between p-4 lg:py-2.5 lg:px-4 border-b border-gray-200">
-            <span className="text-lg lg:text-sm font-medium lg:font-semibold text-gray-700">{t('translationArea.labels.output')}</span>
+        <div ref={outputRef} className="flex flex-col bg-gray-50 relative h-[478px] lg:h-auto lg:flex-1 min-h-0 border-t lg:border-t-0 border-gray-200">
+          <div className="flex items-center justify-center lg:justify-between px-4 py-1.5 lg:py-2.5 lg:px-4 border-b border-gray-200">
+            <span className="text-sm lg:text-sm font-medium lg:font-semibold text-gray-700">
+              <span className="lg:hidden" aria-hidden="true">⬇️ </span>
+              {t('translationArea.labels.output')}
+              <span className="lg:hidden" aria-hidden="true"> ⬇️</span>
+            </span>
           </div>
 
           <div className="flex-1 p-4 relative min-h-0 flex flex-col">
@@ -677,7 +699,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             <button
               onClick={handleCopy}
               disabled={!translatedText}
-              className="absolute bottom-4 right-4 w-12 h-12 bg-gray-400 bg-opacity-30 hover:bg-green-500 disabled:bg-gray-300 disabled:bg-opacity-50 text-gray-600 hover:text-white disabled:text-gray-400 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group disabled:cursor-not-allowed"
+              className="absolute bottom-2 right-2 w-10 h-10 bg-gray-400 bg-opacity-30 hover:bg-green-500 disabled:bg-gray-300 disabled:bg-opacity-50 text-gray-600 hover:text-white disabled:text-gray-400 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group disabled:cursor-not-allowed"
               title={t('translationArea.copyTooltip')}
             >
               {copied ? <CheckIcon /> : <CopyIcon />}

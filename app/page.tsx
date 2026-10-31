@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import LanguageTranslator from "@/components/LanguageTranslator";
 import CommentSection from "@/components/CommentSection";
 import AboutSection from "@/components/home/AboutSection";
@@ -16,22 +17,35 @@ import AdSlot from "@/components/ads/AdSlot";
 import DesktopAdRail from "@/components/ads/DesktopAdRail";
 import { AD_CONFIG } from "@/lib/adConfig";
 
-export default function Home() {
+// Crawlers (above all Googlebot, which renders mobile-first) must still receive
+// the hero description even though it is hidden for human mobile visitors —
+// otherwise the copy would drop out of the mobile index.
+const CRAWLER_UA = /googlebot|adsbot-google|mediapartners-google|bingbot|yandex|baiduspider|duckduckbot|slurp|applebot|spider|crawler/i;
+
+const HERO_DESCRIPTION_BASE =
+  "text-[13px] sm:text-sm text-slate-600 leading-snug sm:leading-relaxed max-w-3xl";
+
+export default async function Home() {
+  const userAgent = (await headers()).get("user-agent") ?? "";
+  const heroDescriptionClassName = CRAWLER_UA.test(userAgent)
+    ? HERO_DESCRIPTION_BASE
+    : `hidden lg:block ${HERO_DESCRIPTION_BASE}`;
+
   return (
     <div className="bg-gray-50">
       {/* Language Translator Section */}
-      <section id="language-translator" className="bg-white pt-6 sm:pt-8 pb-16 border-b border-slate-200/80">
+      <section id="language-translator" className="bg-white pt-3 sm:pt-8 pb-16 border-b border-slate-200/80">
         <div className="page-container min-[1440px]:max-w-[1836px]">
           <div className="flex flex-col lg:flex-row lg:items-stretch gap-8">
             <DesktopAdRail side="left" />
 
             {/* Left column: F-shape primary interaction area (~75%) */}
             <div className="w-full flex-1 min-w-0">
-              <div className="mb-6">
-                <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mb-1.5 tracking-tight">
+              <div className="mb-2 sm:mb-6">
+                <h1 className="text-lg sm:text-2xl md:text-3xl font-bold text-slate-900 mb-1 sm:mb-1.5 tracking-tight leading-tight">
                   Free AI Translator - Fast &amp; Accurate Online Translation
                 </h1>
-                <p className="text-sm text-slate-600 leading-relaxed max-w-3xl">
+                <p className={heroDescriptionClassName}>
                   Instant, accurate translation across 60+ languages with smart auto-detection and reliable AI technology.
                 </p>
               </div>

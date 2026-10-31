@@ -88,12 +88,12 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
 
   return (
     <div className="bg-gray-50 pb-16">
-      <div className="page-container pt-6 sm:pt-8 lg:pt-3 pb-12 lg:px-3 min-[1440px]:max-w-[1836px]">
+      <div className="page-container pt-2 sm:pt-8 lg:pt-3 pb-12 lg:px-3 min-[1440px]:max-w-[1836px]">
         <div className="flex flex-col lg:flex-row lg:items-stretch gap-8 lg:gap-4">
           <DesktopAdRail side="left" />
           <div className="w-full flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-4 mb-1.5 lg:mb-0.5">
-              <h1 className="text-2xl md:text-3xl lg:text-2xl xl:text-3xl font-bold text-slate-900 min-w-0 flex-1 break-words tracking-tight">
+            <div className="flex items-start justify-between gap-4 mb-0.5 sm:mb-1.5 lg:mb-0.5">
+              <h1 className="text-lg sm:text-2xl md:text-3xl lg:text-2xl xl:text-3xl font-bold text-slate-900 min-w-0 flex-1 break-words tracking-tight leading-tight">
                 {translator.name}
               </h1>
               <div className="shrink-0 pt-0.5 sm:pt-1">
@@ -101,10 +101,10 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
               </div>
             </div>
 
-            <div className="mb-6 lg:mb-1">
+            <div className="mb-2 sm:mb-6 lg:mb-1">
               <p
                 ref={descRef}
-                className={`text-sm text-slate-600 leading-relaxed lg:leading-snug ${
+                className={`text-[13px] sm:text-sm text-slate-600 leading-snug lg:leading-snug ${
                   descExpanded ? 'line-clamp-none' : 'line-clamp-2'
                 }`}
               >

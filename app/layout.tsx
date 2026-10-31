@@ -9,6 +9,7 @@ import { AuthProvider } from "../contexts/AuthContext";
 import { SubscriptionProvider } from "../contexts/SubscriptionContext";
 import AdSenseScript from "@/components/ads/AdSenseScript";
 import PricingModal from "../components/pricing/PricingModal";
+import BackToTop from "../components/BackToTop";
 import Script from "next/script";
 
 const inter = Inter({
@@ -162,6 +163,7 @@ export default async function RootLayout({
             </main>
             <Footer />
             <PricingModal />
+            <BackToTop />
           </SubscriptionProvider>
         </AuthProvider>
         <Script

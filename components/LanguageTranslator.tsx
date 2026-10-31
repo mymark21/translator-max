@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Loader2, AlertCircle, ArrowLeftRight, ChevronDown, Search } from 'lucide-react';
+import { Loader2, AlertCircle, ArrowLeftRight, ChevronDown, Search, Sparkles } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { canSubmit, recordSubmit, getRemaining } from '../utils/rateLimit';
@@ -34,6 +34,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   const [inputText, setInputText] = useState('');
   const [translatedText, setTranslatedText] = useState('');
   const [isHydrated, setIsHydrated] = useState(false);
+  const [isInputFocused, setIsInputFocused] = useState(false);
   
   // Default languages for SSR - always consistent
   const fallbackSourceLanguage: Language = {code: 'auto', name: 'Auto Detect'};
@@ -495,8 +496,8 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   };
 
   // SVG Icons
-  const ClearIcon = () => (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  const ClearIcon = ({ size = 16 }: { size?: number } = {}) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M3 6h18" />
       <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
       <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
@@ -637,7 +638,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     <TranslatorI18nProvider locale="en" messages={uiLocales.en}>
       <div id="translator" ref={cardRef} className="bg-white rounded-lg shadow-lg border border-gray-200 pb-[calc(80px+env(safe-area-inset-bottom,0px))] lg:pb-0">
         {/* Language Selection Header */}
-        <div className="p-3 sm:p-4 border-b border-gray-200 bg-gray-50 rounded-t-lg">
+        <div className="p-2 sm:p-4 border-b border-gray-200 bg-gray-50 rounded-t-lg">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1.5 sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             {/* Source Language */}
             <SearchableDropdown
@@ -695,22 +696,46 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
         </div>
 
         {/* Main Translation Areas */}
-        <div className="flex flex-col lg:flex-row min-h-[500px]">
+        <div className="flex flex-col lg:flex-row lg:min-h-[500px]">
           {/* Input Section */}
           <div className="flex-1 flex flex-col border-r-0 lg:border-r border-gray-200 relative">
-            <div className="flex items-center justify-between p-4 border-b border-gray-200">
+            <div className="hidden lg:flex items-center justify-between p-4 border-b border-gray-200">
               <span className="text-lg font-medium text-gray-700">Enter text to translate</span>
             </div>
 
-            <div className="flex-1 p-4 flex flex-col relative">
-              <textarea
-                id="inputText"
-                value={inputText}
-                onChange={handleInputChange}
-                className="flex-1 w-full p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed placeholder-gray-400"
-                placeholder="Type your text here..."
-                style={{ minHeight: '300px' }}
-              />
+            <div className="flex-1 p-3 sm:p-4 flex flex-col relative">
+              <div className="relative flex-1 flex flex-col min-h-0">
+                <textarea
+                  id="inputText"
+                  value={inputText}
+                  onChange={handleInputChange}
+                  onFocus={() => setIsInputFocused(true)}
+                  onBlur={() => setIsInputFocused(false)}
+                  className="flex-1 w-full p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed min-h-[150px] lg:min-h-[300px]"
+                  aria-label="Type anything to translate"
+                />
+                {/* Placeholder rendered as an overlay so it can carry a blinking
+                    caret — a native placeholder cannot be animated per-character
+                    and would still show on desktop where the header says the same. */}
+                {!inputText && !isInputFocused && (
+                  <div className="pointer-events-none absolute left-4 top-4 right-4 text-lg text-gray-400">
+                    Type anything to translate
+                    <span className="caret-blink ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[0.18em] bg-gray-400 align-baseline" />
+                  </div>
+                )}
+                {/* Same floating control as the output's copy button, so both
+                    panes are cleared/copied from the same corner. */}
+                <button
+                  type="button"
+                  onClick={handleClearInput}
+                  disabled={!inputText}
+                  className="absolute bottom-2 right-2 flex h-10 w-10 items-center justify-center rounded-lg bg-gray-400 bg-opacity-30 text-gray-600 shadow-lg transition-all duration-200 hover:bg-red-500 hover:text-white hover:shadow-xl disabled:cursor-not-allowed disabled:bg-gray-300 disabled:bg-opacity-50 disabled:text-gray-400"
+                  title="Clear all text"
+                  aria-label="Clear all text"
+                >
+                  <ClearIcon size={18} />
+                </button>
+              </div>
               <div className="mt-3 pt-3 border-t border-gray-100">
                 <div className="flex items-center justify-between gap-3">
                   <QuotaBadge
@@ -726,19 +751,10 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
                     <span className="text-sm text-gray-500 tabular-nums">
                       {inputText.length}/{MAX_CHARS} characters
                     </span>
-                    <button
-                      type="button"
-                      onClick={handleClearInput}
-                      disabled={!inputText}
-                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:bg-transparent"
-                      title="Clear all text"
-                    >
-                      <ClearIcon />
-                    </button>
                   </div>
                 </div>
                 {!isPro && (
-                  <p className="mt-1.5 text-xs text-gray-500">
+                  <p className="mt-1.5 hidden text-xs text-gray-500 lg:block">
                     Free plan: 1,500 characters. Pro: 3,000.
                   </p>
                 )}
@@ -750,21 +766,30 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
               scrolls out of view so it never covers reading content. Desktop
               keeps its static footer below. */}
           <div className={`fixed inset-x-0 bottom-0 z-40 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] py-3 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] lg:hidden transition-transform duration-200 ${toolInView ? '' : 'translate-y-full'}`}>
-            <div className="max-w-4xl mx-auto w-full flex items-center gap-2">
+            <div className="max-w-4xl mx-auto w-full">
+            {!isPro && (
+              // Same slim Pro nudge as the interpreter page: present, but it
+              // must not push the button up by a full text line.
+              <p className="mb-1 text-center text-[11px] leading-tight text-gray-400">
+                Free plan: 1,500 characters. Pro: 3,000.
+              </p>
+            )}
+            <div className="flex items-center gap-2">
               {translatedText && (
                 <button
                   type="button"
                   onClick={handleClearAndFocus}
                   disabled={isTranslating}
-                  className="shrink-0 px-4 py-3 bg-white text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50 active:bg-slate-100 transition-colors duration-200 font-medium shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="h-14 shrink-0 px-5 flex items-center justify-center gap-2 bg-white text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50 active:bg-slate-100 transition-colors duration-200 font-medium text-base shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  Clear
+                  <ClearIcon size={18} />
+                  <span>Clear</span>
                 </button>
               )}
               <button
                 onClick={handleTranslate}
                 disabled={isTranslating || !inputText.trim() || isSameLanguage}
-                className="flex-1 px-4 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2 font-medium"
+                className="h-14 flex-1 px-4 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2 font-medium text-base"
                 title={isSameLanguage ? 'Please select different languages' : ''}
               >
                 {isTranslating ? (
@@ -773,19 +798,27 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
                     <span>Translating...</span>
                   </>
                 ) : (
-                  <span>{isSameLanguage ? 'Select Different Languages' : 'Click to Start Translate'}</span>
+                  <>
+                    <Sparkles size={18} />
+                    <span>{isSameLanguage ? 'Select Different Languages' : 'Click to Start Translate'}</span>
+                  </>
                 )}
               </button>
+              </div>
             </div>
           </div>
 
           {/* Output Section */}
-          <div ref={outputRef} className="flex flex-col bg-gray-50 relative h-[450px] lg:h-auto lg:flex-1 min-h-0 scroll-mt-[72px]">
-            <div className="flex items-center justify-between p-4 border-b border-gray-200">
-              <span className="text-lg font-medium text-gray-700">Translation</span>
+          <div ref={outputRef} className="flex flex-col bg-gray-50 relative h-[462px] lg:h-auto lg:flex-1 min-h-0 scroll-mt-[72px]">
+            <div className="flex items-center justify-center lg:justify-between px-4 py-1.5 lg:p-4 border-b border-gray-200">
+              <span className="text-sm lg:text-lg font-medium text-gray-700">
+                <span className="lg:hidden" aria-hidden="true">⬇️ </span>
+                Translation
+                <span className="lg:hidden" aria-hidden="true"> ⬇️</span>
+              </span>
             </div>
 
-            <div className="flex-1 p-4 relative min-h-[300px] lg:min-h-0">
+            <div className="flex-1 p-3 sm:p-4 relative min-h-0">
               {error && (
                 <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md flex flex-col items-start">
                   <div className="flex items-start">
@@ -815,8 +848,8 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
                     <p className="text-lg leading-relaxed whitespace-pre-wrap break-words">{translatedText}</p>
                   </div>
                 ) : (
-                  <div className="flex-1 flex items-center justify-center">
-                    <p className="text-gray-400 italic text-lg">Translation will appear here...</p>
+                  <div className="flex-1 flex items-start justify-start">
+                    <p className="text-gray-400 italic text-base lg:text-lg">Translation will appear here...</p>
                   </div>
                 )}
               </div>
@@ -825,7 +858,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
               <button
                 onClick={handleCopy}
                 disabled={!translatedText}
-                className="absolute bottom-4 right-4 w-12 h-12 bg-gray-400 bg-opacity-30 hover:bg-green-500 disabled:bg-gray-300 disabled:bg-opacity-50 text-gray-600 hover:text-white disabled:text-gray-400 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group disabled:cursor-not-allowed"
+                className="absolute bottom-2 right-2 w-10 h-10 bg-gray-400 bg-opacity-30 hover:bg-green-500 disabled:bg-gray-300 disabled:bg-opacity-50 text-gray-600 hover:text-white disabled:text-gray-400 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group disabled:cursor-not-allowed"
                 title="Copy translation"
               >
                 {copied ? <CheckIcon /> : <CopyIcon />}
@@ -859,7 +892,10 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
                   <span>Translating...</span>
                 </>
               ) : (
-                <span>{isSameLanguage ? 'Select Different Languages' : 'Click to Start Translate'}</span>
+                <>
+                  <Sparkles size={20} />
+                  <span>{isSameLanguage ? 'Select Different Languages' : 'Click to Start Translate'}</span>
+                </>
               )}
             </button>
           </div>
