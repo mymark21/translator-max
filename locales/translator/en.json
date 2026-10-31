@@ -45,7 +45,8 @@
     "buttons": {
       "idle": "Click to Start Translate",
       "disabled": "Select Different Languages",
-      "working": "Translating..."
+      "working": "Translating...",
+      "clear": "Clear"
     },
     "errors": {
       "quotaSignedIn": "You have reached the limit. Please take a break and come back later.",

@@ -39,7 +39,8 @@
       "buttons": {
         "idle": "Click to Start Translate",
         "disabled": "Select Different Languages",
-        "working": "Translating..."
+        "working": "Translating...",
+        "clear": "Clear"
       },
       "errors": {
         "quotaSignedIn": "You have reached the limit. Please take a break and come back later.",
@@ -192,7 +193,8 @@
       "buttons": {
         "idle": "Haz clic para empezar",
         "disabled": "Selecciona idiomas distintos",
-        "working": "Traduciendo..."
+        "working": "Traduciendo...",
+        "clear": "Borrar"
       },
       "errors": {
         "quotaSignedIn": "Alcanzaste el límite. Tómate un descanso y vuelve más tarde.",
@@ -329,7 +331,8 @@
       "buttons": {
         "idle": "Lancer la traduction",
         "disabled": "Choisis deux langues différentes",
-        "working": "Traduction en cours…"
+        "working": "Traduction en cours…",
+        "clear": "Effacer"
       },
       "errors": {
         "quotaSignedIn": "Tu as atteint la limite. Fais une pause puis réessaie plus tard.",
@@ -466,7 +469,8 @@
       "buttons": {
         "idle": "Übersetzen starten",
         "disabled": "Bitte unterschiedliche Sprachen wählen",
-        "working": "Übersetze..."
+        "working": "Übersetze...",
+        "clear": "Löschen"
       },
       "errors": {
         "quotaSignedIn": "Du hast dein Limit erreicht. Gönn dir eine Pause und versuch es später erneut.",
@@ -603,7 +607,8 @@
       "buttons": {
         "idle": "開始翻譯",
         "disabled": "請選擇不同語言",
-        "working": "翻譯中..."
+        "working": "翻譯中...",
+        "clear": "清除"
       },
       "errors": {
         "quotaSignedIn": "你已達到上限，稍作休息後再試。",
@@ -740,7 +745,8 @@
       "buttons": {
         "idle": "Avvia traduzione",
         "disabled": "Seleziona lingue diverse",
-        "working": "Traduzione in corso..."
+        "working": "Traduzione in corso...",
+        "clear": "Cancella"
       },
       "errors": {
         "quotaSignedIn": "Hai raggiunto il limite. Fai una pausa e riprova più tardi.",
@@ -830,7 +836,8 @@
       "buttons": {
         "idle": "Iniciar tradução",
         "disabled": "Selecione idiomas diferentes",
-        "working": "Traduzindo..."
+        "working": "Traduzindo...",
+        "clear": "Limpar"
       },
       "errors": {
         "quotaSignedIn": "Você atingiu o limite. Faça uma pausa e tente novamente mais tarde.",
@@ -920,7 +927,8 @@
       "buttons": {
         "idle": "翻訳を開始",
         "disabled": "別の言語を選択",
-        "working": "翻訳中..."
+        "working": "翻訳中...",
+        "clear": "クリア"
       },
       "errors": {
         "quotaSignedIn": "制限に達しました。少し休んでから再度お試しください。",
@@ -1010,7 +1018,8 @@
       "buttons": {
         "idle": "번역 시작",
         "disabled": "다른 언어를 선택",
-        "working": "번역 중..."
+        "working": "번역 중...",
+        "clear": "지우기"
       },
       "errors": {
         "quotaSignedIn": "제한에 도달했습니다. 잠시 후 다시 시도하세요.",

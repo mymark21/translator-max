@@ -45,7 +45,8 @@
     "buttons": {
       "idle": "Haz clic para empezar",
       "disabled": "Selecciona idiomas distintos",
-      "working": "Traduciendo..."
+      "working": "Traduciendo...",
+      "clear": "Borrar"
     },
     "errors": {
       "quotaSignedIn": "Alcanzaste el límite. Tómate un descanso y vuelve más tarde.",

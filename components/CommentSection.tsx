@@ -665,7 +665,7 @@ const CommentSection: React.FC = () => {
                   <span className="text-xs font-semibold text-gray-800">{maskUsername(c.email.split('@')[0])}</span>
                   <span className="text-[11px] text-gray-400">{new Date(c.created_at).toLocaleDateString()}</span>
                 </div>
-                <p className="whitespace-pre-wrap text-sm leading-6 text-gray-700">{c.content}</p>
+                <p className="whitespace-pre-wrap break-words text-sm leading-6 text-gray-700">{c.content}</p>
               </article>
             ))}
 

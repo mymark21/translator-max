@@ -45,7 +45,8 @@
     "buttons": {
       "idle": "開始翻譯",
       "disabled": "請選擇不同語言",
-      "working": "翻譯中..."
+      "working": "翻譯中...",
+      "clear": "清除"
     },
     "errors": {
       "quotaSignedIn": "你已達到上限，稍作休息後再試。",

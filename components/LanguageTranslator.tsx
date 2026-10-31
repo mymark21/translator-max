@@ -465,6 +465,17 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     }
   };
 
+  // Clear everything and return the caret to the input so the next
+  // translation can start immediately. Focus stays synchronous for iOS Safari.
+  const handleClearAndFocus = () => {
+    handleClearInput();
+    const input = document.getElementById('inputText') as HTMLTextAreaElement | null;
+    if (input) {
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      input.focus();
+    }
+  };
+
   const handleTryAnother = () => {
     setInputText('');
     setTranslatedText('');
@@ -739,11 +750,21 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
               scrolls out of view so it never covers reading content. Desktop
               keeps its static footer below. */}
           <div className={`fixed inset-x-0 bottom-0 z-40 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] py-3 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] lg:hidden transition-transform duration-200 ${toolInView ? '' : 'translate-y-full'}`}>
-            <div className="max-w-4xl mx-auto w-full">
+            <div className="max-w-4xl mx-auto w-full flex items-center gap-2">
+              {translatedText && (
+                <button
+                  type="button"
+                  onClick={handleClearAndFocus}
+                  disabled={isTranslating}
+                  className="shrink-0 px-4 py-3 bg-white text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50 active:bg-slate-100 transition-colors duration-200 font-medium shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  Clear
+                </button>
+              )}
               <button
                 onClick={handleTranslate}
                 disabled={isTranslating || !inputText.trim() || isSameLanguage}
-                className="w-full px-8 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2 font-medium"
+                className="flex-1 px-4 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2 font-medium"
                 title={isSameLanguage ? 'Please select different languages' : ''}
               >
                 {isTranslating ? (
@@ -791,7 +812,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
                   </div>
                 ) : translatedText ? (
                   <div className="flex-1 overflow-y-auto p-4 pb-24">
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap">{translatedText}</p>
+                    <p className="text-lg leading-relaxed whitespace-pre-wrap break-words">{translatedText}</p>
                   </div>
                 ) : (
                   <div className="flex-1 flex items-center justify-center">

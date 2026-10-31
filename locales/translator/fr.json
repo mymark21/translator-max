@@ -45,7 +45,8 @@
     "buttons": {
       "idle": "Lancer la traduction",
       "disabled": "Choisis deux langues différentes",
-      "working": "Traduction en cours…"
+      "working": "Traduction en cours…",
+      "clear": "Effacer"
     },
     "errors": {
       "quotaSignedIn": "Tu as atteint la limite. Fais une pause puis réessaie plus tard.",

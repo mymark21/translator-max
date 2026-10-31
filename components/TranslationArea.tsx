@@ -51,7 +51,7 @@ const TranslationOutput = memo(function TranslationOutput({
   if (translatedText) {
     return (
       <div className="flex-1 overflow-y-auto min-h-0 p-4 pb-24">
-        <p className="text-lg lg:text-base leading-relaxed whitespace-pre-wrap">{translatedText}</p>
+        <p className="text-lg lg:text-base leading-relaxed whitespace-pre-wrap break-words">{translatedText}</p>
       </div>
     );
   }
@@ -414,6 +414,18 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     }
   };
 
+  // Clear everything and put the caret back in the input so the next
+  // translation can start immediately. Focus must stay synchronous inside the
+  // click handler for iOS Safari to open the keyboard.
+  const handleClearAndFocus = () => {
+    handleClearInput();
+    const input = document.getElementById('inputText') as HTMLTextAreaElement | null;
+    if (input) {
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      input.focus();
+    }
+  };
+
   const handleTryAnother = () => {
     setInputText('');
     setTranslatedText('');
@@ -535,21 +547,33 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                     {t('quota.upgradeHint')}
                   </p>
                 )}
-                <button
-                  type="button"
-                  onClick={handleTranslate}
-                  disabled={isTranslating || !inputText.trim()}
-                  className="w-full h-[54px] min-h-[54px] bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-all duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2 font-medium text-base shadow-sm hover:shadow"
-                >
-                  {isTranslating ? (
-                    <>
-                      <Loader2 size={20} className="animate-spin" />
-                      <span>{t('translationArea.buttons.working')}</span>
-                    </>
-                  ) : (
-                    <span>{t('translationArea.buttons.idle')}</span>
+                <div className="flex items-center gap-2">
+                  {translatedText && (
+                    <button
+                      type="button"
+                      onClick={handleClearAndFocus}
+                      disabled={isTranslating}
+                      className="lg:hidden h-[54px] min-h-[54px] px-5 shrink-0 bg-white text-slate-700 border border-slate-300 rounded-xl hover:bg-slate-50 active:bg-slate-100 transition-colors duration-200 font-medium shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                      {t('translationArea.buttons.clear')}
+                    </button>
                   )}
-                </button>
+                  <button
+                    type="button"
+                    onClick={handleTranslate}
+                    disabled={isTranslating || !inputText.trim()}
+                    className="flex-1 h-[54px] min-h-[54px] px-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-all duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2 font-medium text-base shadow-sm hover:shadow"
+                  >
+                    {isTranslating ? (
+                      <>
+                        <Loader2 size={20} className="animate-spin" />
+                        <span>{t('translationArea.buttons.working')}</span>
+                      </>
+                    ) : (
+                      <span>{t('translationArea.buttons.idle')}</span>
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
           </div>

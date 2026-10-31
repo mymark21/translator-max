@@ -45,7 +45,8 @@
     "buttons": {
       "idle": "Übersetzen starten",
       "disabled": "Bitte unterschiedliche Sprachen wählen",
-      "working": "Übersetze..."
+      "working": "Übersetze...",
+      "clear": "Löschen"
     },
     "errors": {
       "quotaSignedIn": "Du hast dein Limit erreicht. Gönn dir eine Pause und versuch es später erneut.",

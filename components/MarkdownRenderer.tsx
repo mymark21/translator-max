@@ -111,7 +111,12 @@ export default function MarkdownRenderer({ content, className = "prose prose-lg 
             </blockquote>
           ),
           a: ({ node, ...props }) => (
-            <a {...props} className="text-indigo-600 hover:text-indigo-800 underline font-medium transition-colors duration-200" />
+            <a {...props} className="text-indigo-600 hover:text-indigo-800 underline font-medium transition-colors duration-200 break-words" />
+          ),
+          img: ({ node, ...props }) => (
+            // Translator descriptions are Markdown; without this an image wider
+            // than the viewport makes the whole page scroll sideways on mobile.
+            <img {...props} className="max-w-full h-auto rounded-lg my-6" loading="lazy" />
           ),
           hr: ({ node, ...props }) => (
             <hr {...props} className="my-8 border-gray-300 border-t-2" />

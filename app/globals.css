@@ -26,6 +26,14 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* Safety net against sideways panning on mobile (oversized ad creatives,
+     long unbroken strings, etc.). `clip` does not create a scroll container,
+     so sticky navigation keeps working — unlike `overflow-x: hidden`. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   code, pre {
     font-family: var(--font-roboto-mono), "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   }
