@@ -19,6 +19,11 @@ export const AD_CONFIG = {
     // TODO: replace with the dedicated 970x90 ad unit id once created.
     TRANSLATOR_BETWEEN_TOOL_COMMENTS: "6538807359",
     HOME_AFTER_TOOL: "7092331965",
+    // First-screen mobile unit: title block -> translator card. Served as a
+    // 320x100 banner or a 300x250 rectangle depending on the page layout.
+    // Temporary: reuses the horizontal unit until a dedicated unit is created;
+    // TODO: replace with its own mobile-top ad unit id for per-placement RPM.
+    MOBILE_TOP: "6538807359",
   },
   ENABLE_MOCK: process.env.NODE_ENV === "development",
 } as const;

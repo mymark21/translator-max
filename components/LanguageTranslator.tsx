@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Loader2, AlertCircle, ArrowLeftRight, ChevronDown, Search, Sparkles } from 'lucide-react';
+import { Loader2, AlertCircle, ArrowLeftRight, ChevronDown, Search, Send, Sparkles } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { canSubmit, recordSubmit, getRemaining } from '../utils/rateLimit';
@@ -638,7 +638,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     <TranslatorI18nProvider locale="en" messages={uiLocales.en}>
       <div id="translator" ref={cardRef} className="bg-white rounded-lg shadow-lg border border-gray-200 pb-[calc(80px+env(safe-area-inset-bottom,0px))] lg:pb-0">
         {/* Language Selection Header */}
-        <div className="p-2 sm:p-4 border-b border-gray-200 bg-gray-50 rounded-t-lg">
+        <div className="px-2 py-1.5 sm:p-4 border-b border-gray-200 bg-gray-50 rounded-t-lg">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1.5 sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             {/* Source Language */}
             <SearchableDropdown
@@ -703,7 +703,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
               <span className="text-lg font-medium text-gray-700">Enter text to translate</span>
             </div>
 
-            <div className="flex-1 p-3 sm:p-4 flex flex-col relative">
+            <div className="flex-1 p-2 sm:p-4 flex flex-col relative">
               <div className="relative flex-1 flex flex-col min-h-0">
                 <textarea
                   id="inputText"
@@ -711,32 +711,36 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
                   onChange={handleInputChange}
                   onFocus={() => setIsInputFocused(true)}
                   onBlur={() => setIsInputFocused(false)}
-                  className="flex-1 w-full p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed min-h-[150px] lg:min-h-[300px]"
+                  className="flex-1 w-full p-2 sm:p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed min-h-[150px] lg:min-h-[300px]"
                   aria-label="Type anything to translate"
                 />
                 {/* Placeholder rendered as an overlay so it can carry a blinking
                     caret — a native placeholder cannot be animated per-character
                     and would still show on desktop where the header says the same. */}
                 {!inputText && !isInputFocused && (
-                  <div className="pointer-events-none absolute left-4 top-4 right-4 text-lg text-gray-400">
+                  <div className="pointer-events-none absolute left-2 top-2 right-2 text-lg text-gray-400">
                     Type anything to translate
                     <span className="caret-blink ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[0.18em] bg-gray-400 align-baseline" />
                   </div>
                 )}
-                {/* Same floating control as the output's copy button, so both
-                    panes are cleared/copied from the same corner. */}
+                {/* Chatbot-style send control: a paper plane reads as "send"
+                    without explanation, which the plain arrow did not. */}
                 <button
                   type="button"
-                  onClick={handleClearInput}
-                  disabled={!inputText}
-                  className="absolute bottom-2 right-2 flex h-10 w-10 items-center justify-center rounded-lg bg-gray-400 bg-opacity-30 text-gray-600 shadow-lg transition-all duration-200 hover:bg-red-500 hover:text-white hover:shadow-xl disabled:cursor-not-allowed disabled:bg-gray-300 disabled:bg-opacity-50 disabled:text-gray-400"
-                  title="Clear all text"
-                  aria-label="Clear all text"
+                  onClick={handleTranslate}
+                  disabled={isTranslating || !inputText.trim() || isSameLanguage}
+                  className="absolute bottom-2 right-2 flex h-10 w-10 items-center justify-center rounded-full bg-indigo-600 text-white shadow-lg transition-all duration-200 hover:bg-indigo-700 hover:shadow-xl disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500"
+                  title={isSameLanguage ? 'Please select different languages' : 'Translate'}
+                  aria-label="Translate"
                 >
-                  <ClearIcon size={18} />
+                  {isTranslating ? (
+                    <Loader2 size={18} className="animate-spin" />
+                  ) : (
+                    <Send size={18} aria-hidden="true" />
+                  )}
                 </button>
               </div>
-              <div className="mt-3 pt-3 border-t border-gray-100">
+              <div className="mt-1 pt-1.5 border-t border-gray-100">
                 <div className="flex items-center justify-between gap-3">
                   <QuotaBadge
                     remaining={hourlyRemaining}
@@ -775,7 +779,9 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
               </p>
             )}
             <div className="flex items-center gap-2">
-              {translatedText && (
+              {/* Always available while there is anything to clear — the send
+                  affordance in the input replaced the old floating trash icon. */}
+              {(inputText || translatedText) && (
                 <button
                   type="button"
                   onClick={handleClearAndFocus}
@@ -810,7 +816,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
 
           {/* Output Section */}
           <div ref={outputRef} className="flex flex-col bg-gray-50 relative h-[462px] lg:h-auto lg:flex-1 min-h-0 scroll-mt-[72px]">
-            <div className="flex items-center justify-center lg:justify-between px-4 py-1.5 lg:p-4 border-b border-gray-200">
+            <div className="flex items-center justify-center lg:justify-between px-2 py-1 lg:p-4 border-b border-gray-200">
               <span className="text-sm lg:text-lg font-medium text-gray-700">
                 <span className="lg:hidden" aria-hidden="true">⬇️ </span>
                 Translation
@@ -818,7 +824,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
               </span>
             </div>
 
-            <div className="flex-1 p-3 sm:p-4 relative min-h-0">
+            <div className="flex-1 p-2 sm:p-4 relative min-h-0">
               {error && (
                 <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md flex flex-col items-start">
                   <div className="flex items-start">
