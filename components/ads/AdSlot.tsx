@@ -18,6 +18,14 @@ export interface AdSlotProps {
   minHeight?: number | string;
   responsive?: boolean;
   /**
+   * Hard-cap the rendered height. AdSense responsive units pick their own
+   * creative height and `minHeight` is only a floor, so a 100px reservation
+   * can still render a 390px square. Setting this renders the slot as a
+   * fixed-size unit (no `data-ad-format` / `data-full-width-responsive`) so
+   * AdSense only serves creatives that fit. Width stays fluid.
+   */
+  fixedHeight?: number | string;
+  /**
    * Force the slot to be skipped regardless of subscription state. Used by
    * Creator Privilege to strip ads off a Pro creator's custom translators.
    */
@@ -42,6 +50,7 @@ export default function AdSlot({
   format = "auto",
   minHeight = DEFAULT_MIN_HEIGHT,
   responsive = true,
+  fixedHeight,
   suppressed = false,
 }: AdSlotProps) {
   const { isPro, resolved } = useSubscription();
@@ -50,6 +59,8 @@ export default function AdSlot({
 
   const isPlaceholder = AD_CONFIG.ENABLE_MOCK || !slotId || slotId === "";
   const resolvedMinHeight = toCssSize(minHeight);
+  const fixedHeightCss = fixedHeight != null ? toCssSize(fixedHeight) : undefined;
+  const reservedHeight = fixedHeightCss ?? resolvedMinHeight;
 
   useEffect(() => {
     // Pro users and suppressed slots never request ads; the early returns
@@ -88,7 +99,8 @@ export default function AdSlot({
         <div
           aria-hidden="true"
           style={{
-            minHeight: resolvedMinHeight,
+            minHeight: reservedHeight,
+            height: fixedHeightCss,
             width: "100%",
             display: "flex",
             alignItems: "center",
@@ -109,7 +121,8 @@ export default function AdSlot({
     >
       <div
         style={{
-          minHeight: resolvedMinHeight,
+          minHeight: reservedHeight,
+          height: fixedHeightCss,
           width: "100%",
           display: "flex",
           alignItems: "center",
@@ -121,7 +134,8 @@ export default function AdSlot({
             aria-hidden="true"
             style={{
               width: "100%",
-              minHeight: resolvedMinHeight,
+              minHeight: reservedHeight,
+              height: fixedHeightCss,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -142,13 +156,17 @@ export default function AdSlot({
             className="adsbygoogle"
             style={{
               display: "block",
-              minHeight: resolvedMinHeight,
               width: "100%",
+              ...(fixedHeightCss
+                ? { height: fixedHeightCss }
+                : { minHeight: resolvedMinHeight }),
             }}
             data-ad-client={AD_CONFIG.CLIENT_ID}
             data-ad-slot={slotId}
-            data-ad-format={format}
-            data-full-width-responsive={responsive ? "true" : "false"}
+            data-ad-format={fixedHeightCss ? undefined : format}
+            data-full-width-responsive={
+              fixedHeightCss ? undefined : responsive ? "true" : "false"
+            }
           />
         )}
       </div>

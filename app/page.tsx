@@ -53,12 +53,12 @@ export default async function Home() {
               <MobileTopAd />
               <LanguageTranslator />
               <div className="my-6">
-                <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_BETWEEN_TOOL_COMMENTS} format="horizontal" minHeight={90} className="w-full" />
+                <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_BETWEEN_TOOL_COMMENTS} format="horizontal" minHeight={90} fixedHeight={90} className="w-full" />
               </div>
               <div className="mt-6 sm:mt-8">
                 <CommentSection />
               </div>
-              <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={250} className="my-8 lg:hidden" />
+              <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={250} fixedHeight={250} className="my-8 lg:hidden" />
             </div>
 
             <DesktopAdRail />

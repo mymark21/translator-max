@@ -138,14 +138,14 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
             {/* <ProductRecommendation /> */}
 
             <div className="my-3 lg:my-1">
-              <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_BETWEEN_TOOL_COMMENTS} format="horizontal" minHeight={90} className="w-full" />
+              <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_BETWEEN_TOOL_COMMENTS} format="horizontal" minHeight={90} fixedHeight={90} className="w-full" />
             </div>
             
             <div className="mt-6 sm:mt-8">
               <CommentSection />
             </div>
 
-            <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL} minHeight={250} className="my-10 lg:hidden" />
+            <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL} minHeight={250} fixedHeight={250} className="my-10 lg:hidden" />
 
             <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 mt-6 text-sm text-yellow-800">
               <p>{t('translatorPage.entertainmentNotice')}</p>

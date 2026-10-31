@@ -79,6 +79,7 @@ function MyTranslatorContent({
         <AdSlot
           slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL}
           minHeight={100}
+          fixedHeight={100}
           className="my-8 lg:hidden"
           suppressed={creatorIsPro}
         />

@@ -137,7 +137,7 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
               defaultTarget={target}
             />
             <div className="my-6">
-              <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_BETWEEN_TOOL_COMMENTS} format="horizontal" minHeight={90} className="w-full" />
+              <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_BETWEEN_TOOL_COMMENTS} format="horizontal" minHeight={90} fixedHeight={90} className="w-full" />
             </div>
           </div>
           <DesktopAdRail />
