@@ -19,9 +19,11 @@ import { useSubscription } from '@/contexts/SubscriptionContext';
  * Height: 100px is the shallowest standard banner. Anything taller (250+) pushes
  * the input behind the pinned action bar on a real phone viewport, and the big
  * rectangle belongs below the tool instead, where it costs no first-screen space.
- * The slot is rendered as fixed-size (`fixedHeight`), not responsive `auto`:
- * a responsive unit treats the 100px reserve as a floor and is free to fill a
+ * The slot is rendered as a fixed 320x100 unit, not responsive `auto`: a
+ * responsive unit treats the 100px reserve as a floor and is free to fill a
  * 390x390 creative on a phone, which is exactly what used to blow up the fold.
+ * 320x100 is a standard mobile banner, so AdSense fills the height exactly;
+ * the slot is centered and leaves a small gutter on wider phones.
  */
 const MOBILE_QUERY = '(max-width: 1023px)'; // Tailwind's lg breakpoint - 1
 const RESERVED_HEIGHT = 100;
@@ -49,6 +51,7 @@ export default function MobileTopAd() {
         {isMobile && (
           <AdSlot
             slot={AD_CONFIG.SLOTS.MOBILE_TOP}
+            fixedWidth={320}
             fixedHeight={RESERVED_HEIGHT}
             minHeight={RESERVED_HEIGHT}
             className="w-full"

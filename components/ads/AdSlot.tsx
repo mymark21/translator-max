@@ -26,6 +26,13 @@ export interface AdSlotProps {
    */
   fixedHeight?: number | string;
   /**
+   * Render the slot at a fixed width instead of filling its parent. Pair it
+   * with `fixedHeight` for a standard creative size (e.g. 320x100) so AdSense
+   * serves a matching creative and the height is exactly filled. The parent
+   * stays full width and centers the slot.
+   */
+  fixedWidth?: number | string;
+  /**
    * Force the slot to be skipped regardless of subscription state. Used by
    * Creator Privilege to strip ads off a Pro creator's custom translators.
    */
@@ -51,6 +58,7 @@ export default function AdSlot({
   minHeight = DEFAULT_MIN_HEIGHT,
   responsive = true,
   fixedHeight,
+  fixedWidth,
   suppressed = false,
 }: AdSlotProps) {
   const { isPro, resolved } = useSubscription();
@@ -60,7 +68,10 @@ export default function AdSlot({
   const isPlaceholder = AD_CONFIG.ENABLE_MOCK || !slotId || slotId === "";
   const resolvedMinHeight = toCssSize(minHeight);
   const fixedHeightCss = fixedHeight != null ? toCssSize(fixedHeight) : undefined;
+  const fixedWidthCss = fixedWidth != null ? toCssSize(fixedWidth) : undefined;
+  const isFixedSize = fixedHeightCss != null || fixedWidthCss != null;
   const reservedHeight = fixedHeightCss ?? resolvedMinHeight;
+  const slotWidth = fixedWidthCss ?? "100%";
 
   useEffect(() => {
     // Pro users and suppressed slots never request ads; the early returns
@@ -133,7 +144,7 @@ export default function AdSlot({
           <div
             aria-hidden="true"
             style={{
-              width: "100%",
+              width: slotWidth,
               minHeight: reservedHeight,
               height: fixedHeightCss,
               display: "flex",
@@ -156,16 +167,16 @@ export default function AdSlot({
             className="adsbygoogle"
             style={{
               display: "block",
-              width: "100%",
+              width: slotWidth,
               ...(fixedHeightCss
                 ? { height: fixedHeightCss }
                 : { minHeight: resolvedMinHeight }),
             }}
             data-ad-client={AD_CONFIG.CLIENT_ID}
             data-ad-slot={slotId}
-            data-ad-format={fixedHeightCss ? undefined : format}
+            data-ad-format={isFixedSize ? undefined : format}
             data-full-width-responsive={
-              fixedHeightCss ? undefined : responsive ? "true" : "false"
+              isFixedSize ? undefined : responsive ? "true" : "false"
             }
           />
         )}
