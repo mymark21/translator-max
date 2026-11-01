@@ -5,9 +5,12 @@ import { useSubscription } from '@/contexts/SubscriptionContext';
 import AD_CONFIG from '@/lib/adConfig';
 
 export default function AdSenseScript() {
-  const { isPro, resolved } = useSubscription();
+  const { isPro, resolved, statusError } = useSubscription();
 
-  if (!isPro && resolved) {
+  // Fail closed: if the subscription check errored we do not know whether the
+  // visitor pays, so load nothing. Showing an Auto ads anchor to a Pro user is
+  // a worse outcome than a free user missing one pageview of ads.
+  if (!isPro && resolved && !statusError) {
     return (
       <Script
         id="google-adsense"
