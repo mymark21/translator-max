@@ -11,7 +11,8 @@
     "translatorPage": {
       "entertainmentNotice": "This tool is designed for entertainment and creative exploration. It may not be linguistically accurate. For professional needs, consult certified translators.",
       "aboutHeading": "About this Translator",
-      "otherHeading": "Other Translators You Might Like"
+      "otherHeading": "Other Translators You Might Like",
+      "moreLanguages": "More languages on this translator"
     },
     "translationArea": {
       "labels": {
@@ -51,7 +52,10 @@
       "loginPrompt": "Sign in to get higher translation limits:",
       "swapTitle": "Swap languages",
       "swapTitleAuto": "Move target language to source and reset target",
-      "emptyState": "Translation will appear here..."
+      "emptyState": "Translation will appear here...",
+      "guide": {
+        "scrollToResult": "Scroll down to check the translation result"
+      }
     },
     "proUpsell": {
       "longText": {
@@ -165,7 +169,8 @@
     "translatorPage": {
       "entertainmentNotice": "Esta herramienta está pensada para el entretenimiento y la exploración creativa. Puede que no sea lingüísticamente precisa. Para trabajos profesionales, consulta a traductores certificados.",
       "aboutHeading": "Acerca de este traductor",
-      "otherHeading": "Otros traductores que podrían gustarte"
+      "otherHeading": "Otros traductores que podrían gustarte",
+      "moreLanguages": "Más idiomas en este traductor"
     },
     "translationArea": {
       "labels": {
@@ -205,7 +210,10 @@
       "loginPrompt": "Inicia sesión para obtener un límite de traducciones más alto:",
       "swapTitle": "Intercambiar idiomas",
       "swapTitleAuto": "Mover el idioma de destino al origen y restablecer el destino",
-      "emptyState": "La traducción aparecerá aquí..."
+      "emptyState": "La traducción aparecerá aquí...",
+      "guide": {
+        "scrollToResult": "Desliza hacia abajo para ver la traducción"
+      }
     },
     "proUpsell": {
       "longText": {
@@ -303,7 +311,8 @@
     "translatorPage": {
       "entertainmentNotice": "Cet outil est conçu pour l’inspiration et le divertissement. La précision linguistique n’est pas garantie. Pour des missions professionnelles, contacte des traducteurs certifiés.",
       "aboutHeading": "À propos de ce traducteur",
-      "otherHeading": "Autres traducteurs susceptibles de te plaire"
+      "otherHeading": "Autres traducteurs susceptibles de te plaire",
+      "moreLanguages": "Plus de langues pour ce traducteur"
     },
     "translationArea": {
       "labels": {
@@ -343,7 +352,10 @@
       "loginPrompt": "Connecte-toi pour débloquer plus de traductions :",
       "swapTitle": "Inverser les langues",
       "swapTitleAuto": "Remonter la langue cible et réinitialiser la cible",
-      "emptyState": "La traduction s’affichera ici…"
+      "emptyState": "La traduction s’affichera ici…",
+      "guide": {
+        "scrollToResult": "Faites défiler pour voir la traduction"
+      }
     },
     "proUpsell": {
       "longText": {
@@ -441,7 +453,8 @@
     "translatorPage": {
       "entertainmentNotice": "Dieses Tool dient der Unterhaltung und kreativen Inspiration. Sprachliche Präzision ist nicht garantiert. Für professionelle Aufträge bitte zertifizierte Übersetzer:innen beauftragen.",
       "aboutHeading": "Über diesen Übersetzer",
-      "otherHeading": "Weitere Übersetzer, die dir gefallen könnten"
+      "otherHeading": "Weitere Übersetzer, die dir gefallen könnten",
+      "moreLanguages": "Weitere Sprachen für diesen Übersetzer"
     },
     "translationArea": {
       "labels": {
@@ -481,7 +494,10 @@
       "loginPrompt": "Melde dich an, um mehr Übersetzungen pro Stunde zu erhalten:",
       "swapTitle": "Sprachen tauschen",
       "swapTitleAuto": "Zielsprache nach oben verschieben und Ziel zurücksetzen",
-      "emptyState": "Hier erscheint deine Übersetzung..."
+      "emptyState": "Hier erscheint deine Übersetzung...",
+      "guide": {
+        "scrollToResult": "Scrolle nach unten, um die Übersetzung zu sehen"
+      }
     },
     "proUpsell": {
       "longText": {
@@ -579,7 +595,8 @@
     "translatorPage": {
       "entertainmentNotice": "此工具用於娛樂與創意探索，結果不一定完全精準。若有專業需求，請洽持證譯者。",
       "aboutHeading": "關於此翻譯器",
-      "otherHeading": "你可能也會喜歡的翻譯器"
+      "otherHeading": "你可能也會喜歡的翻譯器",
+      "moreLanguages": "此翻譯器的更多語言"
     },
     "translationArea": {
       "labels": {
@@ -619,7 +636,10 @@
       "loginPrompt": "登入即可提升翻譯額度：",
       "swapTitle": "交換語言",
       "swapTitleAuto": "將目標語言移到來源並重設目標",
-      "emptyState": "翻譯內容將顯示在這裡..."
+      "emptyState": "翻譯內容將顯示在這裡...",
+      "guide": {
+        "scrollToResult": "向下滑動查看翻譯結果"
+      }
     },
     "proUpsell": {
       "longText": {
@@ -717,7 +737,8 @@
     "translatorPage": {
       "entertainmentNotice": "Questo strumento è pensato per svago ed esplorazione creativa. L'accuratezza linguistica non è garantita. Per esigenze professionali, rivolgiti a traduttori certificati.",
       "aboutHeading": "Informazioni su questo traduttore",
-      "otherHeading": "Altri traduttori che potrebbero piacerti"
+      "otherHeading": "Altri traduttori che potrebbero piacerti",
+      "moreLanguages": "Altre lingue per questo traduttore"
     },
     "translationArea": {
       "labels": {
@@ -757,7 +778,10 @@
       "loginPrompt": "Accedi per ottenere limiti più alti:",
       "swapTitle": "Inverti lingue",
       "swapTitleAuto": "Porta la lingua di destinazione in origine e reimposta la destinazione",
-      "emptyState": "La traduzione apparirà qui..."
+      "emptyState": "La traduzione apparirà qui...",
+      "guide": {
+        "scrollToResult": "Scorri in basso per vedere la traduzione"
+      }
     },
     "proUpsell": {
       "longText": {
@@ -808,7 +832,8 @@
     "translatorPage": {
       "entertainmentNotice": "Esta ferramenta é destinada a entretenimento e exploração criativa. A precisão linguística não é garantida. Para necessidades profissionais, consulte tradutores certificados.",
       "aboutHeading": "Sobre este tradutor",
-      "otherHeading": "Outros tradutores que você pode gostar"
+      "otherHeading": "Outros tradutores que você pode gostar",
+      "moreLanguages": "Mais idiomas neste tradutor"
     },
     "translationArea": {
       "labels": {
@@ -848,7 +873,10 @@
       "loginPrompt": "Faça login para obter limites maiores:",
       "swapTitle": "Inverter idiomas",
       "swapTitleAuto": "Mover o idioma de destino para a origem e redefinir o destino",
-      "emptyState": "A tradução aparecerá aqui..."
+      "emptyState": "A tradução aparecerá aqui...",
+      "guide": {
+        "scrollToResult": "Role para baixo para ver a tradução"
+      }
     },
     "proUpsell": {
       "longText": {
@@ -899,7 +927,8 @@
     "translatorPage": {
       "entertainmentNotice": "このツールはエンタメと創作のためのものです。言語的な正確さは保証されません。業務用途では有資格の翻訳者にご相談ください。",
       "aboutHeading": "この翻訳器について",
-      "otherHeading": "あなたにおすすめの他の翻訳器"
+      "otherHeading": "あなたにおすすめの他の翻訳器",
+      "moreLanguages": "この翻訳ツールの他の言語"
     },
     "translationArea": {
       "labels": {
@@ -939,7 +968,10 @@
       "loginPrompt": "ログインすると上限が増えます：",
       "swapTitle": "言語を入れ替え",
       "swapTitleAuto": "翻訳先を上に移動して先をリセット",
-      "emptyState": "ここに翻訳が表示されます..."
+      "emptyState": "ここに翻訳が表示されます...",
+      "guide": {
+        "scrollToResult": "下にスクロールして翻訳結果を確認"
+      }
     },
     "proUpsell": {
       "longText": {
@@ -990,7 +1022,8 @@
     "translatorPage": {
       "entertainmentNotice": "이 도구는 엔터테인먼트와 창의적 탐구를 위한 것입니다. 언어적 정확성은 보장되지 않습니다. 전문적인 용도는 공인 번역가에게 의뢰하세요.",
       "aboutHeading": "이 번역기에 대하여",
-      "otherHeading": "관심 있을 만한 다른 번역기"
+      "otherHeading": "관심 있을 만한 다른 번역기",
+      "moreLanguages": "이 번역기의 다른 언어"
     },
     "translationArea": {
       "labels": {
@@ -1030,7 +1063,10 @@
       "loginPrompt": "로그인하면 더 높은 한도를 이용할 수 있습니다:",
       "swapTitle": "언어 교환",
       "swapTitleAuto": "번역어를 위로 올리고 대상 초기화",
-      "emptyState": "번역이 여기에 표시됩니다..."
+      "emptyState": "번역이 여기에 표시됩니다...",
+      "guide": {
+        "scrollToResult": "아래로 스크롤하여 번역 결과를 확인하세요"
+      }
     },
     "proUpsell": {
       "longText": {

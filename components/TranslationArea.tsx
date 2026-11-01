@@ -12,6 +12,8 @@ import { useTranslatorI18n } from './translator/TranslatorI18nProvider';
 import TranslatorRating from './TranslatorRating';
 import ProUpsellModal, { ProWallVariant } from './pro/ProUpsellModal';
 import QuotaBadge from './pro/QuotaBadge';
+import AdSlot from './ads/AdSlot';
+import { AD_CONFIG } from '../lib/adConfig';
 
 interface TranslationAreaProps {
   translatorId?: string;
@@ -95,10 +97,10 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const [upsellOpen, setUpsellOpen] = useState(false);
   const [upsellVariant, setUpsellVariant] = useState<ProWallVariant>('hourly');
   const hasPromptedLongTextRef = useRef(false);
-  // The translator card — observed on mobile to decide when to hide the fixed action bar.
-  const cardRef = useRef<HTMLDivElement | null>(null);
   const outputRef = useRef<HTMLDivElement | null>(null);
-  const [toolInView, setToolInView] = useState(true);
+  // Scroll anchor for the mobile result flow: the 300x250 block above the
+  // result. See anchorToOutput().
+  const mobileAdRef = useRef<HTMLDivElement | null>(null);
 
   // INP: typing must stay urgent, but the derived character counter is not.
   // Defer it so large pastes / fast typing never compete with the textarea's
@@ -177,21 +179,6 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     }
   }, [inputText, translatorId]);
 
-  // Mobile: the fixed bottom action bar should only exist while the translator
-  // card is on screen. Once the user scrolls past the tool (comments / about),
-  // slide it away so it never covers reading content. The observer runs at any
-  // width — on desktop the transform is neutralized by lg:translate-y-0, and
-  // this keeps the bar correct across rotation / devtools device toggling.
-  useEffect(() => {
-    const el = cardRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setToolInView(entry.isIntersecting),
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const text = e.target.value;
     if (text.length > MAX_CHARS) {
@@ -213,20 +200,20 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     setUpsellOpen(true);
   }, [isPro]);
 
-  // Mobile: after tapping translate, bring the output area into view so the
-  // streamed translation is visible right away. Skips when the output is
-  // already on screen (e.g. re-translating while reading it) and on desktop
-  // where both panes sit side by side.
+  // Mobile: after tapping translate, bring the ad + result into view. The ad is
+  // the scroll anchor, not the output: the unit lands at the very top of the
+  // screen (just under the sticky navbar) so it is fully viewable, and the
+  // translation peeks in below it. Jumping straight to the output skipped the
+  // ad entirely — a wasted impression and a disorienting jump.
   const anchorToOutput = () => {
-    const el = outputRef.current;
-    if (!el || typeof window === 'undefined') return;
+    if (typeof window === 'undefined') return;
     if (window.matchMedia('(min-width: 1024px)').matches) return;
+    const el = mobileAdRef.current ?? outputRef.current;
+    if (!el) return;
     const rect = el.getBoundingClientRect();
-    const barSpace = 88; // fixed bottom action bar height
-    const visible = rect.bottom > barSpace && rect.top < window.innerHeight - barSpace;
-    if (!visible) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    // Already parked at the anchor — leave the user where they are.
+    if (rect.top > -8 && rect.top < 96) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const handleTranslate = async () => {
@@ -474,7 +461,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const showVerifyPrompt = !!user && !isVerifiedUser && errorKey === 'quotaGuest';
 
   return (
-    <div id="translator" ref={cardRef} className="bg-white rounded-lg shadow-lg border border-gray-200 pb-[calc(104px+env(safe-area-inset-bottom,0px))] lg:pb-0">
+    <div id="translator" className="bg-white rounded-lg shadow-lg border border-gray-200">
       {/* Main Translation Areas */}
       <div className="flex flex-col lg:flex-row lg:min-h-[500px] lg:h-[clamp(400px,54vh,520px)]">
         {/* Input Section */}
@@ -483,7 +470,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             <span className="text-lg lg:text-sm font-medium lg:font-semibold text-gray-700">{t('translationArea.labels.input')}</span>
           </div>
 
-          <div className="flex-1 p-2 sm:p-4 flex flex-col min-h-0">
+          <div className="flex-1 p-2 pb-1 sm:p-4 flex flex-col min-h-0">
             <div className="flex-1 flex flex-col relative min-h-0">
               <div className="relative flex-1 flex flex-col min-h-0">
                 <textarea
@@ -492,7 +479,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                   onChange={handleInputChange}
                   onFocus={() => setIsInputFocused(true)}
                   onBlur={() => setIsInputFocused(false)}
-                  className="flex-1 w-full p-2 sm:p-4 border-0 resize-none focus:outline-none text-lg lg:text-base leading-relaxed lg:leading-normal min-h-[150px] lg:min-h-[300px]"
+                  className="flex-1 w-full p-2 sm:p-4 border-0 resize-none focus:outline-none text-lg lg:text-base leading-relaxed lg:leading-normal min-h-[110px] max-h-[300px] overflow-y-auto lg:min-h-[300px] lg:max-h-none"
                   aria-label={t('translationArea.placeholders.input')}
                 />
                 {/* Overlay placeholder so it can carry a blinking caret; the native
@@ -520,7 +507,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                   )}
                 </button>
               </div>
-              <div className="mt-1 pt-1.5 border-t border-gray-100">
+              <div className="mt-0.5 pt-1 sm:mt-1 sm:pt-1.5 border-t border-gray-100">
                 <div className="flex items-center justify-between gap-3">
                   <QuotaBadge
                     remaining={hourlyRemaining}
@@ -555,61 +542,96 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
               </div>
             </div>
 
-            {/* Main Translate Button Action Bar */}
-            <div className={`fixed inset-x-0 bottom-0 z-40 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] py-3 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:border-0 lg:shadow-none lg:p-0 lg:mt-2.5 transition-transform duration-200 ${toolInView ? '' : 'translate-y-full'} lg:translate-y-0`}>
-              <div className="max-w-4xl mx-auto w-full">
-                {!isPro && (
-                  // Kept in the bar so it can never be hidden behind it, but
-                  // slimmed down: the pinned bar should stay button-first.
-                  <p className="mb-1 text-center text-[11px] leading-tight text-gray-400 lg:hidden">
-                    {t('quota.upgradeHint')}
-                  </p>
-                )}
-                <div className="flex items-center gap-2">
-                  {/* Always available while there is anything to clear — the send
-                      affordance in the input replaced the old floating trash icon. */}
-                  {(inputText || translatedText) && (
-                    <button
-                      type="button"
-                      onClick={handleClearAndFocus}
-                      disabled={isTranslating}
-                      className="lg:hidden h-14 min-h-14 px-6 shrink-0 flex items-center justify-center gap-2 bg-white text-slate-700 border border-slate-300 rounded-xl hover:bg-slate-50 active:bg-slate-100 transition-colors duration-200 font-medium text-base shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
-                    >
-                      <ClearIcon size={18} />
-                      <span>{t('translationArea.buttons.clear')}</span>
-                    </button>
+            {/* Desktop action row. On mobile this lives outside the input pane
+                as a compact 32px row below the card, so the paper plane inside
+                the textarea is the primary entry point. */}
+            <div className="mt-2.5 hidden lg:block">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleTranslate}
+                  disabled={isTranslating || !inputText.trim()}
+                  className="flex-1 h-14 min-h-14 px-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-all duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2 font-medium text-base shadow-sm hover:shadow"
+                >
+                  {isTranslating ? (
+                    <>
+                      <Loader2 size={20} className="animate-spin" />
+                      <span>{t('translationArea.buttons.working')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles size={18} />
+                      <span>{t('translationArea.buttons.idle')}</span>
+                    </>
                   )}
-                  <button
-                    type="button"
-                    onClick={handleTranslate}
-                    disabled={isTranslating || !inputText.trim()}
-                    className="flex-1 h-14 min-h-14 px-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-all duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2 font-medium text-base shadow-sm hover:shadow"
-                  >
-                    {isTranslating ? (
-                      <>
-                        <Loader2 size={20} className="animate-spin" />
-                        <span>{t('translationArea.buttons.working')}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles size={18} />
-                        <span>{t('translationArea.buttons.idle')}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
+                </button>
               </div>
             </div>
           </div>
         </div>
 
+        {/* ---------- Mobile-only blocks between input and result ---------- */}
+        {/* Action row: same two buttons, demoted to a secondary strip. */}
+        <div className="flex items-center gap-1.5 px-2 pb-1 pt-1.5 sm:pt-2 lg:hidden">
+          {(inputText || translatedText) && (
+            <button
+              type="button"
+              onClick={handleClearAndFocus}
+              disabled={isTranslating}
+              className="flex h-8 min-h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 active:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <ClearIcon size={14} />
+              <span>{t('translationArea.buttons.clear')}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleTranslate}
+            disabled={isTranslating || !inputText.trim()}
+            className="flex h-8 min-h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-blue-600 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 active:bg-blue-800 disabled:cursor-not-allowed disabled:bg-blue-400"
+          >
+            {isTranslating ? (
+              <>
+                <Loader2 size={14} className="animate-spin" />
+                <span>{t('translationArea.buttons.working')}</span>
+              </>
+            ) : (
+              <>
+                <Sparkles size={14} />
+                <span>{t('translationArea.buttons.idle')}</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        {/* Guide: tells the user the result is below the ad, replacing the
+            large empty result box that used to eat the first screen. */}
+        <div className="px-2 pb-1 lg:hidden">
+          <div className="flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-center text-[12.5px] text-gray-500 sm:py-2">
+            <span aria-hidden="true">⬇️</span>
+            <span>{t('translationArea.guide.scrollToResult')}</span>
+            <span aria-hidden="true">⬇️</span>
+          </div>
+        </div>
+
+        {/* Single 300x250 for the whole mobile page: the first-screen 320x100
+            unit and the 90px bar below the tool were folded into this one.
+            `scroll-mt` keeps the unit clear of the sticky navbar when it is
+            used as the post-translate scroll anchor. */}
+        <div ref={mobileAdRef} className="scroll-mt-14 px-2 py-1.5 sm:scroll-mt-16 sm:py-2 lg:hidden">
+          <AdSlot
+            slot={AD_CONFIG.SLOTS.TRANSLATOR_BETWEEN_TOOL_COMMENTS}
+            fixedWidth={300}
+            fixedHeight={250}
+            minHeight={250}
+          />
+        </div>
+
         {/* Output Section */}
-        <div ref={outputRef} className="flex flex-col bg-gray-50 relative h-[478px] lg:h-auto lg:flex-1 min-h-0 border-t lg:border-t-0 border-gray-200">
+        <div ref={outputRef} className="flex flex-col bg-gray-50 relative min-h-[160px] lg:h-auto lg:flex-1 lg:min-h-0 border-t border-gray-200">
           <div className="flex items-center justify-center lg:justify-between px-2 py-1 lg:py-2.5 lg:px-4 border-b border-gray-200">
             <span className="text-sm lg:text-sm font-medium lg:font-semibold text-gray-700">
-              <span className="lg:hidden" aria-hidden="true">⬇️ </span>
               {t('translationArea.labels.output')}
-              <span className="lg:hidden" aria-hidden="true"> ⬇️</span>
             </span>
           </div>
 
