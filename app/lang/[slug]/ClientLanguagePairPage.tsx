@@ -2,11 +2,10 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Globe, Users, BookOpen, TrendingUp } from 'lucide-react';
+import { Globe, Users, BookOpen, TrendingUp } from 'lucide-react';
 import LanguageTranslator from '../../../components/LanguageTranslator';
 import CommentSection from '../../../components/CommentSection';
 import AdSlot from '../../../components/ads/AdSlot';
-import MobileTopAd from '../../../components/ads/MobileTopAd';
 import DesktopAdRail from '@/components/ads/DesktopAdRail';
 import AD_CONFIG from '../../../lib/adConfig';
 import { Language, getLanguageSlug, generateLanguagePairUrl } from '../../../utils/languageUtils';
@@ -91,26 +90,20 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
 
   return (
     <div className="bg-gray-50 pb-16">
-      {/* Header Section */}
-      <section className="bg-white py-8 border-b border-slate-200/80">
+      {/* Header Section — compact on phones: title + two-line description,
+          matching the translator detail page. The marketing chips are
+          desktop-only so the tool starts in the first screen. */}
+      <section className="bg-white py-3 sm:py-8 border-b border-slate-200/80">
         <div className="page-container">
-          <Link 
-            href="/" 
-            className="inline-flex items-center text-slate-500 hover:text-slate-800 mb-6 transition-colors"
-          >
-            <ArrowLeft size={16} className="mr-2" />
-            Back to home
-          </Link>
-          
           <div className="max-w-4xl">
-            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
+            <h1 className="text-lg sm:text-2xl md:text-3xl font-bold text-slate-900 mb-1 sm:mb-4 tracking-tight leading-tight">
               {source.name} to {target.name} AI Translator
             </h1>
-            <p className="text-xl text-slate-600 mb-6">
-              Professional AI-powered translation from {source.name} to {target.name}. 
+            <p className="text-[13px] sm:text-base text-slate-600 leading-snug mb-0 sm:mb-6">
+              Professional AI-powered translation from {source.name} to {target.name}.
               Fast, accurate, and free online translation tool.
             </p>
-            <div className="flex flex-wrap gap-4 text-sm">
+            <div className="hidden sm:flex flex-wrap gap-4 text-sm">
               <div className="flex items-center bg-slate-100 text-slate-700 border border-slate-200/80 px-3 py-1 rounded-full">
                 <Globe size={16} className="mr-2" />
                 60+ Languages Supported
@@ -121,22 +114,19 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
               </div>
             </div>
           </div>
-          <div className="mt-4">
-            <MobileTopAd />
-          </div>
         </div>
       </section>
 
-      <div className="page-container py-12 min-[1440px]:max-w-[1836px]">
+      <div className="page-container py-3 sm:py-12 min-[1440px]:max-w-[1836px]">
         {/* AI Translator Component */}
-        <div className="mb-16 flex flex-col lg:flex-row lg:items-stretch gap-8">
+        <div className="mb-8 sm:mb-16 flex flex-col lg:flex-row lg:items-stretch gap-8">
           <DesktopAdRail side="left" />
           <div className="w-full flex-1 min-w-0">
-            <LanguageTranslator 
+            <LanguageTranslator
               defaultSource={source}
               defaultTarget={target}
             />
-            <div className="my-6">
+            <div className="my-3 hidden lg:my-1 lg:block">
               <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_BETWEEN_TOOL_COMMENTS} format="horizontal" minHeight={90} fixedHeight={90} className="w-full" />
             </div>
           </div>

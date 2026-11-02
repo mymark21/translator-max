@@ -14,7 +14,6 @@ import AllTranslatorsPreview from "@/components/home/AllTranslatorsPreview";
 import PopularLanguagePairs from "@/components/home/PopularLanguagePairs";
 import HomePricingSection from "@/components/home/HomePricingSection";
 import AdSlot from "@/components/ads/AdSlot";
-import MobileTopAd from "@/components/ads/MobileTopAd";
 import DesktopAdRail from "@/components/ads/DesktopAdRail";
 import { AD_CONFIG } from "@/lib/adConfig";
 
@@ -50,15 +49,13 @@ export default async function Home() {
                   Instant, accurate translation across 60+ languages with smart auto-detection and reliable AI technology.
                 </p>
               </div>
-              <MobileTopAd />
               <LanguageTranslator />
-              <div className="my-6">
+              <div className="my-3 hidden lg:my-1 lg:block">
                 <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_BETWEEN_TOOL_COMMENTS} format="horizontal" minHeight={90} fixedHeight={90} className="w-full" />
               </div>
               <div className="mt-6 sm:mt-8">
                 <CommentSection />
               </div>
-              <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={250} fixedHeight={250} className="my-8 lg:hidden" />
             </div>
 
             <DesktopAdRail />
