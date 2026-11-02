@@ -10,6 +10,8 @@ import languages from '../data/languages.json';
 import TranslatorRating from './TranslatorRating';
 import ProUpsellModal, { ProWallVariant } from './pro/ProUpsellModal';
 import QuotaBadge from './pro/QuotaBadge';
+import AdSlot from './ads/AdSlot';
+import { AD_CONFIG } from '../lib/adConfig';
 import { track } from '../utils/analytics';
 import { TranslatorI18nProvider } from './translator/TranslatorI18nProvider';
 import uiLocales from '../data/ui-locales.json';
@@ -58,11 +60,10 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   const [upsellOpen, setUpsellOpen] = useState(false);
   const [upsellVariant, setUpsellVariant] = useState<ProWallVariant>('hourly');
   const hasPromptedLongTextRef = useRef(false);
-  // Mobile: the observed card decides when to hide the fixed bottom action
-  // bar, and the output section is the scroll anchor after tapping translate.
-  const cardRef = useRef<HTMLDivElement | null>(null);
+  // Mobile scroll anchor for the result flow: the 300x250 block above the
+  // result. See anchorToOutput().
+  const mobileAdRef = useRef<HTMLDivElement | null>(null);
   const outputRef = useRef<HTMLDivElement | null>(null);
-  const [toolInView, setToolInView] = useState(true);
 
   // Initialize remaining quota
   useEffect(() => {
@@ -126,18 +127,9 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     }
   }, [inputText]);
 
-  // Mobile: the fixed bottom action bar should only exist while the translator
-  // card is on screen. Once the user scrolls past the tool, slide it away so
-  // it never covers reading content. Desktop uses a static footer instead.
-  useEffect(() => {
-    const el = cardRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setToolInView(entry.isIntersecting),
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  // Mobile: the pinned bottom action bar is gone; the input's paper plane and
+  // the compact action strip below the card are the only entry points, so the
+  // tool no longer needs an IntersectionObserver to slide anything away.
 
   // Searchable dropdown states
   const [sourceDropdownOpen, setSourceDropdownOpen] = useState(false);
@@ -263,24 +255,21 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     setError(null);
   };
 
-  // Mobile: after tapping translate, bring the output area into view so the
-  // streamed translation is visible right away. The sticky navbar (65px) and the
-  // fixed bottom action bar (88px) both eat viewport space, so the output only
-  // counts as "in view" when it clears both. `scroll-mt-[72px]` on the output
-  // keeps the jump from hiding the "Translation" heading behind the navbar.
+  // Mobile: after tapping translate, bring the ad + result into view. The ad is
+  // the scroll anchor, not the output: the unit lands at the very top of the
+  // screen (just under the sticky navbar) so it is fully viewable, and the
+  // translation peeks in below it. Jumping straight to the output skipped the
+  // ad entirely — a wasted impression and a disorienting jump.
   // Desktop never scrolls: both panes already sit side by side.
   const anchorToOutput = () => {
-    const el = outputRef.current;
-    if (!el || typeof window === 'undefined') return;
+    if (typeof window === 'undefined') return;
     if (window.matchMedia('(min-width: 1024px)').matches) return;
-    const navSpace = 72; // sticky navbar (65px) + breathing room
-    const barSpace = 88; // fixed bottom action bar height
+    const el = mobileAdRef.current ?? outputRef.current;
+    if (!el) return;
     const rect = el.getBoundingClientRect();
-    const inView = rect.top >= navSpace - 8 && rect.bottom <= window.innerHeight - barSpace;
-    if (!inView) {
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-    }
+    // Already parked at the anchor — leave the user where they are.
+    if (rect.top > -8 && rect.top < 96) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const handleTranslate = async () => {
@@ -564,13 +553,13 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
 
     return (
       <div className={`relative min-w-0 w-full sm:w-auto sm:flex-1 ${className}`} ref={dropdownRef}>
-        <div className="flex items-center gap-2 sm:block">
-          <label className="w-9 shrink-0 text-xs sm:w-auto sm:text-sm font-medium text-gray-700 sm:mb-1">{label}</label>
+        <div className="flex items-center gap-1.5 sm:block">
+          <label className="w-8 shrink-0 text-xs sm:w-auto sm:text-sm font-medium text-gray-700 sm:mb-1">{label}</label>
           <div className="relative flex-1 min-w-0">
             <button
               type="button"
               onClick={handleOpen}
-              className="w-full flex items-center justify-between px-3 py-2 sm:p-3 border border-gray-300 rounded-lg bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-left transition-colors"
+              className="w-full flex items-center justify-between px-2.5 py-1.5 text-sm sm:p-3 sm:text-base border border-gray-300 rounded-lg bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-left transition-colors"
             >
               <span className="font-medium text-gray-800 truncate">{selectedLanguage.name}</span>
               <ChevronDown size={16} className={`text-gray-500 shrink-0 transition-transform duration-200 ${isOpen ? 'transform rotate-180' : ''}`} />
@@ -636,10 +625,10 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
 
   return (
     <TranslatorI18nProvider locale="en" messages={uiLocales.en}>
-      <div id="translator" ref={cardRef} className="bg-white rounded-lg shadow-lg border border-gray-200 pb-[calc(80px+env(safe-area-inset-bottom,0px))] lg:pb-0">
+      <div id="translator" className="bg-white rounded-lg shadow-lg border border-gray-200">
         {/* Language Selection Header */}
-        <div className="px-2 py-1.5 sm:p-4 border-b border-gray-200 bg-gray-50 rounded-t-lg">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1.5 sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div className="px-2 py-1 sm:p-4 border-b border-gray-200 bg-gray-50 rounded-t-lg">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1 sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             {/* Source Language */}
             <SearchableDropdown
               label="From"
@@ -659,10 +648,10 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
             <div className="col-start-2 row-start-1 row-span-2 flex items-center justify-center self-center sm:mx-4 sm:mt-6">
               <button
                 onClick={handleLanguageSwap}
-                className="p-1.5 sm:p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-full transition-colors duration-200"
+                className="p-1 sm:p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-full transition-colors duration-200"
                 title={sourceLanguage.code === 'auto' ? 'Move target language to source and reset target' : 'Swap languages'}
               >
-                <ArrowLeftRight size={20} />
+                <ArrowLeftRight size={18} />
               </button>
             </div>
 
@@ -703,7 +692,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
               <span className="text-lg font-medium text-gray-700">Enter text to translate</span>
             </div>
 
-            <div className="flex-1 p-2 sm:p-4 flex flex-col relative">
+            <div className="flex-1 p-2 pb-1 sm:p-4 flex flex-col relative">
               <div className="relative flex-1 flex flex-col min-h-0">
                 <textarea
                   id="inputText"
@@ -711,7 +700,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
                   onChange={handleInputChange}
                   onFocus={() => setIsInputFocused(true)}
                   onBlur={() => setIsInputFocused(false)}
-                  className="flex-1 w-full p-2 sm:p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed min-h-[150px] lg:min-h-[300px]"
+                  className="flex-1 w-full p-2 sm:p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed min-h-[110px] max-h-[300px] overflow-y-auto lg:min-h-[300px] lg:max-h-none"
                   aria-label="Type anything to translate"
                 />
                 {/* Placeholder rendered as an overlay so it can carry a blinking
@@ -740,7 +729,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
                   )}
                 </button>
               </div>
-              <div className="mt-1 pt-1.5 border-t border-gray-100">
+              <div className="mt-0.5 pt-1 sm:mt-1 sm:pt-1.5 border-t border-gray-100">
                 <div className="flex items-center justify-between gap-3">
                   <QuotaBadge
                     remaining={hourlyRemaining}
@@ -763,64 +752,98 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
                   </p>
                 )}
               </div>
-            </div>
-          </div>
 
-          {/* Mobile: fixed bottom action bar — slides away once the tool card
-              scrolls out of view so it never covers reading content. Desktop
-              keeps its static footer below. */}
-          <div className={`fixed inset-x-0 bottom-0 z-40 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] py-3 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] lg:hidden transition-transform duration-200 ${toolInView ? '' : 'translate-y-full'}`}>
-            <div className="max-w-4xl mx-auto w-full">
-            {!isPro && (
-              // Same slim Pro nudge as the interpreter page: present, but it
-              // must not push the button up by a full text line.
-              <p className="mb-1 text-center text-[11px] leading-tight text-gray-400">
-                Free plan: 1,500 characters. Pro: 3,000.
-              </p>
-            )}
-            <div className="flex items-center gap-2">
-              {/* Always available while there is anything to clear — the send
-                  affordance in the input replaced the old floating trash icon. */}
-              {(inputText || translatedText) && (
-                <button
-                  type="button"
-                  onClick={handleClearAndFocus}
-                  disabled={isTranslating}
-                  className="h-14 shrink-0 px-5 flex items-center justify-center gap-2 bg-white text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50 active:bg-slate-100 transition-colors duration-200 font-medium text-base shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  <ClearIcon size={18} />
-                  <span>Clear</span>
-                </button>
-              )}
-              <button
-                onClick={handleTranslate}
-                disabled={isTranslating || !inputText.trim() || isSameLanguage}
-                className="h-14 flex-1 px-4 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2 font-medium text-base"
-                title={isSameLanguage ? 'Please select different languages' : ''}
-              >
-                {isTranslating ? (
-                  <>
-                    <Loader2 size={20} className="animate-spin" />
-                    <span>Translating...</span>
-                  </>
-                ) : (
-                  <>
-                    <Sparkles size={18} />
-                    <span>{isSameLanguage ? 'Select Different Languages' : 'Click to Start Translate'}</span>
-                  </>
-                )}
-              </button>
+              {/* Desktop action row. On mobile this lives outside the input pane
+                  as a compact 32px strip below the card, so the paper plane in
+                  the textarea is the primary entry point. */}
+              <div className="mt-2.5 hidden lg:block">
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={handleTranslate}
+                    disabled={isTranslating || !inputText.trim() || isSameLanguage}
+                    className="flex-1 h-14 min-h-14 px-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 active:bg-indigo-800 transition-all duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2 font-medium text-base shadow-sm hover:shadow"
+                    title={isSameLanguage ? 'Please select different languages' : ''}
+                  >
+                    {isTranslating ? (
+                      <>
+                        <Loader2 size={20} className="animate-spin" />
+                        <span>Translating...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles size={18} />
+                        <span>{isSameLanguage ? 'Select Different Languages' : 'Click to Start Translate'}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
 
+          {/* ---------- Mobile-only blocks between input and result ---------- */}
+          {/* Action row: same two buttons, demoted to a secondary strip. */}
+          <div className="flex items-center gap-1.5 px-2 pb-1 pt-1.5 sm:pt-2 lg:hidden">
+            {(inputText || translatedText) && (
+              <button
+                type="button"
+                onClick={handleClearAndFocus}
+                disabled={isTranslating}
+                className="flex h-8 min-h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 active:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <ClearIcon size={14} />
+                <span>Clear</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleTranslate}
+              disabled={isTranslating || !inputText.trim() || isSameLanguage}
+              className="flex h-8 min-h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 active:bg-indigo-800 disabled:cursor-not-allowed disabled:bg-indigo-400"
+              title={isSameLanguage ? 'Please select different languages' : ''}
+            >
+              {isTranslating ? (
+                <>
+                  <Loader2 size={14} className="animate-spin" />
+                  <span>Translating...</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles size={14} />
+                  <span>{isSameLanguage ? 'Select Different Languages' : 'Click to Start Translate'}</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Guide: tells the user the result is below the ad, replacing the
+              large empty result box that used to eat the first screen. */}
+          <div className="px-2 pb-1 lg:hidden">
+            <div className="flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-center text-[12.5px] text-gray-500 sm:py-2">
+              <span aria-hidden="true">⬇️</span>
+              <span>Scroll down to check the translation result</span>
+              <span aria-hidden="true">⬇️</span>
+            </div>
+          </div>
+
+          {/* Single 300x250 for the whole mobile page: the first-screen 320x100
+              unit and the 90px bar below the tool were folded into this one.
+              `scroll-mt` keeps the unit clear of the sticky navbar when it is
+              used as the post-translate scroll anchor. */}
+          <div ref={mobileAdRef} className="scroll-mt-14 px-2 py-1.5 sm:scroll-mt-16 sm:py-2 lg:hidden">
+            <AdSlot
+              slot={AD_CONFIG.SLOTS.TRANSLATOR_BETWEEN_TOOL_COMMENTS}
+              fixedWidth={300}
+              fixedHeight={250}
+              minHeight={250}
+            />
+          </div>
+
           {/* Output Section */}
-          <div ref={outputRef} className="flex flex-col bg-gray-50 relative h-[462px] lg:h-auto lg:flex-1 min-h-0 scroll-mt-[72px]">
+          <div ref={outputRef} className="flex flex-col bg-gray-50 relative min-h-[160px] lg:h-auto lg:flex-1 lg:min-h-0 border-t border-gray-200">
             <div className="flex items-center justify-center lg:justify-between px-2 py-1 lg:p-4 border-b border-gray-200">
               <span className="text-sm lg:text-lg font-medium text-gray-700">
-                <span className="lg:hidden" aria-hidden="true">⬇️ </span>
                 Translation
-                <span className="lg:hidden" aria-hidden="true"> ⬇️</span>
               </span>
             </div>
 
@@ -882,30 +905,6 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
             <TranslatorRating translatorId="home" resetKey={ratingResetKey} onTryAnother={handleTryAnother} />
           </div>
         )}
-
-        {/* Desktop Action Bar */}
-        <div className="p-6 border-t border-gray-200 bg-gray-50 rounded-b-lg hidden lg:block">
-          <div className="flex justify-center">
-            <button
-              onClick={handleTranslate}
-              disabled={isTranslating || !inputText.trim() || isSameLanguage}
-              className="px-12 py-4 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center space-x-3 font-medium text-lg shadow-md"
-              title={isSameLanguage ? 'Please select different languages' : ''}
-            >
-              {isTranslating ? (
-                <>
-                  <Loader2 size={22} className="animate-spin" />
-                  <span>Translating...</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles size={20} />
-                  <span>{isSameLanguage ? 'Select Different Languages' : 'Click to Start Translate'}</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
 
         {/* Pro Upsell Modal */}
         <ProUpsellModal
