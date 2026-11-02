@@ -23,7 +23,7 @@ import { AD_CONFIG } from "@/lib/adConfig";
 const CRAWLER_UA = /googlebot|adsbot-google|mediapartners-google|bingbot|yandex|baiduspider|duckduckbot|slurp|applebot|spider|crawler/i;
 
 const HERO_DESCRIPTION_BASE =
-  "text-[13px] sm:text-sm text-slate-600 leading-snug sm:leading-relaxed max-w-3xl";
+  "text-[13px] sm:text-sm lg:text-[13px] text-slate-600 leading-snug sm:leading-relaxed lg:leading-snug max-w-3xl";
 
 export default async function Home() {
   const userAgent = (await headers()).get("user-agent") ?? "";
@@ -34,15 +34,15 @@ export default async function Home() {
   return (
     <div className="bg-gray-50">
       {/* Language Translator Section */}
-      <section id="language-translator" className="bg-white pt-3 sm:pt-8 pb-16 border-b border-slate-200/80">
+      <section id="language-translator" className="bg-white pt-2 sm:pt-3 lg:pt-1 pb-16 border-b border-slate-200/80">
         <div className="page-container min-[1440px]:max-w-[1836px]">
           <div className="flex flex-col lg:flex-row lg:items-stretch gap-8">
             <DesktopAdRail side="left" />
 
             {/* Left column: F-shape primary interaction area (~75%) */}
             <div className="w-full flex-1 min-w-0">
-              <div className="mb-2 sm:mb-6">
-                <h1 className="text-lg sm:text-2xl md:text-3xl font-bold text-slate-900 mb-1 sm:mb-1.5 tracking-tight leading-tight">
+              <div className="mb-1 sm:mb-2">
+                <h1 className="text-lg sm:text-2xl lg:text-xl xl:text-2xl font-bold text-slate-900 mb-1 tracking-tight leading-[1.15]">
                   Free AI Translator - Fast &amp; Accurate Online Translation
                 </h1>
                 <p className={heroDescriptionClassName}>

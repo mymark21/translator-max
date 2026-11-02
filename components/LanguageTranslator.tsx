@@ -627,7 +627,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     <TranslatorI18nProvider locale="en" messages={uiLocales.en}>
       <div id="translator" className="bg-white rounded-lg shadow-lg border border-gray-200">
         {/* Language Selection Header */}
-        <div className="px-2 py-1 sm:p-4 border-b border-gray-200 bg-gray-50 rounded-t-lg">
+        <div className="px-2 py-1 sm:p-3 lg:p-2.5 border-b border-gray-200 bg-gray-50 rounded-t-lg">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1 sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             {/* Source Language */}
             <SearchableDropdown
@@ -685,14 +685,14 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
         </div>
 
         {/* Main Translation Areas */}
-        <div className="flex flex-col lg:flex-row lg:min-h-[500px]">
+        <div className="flex flex-col lg:flex-row lg:min-h-[400px]">
           {/* Input Section */}
           <div className="flex-1 flex flex-col border-r-0 lg:border-r border-gray-200 relative">
-            <div className="hidden lg:flex items-center justify-between p-4 border-b border-gray-200">
+            <div className="hidden lg:flex items-center justify-between p-3 lg:p-2.5 border-b border-gray-200">
               <span className="text-lg font-medium text-gray-700">Enter text to translate</span>
             </div>
 
-            <div className="flex-1 p-2 pb-1 sm:p-4 flex flex-col relative">
+            <div className="flex-1 p-2 pb-1 sm:p-3 lg:p-2.5 flex flex-col relative">
               <div className="relative flex-1 flex flex-col min-h-0">
                 <textarea
                   id="inputText"
@@ -700,7 +700,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
                   onChange={handleInputChange}
                   onFocus={() => setIsInputFocused(true)}
                   onBlur={() => setIsInputFocused(false)}
-                  className="flex-1 w-full p-2 sm:p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed min-h-[110px] max-h-[300px] overflow-y-auto lg:min-h-[300px] lg:max-h-none"
+                  className="flex-1 w-full p-2 sm:p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed min-h-[110px] max-h-[300px] overflow-y-auto lg:min-h-[190px] lg:max-h-none"
                   aria-label="Type anything to translate"
                 />
                 {/* Placeholder rendered as an overlay so it can carry a blinking
@@ -756,12 +756,12 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
               {/* Desktop action row. On mobile this lives outside the input pane
                   as a compact 32px strip below the card, so the paper plane in
                   the textarea is the primary entry point. */}
-              <div className="mt-2.5 hidden lg:block">
+              <div className="mt-2 hidden lg:block">
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handleTranslate}
                     disabled={isTranslating || !inputText.trim() || isSameLanguage}
-                    className="flex-1 h-14 min-h-14 px-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 active:bg-indigo-800 transition-all duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2 font-medium text-base shadow-sm hover:shadow"
+                    className="flex-1 h-12 min-h-12 px-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 active:bg-indigo-800 transition-all duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2 font-medium text-base shadow-sm hover:shadow"
                     title={isSameLanguage ? 'Please select different languages' : ''}
                   >
                     {isTranslating ? (
@@ -841,13 +841,13 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
 
           {/* Output Section */}
           <div ref={outputRef} className="flex flex-col bg-gray-50 relative min-h-[160px] lg:h-auto lg:flex-1 lg:min-h-0 border-t border-gray-200">
-            <div className="flex items-center justify-center lg:justify-between px-2 py-1 lg:p-4 border-b border-gray-200">
+            <div className="flex items-center justify-center lg:justify-between px-2 py-1 lg:p-2.5 border-b border-gray-200">
               <span className="text-sm lg:text-lg font-medium text-gray-700">
                 Translation
               </span>
             </div>
 
-            <div className="flex-1 p-2 sm:p-4 relative min-h-0">
+            <div className="flex-1 p-2 sm:p-3 lg:p-2.5 relative min-h-0">
               {error && (
                 <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md flex flex-col items-start">
                   <div className="flex items-start">
