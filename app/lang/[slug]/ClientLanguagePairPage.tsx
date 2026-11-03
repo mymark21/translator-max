@@ -93,22 +93,22 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
       {/* Header Section — compact on phones: title + two-line description,
           matching the translator detail page. The marketing chips are
           desktop-only so the tool starts in the first screen. */}
-      <section className="bg-white py-3 sm:py-8 border-b border-slate-200/80">
+      <section className="bg-white py-2 sm:py-3 lg:py-1.5 border-b border-slate-200/80">
         <div className="page-container">
           <div className="max-w-4xl">
-            <h1 className="text-lg sm:text-2xl md:text-3xl font-bold text-slate-900 mb-1 sm:mb-4 tracking-tight leading-tight">
+            <h1 className="text-lg sm:text-2xl lg:text-xl xl:text-2xl font-bold text-slate-900 mb-1 sm:mb-2 tracking-tight leading-[1.15]">
               {source.name} to {target.name} AI Translator
             </h1>
-            <p className="text-[13px] sm:text-base text-slate-600 leading-snug mb-0 sm:mb-6">
+            <p className="text-[13px] sm:text-base lg:text-[13px] text-slate-600 leading-snug mb-0 sm:mb-2 lg:mb-1.5">
               Professional AI-powered translation from {source.name} to {target.name}.
               Fast, accurate, and free online translation tool.
             </p>
-            <div className="hidden sm:flex flex-wrap gap-4 text-sm">
-              <div className="flex items-center bg-slate-100 text-slate-700 border border-slate-200/80 px-3 py-1 rounded-full">
+            <div className="hidden sm:flex flex-wrap gap-2 text-xs lg:gap-2 lg:text-xs">
+              <div className="flex items-center bg-slate-100 text-slate-700 border border-slate-200/80 px-2.5 py-0.5 lg:px-2.5 lg:py-0.5 rounded-full">
                 <Globe size={16} className="mr-2" />
                 60+ Languages Supported
               </div>
-              <div className="flex items-center bg-slate-100 text-slate-700 border border-slate-200/80 px-3 py-1 rounded-full">
+              <div className="flex items-center bg-slate-100 text-slate-700 border border-slate-200/80 px-2.5 py-0.5 lg:px-2.5 lg:py-0.5 rounded-full">
                 <TrendingUp size={16} className="mr-2" />
                 AI-Powered Accuracy
               </div>
@@ -117,9 +117,9 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
         </div>
       </section>
 
-      <div className="page-container py-3 sm:py-12 min-[1440px]:max-w-[1836px]">
+      <div className="page-container py-2 sm:py-4 lg:py-2 min-[1440px]:max-w-[1836px]">
         {/* AI Translator Component */}
-        <div className="mb-8 sm:mb-16 flex flex-col lg:flex-row lg:items-stretch gap-8">
+        <div className="mb-6 sm:mb-8 lg:mb-6 flex flex-col lg:flex-row lg:items-stretch gap-8">
           <DesktopAdRail side="left" />
           <div className="w-full flex-1 min-w-0">
             <LanguageTranslator
