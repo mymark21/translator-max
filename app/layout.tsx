@@ -8,6 +8,7 @@ import FontLoader from "../components/FontLoader";
 import { AuthProvider } from "../contexts/AuthContext";
 import { SubscriptionProvider } from "../contexts/SubscriptionContext";
 import AdSenseScript from "@/components/ads/AdSenseScript";
+import AD_CONFIG from "@/lib/adConfig";
 import PricingModal from "../components/pricing/PricingModal";
 import BackToTop from "../components/BackToTop";
 import Script from "next/script";
@@ -148,6 +149,14 @@ export default async function RootLayout({
             </Script>
           </>
         )}
+        {AD_CONFIG.PROVIDER === "mediavine" && (
+          <script
+            async
+            data-noptimize="1"
+            data-cfasync="false"
+            src={AD_CONFIG.MEDIAVINE_SCRIPT_SRC}
+          />
+        )}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="icon" type="image/x-icon" href="https://translatormax.com/favicon.ico" />
@@ -156,7 +165,7 @@ export default async function RootLayout({
         <FontLoader />
         <AuthProvider>
           <SubscriptionProvider>
-            <AdSenseScript />
+            {AD_CONFIG.PROVIDER === "adsense" && <AdSenseScript />}
             <Navbar />
             <main className="flex-grow pb-[70px] lg:pb-0">
               {children}

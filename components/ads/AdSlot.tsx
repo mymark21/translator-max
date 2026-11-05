@@ -64,6 +64,7 @@ export default function AdSlot({
   const { isPro, resolved } = useSubscription();
   const slotId = resolveSlot(slot);
   const pushed = useRef(false);
+  const isAdSense = AD_CONFIG.PROVIDER === "adsense";
 
   const isPlaceholder = AD_CONFIG.ENABLE_MOCK || !slotId || slotId === "";
   const resolvedMinHeight = toCssSize(minHeight);
@@ -74,6 +75,9 @@ export default function AdSlot({
   const slotWidth = fixedWidthCss ?? "100%";
 
   useEffect(() => {
+    // Mediavine manages its own placements; AdSense units must not render or
+    // push when the site is switched to the Mediavine wrapper.
+    if (!isAdSense) return;
     // Pro users and suppressed slots never request ads; the early returns
     // below must stay *after* this hook to keep hook order stable.
     if (isPro || suppressed) return;
@@ -89,11 +93,11 @@ export default function AdSlot({
         console.warn("[AdSlot] AdSense push skipped:", err);
       }
     }
-  }, [isPlaceholder, isPro, suppressed, resolved]);
+  }, [isAdSense, isPlaceholder, isPro, suppressed, resolved]);
 
   // Pro users and explicitly-suppressed slots render nothing (zero DOM, zero placeholder).
   // Kept below the hooks above so hook order stays stable across renders.
-  if (isPro || suppressed) {
+  if (!isAdSense || isPro || suppressed) {
     return null;
   }
 

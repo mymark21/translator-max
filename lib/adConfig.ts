@@ -1,4 +1,27 @@
+export type AdProvider = "adsense" | "mediavine";
+
+/**
+ * Build-time switch between the two ad providers.
+ *
+ * Mediavine requires exclusive control of the site's programmatic inventory
+ * (its onboarding explicitly blocks verification when other ad code is
+ * present), so the two providers must never run on the same domain at the
+ * same time. Set NEXT_PUBLIC_AD_PROVIDER=adsense to roll back.
+ */
+const configuredProvider = process.env.NEXT_PUBLIC_AD_PROVIDER;
+export const AD_PROVIDER: AdProvider =
+  configuredProvider === "adsense" || configuredProvider === "mediavine"
+    ? configuredProvider
+    : "mediavine";
+
 export const AD_CONFIG = {
+  PROVIDER: AD_PROVIDER,
+  // Mediavine Journey onboarding identifiers for translatormax.com.
+  MEDIAVINE_SITE_ID: "65d87b6a-0310-4d97-b426-9ff94cdc950f",
+  MEDIAVINE_SCRIPT_SRC:
+    "https://scripts.scriptwrapper.com/tags/65d87b6a-0310-4d97-b426-9ff94cdc950f.js",
+  MEDIAVINE_ADS_TXT_URL:
+    "https://adstxt.mediavine.com/sites/65d87b6a-0310-4d97-b426-9ff94cdc950f/ads.txt",
   CLIENT_ID: "ca-pub-8051200444440795",
   /**
    * Slot naming and reuse conventions:

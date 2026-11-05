@@ -15,7 +15,7 @@ export default function DesktopAdRail({
 }: DesktopAdRailProps) {
   const { isPro } = useSubscription();
 
-  if (isPro) {
+  if (AD_CONFIG.PROVIDER !== 'adsense' || isPro) {
     return null;
   }
 
