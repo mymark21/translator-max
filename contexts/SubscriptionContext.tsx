@@ -11,6 +11,7 @@ import React, {
 } from 'react';
 import { useAuth } from './AuthContext';
 import { track } from '../utils/analytics';
+import AD_CONFIG from '@/lib/adConfig';
 
 interface SubscriptionContextType {
   /** Whether the currently signed-in user holds an active Translator Pro plan. */
@@ -48,10 +49,30 @@ interface SubscriptionContextType {
  */
 const PAYMENT_SUCCESS_KEY = 'tm:payment-success';
 
+/**
+ * Mediavine's wrapper is site-wide and cannot be scoped per user on the
+ * client, so Pro status is mirrored into a first-party cookie that the
+ * server-rendered layout reads to omit the wrapper from the HTML entirely.
+ */
+const PRO_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+/** One reload per tab session is enough to shed ads already injected. */
+const PRO_AD_RELOAD_KEY = 'tm:mediavine-pro-reload';
+
+function writeProCookie(isPro: boolean) {
+  if (typeof document === 'undefined') return;
+  try {
+    document.cookie = isPro
+      ? `${AD_CONFIG.PRO_COOKIE_NAME}=1; path=/; max-age=${PRO_COOKIE_MAX_AGE}; SameSite=Lax`
+      : `${AD_CONFIG.PRO_COOKIE_NAME}=; path=/; max-age=0; SameSite=Lax`;
+  } catch {
+    /* cookies blocked — ads stay on, nothing else breaks */
+  }
+}
+
 const SubscriptionContext = createContext<SubscriptionContextType | undefined>(undefined);
 
 export function SubscriptionProvider({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [isPro, setIsPro] = useState(false);
   const [loading, setLoading] = useState(false);
   const [resolved, setResolved] = useState(false);
@@ -65,12 +86,15 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   const clearSubscriptionSuccess = useCallback(() => setSubscriptionSuccess(false), []);
 
   const refreshSubscription = useCallback(async () => {
-    // Guests are never Pro.
+    // Guests are never Pro. Wait for Firebase to finish restoring the session
+    // before treating a null user as final — clearing the Pro cookie during
+    // that window would briefly re-enable ads on the next request.
     if (!user) {
       setIsPro(false);
       setStatusError(false);
       setLoading(false);
       setResolved(true);
+      if (!authLoading) writeProCookie(false);
       return;
     }
 
@@ -86,6 +110,9 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       const data = (await res.json()) as { isPro?: boolean };
       setIsPro(!!data.isPro);
       setStatusError(false);
+      // Keep the server-side ad gate in sync. A successful "not Pro" result
+      // clears a stale cookie after a cancellation.
+      writeProCookie(!!data.isPro);
     } catch (err) {
       // Treat any failure as "not Pro" for feature gating, but flag it so ad
       // code can stay dark instead of showing ads to a paying user.
@@ -94,16 +121,39 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       }
       setIsPro(false);
       setStatusError(true);
+      // Leave the cookie untouched: we don't know the real status, and a
+      // paying user keeping ad-free HTML is the safer failure mode.
     } finally {
       setLoading(false);
       setResolved(true);
     }
-  }, [user]);
+  }, [user, authLoading]);
 
   // Refresh whenever the signed-in user (or their reference) changes.
   useEffect(() => {
     refreshSubscription();
   }, [refreshSubscription]);
+
+  // A Pro visitor whose document was still served with the Mediavine wrapper
+  // (first visit after subscribing, a new device, or an expired cookie) may
+  // already have ads injected — the script has no per-user off switch. Reload
+  // once now that the Pro cookie is written, so the server can omit the
+  // wrapper entirely. Bounded per tab session so blocked cookies can't loop.
+  useEffect(() => {
+    if (AD_CONFIG.PROVIDER !== 'mediavine' || !resolved || !isPro) return;
+    if (typeof window === 'undefined') return;
+    // Mediavine's onboarding probe loads this page in an iframe; never
+    // interrupt it with a reload.
+    if (new URLSearchParams(window.location.search).has('mvpverify')) return;
+    if (!document.querySelector(`script[src*="${AD_CONFIG.MEDIAVINE_SITE_ID}"]`)) return;
+    try {
+      if (sessionStorage.getItem(PRO_AD_RELOAD_KEY) === '1') return;
+      sessionStorage.setItem(PRO_AD_RELOAD_KEY, '1');
+    } catch {
+      return;
+    }
+    window.location.reload();
+  }, [resolved, isPro]);
 
   // Detect a successful checkout return (?payment=success).
   //
@@ -128,30 +178,42 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
     if (!returning && !justUpgraded) return;
 
     setSubscriptionSuccess(true);
-    refreshSubscription();
 
     // Already reloaded once for this upgrade — never reload again.
-    if (justUpgraded) return;
+    if (justUpgraded) {
+      refreshSubscription();
+      return;
+    }
 
     if (!checkoutTrackedRef.current) {
       checkoutTrackedRef.current = true;
       track('checkout_success', { source: 'pricing_modal' });
     }
 
-    // Strip the marker and raise the flag *before* reloading, otherwise the
-    // reload lands on the same URL and this effect loops forever. If either
-    // step throws we fall through without reloading — a lingering ad overlay
-    // beats an infinite reload.
-    try {
-      const url = new URL(window.location.href);
-      url.searchParams.delete('payment');
-      window.history.replaceState({}, '', url.toString());
-      sessionStorage.setItem(PAYMENT_SUCCESS_KEY, '1');
-    } catch {
-      return;
-    }
-
-    window.location.reload();
+    // Resolve the subscription *before* reloading: refreshSubscription writes
+    // the Pro cookie that the server layout reads to omit the Mediavine
+    // wrapper. Without the await, the reload wins the race and the freshly
+    // upgraded user lands on an ad-bearing page.
+    void (async () => {
+      try {
+        await refreshSubscription();
+      } catch {
+        /* refreshSubscription handles its own errors */
+      }
+      // Strip the marker and raise the flag *before* reloading, otherwise the
+      // reload lands on the same URL and this effect loops forever. If either
+      // step throws we fall through without reloading — a lingering ad overlay
+      // beats an infinite reload.
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('payment');
+        window.history.replaceState({}, '', url.toString());
+        sessionStorage.setItem(PAYMENT_SUCCESS_KEY, '1');
+      } catch {
+        return;
+      }
+      window.location.reload();
+    })();
   }, [refreshSubscription]);
 
   const value = useMemo(

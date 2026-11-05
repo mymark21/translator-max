@@ -16,6 +16,13 @@ export const AD_PROVIDER: AdProvider =
 
 export const AD_CONFIG = {
   PROVIDER: AD_PROVIDER,
+  /**
+   * Set client-side once the subscription check confirms an active Pro plan,
+   * so the server-rendered layout can omit the site-wide Mediavine wrapper
+   * from the very first byte on later visits. Not httpOnly: the client must be
+   * able to set/clear it when the Pro status changes.
+   */
+  PRO_COOKIE_NAME: "tm_pro",
   // Mediavine Journey onboarding identifiers for translatormax.com.
   MEDIAVINE_SITE_ID: "65d87b6a-0310-4d97-b426-9ff94cdc950f",
   MEDIAVINE_SCRIPT_SRC:

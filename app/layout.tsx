@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { Inter, Roboto_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "../components/Navbar";
@@ -122,6 +122,14 @@ export default async function RootLayout({
   const h = await headers();
   const reqLocale = (h.get('x-locale') || 'en').toLowerCase();
   const htmlLang = reqLocale === 'zh-tw' ? 'zh-TW' : reqLocale;
+  // Mediavine's wrapper injects ads across the whole document and has no
+  // per-user off switch, so working Pro subscribers must not receive it at
+  // all. The cookie is written client-side by SubscriptionContext whenever the
+  // status check resolves; absent cookie means anonymous/free → ads enabled.
+  const proVisitor =
+    (await cookies()).get(AD_CONFIG.PRO_COOKIE_NAME)?.value === '1';
+  const showMediavineScript =
+    AD_CONFIG.PROVIDER === 'mediavine' && !proVisitor;
   return (
     <html lang={htmlLang}>
       <head>
@@ -149,7 +157,7 @@ export default async function RootLayout({
             </Script>
           </>
         )}
-        {AD_CONFIG.PROVIDER === "mediavine" && (
+        {showMediavineScript && (
           <script
             async
             data-noptimize="1"
