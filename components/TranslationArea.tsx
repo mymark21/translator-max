@@ -73,8 +73,8 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const { t } = useTranslatorI18n();
 
   const TIER = isPro ? 'pro' : isVerifiedUser ? 'verified' : 'guest';
-  const MAX_CHARS = isPro ? 3000 : 1500;
-  const maxPerHour = isPro ? 60 : isVerifiedUser ? 30 : 3;
+  const MAX_CHARS = isPro ? 6000 : 1500;
+  const maxPerHour = isPro ? 120 : isVerifiedUser ? 30 : 10;
 
   const [inputText, setInputText] = useState('');
   const [translatedText, setTranslatedText] = useState('');
@@ -525,7 +525,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                       Translation limit reached for unverified accounts
                     </p>
                     <p className="mt-1 text-sm">
-                      Your account is currently operating with guest privileges (3
+                      Your account is currently operating with guest privileges (10
                       translations/hour). Please verify your email (
                       <span className="font-medium break-all">{user?.email}</span>) to unlock full
                       member access (30 translations/hour).

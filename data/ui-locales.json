@@ -60,15 +60,15 @@
     "proUpsell": {
       "longText": {
         "title": "Longer texts are a Pro feature",
-        "body": "The free plan translates up to 1,500 characters at a time. Pro doubles that to 3,000."
+        "body": "The free plan translates up to 1,500 characters at a time. Pro quadruples that to 6,000."
       },
       "hourly": {
         "title": "You're out of free translations for this hour",
-        "body": "Free plans get a limited number of translations per hour. Pro gets 60 per hour."
+        "body": "Free plans get a limited number of translations per hour. Pro gets 120 per hour."
       },
       "proHourly": {
         "title": "Hourly limit reached",
-        "body": "You've used all 60 Pro translations for this hour. Your quota refills in about an hour."
+        "body": "You've used all 120 Pro translations for this hour. Your quota refills in about an hour."
       },
       "monthly": {
         "title": "Monthly character allowance used",
@@ -80,13 +80,13 @@
     "quota": {
       "remainingHour": "{{remaining}} / {{limit}} left this hour",
       "monthlyChars": "{{used}} / {{limit}} characters this month",
-      "upgradeHint": "Free plan: 1,500 characters. Pro: 3,000."
+      "upgradeHint": "Free plan: 1,500 characters. Pro: 6,000."
     },
     "proCta": {
-      "inline": "Pro: 3,000-char translations · 60/hour · no ads",
+      "inline": "Pro: 6,000-char translations · 120/hour · no ads",
       "upgrade": "Upgrade",
       "sidebarTitle": "Translate more with Pro",
-      "sidebarBody": "3,000-character inputs, 60 translations/hour, and no ads."
+      "sidebarBody": "6,000-character inputs, 120 translations/hour, and no ads."
     },
     "googleForm": {
       "title": "Comment",
@@ -218,15 +218,15 @@
     "proUpsell": {
       "longText": {
         "title": "Los textos más largos son una función Pro",
-        "body": "El plan gratuito traduce hasta 1.500 caracteres a la vez. Pro lo duplica a 3.000."
+        "body": "El plan gratuito traduce hasta 1.500 caracteres a la vez. Pro lo duplica a 6.000."
       },
       "hourly": {
         "title": "Te has quedado sin traducciones gratuitas por esta hora",
-        "body": "Los planes gratuitos tienen un número limitado de traducciones por hora. Pro incluye 60 por hora."
+        "body": "Los planes gratuitos tienen un número limitado de traducciones por hora. Pro incluye 120 por hora."
       },
       "proHourly": {
         "title": "Límite por hora alcanzado",
-        "body": "Has utilizado las 60 traducciones Pro de esta hora. Tu cuota se renovará en aproximadamente una hora."
+        "body": "Has utilizado las 120 traducciones Pro de esta hora. Tu cuota se renovará en aproximadamente una hora."
       },
       "monthly": {
         "title": "Límite mensual de caracteres alcanzado",
@@ -238,13 +238,13 @@
     "quota": {
       "remainingHour": "{{remaining}} / {{limit}} restantes esta hora",
       "monthlyChars": "{{used}} / {{limit}} caracteres este mes",
-      "upgradeHint": "Plan gratuito: 1.500 caracteres. Pro: 3.000."
+      "upgradeHint": "Plan gratuito: 1.500 caracteres. Pro: 6.000."
     },
     "proCta": {
-      "inline": "Pro: traducciones de 3.000 caracteres · 60/hora · sin anuncios",
+      "inline": "Pro: traducciones de 6.000 caracteres · 120/hora · sin anuncios",
       "upgrade": "Mejorar",
       "sidebarTitle": "Traduce más con Pro",
-      "sidebarBody": "Entradas de 3.000 caracteres, 60 traducciones por hora y sin anuncios."
+      "sidebarBody": "Entradas de 6.000 caracteres, 120 traducciones por hora y sin anuncios."
     },
     "googleForm": {
       "title": "Comentario",
@@ -360,15 +360,15 @@
     "proUpsell": {
       "longText": {
         "title": "Les textes plus longs sont réservés aux membres Pro",
-        "body": "Le forfait gratuit traduit jusqu'à 1 500 caractères à la fois. Pro double cette limite à 3 000."
+        "body": "Le forfait gratuit traduit jusqu'à 1 500 caractères à la fois. Pro quadruple cette limite à 6 000."
       },
       "hourly": {
         "title": "Vous avez épuisé vos traductions gratuites pour cette heure",
-        "body": "Les forfaits gratuits disposent d'un nombre limité de traductions par heure. Pro en offre 60 par heure."
+        "body": "Les forfaits gratuits disposent d'un nombre limité de traductions par heure. Pro en offre 120 par heure."
       },
       "proHourly": {
         "title": "Limite horaire atteinte",
-        "body": "Vous avez utilisé vos 60 traductions Pro pour cette heure. Votre quota sera rechargé dans environ une heure."
+        "body": "Vous avez utilisé vos 120 traductions Pro pour cette heure. Votre quota sera rechargé dans environ une heure."
       },
       "monthly": {
         "title": "Quota mensuel de caractères atteint",
@@ -380,13 +380,13 @@
     "quota": {
       "remainingHour": "{{remaining}} / {{limit}} restantes cette heure",
       "monthlyChars": "{{used}} / {{limit}} caractères ce mois-ci",
-      "upgradeHint": "Forfait gratuit : 1 500 caractères. Pro : 3 000."
+      "upgradeHint": "Forfait gratuit : 1 500 caractères. Pro : 6 000."
     },
     "proCta": {
-      "inline": "Pro : traductions de 3 000 caractères · 60/heure · sans publicité",
+      "inline": "Pro : traductions de 6 000 caractères · 120/heure · sans publicité",
       "upgrade": "Passer à Pro",
       "sidebarTitle": "Traduisez davantage avec Pro",
-      "sidebarBody": "Saisie de 3 000 caractères, 60 traductions par heure et aucune publicité."
+      "sidebarBody": "Saisie de 6 000 caractères, 120 traductions par heure et aucune publicité."
     },
     "googleForm": {
       "title": "Commentaire",
@@ -502,15 +502,15 @@
     "proUpsell": {
       "longText": {
         "title": "Längere Texte sind ein Pro-Feature",
-        "body": "Im kostenlosen Plan können bis zu 1.500 Zeichen gleichzeitig übersetzt werden. Pro verdoppelt dies auf 3.000."
+        "body": "Im kostenlosen Plan können bis zu 1.500 Zeichen gleichzeitig übersetzt werden. Pro verdoppelt dies auf 6.000."
       },
       "hourly": {
         "title": "Keine kostenlosen Übersetzungen mehr für diese Stunde",
-        "body": "Kostenlose Pläne enthalten ein begrenztes Kontingent pro Stunde. Mit Pro erhalten Sie 60 Übersetzungen pro Stunde."
+        "body": "Kostenlose Pläne enthalten ein begrenztes Kontingent pro Stunde. Mit Pro erhalten Sie 120 Übersetzungen pro Stunde."
       },
       "proHourly": {
         "title": "Stundenlimit erreicht",
-        "body": "Sie haben alle 60 Pro-Übersetzungen für diese Stunde verbraucht. Ihr Kontingent wird in etwa einer Stunde wieder aufgefüllt."
+        "body": "Sie haben alle 120 Pro-Übersetzungen für diese Stunde verbraucht. Ihr Kontingent wird in etwa einer Stunde wieder aufgefüllt."
       },
       "monthly": {
         "title": "Monatliches Zeichenkontingent aufgebraucht",
@@ -522,13 +522,13 @@
     "quota": {
       "remainingHour": "{{remaining}} / {{limit}} verbleibend in dieser Stunde",
       "monthlyChars": "{{used}} / {{limit}} Zeichen in diesem Monat",
-      "upgradeHint": "Kostenloser Plan: 1.500 Zeichen. Pro: 3.000."
+      "upgradeHint": "Kostenloser Plan: 1.500 Zeichen. Pro: 6.000."
     },
     "proCta": {
-      "inline": "Pro: 3.000 Zeichen pro Übersetzung · 60/Stunde · werbefrei",
+      "inline": "Pro: 6.000 Zeichen pro Übersetzung · 120/Stunde · werbefrei",
       "upgrade": "Upgrade",
       "sidebarTitle": "Mehr übersetzen mit Pro",
-      "sidebarBody": "3.000 Zeichen Eingabe, 60 Übersetzungen pro Stunde und keine Werbung."
+      "sidebarBody": "6.000 Zeichen Eingabe, 120 Übersetzungen pro Stunde und keine Werbung."
     },
     "googleForm": {
       "title": "Feedback",
@@ -644,15 +644,15 @@
     "proUpsell": {
       "longText": {
         "title": "長文本翻譯為 Pro 專屬功能",
-        "body": "免費方案單次最多翻譯 1,500 字元。升級 Pro 可翻倍至 3,000 字元。"
+        "body": "免費方案單次最多翻譯 1,500 字元。升級 Pro 可提升至 6,000 字元。"
       },
       "hourly": {
         "title": "本小時的免費翻譯次數已用盡",
-        "body": "免費方案每小時翻譯額度有限。升級 Pro 享有每小時 60 次翻譯。"
+        "body": "免費方案每小時翻譯額度有限。升級 Pro 享有每小時 120 次翻譯。"
       },
       "proHourly": {
         "title": "已達每小時翻譯上限",
-        "body": "您已用完本小時的 60 次 Pro 翻譯額度。額度將於約一小時後重置。"
+        "body": "您已用完本小時的 120 次 Pro 翻譯額度。額度將於約一小時後重置。"
       },
       "monthly": {
         "title": "已達本月字元額度上限",
@@ -664,13 +664,13 @@
     "quota": {
       "remainingHour": "本小時剩餘 {{remaining}} / {{limit}} 次",
       "monthlyChars": "本月已用 {{used}} / {{limit}} 字元",
-      "upgradeHint": "免費方案：1,500 字元。Pro：3,000 字元。"
+      "upgradeHint": "免費方案：1,500 字元。Pro：6,000 字元。"
     },
     "proCta": {
-      "inline": "Pro：單次 3,000 字 · 60次/小時 · 無廣告",
+      "inline": "Pro：單次 6,000 字 · 120次/小時 · 無廣告",
       "upgrade": "立即升級",
       "sidebarTitle": "升級 Pro 解鎖更多翻譯額度",
-      "sidebarBody": "單次輸入 3,000 字元、每小時 60 次翻譯，且全程零廣告。"
+      "sidebarBody": "單次輸入 6,000 字元、每小時 120 次翻譯，且全程零廣告。"
     },
     "googleForm": {
       "title": "留言",
@@ -786,15 +786,15 @@
     "proUpsell": {
       "longText": {
         "title": "I testi più lunghi sono una funzionalità Pro",
-        "body": "Il piano gratuito traduce fino a 1.500 caratteri alla volta. Pro raddoppia il limite a 3.000."
+        "body": "Il piano gratuito traduce fino a 1.500 caratteri alla volta. Pro raddoppia il limite a 6.000."
       },
       "hourly": {
         "title": "Hai esaurito le traduzioni gratuite per quest'ora",
-        "body": "I piani gratuiti hanno un numero limitato di traduzioni all'ora. Con Pro ne hai 60 all'ora."
+        "body": "I piani gratuiti hanno un numero limitato di traduzioni all'ora. Con Pro ne hai 120 all'ora."
       },
       "proHourly": {
         "title": "Limite orario raggiunto",
-        "body": "Hai utilizzato tutte le 60 traduzioni Pro per quest'ora. La tua quota si rinnoverà tra circa un'ora."
+        "body": "Hai utilizzato tutte le 120 traduzioni Pro per quest'ora. La tua quota si rinnoverà tra circa un'ora."
       },
       "monthly": {
         "title": "Limite mensile di caratteri esaurito",
@@ -806,13 +806,13 @@
     "quota": {
       "remainingHour": "{{remaining}} / {{limit}} rimaste quest'ora",
       "monthlyChars": "{{used}} / {{limit}} caratteri questo mese",
-      "upgradeHint": "Piano gratuito: 1.500 caratteri. Pro: 3.000."
+      "upgradeHint": "Piano gratuito: 1.500 caratteri. Pro: 6.000."
     },
     "proCta": {
-      "inline": "Pro: traduzioni da 3.000 caratteri · 60/ora · senza pubblicità",
+      "inline": "Pro: traduzioni da 6.000 caratteri · 120/ora · senza pubblicità",
       "upgrade": "Passa a Pro",
       "sidebarTitle": "Traduci di più con Pro",
-      "sidebarBody": "Input da 3.000 caratteri, 60 traduzioni all'ora e zero pubblicità."
+      "sidebarBody": "Input da 6.000 caratteri, 120 traduzioni all'ora e zero pubblicità."
     },
     "googleForm": {
       "title": "Commento",
@@ -881,15 +881,15 @@
     "proUpsell": {
       "longText": {
         "title": "Textos mais longos são um recurso Pro",
-        "body": "O plano gratuito traduz até 1.500 caracteres por vez. O Pro dobra esse limite para 3.000."
+        "body": "O plano gratuito traduz até 1.500 caracteres por vez. O Pro dobra esse limite para 6.000."
       },
       "hourly": {
         "title": "Você esgotou as traduções gratuitas desta hora",
-        "body": "Planos gratuitos têm um limite de traduções por hora. O Pro oferece 60 por hora."
+        "body": "Planos gratuitos têm um limite de traduções por hora. O Pro oferece 120 por hora."
       },
       "proHourly": {
         "title": "Limite por hora atingido",
-        "body": "Você usou todas as 60 traduções Pro desta hora. Sua cota será renovada em cerca de uma hora."
+        "body": "Você usou todas as 120 traduções Pro desta hora. Sua cota será renovada em cerca de uma hora."
       },
       "monthly": {
         "title": "Limite mensal de caracteres atingido",
@@ -901,13 +901,13 @@
     "quota": {
       "remainingHour": "{{remaining}} / {{limit}} restantes nesta hora",
       "monthlyChars": "{{used}} / {{limit}} caracteres este mês",
-      "upgradeHint": "Plano gratuito: 1.500 caracteres. Pro: 3.000."
+      "upgradeHint": "Plano gratuito: 1.500 caracteres. Pro: 6.000."
     },
     "proCta": {
-      "inline": "Pro: traduções de 3.000 caracteres · 60/hora · sem anúncios",
+      "inline": "Pro: traduções de 6.000 caracteres · 120/hora · sem anúncios",
       "upgrade": "Fazer upgrade",
       "sidebarTitle": "Traduza mais com o Pro",
-      "sidebarBody": "Entradas de 3.000 caracteres, 60 traduções por hora e sem anúncios."
+      "sidebarBody": "Entradas de 6.000 caracteres, 120 traduções por hora e sem anúncios."
     },
     "googleForm": {
       "title": "Comentário",
@@ -976,15 +976,15 @@
     "proUpsell": {
       "longText": {
         "title": "長文の翻訳はPro限定機能です",
-        "body": "無料プランでは1回につき最大1,500文字まで翻訳可能です。Proプランなら2倍の3,000文字まで翻訳できます。"
+        "body": "無料プランでは1回につき最大1,500文字まで翻訳可能です。Proプランなら4倍の6,000文字まで翻訳できます。"
       },
       "hourly": {
         "title": "今時間の無料翻訳回数の上限に達しました",
-        "body": "無料プランの1時間あたりの翻訳回数には制限があります。Proプランなら1時間に60回まで利用可能です。"
+        "body": "無料プランの1時間あたりの翻訳回数には制限があります。Proプランなら1時間に120回まで利用可能です。"
       },
       "proHourly": {
         "title": "1時間あたりの翻訳上限に達しました",
-        "body": "今時間のPro翻訳枠（60回）をすべて使用しました。約1時間後に利用枠が回復します。"
+        "body": "今時間のPro翻訳枠（120回）をすべて使用しました。約1時間後に利用枠が回復します。"
       },
       "monthly": {
         "title": "月間文字数の上限に達しました",
@@ -996,13 +996,13 @@
     "quota": {
       "remainingHour": "今時間の残り {{remaining}} / {{limit}} 回",
       "monthlyChars": "今月 {{used}} / {{limit}} 文字",
-      "upgradeHint": "無料プラン: 1,500文字、Pro: 3,000文字"
+      "upgradeHint": "無料プラン: 1,500文字、Pro: 6,000文字"
     },
     "proCta": {
-      "inline": "Pro: 3,000文字翻訳 · 60回/時間 · 広告なし",
+      "inline": "Pro: 6,000文字翻訳 · 120回/時間 · 広告なし",
       "upgrade": "アップグレード",
       "sidebarTitle": "Proでもっと便利に翻訳",
-      "sidebarBody": "1回3,000文字入力、1時間あたり60回、完全広告なし。"
+      "sidebarBody": "1回6,000文字入力、1時間あたり120回、完全広告なし。"
     },
     "googleForm": {
       "title": "コメント",
@@ -1071,15 +1071,15 @@
     "proUpsell": {
       "longText": {
         "title": "장문 번역은 Pro 전용 기능입니다",
-        "body": "무료 플랜은 1회 최대 1,500자까지 번역할 수 있습니다. Pro 플랜은 2배인 3,000자까지 지원합니다."
+        "body": "무료 플랜은 1회 최대 1,500자까지 번역할 수 있습니다. Pro 플랜은 4배인 6,000자까지 지원합니다."
       },
       "hourly": {
         "title": "이번 시간 무료 번역 횟수를 모두 소진했습니다",
-        "body": "무료 플랜은 시간당 번역 횟수가 제한됩니다. Pro 플랜은 시간당 60회를 제공합니다."
+        "body": "무료 플랜은 시간당 번역 횟수가 제한됩니다. Pro 플랜은 시간당 120회를 제공합니다."
       },
       "proHourly": {
         "title": "시간당 번역 한도 도달",
-        "body": "이번 시간의 Pro 번역 60회를 모두 사용했습니다. 약 1시간 후에 한도가 복구됩니다."
+        "body": "이번 시간의 Pro 번역 120회를 모두 사용했습니다. 약 1시간 후에 한도가 복구됩니다."
       },
       "monthly": {
         "title": "월간 글자 수 한도 도달",
@@ -1091,13 +1091,13 @@
     "quota": {
       "remainingHour": "이번 시간 남은 횟수: {{remaining}} / {{limit}}",
       "monthlyChars": "이번 달 글자 수: {{used}} / {{limit}}",
-      "upgradeHint": "무료 플랜: 1,500자 · Pro: 3,000자"
+      "upgradeHint": "무료 플랜: 1,500자 · Pro: 6,000자"
     },
     "proCta": {
-      "inline": "Pro: 3,000자 번역 · 시간당 60회 · 광고 없음",
+      "inline": "Pro: 6,000자 번역 · 시간당 120회 · 광고 없음",
       "upgrade": "업그레이드",
       "sidebarTitle": "Pro로 더 편리하게 번역하세요",
-      "sidebarBody": "1회 3,000자 입력, 시간당 60회 번역, 완벽한 무광고 환경."
+      "sidebarBody": "1회 6,000자 입력, 시간당 120회 번역, 완벽한 무광고 환경."
     },
     "googleForm": {
       "title": "댓글",

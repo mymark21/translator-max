@@ -47,8 +47,8 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [ratingResetKey, setRatingResetKey] = useState(0);
 
-  const MAX_CHARS = isPro ? 3000 : 1500;
-  const maxPerHour = isPro ? 60 : isVerifiedUser ? 30 : 3;
+  const MAX_CHARS = isPro ? 6000 : 1500;
+  const maxPerHour = isPro ? 120 : isVerifiedUser ? 30 : 10;
   const tier = isPro ? 'pro' : isVerifiedUser ? 'verified' : 'guest';
 
   // Quota & Pro states
@@ -253,7 +253,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
         !user
           ? 'You have reached the limit. Please take a break and come back later. Login to unlock more quota.'
           : !isVerifiedUser
-            ? 'You have reached the guest limit (3/hour). Please verify your email to unlock 30 translations per hour.'
+            ? 'You have reached the guest limit (10/hour). Please verify your email to unlock 30 translations per hour.'
             : 'You have reached the limit. Please take a break and come back later.'
       );
       if (isPro) {
@@ -664,7 +664,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
                   />
                   {!isPro && (
                     <span className="text-xs text-gray-500">
-                      Free plan: 1,500 characters. Pro: 3,000.
+                      Free plan: 1,500 characters. Pro: 6,000.
                     </span>
                   )}
                 </div>
