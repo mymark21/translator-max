@@ -40,11 +40,11 @@ export default function SharePrompt({ context, className = '' }: SharePromptProp
 
   return (
     <div
-      className={`flex items-center gap-2 rounded-lg border border-blue-100 bg-blue-50/70 px-3 py-2 ${className}`}
+      className={`flex items-center gap-2 rounded-lg border border-blue-100 bg-blue-50/70 px-3 py-1.5 ${className}`}
     >
       <Gift size={15} className="shrink-0 text-blue-600" />
       <p className="min-w-0 flex-1 text-xs text-blue-900">
-        Like the result? Share it and get {SHARE_BONUS_PER_SHARE} extra translations this hour.
+        Share for +{SHARE_BONUS_PER_SHARE} more translations this hour.
       </p>
       <button
         type="button"

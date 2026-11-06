@@ -1,7 +1,7 @@
 'use client';
 
 import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, AlertCircle, AlertTriangle, RefreshCw, Send, Share2 } from 'lucide-react';
+import { Loader2, AlertCircle, AlertTriangle, RefreshCw, Send } from 'lucide-react';
 import { performTranslation, performCustomTranslation } from '../utils/translationUtils';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
@@ -12,11 +12,9 @@ import { useTranslatorI18n } from './translator/TranslatorI18nProvider';
 import TranslatorRating from './TranslatorRating';
 import ProUpsellModal, { ProWallVariant } from './pro/ProUpsellModal';
 import QuotaBadge from './pro/QuotaBadge';
-import ProInlineCta from './pro/ProInlineCta';
 import ShareButton from './share/ShareButton';
 import SharePrompt from './share/SharePrompt';
 import { useShare } from './share/ShareProvider';
-import { SHARE_BONUS_PER_SHARE } from '../lib/share';
 
 interface TranslationAreaProps {
   translatorId?: string;
@@ -57,7 +55,7 @@ const TranslationOutput = memo(function TranslationOutput({
 
   if (translatedText) {
     return (
-      <div className="flex-1 overflow-y-auto p-4 pb-32">
+      <div className="flex-1 overflow-y-auto p-4">
         <p className="text-lg leading-relaxed whitespace-pre-wrap">{translatedText}</p>
       </div>
     );
@@ -78,7 +76,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const { user, isVerifiedUser, reloadUser, resendVerificationEmail, getIdToken } = useAuth();
   const { isPro } = useSubscription();
   const { t } = useTranslatorI18n();
-  const { bonus: shareBonus, openShare } = useShare();
+  const { bonus: shareBonus } = useShare();
 
   const TIER = isPro ? 'pro' : isVerifiedUser ? 'verified' : 'guest';
   const MAX_CHARS = isPro ? 6000 : 1500;
@@ -91,6 +89,11 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
 
   const [inputText, setInputText] = useState('');
   const [translatedText, setTranslatedText] = useState('');
+  // On phones the result sits below the input, so a finished translation can
+  // land off-screen. Pull it into view once per run, the first time text
+  // arrives (the rest streams in place).
+  const outputRef = useRef<HTMLDivElement>(null);
+  const scrolledToResult = useRef(false);
   const [isTranslating, setIsTranslating] = useState(false);
   const [copied, setCopied] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -121,6 +124,18 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   );
   const emptyStateLabel = t('translationArea.emptyState');
   const workingLabel = t('translationArea.buttons.working');
+
+  useEffect(() => {
+    if (!translatedText || scrolledToResult.current) return;
+    scrolledToResult.current = true;
+    // Side-by-side layout on desktop already shows both panes.
+    if (typeof window === 'undefined' || window.matchMedia('(min-width: 1024px)').matches) {
+      return;
+    }
+    const node = outputRef.current;
+    if (!node) return;
+    requestAnimationFrame(() => node.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }, [translatedText]);
 
   // Initial fetch for verified/pro server remaining, or guest localStorage remaining
   useEffect(() => {
@@ -232,6 +247,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     }
 
     setIsTranslating(true);
+    scrolledToResult.current = false;
     setRatingResetKey((current) => current + 1);
     setTranslatedText('');
     setErrorKey(null);
@@ -449,7 +465,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   return (
     <div id="translator" className="bg-white rounded-lg shadow-lg border border-gray-200">
       {/* Main Translation Areas */}
-      <div className="flex flex-col lg:flex-row min-h-[500px]">
+      <div className="flex flex-col lg:flex-row min-h-0 lg:min-h-[500px]">
         {/* Input Section */}
         <div className="flex-1 flex flex-col border-r-0 lg:border-r border-gray-200 relative">
           <div className="flex items-center justify-between p-4 border-b border-gray-200">
@@ -461,9 +477,8 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
               id="inputText"
               value={inputText}
               onChange={handleInputChange}
-              className="flex-1 w-full p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed placeholder-gray-400"
+              className="flex-1 w-full p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed placeholder-gray-400 min-h-[140px] sm:min-h-[240px] lg:min-h-[300px]"
               placeholder={t('translationArea.placeholders.input')}
-              style={{ minHeight: '300px' }}
             />
             <div className="flex flex-wrap justify-between items-center gap-2 mt-2 pt-2 pr-16">
               <div className="flex items-center gap-3 flex-wrap">
@@ -533,7 +548,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             <button
               onClick={handleTranslate}
               disabled={isTranslating || !inputText.trim()}
-              className="px-8 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-colors duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center space-x-2 font-medium shadow-sm"
+              className="w-full justify-center px-8 py-3.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-colors duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center space-x-2 text-base font-semibold shadow-md"
             >
               {isTranslating ? (
                 <>
@@ -548,9 +563,23 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
         </div>
 
         {/* Output Section */}
-        <div className="flex-1 flex flex-col bg-gray-50 relative min-h-[400px] lg:min-h-0">
+        <div
+          ref={outputRef}
+          className="flex-1 flex flex-col bg-gray-50 relative min-h-[400px] lg:min-h-0 scroll-mt-20"
+        >
           <div className="flex items-center justify-between p-4 border-b border-gray-200">
             <span className="text-lg font-medium text-gray-700">{t('translationArea.labels.output')}</span>
+            {/* Copy lives in the header: a floating button collided with the
+                share rail and the result text on phones. */}
+            <button
+              onClick={handleCopy}
+              disabled={!translatedText}
+              className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm text-gray-500 transition-colors hover:bg-white hover:text-gray-800 disabled:opacity-40 disabled:cursor-not-allowed"
+              title={t('translationArea.copyTooltip')}
+            >
+              {copied ? <CheckIcon /> : <CopyIcon />}
+              <span>{copied ? t('translationArea.copySuccess') : t('translationArea.copyIdle')}</span>
+            </button>
           </div>
 
           <div className="flex-1 p-4 relative min-h-[300px] lg:min-h-0">
@@ -653,42 +682,8 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                   <SharePrompt context={shareContext} />
                 </div>
               )}
-              {translatedText && !isPro && (
-                <div className="p-4 pt-0 pr-20">
-                  <ProInlineCta placement="result_inline" />
-                </div>
-              )}
             </div>
 
-            {/* Share Button - beside Copy, same corner. Sharing is optional and
-                never gates the result itself. */}
-            {translatedText && (
-              <button
-                type="button"
-                onClick={() => openShare({ context: shareContext })}
-                title={`Share and get ${SHARE_BONUS_PER_SHARE} more translations this hour`}
-                aria-label={`Share and get ${SHARE_BONUS_PER_SHARE} more translations this hour`}
-                className="absolute bottom-[4.75rem] right-4 w-12 h-12 bg-gray-400 bg-opacity-30 hover:bg-blue-600 text-gray-600 hover:text-white rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group"
-              >
-                <Share2 size={20} />
-                <span className="absolute bottom-14 right-0 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
-                  Share for +{SHARE_BONUS_PER_SHARE}
-                </span>
-              </button>
-            )}
-
-            {/* Copy Button - Right Bottom Corner */}
-            <button
-              onClick={handleCopy}
-              disabled={!translatedText}
-              className="absolute bottom-4 right-4 w-12 h-12 bg-gray-400 bg-opacity-30 hover:bg-green-500 disabled:bg-gray-300 disabled:bg-opacity-50 text-gray-600 hover:text-white disabled:text-gray-400 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group disabled:cursor-not-allowed"
-              title={t('translationArea.copyTooltip')}
-            >
-              {copied ? <CheckIcon /> : <CopyIcon />}
-              <span className="absolute bottom-14 right-0 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
-                {copied ? t('translationArea.copySuccess') : t('translationArea.copyIdle')}
-              </span>
-            </button>
           </div>
         </div>
       </div>
