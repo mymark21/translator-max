@@ -10,6 +10,49 @@
 import { SHARE_BONUS_HOURLY_CAP, SHARE_BONUS_PER_SHARE } from './share';
 
 const BONUS_KEY = 'tm:share-bonus';
+const DAILY_KEY = 'tm:share-daily';
+
+/** Sharing is a nudge, not a quota farm: three credited shares per day. */
+export const DAILY_SHARE_LIMIT = 3;
+
+interface DailyRecord {
+  day: string;
+  count: number;
+}
+
+function today(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
+function readDaily(): DailyRecord {
+  const empty: DailyRecord = { day: today(), count: 0 };
+  try {
+    const raw = localStorage.getItem(DAILY_KEY);
+    if (!raw) return empty;
+    const parsed = JSON.parse(raw) as DailyRecord;
+    if (!parsed || parsed.day !== empty.day) return empty;
+    return { day: parsed.day, count: Number(parsed.count) || 0 };
+  } catch {
+    return empty;
+  }
+}
+
+/** Credited shares left for today; 0 once the daily cap is used up. */
+export function sharesLeftToday(): number {
+  return Math.max(0, DAILY_SHARE_LIMIT - readDaily().count);
+}
+
+export function recordShareToday(): number {
+  const current = readDaily();
+  const count = current.count + 1;
+  try {
+    localStorage.setItem(DAILY_KEY, JSON.stringify({ day: today(), count }));
+  } catch {
+    // Storage blocked: the server-side hourly cap still bounds the bonus.
+  }
+  return Math.max(0, DAILY_SHARE_LIMIT - count);
+}
 
 interface BonusRecord {
   bucket: number;

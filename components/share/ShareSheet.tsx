@@ -2,6 +2,8 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  EmailLegacyIcon,
+  EmailShareButton,
   FacebookLegacyIcon,
   FacebookShareButton,
   RedditLegacyIcon,
@@ -20,14 +22,19 @@ import {
   saveShareTemplate,
   SHARE_BONUS_HOURLY_CAP,
   SHARE_BONUS_PER_SHARE,
-  SHARE_SITE_URL,
-  withoutSiteUrl,
+  withoutUrl,
 } from '../../lib/share';
 
 interface ShareSheetProps {
   open: boolean;
   context?: string;
   bonus: number;
+  /** Credited shares left today; 0 means the daily cap is used up. */
+  sharesLeft: number;
+  /** Absolute URL of the page this sheet is sharing. */
+  url: string;
+  /** Copy to use when the visitor has not saved their own. */
+  defaultTemplate: string;
   onClose: () => void;
   /** Persist the share and resolve with the hour's total bonus credits. */
   onShared: () => Promise<number>;
@@ -35,7 +42,16 @@ interface ShareSheetProps {
 
 const ICON_SIZE = 36;
 
-export default function ShareSheet({ open, context, bonus, onClose, onShared }: ShareSheetProps) {
+export default function ShareSheet({
+  open,
+  context,
+  bonus,
+  sharesLeft,
+  url,
+  defaultTemplate,
+  onClose,
+  onShared,
+}: ShareSheetProps) {
   const [template, setTemplate] = useState('');
   // null = not shared yet in this sheet; a number is what we just credited.
   const [earned, setEarned] = useState<number | null>(null);
@@ -46,22 +62,24 @@ export default function ShareSheet({ open, context, bonus, onClose, onShared }: 
   // page the visitor is on shows up, without clobbering their saved wording.
   useEffect(() => {
     if (open) {
-      setTemplate(buildShareText(loadShareTemplate(), { context }));
+      setTemplate(buildShareText(loadShareTemplate(defaultTemplate), { context, url }));
       setEarned(null);
       setCopied(false);
     }
-  }, [open, context]);
+  }, [open, context, url, defaultTemplate]);
 
   const message = useMemo(
-    () => buildShareText(template || loadShareTemplate(), { context }),
-    [template, context]
+    () => buildShareText(template || loadShareTemplate(defaultTemplate), { context, url }),
+    [template, context, url, defaultTemplate]
   );
   // The buttons append the link themselves, so their text omits it.
-  const networkText = useMemo(() => withoutSiteUrl(message), [message]);
+  const networkText = useMemo(() => withoutUrl(message, url), [message, url]);
 
   const handleEdit = (value: string) => {
     setTemplate(value);
-    saveShareTemplate(value);
+    // Keep the link as a placeholder in what we persist, so the next page
+    // someone shares from still gets its own URL.
+    saveShareTemplate(url && value.includes(url) ? value.split(url).join('{{url}}') : value);
   };
 
   const handleShared = async () => {
@@ -92,7 +110,7 @@ export default function ShareSheet({ open, context, bonus, onClose, onShared }: 
   const handleNativeShare = async () => {
     if (typeof navigator === 'undefined' || !navigator.share) return;
     try {
-      await navigator.share({ text: message, url: SHARE_SITE_URL });
+      await navigator.share({ text: message, url });
       await handleShared();
     } catch {
       // User dismissed the OS sheet — nothing to record.
@@ -103,14 +121,14 @@ export default function ShareSheet({ open, context, bonus, onClose, onShared }: 
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-900/40 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/40 p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Share Translator Max"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-2xl"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto overflow-x-hidden rounded-2xl bg-white p-5 shadow-xl"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="mb-3 flex items-start justify-between gap-3">
@@ -145,22 +163,33 @@ export default function ShareSheet({ open, context, bonus, onClose, onShared }: 
           className="mt-1 w-full resize-none rounded-lg border border-slate-200 p-2.5 text-sm text-slate-800 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100"
         />
 
-        <div className="mt-3 flex items-center gap-2.5">
-          <XShareButton url={SHARE_SITE_URL} text={networkText} onClick={handleShared}>
+        <div className="mt-3 flex flex-wrap items-center gap-2.5">
+          <XShareButton url={url} text={networkText} onClick={handleShared}>
             <XLegacyIcon size={ICON_SIZE} round />
           </XShareButton>
-          <FacebookShareButton url={SHARE_SITE_URL} onClick={handleShared}>
+          <FacebookShareButton url={url} onClick={handleShared}>
             <FacebookLegacyIcon size={ICON_SIZE} round />
           </FacebookShareButton>
-          <WhatsappShareButton url={SHARE_SITE_URL} message={networkText} onClick={handleShared}>
+          <WhatsappShareButton url={url} message={networkText} onClick={handleShared}>
             <WhatsappLegacyIcon size={ICON_SIZE} round />
           </WhatsappShareButton>
-          <TelegramShareButton url={SHARE_SITE_URL} text={networkText} onClick={handleShared}>
+          <TelegramShareButton url={url} text={networkText} onClick={handleShared}>
             <TelegramLegacyIcon size={ICON_SIZE} round />
           </TelegramShareButton>
-          <RedditShareButton url={SHARE_SITE_URL} shareTitle={networkText} onClick={handleShared}>
+          <RedditShareButton url={url} shareTitle={networkText} onClick={handleShared}>
             <RedditLegacyIcon size={ICON_SIZE} round />
           </RedditShareButton>
+          {/* Email opens the mail client itself, so the credit rides on beforeOnClick. */}
+          <EmailShareButton
+            url={url}
+            subject="Translator Max"
+            body={message}
+            beforeOnClick={handleShared}
+            aria-label="Share by email"
+            htmlTitle="Share by email"
+          >
+            <EmailLegacyIcon size={ICON_SIZE} round />
+          </EmailShareButton>
 
           <button
             type="button"
@@ -193,7 +222,9 @@ export default function ShareSheet({ open, context, bonus, onClose, onShared }: 
           ) : (
             <p className="mt-3 flex items-center gap-1.5 rounded-lg bg-slate-50 px-3 py-2 text-xs font-medium text-slate-600">
               <Sparkles size={14} />
-              Thanks for sharing — you have already earned this hour&apos;s bonus.
+              {sharesLeft === 0
+                ? 'That is all three share bonuses for today — come back tomorrow.'
+                : 'Thanks for sharing — you have already earned this hour’s bonus.'}
             </p>
           ))}
       </div>

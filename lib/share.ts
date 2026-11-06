@@ -19,6 +19,14 @@ export const DEFAULT_SHARE_TEMPLATE =
 
 export const DEFAULT_SHARE_CONTEXT = 'AI translator';
 
+/** Articles are read, not used — "I just used the …" reads wrong on a post. */
+export const ARTICLE_SHARE_TEMPLATE =
+  'Worth a read: {{context}} on Translator Max — {{url}}';
+
+export function defaultTemplateForPath(pathname: string | null | undefined): string {
+  return pathname?.startsWith('/blog') ? ARTICLE_SHARE_TEMPLATE : DEFAULT_SHARE_TEMPLATE;
+}
+
 export interface ShareVars {
   context?: string;
   url?: string;
@@ -33,22 +41,51 @@ export function buildShareText(template: string, vars: ShareVars = {}): string {
 
 /**
  * The share buttons carry the URL as their own prop, so a message that also
- * spells it out would post the link twice. This trims ours off along with the
- * separator that introduced it.
+ * spells it out would post the link twice. This trims the given URL off along
+ * with the separator that introduced it.
  */
-export function withoutSiteUrl(text: string): string {
+export function withoutUrl(text: string, url: string = SHARE_SITE_URL): string {
   return text
-    .split(SHARE_SITE_URL)
+    .split(url)
     .join('')
     .replace(/[\s\u2014\u2013:,\-]+$/, '')
     .trim();
 }
 
-export function loadShareTemplate(): string {
+/** Absolute URL of the page the visitor is on, minus query and hash. */
+export function pageShareUrl(pathname: string | null | undefined): string {
+  if (!pathname || pathname === '/') return SHARE_SITE_URL;
+  return `${SHARE_SITE_URL}${pathname.replace(/\/$/, '')}`;
+}
+
+/**
+ * Fallback label when the document title is not available yet: turn
+ * "tagalog-bicol-translator" into "Tagalog Bicol Translator".
+ */
+export function contextFromPath(pathname: string | null | undefined): string {
+  const segment = (pathname || '').split('/').filter(Boolean).pop();
+  if (!segment) return DEFAULT_SHARE_CONTEXT;
+  return segment
+    .split('-')
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+/** Document titles carry the brand suffix; the share copy should not. */
+export function pageShareContext(title: string, pathname: string | null | undefined): string {
+  const trimmed = title
+    .split(' | ')[0]
+    .replace(/\s*[-–—]\s*Translator Max\s*$/i, '')
+    .trim();
+  return trimmed || contextFromPath(pathname);
+}
+
+export function loadShareTemplate(fallback: string = DEFAULT_SHARE_TEMPLATE): string {
   try {
-    return localStorage.getItem(COPY_KEY) || DEFAULT_SHARE_TEMPLATE;
+    return localStorage.getItem(COPY_KEY) || fallback;
   } catch {
-    return DEFAULT_SHARE_TEMPLATE;
+    return fallback;
   }
 }
 

@@ -1,8 +1,22 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { useAuth } from '../../contexts/AuthContext';
-import { grantBonus, readGuestBonus } from '../../lib/shareBonus';
+import {
+  DEFAULT_SHARE_CONTEXT,
+  defaultTemplateForPath,
+  pageShareContext,
+  pageShareUrl,
+  SHARE_SITE_URL,
+} from '../../lib/share';
+import {
+  DAILY_SHARE_LIMIT,
+  grantBonus,
+  readGuestBonus,
+  recordShareToday,
+  sharesLeftToday,
+} from '../../lib/shareBonus';
 import ShareSheet from './ShareSheet';
 
 interface ShareContextValue {
@@ -10,6 +24,12 @@ interface ShareContextValue {
   bonus: number;
   openShare: (options?: { context?: string }) => void;
   closeShare: () => void;
+  /** Credited shares left today (max 3). */
+  sharesLeft: number;
+  /** Absolute URL of the page being shared. */
+  shareUrl: string;
+  /** Human label for that page, used by the {{context}} placeholder. */
+  shareContext: string;
   /** Grant one share's worth of credits and return the new total. */
   grantShare: () => Promise<number>;
 }
@@ -23,9 +43,32 @@ const ShareContext = createContext<ShareContextValue | null>(null);
  */
 export function ShareProvider({ children }: { children: React.ReactNode }) {
   const { user, isVerifiedUser, getIdToken } = useAuth();
+  const pathname = usePathname();
+  const shareUrl = useMemo(() => pageShareUrl(pathname), [pathname]);
+  const [pageTitle, setPageTitle] = useState('');
+  // The title only exists in the browser, and it is the most accurate label
+  // for a blog post or a translator page. Client-side navigation updates it
+  // after the route changes, so watch the head rather than sampling once.
+  useEffect(() => {
+    const sync = () => setPageTitle(document.title || '');
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => observer.disconnect();
+  }, [pathname]);
+  const shareContext = useMemo(
+    () => pageShareContext(pageTitle, pathname),
+    [pageTitle, pathname]
+  );
+  const defaultTemplate = useMemo(() => defaultTemplateForPath(pathname), [pathname]);
   const [open, setOpen] = useState(false);
   const [context, setContext] = useState<string | undefined>(undefined);
   const [bonus, setBonus] = useState(0);
+  const [sharesLeft, setSharesLeft] = useState(DAILY_SHARE_LIMIT);
+
+  useEffect(() => {
+    setSharesLeft(sharesLeftToday());
+  }, []);
 
   // Guests are gated client-side, so their credits can be read immediately.
   // Signed-in members need the hour's credits from the server.
@@ -58,11 +101,21 @@ export function ShareProvider({ children }: { children: React.ReactNode }) {
   }, [user, isVerifiedUser, getIdToken]);
 
   const grantShare = useCallback(async () => {
+    // Cap credits per day regardless of how many networks are clicked.
+    if (sharesLeftToday() <= 0) {
+      setSharesLeft(0);
+      return bonus;
+    }
+
     const token = user ? await getIdToken() : null;
     const total = await grantBonus(token);
+    // Only a share that actually added credits counts against the day.
+    if (total > bonus) {
+      setSharesLeft(recordShareToday());
+    }
     setBonus(total);
     return total;
-  }, [user, getIdToken]);
+  }, [user, getIdToken, bonus]);
 
   const openShare = useCallback((options?: { context?: string }) => {
     setContext(options?.context);
@@ -72,8 +125,8 @@ export function ShareProvider({ children }: { children: React.ReactNode }) {
   const closeShare = useCallback(() => setOpen(false), []);
 
   const value = useMemo(
-    () => ({ bonus, openShare, closeShare, grantShare }),
-    [bonus, openShare, closeShare, grantShare]
+    () => ({ bonus, sharesLeft, shareUrl, shareContext, openShare, closeShare, grantShare }),
+    [bonus, sharesLeft, shareUrl, shareContext, openShare, closeShare, grantShare]
   );
 
   return (
@@ -81,8 +134,11 @@ export function ShareProvider({ children }: { children: React.ReactNode }) {
       {children}
       <ShareSheet
         open={open}
-        context={context}
+        context={context ?? shareContext}
+        url={shareUrl}
+        defaultTemplate={defaultTemplate}
         bonus={bonus}
+        sharesLeft={sharesLeft}
         onClose={closeShare}
         onShared={grantShare}
       />
@@ -97,6 +153,9 @@ export function useShare(): ShareContextValue {
     // should still be usable rather than throwing on a missing context.
     return {
       bonus: 0,
+      sharesLeft: 0,
+      shareUrl: SHARE_SITE_URL,
+      shareContext: DEFAULT_SHARE_CONTEXT,
       openShare: () => {},
       closeShare: () => {},
       grantShare: async () => 0,
