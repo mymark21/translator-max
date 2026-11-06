@@ -523,14 +523,14 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     };
 
     return (
-      <div className="relative flex-1" ref={dropdownRef}>
+      <div className="relative min-w-0 flex-1" ref={dropdownRef}>
         <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
         <button
           type="button"
           onClick={handleOpen}
           className="w-full flex items-center justify-between p-3 border border-gray-300 rounded-lg bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-left transition-colors"
         >
-          <span className="font-medium text-gray-800">{selectedLanguage.name}</span>
+          <span className="truncate pr-1 font-medium text-gray-800">{selectedLanguage.name}</span>
           <ChevronDown size={16} className={`text-gray-500 transition-transform duration-200 ${isOpen ? 'transform rotate-180' : ''}`} />
         </button>
 
@@ -595,7 +595,9 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
       <div id="translator" className="bg-white rounded-lg shadow-lg border border-gray-200">
         {/* Language Selection Header */}
         <div className="p-4 border-b border-gray-200 bg-gray-50 rounded-t-lg">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          {/* Phones: From / To sit side by side with the swap between them, so
+              the header stays one row instead of stacking into a tall column. */}
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:flex sm:flex-row sm:justify-between sm:gap-4">
             {/* Source Language */}
             <SearchableDropdown
               label="From"
@@ -611,7 +613,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
             />
 
             {/* Swap Button */}
-            <div className="mx-4 mt-6">
+            <div className="mt-6 flex items-center justify-center sm:mx-4">
               <button
                 onClick={handleLanguageSwap}
                 className="p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-full transition-colors duration-200"
