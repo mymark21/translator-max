@@ -765,10 +765,10 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
                   </div>
                 ) : translatedText ? (
                   <>
-                    <div className="flex-1 overflow-y-auto p-4 pb-24">
+                    <div className="flex-1 overflow-y-auto p-4 pb-32">
                       <p className="text-lg leading-relaxed whitespace-pre-wrap">{translatedText}</p>
                     </div>
-                    {!isTranslating && (
+                    {!isTranslating && !isPro && (
                       <div className="px-4 pb-2">
                         <SharePrompt context={shareContext} />
                       </div>
@@ -793,7 +793,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
                   onClick={() => openShare({ context: shareContext })}
                   title={`Share and get ${SHARE_BONUS_PER_SHARE} more translations this hour`}
                   aria-label={`Share and get ${SHARE_BONUS_PER_SHARE} more translations this hour`}
-                  className="absolute bottom-4 right-[4.5rem] w-12 h-12 bg-gray-400 bg-opacity-30 hover:bg-indigo-600 text-gray-600 hover:text-white rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group"
+                  className="absolute bottom-[4.75rem] right-4 w-12 h-12 bg-gray-400 bg-opacity-30 hover:bg-indigo-600 text-gray-600 hover:text-white rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group"
                 >
                   <Share2 size={20} />
                   <span className="absolute bottom-14 right-0 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
