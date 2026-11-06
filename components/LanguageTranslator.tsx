@@ -56,7 +56,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   const MAX_CHARS = isPro ? 6000 : 1500;
   // Share credits (per hour) count toward the client gate, so a visitor who
   // shared is not stopped here while the API would still accept the request.
-  const maxPerHour = (isPro ? 120 : isVerifiedUser ? 30 : 10) + shareBonus;
+  const maxPerHour = (isPro ? 120 : isVerifiedUser ? 60 : 60) + shareBonus;
   const tier = isPro ? 'pro' : isVerifiedUser ? 'verified' : 'guest';
   const shareContext =
     sourceLanguage.code === 'auto'
@@ -265,7 +265,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
         !user
           ? 'You have reached the limit. Please take a break and come back later. Login to unlock more quota.'
           : !isVerifiedUser
-            ? 'You have reached the guest limit (10/hour). Please verify your email to unlock 30 translations per hour.'
+            ? 'You have used this hour\'s translations. Sign in to keep going, or share to add more right now.'
             : 'You have reached the limit. Please take a break and come back later.'
       );
       if (isPro) {
@@ -670,17 +670,22 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
               />
               <div className="flex flex-wrap justify-between items-center gap-2 mt-2 pt-2 pr-16">
                 <div className="flex items-center gap-3 flex-wrap">
-                  <QuotaBadge
-                    remaining={hourlyRemaining}
-                    limit={maxPerHour}
-                    isPro={isPro}
-                    onClick={() => openPricingModal()}
-                  />
-                  {!isPro && (
-                    <span className="text-xs text-gray-500">
-                      Free plan: 1,500 characters. Pro: 6,000.
-                    </span>
-                  )}
+                  {/* No meter for guests — only members see a quota to compare. */}
+                  {user ? (
+                    <>
+                      <QuotaBadge
+                        remaining={hourlyRemaining}
+                        limit={maxPerHour}
+                        isPro={isPro}
+                        onClick={() => openPricingModal()}
+                      />
+                      {!isPro && (
+                        <span className="text-xs text-gray-500">
+                          Free plan: 1,500 characters. Pro: 6,000.
+                        </span>
+                      )}
+                    </>
+                  ) : null}
                 </div>
                 <div className="flex items-center gap-2 ml-auto">
                   {inputText.length >= MAX_CHARS && (

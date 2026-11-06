@@ -8,10 +8,12 @@ export const MAX_CHARS_BY_TIER: Record<UserTier, number> = {
 
 export const HOURLY_LIMIT_BY_TIER: Record<UserTier, number> = {
   // Guests never sign in, so this number is the whole first impression of the
-  // product. 3/hour turned away search visitors before they had seen it work;
-  // 10 keeps a normal session unblocked while still leaving a reason to verify.
-  guest: 10,
-  verified: 30,
+  // product. They are gated client-side only, and a normal session — reading a
+  // few pages, retrying a paragraph — should never hit the wall, so it sits at
+  // the old signed-in allowance. Verifying still doubles it and adds the
+  // monthly character allowance.
+  guest: 60,
+  verified: 60,
   pro: 120,
 };
 

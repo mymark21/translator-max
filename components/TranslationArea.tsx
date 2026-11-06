@@ -85,7 +85,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   // Share credits are granted per hour by the worker or, for guests, in
   // localStorage. The client gate has to count them too, otherwise a visitor is
   // stopped here while the API would still have allowed the request.
-  const maxPerHour = (isPro ? 120 : isVerifiedUser ? 30 : 10) + shareBonus;
+  const maxPerHour = (isPro ? 120 : isVerifiedUser ? 60 : 60) + shareBonus;
 
   const [inputText, setInputText] = useState('');
   const [translatedText, setTranslatedText] = useState('');
@@ -458,17 +458,23 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             />
             <div className="flex flex-wrap justify-between items-center gap-2 mt-2 pt-2 pr-16">
               <div className="flex items-center gap-3 flex-wrap">
-                <QuotaBadge
-                  remaining={hourlyRemaining}
-                  limit={maxPerHour}
-                  isPro={isPro}
-                  onClick={handleBadgeClick}
-                />
-                {!isPro && (
-                  <span className="text-xs text-gray-500">
-                    {t('quota.upgradeHint')}
-                  </span>
-                )}
+                {/* Guests get a clean workspace: the meter is noise until
+                    they have an account and a plan to compare against. */}
+                {user ? (
+                  <>
+                    <QuotaBadge
+                      remaining={hourlyRemaining}
+                      limit={maxPerHour}
+                      isPro={isPro}
+                      onClick={handleBadgeClick}
+                    />
+                    {!isPro && (
+                      <span className="text-xs text-gray-500">
+                        {t('quota.upgradeHint')}
+                      </span>
+                    )}
+                  </>
+                ) : null}
               </div>
               <div className="flex items-center gap-2 ml-auto">
                 {inputText.length >= MAX_CHARS && (
@@ -537,10 +543,9 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                       Translation limit reached for unverified accounts
                     </p>
                     <p className="mt-1 text-sm">
-                      Your account is currently operating with guest privileges (10
-                      translations/hour). Please verify your email (
-                      <span className="font-medium break-all">{user?.email}</span>) to unlock full
-                      member access (30 translations/hour).
+                      You have used this hour&apos;s translations. Verify your email (
+                      <span className="font-medium break-all">{user?.email}</span>) to keep going,
+                      or share to add more right now.
                     </p>
 
                     <div className="mt-3 flex flex-wrap items-center gap-2">

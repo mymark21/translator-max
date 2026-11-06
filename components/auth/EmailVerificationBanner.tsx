@@ -77,7 +77,7 @@ export default function EmailVerificationBanner() {
           <p className="min-w-0">
             Please verify your email (
             <span className="font-medium break-all">{user.email}</span>) to unlock full member
-            privileges (30 translations/hr, custom translators, and comments).
+            privileges (custom translators and comments).
           </p>
         </div>
 

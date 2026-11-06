@@ -392,15 +392,15 @@ export function AuthDialog() {
                   <p className="mt-1">
                     We sent a verification email to{' '}
                     <span className="font-medium break-all">{registeredEmail || email.trim()}</span>.
-                    Your account is currently in Guest Mode (10 translations/hr). Please verify your
-                    email to unlock 30 translations/hr, custom translator creation, and comments.
+                    Your account is in guest mode. Please verify your email to unlock custom
+                    translator creation and comments.
                   </p>
                 ) : (
                   <p className="mt-1">
                     We couldn&apos;t send the verification email just now. Your account is currently
-                    in Guest Mode (10 translations/hr). Use{' '}
+                    in guest mode. Use{' '}
                     <span className="font-medium">Resend Verification Email</span> below to try
-                    again and unlock 30 translations/hr, custom translator creation, and comments.
+                    again and unlock custom translator creation and comments.
                   </p>
                 )}
               </div>
