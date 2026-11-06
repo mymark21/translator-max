@@ -16,6 +16,7 @@ import {
   XShareButton,
 } from 'react-share';
 import { Check, Copy, Link2, Share2, Sparkles, X } from 'lucide-react';
+import { useSubscription } from '../../contexts/SubscriptionContext';
 import {
   buildShareText,
   loadShareTemplate,
@@ -52,6 +53,9 @@ export default function ShareSheet({
   onClose,
   onShared,
 }: ShareSheetProps) {
+  // Pro is metered per rolling day, so hourly share credits do not apply to it;
+  // the sheet then simply offers the networks.
+  const { isPro } = useSubscription();
   const [template, setTemplate] = useState('');
   // null = not shared yet in this sheet; a number is what we just credited.
   const [earned, setEarned] = useState<number | null>(null);
@@ -84,6 +88,11 @@ export default function ShareSheet({
 
   const handleShared = async () => {
     if (granting) return;
+    if (isPro) {
+      // Nothing to credit — record the share without touching the quota.
+      void onShared();
+      return;
+    }
     setGranting(true);
     try {
       const before = bonus;
@@ -135,11 +144,15 @@ export default function ShareSheet({
           <div>
             <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
               <Share2 size={18} className="text-blue-600" />
-              Share &amp; get {SHARE_BONUS_PER_SHARE} more translations
+              {isPro
+                ? 'Share Translator Max'
+                : `Share & get ${SHARE_BONUS_PER_SHARE} more translations`}
             </h2>
             <p className="mt-1 text-xs text-slate-500">
-              Free users can earn up to {SHARE_BONUS_HOURLY_CAP} extra translations per hour.
-              {bonus > 0 ? ` You already have +${bonus} this hour.` : ''}
+              {isPro
+                ? 'Send someone a translator they can use without signing up.'
+                : `Free users can earn up to ${SHARE_BONUS_HOURLY_CAP} extra translations per hour.` +
+                  (bonus > 0 ? ` You already have +${bonus} this hour.` : '')}
             </p>
           </div>
           <button
@@ -213,7 +226,8 @@ export default function ShareSheet({
           )}
         </div>
 
-        {earned !== null &&
+        {!isPro &&
+          earned !== null &&
           (earned > 0 ? (
             <p className="mt-3 flex items-center gap-1.5 rounded-lg bg-green-50 px-3 py-2 text-xs font-medium text-green-700">
               <Sparkles size={14} />

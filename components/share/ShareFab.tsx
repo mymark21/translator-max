@@ -14,6 +14,7 @@ import {
   XShareButton,
 } from 'react-share';
 import { useShare } from './ShareProvider';
+import { useSubscription } from '../../contexts/SubscriptionContext';
 import {
   buildShareText,
   DEFAULT_SHARE_TEMPLATE,
@@ -37,6 +38,7 @@ const HOLD_MS = 250;
  */
 export default function ShareFab() {
   const { openShare, grantShare, sharesLeft, shareUrl, shareContext } = useShare();
+  const { isPro } = useSubscription();
   const [message, setMessage] = useState(DEFAULT_SHARE_TEMPLATE);
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -153,7 +155,7 @@ export default function ShareFab() {
       {/* Same width as the tiles, so nothing juts out past the rail. */}
       <span className="w-10 rounded-l-md bg-white/80 py-1 text-center text-[9px] leading-tight text-slate-700 shadow backdrop-blur">
         <span className="block font-semibold">Share</span>
-        {sharesLeft > 0 && (
+        {!isPro && sharesLeft > 0 && (
           <span className="block whitespace-nowrap text-[8px] font-bold tracking-tighter text-blue-600">
             +{SHARE_BONUS_PER_SHARE} bonus
           </span>

@@ -45,6 +45,20 @@ async function insertEvent(userKey: string, ts: number, chars: number): Promise<
 	return r.meta.last_row_id as number;
 }
 
+/** Bulk insert, so a 24-hour window can be filled without 3k round trips. */
+async function insertEvents(userKey: string, tsList: number[], chars = 10): Promise<void> {
+	const batchSize = 20;
+	for (let i = 0; i < tsList.length; i += batchSize) {
+		const chunk = tsList.slice(i, i + batchSize);
+		const placeholders = chunk.map(() => "(?, ?, ?, 'translate')").join(', ');
+		const binds: unknown[] = [];
+		for (const ts of chunk) binds.push(userKey, ts, chars);
+		await env.DB.prepare(
+			`INSERT INTO usage_events (user_key, ts, chars, kind) VALUES ${placeholders}`
+		).bind(...binds).run();
+	}
+}
+
 describe('usage quota endpoints', () => {
 	beforeAll(async () => {
 		await env.DB.prepare(`
@@ -359,5 +373,75 @@ describe('share bonus credits', () => {
 		expect(allowedBody.allowed).toBe(true);
 		expect(allowedBody.bonus).toBe(10);
 		expect(allowedBody.limit).toBe(USAGE_LIMITS.verified.perHour + 10);
+	});
+
+	describe('pro rate window', () => {
+		it('does not stop a pro member at the verified hourly cap', async () => {
+			const userKey = `u:pro-hourly-${Date.now()}`;
+			const now = Date.now();
+			await insertEvents(userKey, Array.from({ length: USAGE_LIMITS.verified.perHour + 5 }, (_, i) => now - i * 1000));
+
+			const res = await worker.fetch(
+				usageRequest('/api/usage/consume', { body: { userKey, tier: 'pro', chars: 10 } }),
+				authedEnv(),
+				createExecutionContext()
+			);
+			const data = await res.json<any>();
+			expect(data.allowed).toBe(true);
+			expect(data.window).toBe('day');
+			expect(data.limit).toBe(USAGE_LIMITS.pro.perDay);
+
+			const status = await readStatus(userKey, 'pro');
+			expect(status.allowed).toBe(true);
+			expect(status.limit).toBe(USAGE_LIMITS.pro.perDay);
+			expect(status.window).toBe('day');
+		});
+
+		it('rejects with DAILY_LIMIT once the rolling day is full', async () => {
+			const userKey = `u:pro-daily-${Date.now()}`;
+			const now = Date.now();
+			await insertEvents(userKey, Array.from({ length: USAGE_LIMITS.pro.perDay }, (_, i) => now - (i % 3600) * 1000));
+
+			const res = await worker.fetch(
+				usageRequest('/api/usage/consume', { body: { userKey, tier: 'pro', chars: 10 } }),
+				authedEnv(),
+				createExecutionContext()
+			);
+			const data = await res.json<any>();
+			expect(data.allowed).toBe(false);
+			expect(data.reason).toBe('DAILY_LIMIT');
+			expect(data.used).toBe(USAGE_LIMITS.pro.perDay);
+			expect(data.remaining).toBe(0);
+			expect(Number.isFinite(Date.parse(data.resetAt))).toBe(true);
+		});
+
+		it('ignores events older than 24 hours', async () => {
+			const userKey = `u:pro-window-${Date.now()}`;
+			const now = Date.now();
+			await insertEvents(userKey, Array.from({ length: USAGE_LIMITS.pro.perDay }, () => now - DAY_MS - 60_000));
+
+			const res = await worker.fetch(
+				usageRequest('/api/usage/consume', { body: { userKey, tier: 'pro', chars: 10 } }),
+				authedEnv(),
+				createExecutionContext()
+			);
+			const data = await res.json<any>();
+			expect(data.allowed).toBe(true);
+			expect(data.used).toBe(1);
+		});
+
+		it('does not raise the pro limit with share credits', async () => {
+			const userKey = `u:pro-bonus-${Date.now()}`;
+
+			await worker.fetch(
+				usageRequest('/api/usage/bonus', { body: { userKey } }),
+				authedEnv(),
+				createExecutionContext()
+			);
+
+			const status = await readStatus(userKey, 'pro');
+			expect(status.bonus).toBe(10);
+			expect(status.limit).toBe(USAGE_LIMITS.pro.perDay);
+		});
 	});
 });

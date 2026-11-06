@@ -4,6 +4,8 @@ import {
   HOURLY_LIMIT_BY_TIER,
   MONTHLY_CHARS_BY_TIER,
   isMeteredTier,
+  rateLimitForTier,
+  rateWindowForTier,
   usageKeyForUser,
 } from './proPlan';
 import { verifyFirebaseIdToken, isVerifiedIdentity } from './firebaseVerify';
@@ -65,12 +67,17 @@ function buildSuccessHeaders(
   quota: QuotaSnapshot | null
 ): Record<string, string> {
   const isGuest = identity.tier === 'guest';
+  const windowKind = rateWindowForTier(identity.tier);
   return {
     'x-tm-tier': identity.tier,
     'x-tm-max-chars': String(MAX_CHARS_BY_TIER[identity.tier]),
-    'x-tm-hourly-limit': String(HOURLY_LIMIT_BY_TIER[identity.tier]),
+    'x-tm-rate-window': windowKind,
+    'x-tm-hourly-limit':
+      windowKind === 'hour' ? String(HOURLY_LIMIT_BY_TIER[identity.tier]) : '',
+    'x-tm-daily-limit':
+      windowKind === 'day' ? String(rateLimitForTier(identity.tier)) : '',
     'x-tm-hourly-remaining':
-      quota?.remaining != null ? String(quota.remaining) : '',
+      windowKind === 'hour' && quota?.remaining != null ? String(quota.remaining) : '',
     'x-tm-hourly-used': quota?.used != null ? String(quota.used) : '',
     'x-tm-hourly-reset': quota?.resetAt || '',
     'x-tm-monthly-used':
@@ -160,8 +167,8 @@ export async function guardTranslation(
       const body: Record<string, unknown> = {
         error,
         tier: identity.tier,
-        limit: quota.limit ?? HOURLY_LIMIT_BY_TIER[identity.tier],
-        used: quota.used ?? HOURLY_LIMIT_BY_TIER[identity.tier],
+        limit: quota.limit ?? rateLimitForTier(identity.tier),
+        used: quota.used ?? rateLimitForTier(identity.tier),
         remaining: quota.remaining ?? 0,
         resetAt: quota.resetAt || new Date().toISOString(),
         monthlyUsed: quota.monthlyUsed ?? 0,

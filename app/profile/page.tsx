@@ -172,7 +172,7 @@ export default function ProfilePage() {
                 <p className="mt-2 text-sm text-amber-800">
                   Your account currently has guest-level permissions. Please verify your email (
                   <span className="font-medium">{user.email}</span>) to unlock full member benefits:
-                  higher translation limits (30/hour), custom translator creation, and comment
+                  higher translation limits (60/hour), custom translator creation, and comment
                   posting.
                 </p>
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -268,7 +268,7 @@ export default function ProfilePage() {
                   href="/pricing"
                   className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-700 hover:underline"
                 >
-                  Get 6,000-character translations and 240 translations per hour &rarr;
+                  Get 6,000-character translations, no hourly limits and no ads &rarr;
                 </Link>
               </div>
             )}

@@ -2,6 +2,8 @@ import { NextRequest } from 'next/server';
 import {
   HOURLY_LIMIT_BY_TIER,
   MONTHLY_CHARS_BY_TIER,
+  rateLimitForTier,
+  rateWindowForTier,
   usageKeyForUser,
 } from '../../../../lib/proPlan';
 import { resolveIdentity } from '../../../../lib/translationGuard';
@@ -50,7 +52,8 @@ export async function GET(req: NextRequest) {
     return new Response(
       JSON.stringify({
         tier: identity.tier,
-        limit: HOURLY_LIMIT_BY_TIER[identity.tier],
+        limit: rateLimitForTier(identity.tier),
+        window: rateWindowForTier(identity.tier),
         degraded: true,
       }),
       {
@@ -66,7 +69,8 @@ export async function GET(req: NextRequest) {
   return new Response(
     JSON.stringify({
       tier: identity.tier,
-      limit: quota.limit ?? HOURLY_LIMIT_BY_TIER[identity.tier],
+      limit: quota.limit ?? rateLimitForTier(identity.tier),
+      window: quota.window ?? rateWindowForTier(identity.tier),
       used: quota.used ?? 0,
       remaining: quota.remaining ?? 0,
       resetAt: quota.resetAt || new Date().toISOString(),

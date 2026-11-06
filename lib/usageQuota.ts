@@ -3,13 +3,15 @@ import { UserTier } from './proPlan';
 export interface QuotaSnapshot {
   allowed: boolean;
   degraded?: boolean;
-  reason?: 'HOURLY_LIMIT' | 'MONTHLY_CHAR_LIMIT' | string;
+  reason?: 'HOURLY_LIMIT' | 'DAILY_LIMIT' | 'MONTHLY_CHAR_LIMIT' | string;
   limit?: number;
   used?: number;
   remaining?: number;
   resetAt?: string;
   monthlyUsed?: number;
   monthlyLimit?: number;
+  /** Window the count limit applies to: an hour for verified, a day for Pro. */
+  window?: 'hour' | 'day';
   /** Extra translations granted for sharing in the current hour bucket. */
   bonus?: number;
   eventId?: number;

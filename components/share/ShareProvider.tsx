@@ -3,6 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '../../contexts/AuthContext';
+import { useSubscription } from '../../contexts/SubscriptionContext';
 import {
   DEFAULT_SHARE_CONTEXT,
   defaultTemplateForPath,
@@ -43,6 +44,7 @@ const ShareContext = createContext<ShareContextValue | null>(null);
  */
 export function ShareProvider({ children }: { children: React.ReactNode }) {
   const { user, isVerifiedUser, getIdToken } = useAuth();
+  const { isPro } = useSubscription();
   const pathname = usePathname();
   const shareUrl = useMemo(() => pageShareUrl(pathname), [pathname]);
   const [pageTitle, setPageTitle] = useState('');
@@ -101,6 +103,9 @@ export function ShareProvider({ children }: { children: React.ReactNode }) {
   }, [user, isVerifiedUser, getIdToken]);
 
   const grantShare = useCallback(async () => {
+    // Pro is metered on a rolling day, not by the hour, so extra hourly
+    // credits would not change anything it can do — do not pretend otherwise.
+    if (isPro) return 0;
     // Cap credits per day regardless of how many networks are clicked.
     if (sharesLeftToday() <= 0) {
       setSharesLeft(0);
@@ -115,7 +120,7 @@ export function ShareProvider({ children }: { children: React.ReactNode }) {
     }
     setBonus(total);
     return total;
-  }, [user, getIdToken, bonus]);
+  }, [user, getIdToken, bonus, isPro]);
 
   const openShare = useCallback((options?: { context?: string }) => {
     setContext(options?.context);
@@ -125,8 +130,16 @@ export function ShareProvider({ children }: { children: React.ReactNode }) {
   const closeShare = useCallback(() => setOpen(false), []);
 
   const value = useMemo(
-    () => ({ bonus, sharesLeft, shareUrl, shareContext, openShare, closeShare, grantShare }),
-    [bonus, sharesLeft, shareUrl, shareContext, openShare, closeShare, grantShare]
+    () => ({
+      bonus: isPro ? 0 : bonus,
+      sharesLeft,
+      shareUrl,
+      shareContext,
+      openShare,
+      closeShare,
+      grantShare,
+    }),
+    [bonus, isPro, sharesLeft, shareUrl, shareContext, openShare, closeShare, grantShare]
   );
 
   return (

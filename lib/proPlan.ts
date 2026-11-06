@@ -14,8 +14,30 @@ export const HOURLY_LIMIT_BY_TIER: Record<UserTier, number> = {
   // monthly character allowance.
   guest: 60,
   verified: 60,
-  pro: 240,
+  // Pro has no hourly cap at all (0 = unmetered per hour); its allowance is the
+  // rolling-day limit below, so a long editing session never gets interrupted.
+  pro: 0,
 };
+
+/**
+ * Rolling 24-hour cap for tiers that are not metered by the hour.
+ * 0 = the tier has no daily cap.
+ */
+export const DAILY_LIMIT_BY_TIER: Record<UserTier, number> = {
+  guest: 0,
+  verified: 0,
+  pro: 3_000,
+};
+
+/** Number of translations the tier may run per hour or per day. */
+export function rateLimitForTier(tier: UserTier): number {
+  return DAILY_LIMIT_BY_TIER[tier] || HOURLY_LIMIT_BY_TIER[tier];
+}
+
+/** Window the tier is metered over. */
+export function rateWindowForTier(tier: UserTier): 'hour' | 'day' {
+  return DAILY_LIMIT_BY_TIER[tier] > 0 ? 'day' : 'hour';
+}
 
 export const MONTHLY_CHARS_BY_TIER: Record<UserTier, number> = {
   guest: 0,

@@ -190,7 +190,7 @@ export default function PricingClient() {
                     <Check size={13} strokeWidth={3} />
                   </div>
                   <div>
-                    <strong className="text-slate-900">240 translations per hour:</strong> Four times the verified-member allowance of 60 per hour.
+                    <strong className="text-slate-900">No hourly limits:</strong> Translate all day — Pro is only capped by a generous daily fair-use allowance and a 4M-character monthly budget.
                   </div>
                 </li>
                 <li className="flex items-start gap-3">

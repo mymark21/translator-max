@@ -85,7 +85,9 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   // Share credits are granted per hour by the worker or, for guests, in
   // localStorage. The client gate has to count them too, otherwise a visitor is
   // stopped here while the API would still have allowed the request.
-  const maxPerHour = (isPro ? 240 : isVerifiedUser ? 60 : 60) + shareBonus;
+  // Pro is not metered by the hour at all — the worker caps it per rolling day —
+  // so the local hourly gate below is skipped for Pro.
+  const maxPerHour = 60 + shareBonus;
 
   const [inputText, setInputText] = useState('');
   const [translatedText, setTranslatedText] = useState('');
@@ -103,6 +105,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const [hourlyRemaining, setHourlyRemaining] = useState<number | null>(null);
   const [quotaResetAt, setQuotaResetAt] = useState<string | null>(null);
   const [monthlyLimit, setMonthlyLimit] = useState<number | undefined>(undefined);
+  const [monthlyUsed, setMonthlyUsed] = useState<number | undefined>(undefined);
   const [upsellOpen, setUpsellOpen] = useState(false);
   const [upsellVariant, setUpsellVariant] = useState<ProWallVariant>('hourly');
   const hasPromptedLongTextRef = useRef(false);
@@ -145,6 +148,9 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             }
             if (typeof data.monthlyLimit === 'number') {
               setMonthlyLimit(data.monthlyLimit);
+            }
+            if (typeof data.monthlyUsed === 'number') {
+              setMonthlyUsed(data.monthlyUsed);
             }
           }
         }
@@ -208,7 +214,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const handleTranslate = async () => {
     if (!inputText.trim()) return;
     
-    if (!canSubmit('translate', maxPerHour)) {
+    if (!isPro && !canSubmit('translate', maxPerHour)) {
       const quotaKey = isVerifiedUser ? 'quotaSignedIn' : 'quotaGuest';
       setErrorKey(quotaKey);
       setErrorMessage(t(`translationArea.errors.${quotaKey}`));
@@ -268,7 +274,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
           setUpsellVariant('longText');
           setUpsellOpen(true);
           track('pro_wall_long_text', { tier: TIER });
-        } else if (err.code === 'HOURLY_LIMIT') {
+        } else if (err.code === 'HOURLY_LIMIT' || err.code === 'DAILY_LIMIT') {
           if (isPro) {
             setUpsellVariant('proHourly');
             setUpsellOpen(true);
@@ -304,6 +310,9 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
         if (result.usage.resetAt) setQuotaResetAt(result.usage.resetAt);
         if (result.usage.monthlyLimit !== undefined && result.usage.monthlyLimit !== null) {
           setMonthlyLimit(result.usage.monthlyLimit);
+        }
+        if (result.usage.monthlyUsed !== undefined && result.usage.monthlyUsed !== null) {
+          setMonthlyUsed(result.usage.monthlyUsed);
         }
       }
 
@@ -459,21 +468,32 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             <div className="flex flex-wrap justify-between items-center gap-2 mt-2 pt-2 pr-16">
               <div className="flex items-center gap-3 flex-wrap">
                 {/* Guests get a clean workspace: the meter is noise until
-                    they have an account and a plan to compare against. */}
+                    they have an account and a plan to compare against.
+                    Pro has no hourly meter — its allowance is the monthly
+                    character budget, which is what matters there. */}
                 {user ? (
-                  <>
-                    <QuotaBadge
-                      remaining={hourlyRemaining}
-                      limit={maxPerHour}
-                      isPro={isPro}
-                      onClick={handleBadgeClick}
-                    />
-                    {!isPro && (
+                  isPro ? (
+                    monthlyUsed !== undefined && monthlyLimit !== undefined ? (
+                      <span className="inline-flex items-center text-xs font-medium px-2.5 py-1 rounded-full border bg-indigo-50 text-indigo-700 border-indigo-200">
+                        {t('quota.monthlyChars', {
+                          used: monthlyUsed.toLocaleString(),
+                          limit: monthlyLimit.toLocaleString(),
+                        })}
+                      </span>
+                    ) : null
+                  ) : (
+                    <>
+                      <QuotaBadge
+                        remaining={hourlyRemaining}
+                        limit={maxPerHour}
+                        isPro={false}
+                        onClick={handleBadgeClick}
+                      />
                       <span className="text-xs text-gray-500">
                         {t('quota.upgradeHint')}
                       </span>
-                    )}
-                  </>
+                    </>
+                  )
                 ) : null}
               </div>
               <div className="flex items-center gap-2 ml-auto">

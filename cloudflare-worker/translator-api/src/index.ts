@@ -8,6 +8,7 @@ import { mapCreemEvent, verifyCreemSignature } from './creemWebhook';
 import {
 	USAGE_LIMITS,
 	resolveTier,
+	rateWindow,
 	HOUR_MS,
 	startOfMonthUTC,
 	nextMonthStartUTC,
@@ -248,12 +249,15 @@ export default {
 				const tier = resolveTier(body.tier);
 				const limit = USAGE_LIMITS[tier];
 				const monthlyLimit = limit.monthlyChars;
+				const rate = rateWindow(tier);
 
 				const now = Date.now();
 				const bonus = await readBonusCredits(env.DB, userKey, now);
-				const perHour = limit.perHour + bonus;
+				// Share credits extend the hourly allowance only; a tier metered
+				// over a day (Pro) never needs them.
+				const countedLimit = rate.limit + (rate.kind === 'hour' ? bonus : 0);
 				const monthStart = startOfMonthUTC(now);
-				const hourStart = now - HOUR_MS;
+				const windowStart = now - rate.windowMs;
 
 				// 1. 月度字符数统计 (UTC月)
 				const monthRow = await env.DB.prepare(
@@ -261,57 +265,59 @@ export default {
 				).bind(userKey, monthStart).first<{ total: number }>();
 				const monthlyUsed = Number(monthRow?.total ?? 0);
 
-				// 2. 滚动1小时请求次数与最早事件时间
-				const hourRow = await env.DB.prepare(
+				// 2. 滚动窗口内请求次数与最早事件时间（小时或 24 小时，按档位）
+				const windowRow = await env.DB.prepare(
 					'SELECT COUNT(*) AS count, MIN(ts) AS min_ts FROM usage_events WHERE user_key = ? AND ts > ?'
-				).bind(userKey, hourStart).first<{ count: number; min_ts: number | null }>();
-				const hourCount = Number(hourRow?.count ?? 0);
-				const minTs = hourRow?.min_ts !== null && hourRow?.min_ts !== undefined ? Number(hourRow.min_ts) : null;
+				).bind(userKey, windowStart).first<{ count: number; min_ts: number | null }>();
+				const windowCount = Number(windowRow?.count ?? 0);
+				const minTs = windowRow?.min_ts !== null && windowRow?.min_ts !== undefined ? Number(windowRow.min_ts) : null;
 
 				// 3. 检查月度字符限额
 				if (monthlyUsed >= monthlyLimit) {
 					return json({
 						allowed: false,
 						reason: 'MONTHLY_CHAR_LIMIT',
-						limit: perHour,
-						used: hourCount,
+						limit: countedLimit,
+						used: windowCount,
 						remaining: 0,
 						resetAt: new Date(nextMonthStartUTC(now)).toISOString(),
 						monthlyUsed,
 						monthlyLimit,
+						window: rate.kind,
 					});
 				}
 
-				// 4. 检查每小时次数限额
-				if (hourCount >= perHour) {
-					// 小时窗口精确释放时刻：第 (hourCount - perHour + 1) 早的事件的 ts + HOUR_MS
-					// 0-indexed OFFSET = hourCount - perHour
+				// 4. 检查窗口内次数限额
+				if (windowCount >= countedLimit) {
+					// 精确释放时刻：第 (windowCount - countedLimit + 1) 早的事件的 ts + 窗口长度
+					// 0-indexed OFFSET = windowCount - countedLimit
 					let releaseTs: number | null = null;
-					const offset = Math.max(0, hourCount - perHour);
+					const offset = Math.max(0, windowCount - countedLimit);
 					const targetRow = await env.DB.prepare(
 						'SELECT ts FROM usage_events WHERE user_key = ? AND ts > ? ORDER BY ts ASC LIMIT 1 OFFSET ?'
-					).bind(userKey, hourStart, offset).first<{ ts: number | string }>();
+					).bind(userKey, windowStart, offset).first<{ ts: number | string }>();
 
 					if (targetRow && targetRow.ts != null) {
-						releaseTs = Number(targetRow.ts) + HOUR_MS;
+						releaseTs = Number(targetRow.ts) + rate.windowMs;
 					} else if (minTs !== null) {
-						// 近似回退：查不到偏移行时退回 MIN(ts) + HOUR_MS
-						releaseTs = minTs + HOUR_MS;
+						// 近似回退：查不到偏移行时退回 MIN(ts) + 窗口长度
+						releaseTs = minTs + rate.windowMs;
 					} else {
-						// 仍查不到退回 now + HOUR_MS
-						releaseTs = now + HOUR_MS;
+						// 仍查不到退回 now + 窗口长度
+						releaseTs = now + rate.windowMs;
 					}
 
 					return json({
 						allowed: false,
-						reason: 'HOURLY_LIMIT',
-						limit: perHour,
-						used: hourCount,
+						reason: rate.reason,
+						limit: countedLimit,
+						used: windowCount,
 						remaining: 0,
 						resetAt: new Date(releaseTs).toISOString(),
 						monthlyUsed,
 						monthlyLimit,
 						bonus,
+						window: rate.kind,
 					});
 				}
 
@@ -322,18 +328,19 @@ export default {
 
 				const eventId = insertResult.meta.last_row_id;
 				// 成功放行时的 resetAt：当前窗口中最早事件的释放时间（用于展示何时恢复额度）
-				const resetTs = (minTs !== null ? minTs : now) + HOUR_MS;
+				const resetTs = (minTs !== null ? minTs : now) + rate.windowMs;
 				const resetAt = new Date(resetTs).toISOString();
 
 				return json({
 					allowed: true,
-					limit: perHour,
-					used: hourCount + 1,
-					remaining: perHour - (hourCount + 1),
+					limit: countedLimit,
+					used: windowCount + 1,
+					remaining: countedLimit - (windowCount + 1),
 					resetAt,
 					monthlyUsed: monthlyUsed + chars,
 					monthlyLimit,
 					bonus,
+					window: rate.kind,
 					eventId,
 				});
 			}
@@ -352,12 +359,13 @@ export default {
 				const tier = resolveTier(tierParam);
 				const limit = USAGE_LIMITS[tier];
 				const monthlyLimit = limit.monthlyChars;
+				const rate = rateWindow(tier);
 
 				const now = Date.now();
 				const bonus = await readBonusCredits(env.DB, userKey, now);
-				const perHour = limit.perHour + bonus;
+				const countedLimit = rate.limit + (rate.kind === 'hour' ? bonus : 0);
 				const monthStart = startOfMonthUTC(now);
-				const hourStart = now - HOUR_MS;
+				const windowStart = now - rate.windowMs;
 
 				// 1. 月度字符数统计 (UTC月)
 				const monthRow = await env.DB.prepare(
@@ -365,51 +373,52 @@ export default {
 				).bind(userKey, monthStart).first<{ total: number }>();
 				const monthlyUsed = Number(monthRow?.total ?? 0);
 
-				// 2. 滚动1小时请求次数与最早事件时间
-				const hourRow = await env.DB.prepare(
+				// 2. 滚动窗口内请求次数与最早事件时间（小时或 24 小时，按档位）
+				const windowRow = await env.DB.prepare(
 					'SELECT COUNT(*) AS count, MIN(ts) AS min_ts FROM usage_events WHERE user_key = ? AND ts > ?'
-				).bind(userKey, hourStart).first<{ count: number; min_ts: number | null }>();
-				const hourCount = Number(hourRow?.count ?? 0);
-				const minTs = hourRow?.min_ts !== null && hourRow?.min_ts !== undefined ? Number(hourRow.min_ts) : null;
+				).bind(userKey, windowStart).first<{ count: number; min_ts: number | null }>();
+				const windowCount = Number(windowRow?.count ?? 0);
+				const minTs = windowRow?.min_ts !== null && windowRow?.min_ts !== undefined ? Number(windowRow.min_ts) : null;
 
-				const used = hourCount;
-				const remaining = Math.max(0, perHour - used);
-				const isAllowed = monthlyUsed < monthlyLimit && used < perHour;
+				const used = windowCount;
+				const remaining = Math.max(0, countedLimit - used);
+				const isAllowed = monthlyUsed < monthlyLimit && used < countedLimit;
 
 				let resetAt: string | null;
 				if (monthlyUsed >= monthlyLimit) {
 					resetAt = new Date(nextMonthStartUTC(now)).toISOString();
-				} else if (used >= perHour) {
+				} else if (used >= countedLimit) {
 					let releaseTs: number | null = null;
-					const offset = Math.max(0, hourCount - perHour);
+					const offset = Math.max(0, windowCount - countedLimit);
 					const targetRow = await env.DB.prepare(
 						'SELECT ts FROM usage_events WHERE user_key = ? AND ts > ? ORDER BY ts ASC LIMIT 1 OFFSET ?'
-					).bind(userKey, hourStart, offset).first<{ ts: number | string }>();
+					).bind(userKey, windowStart, offset).first<{ ts: number | string }>();
 
 					if (targetRow && targetRow.ts != null) {
-						releaseTs = Number(targetRow.ts) + HOUR_MS;
+						releaseTs = Number(targetRow.ts) + rate.windowMs;
 					} else if (minTs !== null) {
-						releaseTs = minTs + HOUR_MS;
+						releaseTs = minTs + rate.windowMs;
 					} else {
-						releaseTs = now + HOUR_MS;
+						releaseTs = now + rate.windowMs;
 					}
 					resetAt = new Date(releaseTs).toISOString();
 				} else if (used === 0) {
 					resetAt = null;
 				} else {
-					const resetTs = (minTs !== null ? minTs : now) + HOUR_MS;
+					const resetTs = (minTs !== null ? minTs : now) + rate.windowMs;
 					resetAt = new Date(resetTs).toISOString();
 				}
 
 				return json({
 					allowed: isAllowed,
-					limit: perHour,
+					limit: countedLimit,
 					used,
 					remaining,
 					resetAt,
 					monthlyUsed,
 					monthlyLimit,
 					bonus,
+					window: rate.kind,
 				});
 			}
 

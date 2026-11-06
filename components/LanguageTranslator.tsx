@@ -56,7 +56,9 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   const MAX_CHARS = isPro ? 6000 : 1500;
   // Share credits (per hour) count toward the client gate, so a visitor who
   // shared is not stopped here while the API would still accept the request.
-  const maxPerHour = (isPro ? 240 : isVerifiedUser ? 60 : 60) + shareBonus;
+  // Pro has no hourly cap (the worker meters it per rolling day), so the local
+  // hourly gate is skipped for Pro below.
+  const maxPerHour = 60 + shareBonus;
   const tier = isPro ? 'pro' : isVerifiedUser ? 'verified' : 'guest';
   const shareContext =
     sourceLanguage.code === 'auto'
@@ -67,6 +69,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   const [hourlyRemaining, setHourlyRemaining] = useState<number | null>(null);
   const [quotaResetAt, setQuotaResetAt] = useState<string | null>(null);
   const [monthlyLimit, setMonthlyLimit] = useState<number | undefined>(undefined);
+  const [monthlyUsed, setMonthlyUsed] = useState<number | undefined>(undefined);
   const [upsellOpen, setUpsellOpen] = useState(false);
   const [upsellVariant, setUpsellVariant] = useState<ProWallVariant>('hourly');
   const hasPromptedLongTextRef = useRef(false);
@@ -97,6 +100,9 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
             }
             if (typeof data.monthlyLimit === 'number') {
               setMonthlyLimit(data.monthlyLimit);
+            }
+            if (typeof data.monthlyUsed === 'number') {
+              setMonthlyUsed(data.monthlyUsed);
             }
           }
         }
@@ -260,7 +266,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   const handleTranslate = async () => {
     if (!inputText.trim()) return;
 
-    if (!canSubmit('translate', maxPerHour)) {
+    if (!isPro && !canSubmit('translate', maxPerHour)) {
       setError(
         !user
           ? 'You have reached the limit. Please take a break and come back later. Login to unlock more quota.'
@@ -332,7 +338,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
             track('pro_wall_long_text', { tier });
             return;
           }
-          if (parsedError.error === 'HOURLY_LIMIT') {
+          if (parsedError.error === 'HOURLY_LIMIT' || parsedError.error === 'DAILY_LIMIT') {
             if (isPro) {
               setUpsellVariant('proHourly');
               setUpsellOpen(true);
@@ -363,6 +369,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
       const remainingHeader = res.headers.get('x-tm-hourly-remaining');
       const resetHeader = res.headers.get('x-tm-hourly-reset');
       const monthlyLimitHeader = res.headers.get('x-tm-monthly-limit');
+      const monthlyUsedHeader = res.headers.get('x-tm-monthly-used');
 
       if (remainingHeader !== null && remainingHeader !== '') {
         const parsed = parseInt(remainingHeader, 10);
@@ -380,6 +387,12 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
         const parsed = parseInt(monthlyLimitHeader, 10);
         if (!isNaN(parsed)) {
           setMonthlyLimit(parsed);
+        }
+      }
+      if (monthlyUsedHeader) {
+        const parsed = parseInt(monthlyUsedHeader, 10);
+        if (!isNaN(parsed)) {
+          setMonthlyUsed(parsed);
         }
       }
 
@@ -670,21 +683,29 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
               />
               <div className="flex flex-wrap justify-between items-center gap-2 mt-2 pt-2 pr-16">
                 <div className="flex items-center gap-3 flex-wrap">
-                  {/* No meter for guests — only members see a quota to compare. */}
+                  {/* No meter for guests — only members see a quota to compare.
+                      Pro is not metered by the hour, so it shows its monthly
+                      character budget instead. */}
                   {user ? (
-                    <>
-                      <QuotaBadge
-                        remaining={hourlyRemaining}
-                        limit={maxPerHour}
-                        isPro={isPro}
-                        onClick={() => openPricingModal()}
-                      />
-                      {!isPro && (
+                    isPro ? (
+                      monthlyUsed !== undefined && monthlyLimit !== undefined ? (
+                        <span className="inline-flex items-center text-xs font-medium px-2.5 py-1 rounded-full border bg-indigo-50 text-indigo-700 border-indigo-200">
+                          {monthlyUsed.toLocaleString()} / {monthlyLimit.toLocaleString()} characters this month
+                        </span>
+                      ) : null
+                    ) : (
+                      <>
+                        <QuotaBadge
+                          remaining={hourlyRemaining}
+                          limit={maxPerHour}
+                          isPro={false}
+                          onClick={() => openPricingModal()}
+                        />
                         <span className="text-xs text-gray-500">
                           Free plan: 1,500 characters. Pro: 6,000.
                         </span>
-                      )}
-                    </>
+                      </>
+                    )
                   ) : null}
                 </div>
                 <div className="flex items-center gap-2 ml-auto">
