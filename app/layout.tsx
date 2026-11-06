@@ -9,6 +9,7 @@ import { AuthProvider } from "../contexts/AuthContext";
 import { SubscriptionProvider } from "../contexts/SubscriptionContext";
 import AdSenseScript from "@/components/ads/AdSenseScript";
 import { ShareProvider } from "@/components/share/ShareProvider";
+import ShareFab from "@/components/share/ShareFab";
 import PricingModal from "../components/pricing/PricingModal";
 import BackToTop from "../components/BackToTop";
 import Script from "next/script";
@@ -164,6 +165,7 @@ export default async function RootLayout({
                 {children}
               </main>
               <Footer />
+              <ShareFab />
               <PricingModal />
               <BackToTop />
             </ShareProvider>

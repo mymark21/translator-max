@@ -10,7 +10,6 @@ import UserProfile from './auth/UserProfile';
 import EmailVerificationBanner from './auth/EmailVerificationBanner';
 import SubscriptionSuccessBanner from './pricing/SubscriptionSuccessBanner';
 import TranslatorMaxIcon from './TranslatorMaxIcon';
-import ShareButton from './share/ShareButton';
 
 const Navbar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -76,7 +75,6 @@ const Navbar: React.FC = () => {
             </div>
 
             <div className="hidden lg:flex items-center ml-4 shrink-0 gap-3">
-              <ShareButton />
               {isPro ? (
                 <span
                   className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200/80 px-2.5 py-1 text-xs font-semibold text-indigo-700 shadow-2xs"
@@ -99,7 +97,6 @@ const Navbar: React.FC = () => {
             </div>
 
             <div className="lg:hidden flex items-center gap-2">
-              <ShareButton />
               {isPro ? (
                 <span
                   className="inline-flex items-center gap-1 rounded-full bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 shadow-2xs select-none"
