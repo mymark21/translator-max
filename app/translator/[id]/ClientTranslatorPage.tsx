@@ -91,7 +91,9 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
 
             <p className="text-sm text-slate-600 leading-relaxed mb-6">{translator.shortDescription}</p>
 
-            <div className="mb-6">
+            {/* Desktop only: on phones this in-flow unit can be filled with a
+                tall creative that pushes the translator far below the fold. */}
+            <div className="mb-6 hidden lg:block">
               <AdSlot
                 slot={AD_CONFIG.SLOTS.TRANSLATOR_BEFORE_TOOL}
                 format="horizontal"
