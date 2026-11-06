@@ -268,7 +268,7 @@ export default function ProfilePage() {
                   href="/pricing"
                   className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-700 hover:underline"
                 >
-                  Get 6,000-character translations and 120 translations per hour &rarr;
+                  Get 6,000-character translations and 240 translations per hour &rarr;
                 </Link>
               </div>
             )}

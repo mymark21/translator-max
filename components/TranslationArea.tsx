@@ -85,7 +85,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   // Share credits are granted per hour by the worker or, for guests, in
   // localStorage. The client gate has to count them too, otherwise a visitor is
   // stopped here while the API would still have allowed the request.
-  const maxPerHour = (isPro ? 120 : isVerifiedUser ? 60 : 60) + shareBonus;
+  const maxPerHour = (isPro ? 240 : isVerifiedUser ? 60 : 60) + shareBonus;
 
   const [inputText, setInputText] = useState('');
   const [translatedText, setTranslatedText] = useState('');

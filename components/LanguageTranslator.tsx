@@ -56,7 +56,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   const MAX_CHARS = isPro ? 6000 : 1500;
   // Share credits (per hour) count toward the client gate, so a visitor who
   // shared is not stopped here while the API would still accept the request.
-  const maxPerHour = (isPro ? 120 : isVerifiedUser ? 60 : 60) + shareBonus;
+  const maxPerHour = (isPro ? 240 : isVerifiedUser ? 60 : 60) + shareBonus;
   const tier = isPro ? 'pro' : isVerifiedUser ? 'verified' : 'guest';
   const shareContext =
     sourceLanguage.code === 'auto'

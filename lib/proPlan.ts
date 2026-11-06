@@ -14,7 +14,7 @@ export const HOURLY_LIMIT_BY_TIER: Record<UserTier, number> = {
   // monthly character allowance.
   guest: 60,
   verified: 60,
-  pro: 120,
+  pro: 240,
 };
 
 export const MONTHLY_CHARS_BY_TIER: Record<UserTier, number> = {
