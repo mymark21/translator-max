@@ -1,7 +1,7 @@
 'use client';
 
 import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, AlertCircle, AlertTriangle, RefreshCw, Send } from 'lucide-react';
+import { Loader2, AlertCircle, AlertTriangle, RefreshCw, Send, Share2 } from 'lucide-react';
 import { performTranslation, performCustomTranslation } from '../utils/translationUtils';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
@@ -13,10 +13,16 @@ import TranslatorRating from './TranslatorRating';
 import ProUpsellModal, { ProWallVariant } from './pro/ProUpsellModal';
 import QuotaBadge from './pro/QuotaBadge';
 import ProInlineCta from './pro/ProInlineCta';
+import ShareButton from './share/ShareButton';
+import SharePrompt from './share/SharePrompt';
+import { useShare } from './share/ShareProvider';
+import { SHARE_BONUS_PER_SHARE } from '../lib/share';
 
 interface TranslationAreaProps {
   translatorId?: string;
   customRules?: string;
+  /** Human-readable name used in the share copy, e.g. "Tagalog to Bicol Translator". */
+  translatorName?: string;
 }
 
 interface TranslationOutputProps {
@@ -67,14 +73,19 @@ const TranslationOutput = memo(function TranslationOutput({
 const TranslationArea: React.FC<TranslationAreaProps> = ({
   translatorId,
   customRules,
+  translatorName,
 }) => {
   const { user, isVerifiedUser, reloadUser, resendVerificationEmail, getIdToken } = useAuth();
   const { isPro } = useSubscription();
   const { t } = useTranslatorI18n();
+  const { bonus: shareBonus, openShare } = useShare();
 
   const TIER = isPro ? 'pro' : isVerifiedUser ? 'verified' : 'guest';
   const MAX_CHARS = isPro ? 6000 : 1500;
-  const maxPerHour = isPro ? 120 : isVerifiedUser ? 30 : 10;
+  // Share credits are granted per hour by the worker or, for guests, in
+  // localStorage. The client gate has to count them too, otherwise a visitor is
+  // stopped here while the API would still have allowed the request.
+  const maxPerHour = (isPro ? 120 : isVerifiedUser ? 30 : 10) + shareBonus;
 
   const [inputText, setInputText] = useState('');
   const [translatedText, setTranslatedText] = useState('');
@@ -422,6 +433,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     </svg>
   );
 
+  const shareContext = translatorName || undefined;
   const showLoginPrompt = !user && errorKey === 'quotaGuest';
   const showVerifyPrompt = !!user && !isVerifiedUser && errorKey === 'quotaGuest';
 
@@ -568,6 +580,8 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                       >
                         Or open Profile ↗
                       </a>
+
+                      <ShareButton variant="cta" context={shareContext} />
                     </div>
 
                     {verificationMessage ? (
@@ -587,7 +601,13 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                   {showLoginPrompt && (
                     <div className="mt-3 ml-7">
                       <p className="text-sm text-gray-600 mb-2">{t('translationArea.loginPrompt')}</p>
-                      <LoginButton />
+                      <div className="flex flex-wrap items-center gap-3">
+                        <LoginButton />
+                        <ShareButton variant="cta" context={shareContext} />
+                      </div>
+                      <p className="mt-2 text-xs text-gray-500">
+                        Not ready to sign up? Share the translator and keep going for free.
+                      </p>
                     </div>
                   )}
                 </div>
@@ -601,12 +621,34 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                 emptyStateLabel={emptyStateLabel}
                 workingLabel={workingLabel}
               />
+              {translatedText && !isTranslating && (
+                <div className="px-4 pb-2">
+                  <SharePrompt context={shareContext} />
+                </div>
+              )}
               {translatedText && !isPro && (
                 <div className="p-4 pt-0 pr-20">
                   <ProInlineCta placement="result_inline" />
                 </div>
               )}
             </div>
+
+            {/* Share Button - beside Copy, same corner. Sharing is optional and
+                never gates the result itself. */}
+            {translatedText && (
+              <button
+                type="button"
+                onClick={() => openShare({ context: shareContext })}
+                title={`Share and get ${SHARE_BONUS_PER_SHARE} more translations this hour`}
+                aria-label={`Share and get ${SHARE_BONUS_PER_SHARE} more translations this hour`}
+                className="absolute bottom-4 right-[4.5rem] w-12 h-12 bg-gray-400 bg-opacity-30 hover:bg-blue-600 text-gray-600 hover:text-white rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group"
+              >
+                <Share2 size={20} />
+                <span className="absolute bottom-14 right-0 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
+                  Share for +{SHARE_BONUS_PER_SHARE}
+                </span>
+              </button>
+            )}
 
             {/* Copy Button - Right Bottom Corner */}
             <button

@@ -8,6 +8,7 @@ import FontLoader from "../components/FontLoader";
 import { AuthProvider } from "../contexts/AuthContext";
 import { SubscriptionProvider } from "../contexts/SubscriptionContext";
 import AdSenseScript from "@/components/ads/AdSenseScript";
+import { ShareProvider } from "@/components/share/ShareProvider";
 import PricingModal from "../components/pricing/PricingModal";
 import BackToTop from "../components/BackToTop";
 import Script from "next/script";
@@ -156,14 +157,16 @@ export default async function RootLayout({
         <FontLoader />
         <AuthProvider>
           <SubscriptionProvider>
-            <AdSenseScript />
-            <Navbar />
-            <main className="flex-grow">
-              {children}
-            </main>
-            <Footer />
-            <PricingModal />
-            <BackToTop />
+            <ShareProvider>
+              <AdSenseScript />
+              <Navbar />
+              <main className="flex-grow">
+                {children}
+              </main>
+              <Footer />
+              <PricingModal />
+              <BackToTop />
+            </ShareProvider>
           </SubscriptionProvider>
         </AuthProvider>
         <Script

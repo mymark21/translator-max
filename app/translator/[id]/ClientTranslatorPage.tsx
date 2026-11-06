@@ -106,7 +106,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
                 <HyperTranslator locale={locale} />
               </div>
             )}
-            <TranslationArea translatorId={translator.id} />
+            <TranslationArea translatorId={translator.id} translatorName={translator.name} />
             
             {/* ProductRecommendation temporarily disabled to improve user experience 
                 and reduce advertising clutter. Can be manually re-enabled in the future if needed. */}

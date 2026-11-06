@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Loader2, AlertCircle, ArrowLeftRight, ChevronDown, Search } from 'lucide-react';
+import { Loader2, AlertCircle, ArrowLeftRight, ChevronDown, Search, Share2 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { canSubmit, recordSubmit, getRemaining } from '../utils/rateLimit';
@@ -11,6 +11,10 @@ import TranslatorRating from './TranslatorRating';
 import ProUpsellModal, { ProWallVariant } from './pro/ProUpsellModal';
 import QuotaBadge from './pro/QuotaBadge';
 import ProInlineCta from './pro/ProInlineCta';
+import ShareButton from './share/ShareButton';
+import SharePrompt from './share/SharePrompt';
+import { useShare } from './share/ShareProvider';
+import { SHARE_BONUS_PER_SHARE } from '../lib/share';
 import { track } from '../utils/analytics';
 import { TranslatorI18nProvider } from './translator/TranslatorI18nProvider';
 import uiLocales from '../data/ui-locales.json';
@@ -47,9 +51,17 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [ratingResetKey, setRatingResetKey] = useState(0);
 
+  const { bonus: shareBonus, openShare } = useShare();
+
   const MAX_CHARS = isPro ? 6000 : 1500;
-  const maxPerHour = isPro ? 120 : isVerifiedUser ? 30 : 10;
+  // Share credits (per hour) count toward the client gate, so a visitor who
+  // shared is not stopped here while the API would still accept the request.
+  const maxPerHour = (isPro ? 120 : isVerifiedUser ? 30 : 10) + shareBonus;
   const tier = isPro ? 'pro' : isVerifiedUser ? 'verified' : 'guest';
+  const shareContext =
+    sourceLanguage.code === 'auto'
+      ? `${targetLanguage.name} translator`
+      : `${sourceLanguage.name} to ${targetLanguage.name} translator`;
 
   // Quota & Pro states
   const [hourlyRemaining, setHourlyRemaining] = useState<number | null>(null);
@@ -731,7 +743,13 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
                   {!user && error.includes('Login to unlock more quota') && (
                     <div className="mt-3 ml-7">
                       <p className="text-sm text-gray-600 mb-2">Sign in to get higher translation limits:</p>
-                      <LoginButton />
+                      <div className="flex flex-wrap items-center gap-3">
+                        <LoginButton />
+                        <ShareButton variant="cta" context={shareContext} />
+                      </div>
+                      <p className="mt-2 text-xs text-gray-500">
+                        Or share it and keep translating for free.
+                      </p>
                     </div>
                   )}
                 </div>
@@ -750,6 +768,11 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
                     <div className="flex-1 overflow-y-auto p-4 pb-24">
                       <p className="text-lg leading-relaxed whitespace-pre-wrap">{translatedText}</p>
                     </div>
+                    {!isTranslating && (
+                      <div className="px-4 pb-2">
+                        <SharePrompt context={shareContext} />
+                      </div>
+                    )}
                     {!isPro && (
                       <div className="p-4 pt-0 pr-20">
                         <ProInlineCta placement="result_inline_home" />
@@ -762,6 +785,22 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
                   </div>
                 )}
               </div>
+
+              {/* Share Button - beside Copy. Optional, never in the way. */}
+              {translatedText && (
+                <button
+                  type="button"
+                  onClick={() => openShare({ context: shareContext })}
+                  title={`Share and get ${SHARE_BONUS_PER_SHARE} more translations this hour`}
+                  aria-label={`Share and get ${SHARE_BONUS_PER_SHARE} more translations this hour`}
+                  className="absolute bottom-4 right-[4.5rem] w-12 h-12 bg-gray-400 bg-opacity-30 hover:bg-indigo-600 text-gray-600 hover:text-white rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group"
+                >
+                  <Share2 size={20} />
+                  <span className="absolute bottom-14 right-0 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
+                    Share for +{SHARE_BONUS_PER_SHARE}
+                  </span>
+                </button>
+              )}
 
               {/* Copy Button - Right Bottom Corner */}
               <button

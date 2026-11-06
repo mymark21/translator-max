@@ -10,6 +10,8 @@ export interface QuotaSnapshot {
   resetAt?: string;
   monthlyUsed?: number;
   monthlyLimit?: number;
+  /** Extra translations granted for sharing in the current hour bucket. */
+  bonus?: number;
   eventId?: number;
 }
 
@@ -120,8 +122,49 @@ export async function readQuota(
   }
 }
 
-export async function releaseQuota(eventId?: number): Promise<void> {
-  if (typeof eventId !== 'number') {
+/**
+ * Credits one share's worth of extra translations for the current hour.
+ * Returns the hour's total credits, or 0 when the worker could not be reached.
+ */
+export async function creditQuotaBonus(
+  userKey: string,
+  tier: 'verified' | 'pro' | UserTier
+): Promise<number> {
+  const secret = getInternalSecret();
+  if (!secret) {
+    return 0;
+  }
+
+  const dispatcher = getFetchDispatcher();
+  try {
+    const res = await fetch(`${API_BASE}/api/usage/bonus`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-internal-secret': secret,
+      },
+      body: JSON.stringify({ userKey, tier }),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(2500),
+      ...(dispatcher ? { dispatcher } : {}),
+    } as any);
+
+    if (!res.ok) {
+      console.warn(`[usageQuota] creditQuotaBonus failed with status ${res.status}`);
+      return 0;
+    }
+
+    const data = (await res.json()) as { bonus?: number };
+    return Number(data.bonus ?? 0);
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error ? err.message : 'Unknown creditQuotaBonus error';
+    console.warn('[usageQuota] creditQuotaBonus request error:', message);
+    return 0;
+  }
+}
+
+export async function releaseQuota(eventId?: number): Promise<void> {  if (typeof eventId !== 'number') {
     return;
   }
 

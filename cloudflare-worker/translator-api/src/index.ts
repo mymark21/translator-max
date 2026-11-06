@@ -129,6 +129,32 @@ function requireInternalSecret(request: Request, env: WorkerEnv): Response | nul
 	return null;
 }
 
+/**
+ * Share bonus: sharing the tool earns extra translations on top of the tier
+ * allowance. Credits live in their own table and expire with the UTC hour
+ * bucket they were granted in, so they can never stack into a permanent
+ * allowance. A missing table or a transient D1 error fails open (0 credits)
+ * rather than blocking a translation.
+ */
+export const SHARE_BONUS_PER_SHARE = 10;
+export const SHARE_BONUS_HOURLY_CAP = 10;
+
+export function hourBucket(now: number): number {
+	return Math.floor(now / HOUR_MS);
+}
+
+async function readBonusCredits(db: Env['DB'], userKey: string, now: number): Promise<number> {
+	try {
+		const row = await db
+			.prepare('SELECT credits FROM quota_bonus WHERE user_key = ? AND hour_bucket = ?')
+			.bind(userKey, hourBucket(now))
+			.first<{ credits: number }>();
+		return Number(row?.credits ?? 0);
+	} catch {
+		return 0;
+	}
+}
+
 export interface SubscriptionUpsertInput {
 	userId?: string;
 	email: string;
@@ -221,10 +247,11 @@ export default {
 				const chars = Math.floor(body.chars);
 				const tier = resolveTier(body.tier);
 				const limit = USAGE_LIMITS[tier];
-				const perHour = limit.perHour;
 				const monthlyLimit = limit.monthlyChars;
 
 				const now = Date.now();
+				const bonus = await readBonusCredits(env.DB, userKey, now);
+				const perHour = limit.perHour + bonus;
 				const monthStart = startOfMonthUTC(now);
 				const hourStart = now - HOUR_MS;
 
@@ -284,6 +311,7 @@ export default {
 						resetAt: new Date(releaseTs).toISOString(),
 						monthlyUsed,
 						monthlyLimit,
+						bonus,
 					});
 				}
 
@@ -305,6 +333,7 @@ export default {
 					resetAt,
 					monthlyUsed: monthlyUsed + chars,
 					monthlyLimit,
+					bonus,
 					eventId,
 				});
 			}
@@ -322,10 +351,11 @@ export default {
 				const tierParam = url.searchParams.get('tier');
 				const tier = resolveTier(tierParam);
 				const limit = USAGE_LIMITS[tier];
-				const perHour = limit.perHour;
 				const monthlyLimit = limit.monthlyChars;
 
 				const now = Date.now();
+				const bonus = await readBonusCredits(env.DB, userKey, now);
+				const perHour = limit.perHour + bonus;
 				const monthStart = startOfMonthUTC(now);
 				const hourStart = now - HOUR_MS;
 
@@ -379,6 +409,56 @@ export default {
 					resetAt,
 					monthlyUsed,
 					monthlyLimit,
+					bonus,
+				});
+			}
+
+			// POST /api/usage/bonus - grant share credits for the current hour bucket
+			if (url.pathname === '/api/usage/bonus' && request.method === 'POST') {
+				const authError = requireInternalSecret(request, env);
+				if (authError) return authError;
+
+				const body = (await request.json().catch(() => ({}))) as {
+					userKey?: string;
+					credits?: number;
+				};
+
+				if (!body.userKey || typeof body.userKey !== 'string') {
+					return json({ error: 'userKey is required' }, 400);
+				}
+
+				const grant = Math.max(
+					0,
+					Math.min(
+						typeof body.credits === 'number' && Number.isFinite(body.credits)
+							? Math.floor(body.credits)
+							: SHARE_BONUS_PER_SHARE,
+						SHARE_BONUS_HOURLY_CAP
+					)
+				);
+
+				const now = Date.now();
+				const bucket = hourBucket(now);
+
+				try {
+					await env.DB.prepare(
+						`INSERT INTO quota_bonus (user_key, hour_bucket, credits) VALUES (?, ?, ?)
+						 ON CONFLICT(user_key, hour_bucket)
+						 DO UPDATE SET credits = MIN(quota_bonus.credits + excluded.credits, ?)`
+					)
+						.bind(body.userKey, bucket, grant, SHARE_BONUS_HOURLY_CAP)
+						.run();
+				} catch (err) {
+					console.warn('[usage/bonus] failed to grant credits:', err);
+					return json({ error: 'BONUS_UNAVAILABLE' }, 503);
+				}
+
+				const credits = await readBonusCredits(env.DB, body.userKey, now);
+				return json({
+					bonus: credits,
+					granted: grant,
+					perShare: SHARE_BONUS_PER_SHARE,
+					cap: SHARE_BONUS_HOURLY_CAP,
 				});
 			}
 

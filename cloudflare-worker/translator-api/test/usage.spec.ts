@@ -263,3 +263,101 @@ describe('usage quota endpoints', () => {
 		});
 	});
 });
+
+describe('share bonus credits', () => {
+	// Isolated storage per describe block: re-create both tables here.
+	beforeAll(async () => {
+		await env.DB.prepare(`
+			CREATE TABLE IF NOT EXISTS usage_events (
+				id INTEGER PRIMARY KEY AUTOINCREMENT,
+				user_key TEXT NOT NULL,
+				ts INTEGER NOT NULL,
+				chars INTEGER NOT NULL,
+				kind TEXT NOT NULL DEFAULT 'translate'
+			)
+		`).run();
+		await env.DB.prepare(
+			'CREATE INDEX IF NOT EXISTS idx_usage_user_ts ON usage_events(user_key, ts)'
+		).run();
+		await env.DB.prepare(`
+			CREATE TABLE IF NOT EXISTS quota_bonus (
+				user_key TEXT NOT NULL,
+				hour_bucket INTEGER NOT NULL,
+				credits INTEGER NOT NULL DEFAULT 0,
+				PRIMARY KEY (user_key, hour_bucket)
+			)
+		`).run();
+	});
+
+	it('grants credits once and caps repeat shares within the same hour', async () => {
+		const userKey = `u:share-${Date.now()}`;
+
+		const first = await worker.fetch(
+			usageRequest('/api/usage/bonus', { body: { userKey } }),
+			authedEnv(),
+			createExecutionContext()
+		);
+		expect(first.status).toBe(200);
+		const firstBody = await first.json<any>();
+		expect(firstBody.bonus).toBe(10);
+		expect(firstBody.granted).toBe(10);
+
+		const second = await worker.fetch(
+			usageRequest('/api/usage/bonus', { body: { userKey } }),
+			authedEnv(),
+			createExecutionContext()
+		);
+		const secondBody = await second.json<any>();
+		expect(secondBody.bonus).toBe(10);
+	});
+
+	it('reports the bonus in status and raises the hourly limit by it', async () => {
+		const userKey = `u:share-status-${Date.now()}`;
+		const before = await readStatus(userKey);
+		expect(before.bonus).toBe(0);
+		expect(before.limit).toBe(USAGE_LIMITS.verified.perHour);
+
+		await worker.fetch(
+			usageRequest('/api/usage/bonus', { body: { userKey } }),
+			authedEnv(),
+			createExecutionContext()
+		);
+
+		const after = await readStatus(userKey);
+		expect(after.bonus).toBe(10);
+		expect(after.limit).toBe(USAGE_LIMITS.verified.perHour + 10);
+	});
+
+	it('lets a member translate past the base hourly limit after sharing', async () => {
+		const userKey = `u:share-consume-${Date.now()}`;
+		const now = Date.now();
+		for (let i = 0; i < USAGE_LIMITS.verified.perHour; i++) {
+			await insertEvent(userKey, now, 1);
+		}
+
+		const blocked = await worker.fetch(
+			usageRequest('/api/usage/consume', { body: { userKey, tier: 'verified', chars: 5 } }),
+			authedEnv(),
+			createExecutionContext()
+		);
+		const blockedBody = await blocked.json<any>();
+		expect(blockedBody.allowed).toBe(false);
+		expect(blockedBody.reason).toBe('HOURLY_LIMIT');
+
+		await worker.fetch(
+			usageRequest('/api/usage/bonus', { body: { userKey } }),
+			authedEnv(),
+			createExecutionContext()
+		);
+
+		const allowed = await worker.fetch(
+			usageRequest('/api/usage/consume', { body: { userKey, tier: 'verified', chars: 5 } }),
+			authedEnv(),
+			createExecutionContext()
+		);
+		const allowedBody = await allowed.json<any>();
+		expect(allowedBody.allowed).toBe(true);
+		expect(allowedBody.bonus).toBe(10);
+		expect(allowedBody.limit).toBe(USAGE_LIMITS.verified.perHour + 10);
+	});
+});

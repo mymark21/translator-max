@@ -72,6 +72,7 @@ export async function GET(req: NextRequest) {
       resetAt: quota.resetAt || new Date().toISOString(),
       monthlyUsed: quota.monthlyUsed ?? 0,
       monthlyLimit: quota.monthlyLimit ?? MONTHLY_CHARS_BY_TIER[identity.tier],
+      bonus: quota.bonus ?? 0,
       degraded: Boolean(quota.degraded),
     }),
     {
