@@ -1,7 +1,7 @@
 'use client';
 
 import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, AlertCircle, AlertTriangle, RefreshCw, Send, Sparkles } from 'lucide-react';
+import { Loader2, AlertCircle, AlertTriangle, RefreshCw, Send } from 'lucide-react';
 import { performTranslation, performCustomTranslation } from '../utils/translationUtils';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
@@ -12,8 +12,7 @@ import { useTranslatorI18n } from './translator/TranslatorI18nProvider';
 import TranslatorRating from './TranslatorRating';
 import ProUpsellModal, { ProWallVariant } from './pro/ProUpsellModal';
 import QuotaBadge from './pro/QuotaBadge';
-import AdSlot from './ads/AdSlot';
-import { AD_CONFIG } from '../lib/adConfig';
+import ProInlineCta from './pro/ProInlineCta';
 
 interface TranslationAreaProps {
   translatorId?: string;
@@ -52,15 +51,15 @@ const TranslationOutput = memo(function TranslationOutput({
 
   if (translatedText) {
     return (
-      <div className="flex-1 overflow-y-auto min-h-0 p-4 pb-24">
-        <p className="text-lg lg:text-base leading-relaxed whitespace-pre-wrap break-words">{translatedText}</p>
+      <div className="flex-1 overflow-y-auto p-4 pb-24">
+        <p className="text-lg leading-relaxed whitespace-pre-wrap">{translatedText}</p>
       </div>
     );
   }
 
   return (
-    <div className="flex-1 flex items-start justify-start">
-      <p className="text-gray-400 italic text-base lg:text-base">{emptyStateLabel}</p>
+    <div className="flex-1 flex items-center justify-center">
+      <p className="text-gray-400 italic text-lg">{emptyStateLabel}</p>
     </div>
   );
 });
@@ -79,7 +78,6 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
 
   const [inputText, setInputText] = useState('');
   const [translatedText, setTranslatedText] = useState('');
-  const [isInputFocused, setIsInputFocused] = useState(false);
   const [isTranslating, setIsTranslating] = useState(false);
   const [copied, setCopied] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -97,10 +95,6 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const [upsellOpen, setUpsellOpen] = useState(false);
   const [upsellVariant, setUpsellVariant] = useState<ProWallVariant>('hourly');
   const hasPromptedLongTextRef = useRef(false);
-  const outputRef = useRef<HTMLDivElement | null>(null);
-  // Scroll anchor for the mobile result flow: the 300x250 block above the
-  // result. See anchorToOutput().
-  const mobileAdRef = useRef<HTMLDivElement | null>(null);
 
   // INP: typing must stay urgent, but the derived character counter is not.
   // Defer it so large pastes / fast typing never compete with the textarea's
@@ -200,22 +194,6 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     setUpsellOpen(true);
   }, [isPro]);
 
-  // Mobile: after tapping translate, bring the ad + result into view. The ad is
-  // the scroll anchor, not the output: the unit lands at the very top of the
-  // screen (just under the sticky navbar) so it is fully viewable, and the
-  // translation peeks in below it. Jumping straight to the output skipped the
-  // ad entirely — a wasted impression and a disorienting jump.
-  const anchorToOutput = () => {
-    if (typeof window === 'undefined') return;
-    if (window.matchMedia('(min-width: 1024px)').matches) return;
-    const el = mobileAdRef.current ?? outputRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    // Already parked at the anchor — leave the user where they are.
-    if (rect.top > -8 && rect.top < 96) return;
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
   const handleTranslate = async () => {
     if (!inputText.trim()) return;
     
@@ -241,7 +219,6 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     setTranslatedText('');
     setErrorKey(null);
     setErrorMessage(null);
-    anchorToOutput();
 
     try {
       const idToken = await getIdToken();
@@ -402,18 +379,6 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     }
   };
 
-  // Clear everything and put the caret back in the input so the next
-  // translation can start immediately. Focus must stay synchronous inside the
-  // click handler for iOS Safari to open the keyboard.
-  const handleClearAndFocus = () => {
-    handleClearInput();
-    const input = document.getElementById('inputText') as HTMLTextAreaElement | null;
-    if (input) {
-      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      input.focus();
-    }
-  };
-
   const handleTryAnother = () => {
     setInputText('');
     setTranslatedText('');
@@ -434,8 +399,8 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   };
 
   // SVG Icons
-  const ClearIcon = ({ size = 16 }: { size?: number } = {}) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  const ClearIcon = () => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M3 6h18" />
       <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
       <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
@@ -463,181 +428,96 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   return (
     <div id="translator" className="bg-white rounded-lg shadow-lg border border-gray-200">
       {/* Main Translation Areas */}
-      <div className="flex flex-col lg:flex-row lg:min-h-[500px] lg:h-[clamp(400px,54vh,520px)]">
+      <div className="flex flex-col lg:flex-row min-h-[500px]">
         {/* Input Section */}
-        <div className="flex-1 flex flex-col border-r-0 lg:border-r border-gray-200 relative min-h-0">
-          <div className="hidden lg:flex items-center justify-between p-4 lg:py-2.5 lg:px-4 border-b border-gray-200">
-            <span className="text-lg lg:text-sm font-medium lg:font-semibold text-gray-700">{t('translationArea.labels.input')}</span>
+        <div className="flex-1 flex flex-col border-r-0 lg:border-r border-gray-200 relative">
+          <div className="flex items-center justify-between p-4 border-b border-gray-200">
+            <span className="text-lg font-medium text-gray-700">{t('translationArea.labels.input')}</span>
           </div>
 
-          <div className="flex-1 p-2 pb-1 sm:p-4 flex flex-col min-h-0">
-            <div className="flex-1 flex flex-col relative min-h-0">
-              <div className="relative flex-1 flex flex-col min-h-0">
-                <textarea
-                  id="inputText"
-                  value={inputText}
-                  onChange={handleInputChange}
-                  onFocus={() => setIsInputFocused(true)}
-                  onBlur={() => setIsInputFocused(false)}
-                  className="flex-1 w-full p-2 sm:p-4 border-0 resize-none focus:outline-none text-lg lg:text-base leading-relaxed lg:leading-normal min-h-[110px] max-h-[300px] overflow-y-auto lg:min-h-[300px] lg:max-h-none"
-                  aria-label={t('translationArea.placeholders.input')}
+          <div className="flex-1 p-4 flex flex-col relative">
+            <textarea
+              id="inputText"
+              value={inputText}
+              onChange={handleInputChange}
+              className="flex-1 w-full p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed placeholder-gray-400"
+              placeholder={t('translationArea.placeholders.input')}
+              style={{ minHeight: '300px' }}
+            />
+            <div className="flex flex-wrap justify-between items-center gap-2 mt-2 pt-2 pr-16">
+              <div className="flex items-center gap-3 flex-wrap">
+                <QuotaBadge
+                  remaining={hourlyRemaining}
+                  limit={maxPerHour}
+                  isPro={isPro}
+                  onClick={handleBadgeClick}
                 />
-                {/* Overlay placeholder so it can carry a blinking caret; the native
-                    placeholder cannot be animated and would duplicate the header. */}
-                {!inputText && !isInputFocused && (
-                  <div className="pointer-events-none absolute left-2 top-2 right-2 text-lg lg:text-base text-gray-400">
-                    {t('translationArea.placeholders.input')}
-                    <span className="caret-blink ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[0.18em] bg-gray-400 align-baseline" />
-                  </div>
-                )}
-                {/* Chatbot-style send control: a paper plane reads as "send"
-                    without explanation, which the plain arrow did not. */}
-                <button
-                  type="button"
-                  onClick={handleTranslate}
-                  disabled={isTranslating || !inputText.trim()}
-                  className="absolute bottom-2 right-2 flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition-all duration-200 hover:bg-blue-700 hover:shadow-xl disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500"
-                  title={t('translationArea.buttons.idle')}
-                  aria-label={t('translationArea.buttons.idle')}
-                >
-                  {isTranslating ? (
-                    <Loader2 size={18} className="animate-spin" />
-                  ) : (
-                    <Send size={18} aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-              <div className="mt-0.5 pt-1 sm:mt-1 sm:pt-1.5 border-t border-gray-100">
-                <div className="flex items-center justify-between gap-3">
-                  <QuotaBadge
-                    remaining={hourlyRemaining}
-                    limit={maxPerHour}
-                    isPro={isPro}
-                    onClick={handleBadgeClick}
-                  />
-                  <div className="flex items-center gap-2 shrink-0">
-                    {inputText.length >= MAX_CHARS && (
-                      <span className="text-sm text-red-500 font-medium">
-                        {t('translationArea.charLimitReached')}
-                      </span>
-                    )}
-                    <span
-                      className={`text-sm tabular-nums ${
-                        inputText.length >= MAX_CHARS ? 'text-red-500 font-medium' : 'text-gray-500'
-                      }`}
-                    >
-                      {charCountLabel}
-                    </span>
-                  </div>
-                </div>
                 {!isPro && (
-                  // Below lg the action bar is pinned to the viewport bottom,
-                  // so this copy would sit inside the bar's covered band on
-                  // short viewports (phones with browser chrome). It is rendered
-                  // inside the bar instead (<lg), and here only on desktop.
-                  <p className="mt-1.5 hidden text-xs text-gray-500 lg:block">
+                  <span className="text-xs text-gray-500">
                     {t('quota.upgradeHint')}
-                  </p>
+                  </span>
                 )}
               </div>
-            </div>
-
-            {/* Desktop action row. On mobile this lives outside the input pane
-                as a compact 32px row below the card, so the paper plane inside
-                the textarea is the primary entry point. */}
-            <div className="mt-2.5 hidden lg:block">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleTranslate}
-                  disabled={isTranslating || !inputText.trim()}
-                  className="flex-1 h-14 min-h-14 px-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-all duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2 font-medium text-base shadow-sm hover:shadow"
+              <div className="flex items-center gap-2 ml-auto">
+                {inputText.length >= MAX_CHARS && (
+                  <span className="text-sm text-red-500 font-medium">
+                    {t('translationArea.charLimitReached')}
+                  </span>
+                )}
+                <div
+                  className={`text-sm ${
+                    inputText.length >= MAX_CHARS ? 'text-red-500 font-medium' : 'text-gray-500'
+                  }`}
                 >
-                  {isTranslating ? (
-                    <>
-                      <Loader2 size={20} className="animate-spin" />
-                      <span>{t('translationArea.buttons.working')}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles size={18} />
-                      <span>{t('translationArea.buttons.idle')}</span>
-                    </>
-                  )}
-                </button>
+                  {charCountLabel}
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* ---------- Mobile-only blocks between input and result ---------- */}
-        {/* Action row: same two buttons, demoted to a secondary strip. */}
-        <div className="flex items-center gap-1.5 px-2 pb-1 pt-1.5 sm:pt-2 lg:hidden">
-          {(inputText || translatedText) && (
+            
+            {/* Clear Button - Right Bottom Corner */}
             <button
-              type="button"
-              onClick={handleClearAndFocus}
-              disabled={isTranslating}
-              className="flex h-8 min-h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 active:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
+              onClick={handleClearInput}
+              disabled={!inputText}
+              className="absolute bottom-4 right-4 w-12 h-12 bg-gray-400 bg-opacity-30 hover:bg-indigo-600 disabled:bg-gray-300 disabled:bg-opacity-50 text-gray-600 hover:text-white disabled:text-gray-400 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group disabled:cursor-not-allowed"
+              title={t('translationArea.clearAll')}
             >
-              <ClearIcon size={14} />
-              <span>{t('translationArea.buttons.clear')}</span>
+              <ClearIcon />
+              <span className="absolute bottom-14 right-0 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
+                {t('translationArea.clearTooltip')}
+              </span>
             </button>
-          )}
-          <button
-            type="button"
-            onClick={handleTranslate}
-            disabled={isTranslating || !inputText.trim()}
-            className="flex h-8 min-h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-blue-600 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 active:bg-blue-800 disabled:cursor-not-allowed disabled:bg-blue-400"
-          >
-            {isTranslating ? (
-              <>
-                <Loader2 size={14} className="animate-spin" />
-                <span>{t('translationArea.buttons.working')}</span>
-              </>
-            ) : (
-              <>
-                <Sparkles size={14} />
-                <span>{t('translationArea.buttons.idle')}</span>
-              </>
-            )}
-          </button>
-        </div>
-
-        {/* Guide: tells the user the result is below the ad, replacing the
-            large empty result box that used to eat the first screen. */}
-        <div className="px-2 pb-1 lg:hidden">
-          <div className="flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-center text-[12.5px] text-gray-500 sm:py-2">
-            <span aria-hidden="true">⬇️</span>
-            <span>{t('translationArea.guide.scrollToResult')}</span>
-            <span aria-hidden="true">⬇️</span>
           </div>
         </div>
 
-        {/* Single 300x250 for the whole mobile page: the first-screen 320x100
-            unit and the 90px bar below the tool were folded into this one.
-            `scroll-mt` keeps the unit clear of the sticky navbar when it is
-            used as the post-translate scroll anchor. */}
-        <div ref={mobileAdRef} className="scroll-mt-14 px-2 py-1.5 sm:scroll-mt-16 sm:py-2 lg:hidden">
-          <AdSlot
-            slot={AD_CONFIG.SLOTS.TRANSLATOR_BETWEEN_TOOL_COMMENTS}
-            fixedWidth={300}
-            fixedHeight={250}
-            minHeight={250}
-          />
+        {/* Mobile Action Bar (between input and output) */}
+        <div className="p-4 border-t border-b border-gray-200 bg-gray-50 lg:hidden">
+          <div className="flex justify-center">
+            <button
+              onClick={handleTranslate}
+              disabled={isTranslating || !inputText.trim()}
+              className="px-8 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-colors duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center space-x-2 font-medium shadow-sm"
+            >
+              {isTranslating ? (
+                <>
+                  <Loader2 size={20} className="animate-spin" />
+                  <span>{t('translationArea.buttons.working')}</span>
+                </>
+              ) : (
+                <span>{t('translationArea.buttons.idle')}</span>
+              )}
+            </button>
+          </div>
         </div>
 
         {/* Output Section */}
-        <div ref={outputRef} className="flex flex-col bg-gray-50 relative min-h-[160px] lg:h-auto lg:flex-1 lg:min-h-0 border-t border-gray-200">
-          <div className="flex items-center justify-center lg:justify-between px-2 py-1 lg:py-2.5 lg:px-4 border-b border-gray-200">
-            <span className="text-sm lg:text-sm font-medium lg:font-semibold text-gray-700">
-              {t('translationArea.labels.output')}
-            </span>
+        <div className="flex-1 flex flex-col bg-gray-50 relative min-h-[400px] lg:min-h-0">
+          <div className="flex items-center justify-between p-4 border-b border-gray-200">
+            <span className="text-lg font-medium text-gray-700">{t('translationArea.labels.output')}</span>
           </div>
 
-          <div className="flex-1 p-2 sm:p-4 relative min-h-0 flex flex-col">
+          <div className="flex-1 p-4 relative min-h-[300px] lg:min-h-0">
             {showVerifyPrompt ? (
-              <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50/95 p-4 text-amber-900 shrink-0">
+              <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50/95 p-4 text-amber-900">
                 <div className="flex items-start gap-2">
                   <AlertTriangle size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
                   <div className="min-w-0 flex-1">
@@ -698,7 +578,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
               </div>
             ) : (
               errorMessage && (
-                <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md flex flex-col items-start shrink-0">
+                <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md flex flex-col items-start">
                   <div className="flex items-start">
                     <AlertCircle size={20} className="text-red-500 mr-2 mt-0.5 flex-shrink-0" />
                     <p className="text-red-700">{errorMessage}</p>
@@ -714,20 +594,25 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
               )
             )}
 
-            <div className="flex-1 min-h-0 flex flex-col justify-between">
+            <div className="h-full flex flex-col justify-between">
               <TranslationOutput
                 isTranslating={isTranslating}
                 translatedText={translatedText}
                 emptyStateLabel={emptyStateLabel}
                 workingLabel={workingLabel}
               />
+              {translatedText && !isPro && (
+                <div className="p-4 pt-0 pr-20">
+                  <ProInlineCta placement="result_inline" />
+                </div>
+              )}
             </div>
 
             {/* Copy Button - Right Bottom Corner */}
             <button
               onClick={handleCopy}
               disabled={!translatedText}
-              className="absolute bottom-2 right-2 w-10 h-10 bg-gray-400 bg-opacity-30 hover:bg-green-500 disabled:bg-gray-300 disabled:bg-opacity-50 text-gray-600 hover:text-white disabled:text-gray-400 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group disabled:cursor-not-allowed"
+              className="absolute bottom-4 right-4 w-12 h-12 bg-gray-400 bg-opacity-30 hover:bg-green-500 disabled:bg-gray-300 disabled:bg-opacity-50 text-gray-600 hover:text-white disabled:text-gray-400 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group disabled:cursor-not-allowed"
               title={t('translationArea.copyTooltip')}
             >
               {copied ? <CheckIcon /> : <CopyIcon />}
@@ -745,6 +630,26 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
           <TranslatorRating translatorId={translatorId} resetKey={ratingResetKey} onTryAnother={handleTryAnother} />
         </div>
       )}
+
+      {/* Desktop Action Bar */}
+      <div className="p-6 border-t border-gray-200 bg-gray-50 rounded-b-lg hidden lg:block">
+        <div className="flex justify-center">
+          <button
+            onClick={handleTranslate}
+            disabled={isTranslating || !inputText.trim()}
+            className="px-12 py-4 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-all duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center space-x-3 font-medium text-lg shadow-sm hover:shadow"
+          >
+            {isTranslating ? (
+              <>
+                <Loader2 size={22} className="animate-spin" />
+                <span>{t('translationArea.buttons.working')}</span>
+              </>
+            ) : (
+              <span>{t('translationArea.buttons.idle')}</span>
+            )}
+          </button>
+        </div>
+      </div>
       {/* Pro Upsell Modal */}
       <ProUpsellModal
         open={upsellOpen}

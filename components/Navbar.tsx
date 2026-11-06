@@ -27,10 +27,20 @@ const Navbar: React.FC = () => {
   return (
     <>
       <SubscriptionSuccessBanner />
-      {showVerificationBanner && <EmailVerificationBanner />}
+      {showVerificationBanner ? (
+        <EmailVerificationBanner />
+      ) : (
+        <div className="border-b border-slate-200/80 bg-slate-50 text-slate-600 text-xs py-1.5">
+          <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+            <a href="/create" className="transition-colors hover:text-blue-600 hover:underline">
+              Create your own AI translator now — it&apos;s free and takes seconds!
+            </a>
+          </div>
+        </div>
+      )}
       <nav className="bg-white/90 backdrop-blur-md text-slate-800 border-b border-slate-200/80 sticky top-0 z-40 transition-colors">
-        <div className="page-container">
-          <div className="flex justify-between h-14 sm:h-16 lg:h-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between h-16">
             <div className="flex items-center shrink-0">
               <Link href="/" className="flex items-center space-x-2 shrink-0">
                 <TranslatorMaxIcon size={28} className="text-blue-600 shrink-0" />
@@ -38,7 +48,7 @@ const Navbar: React.FC = () => {
               </Link>
             </div>
 
-            <div className="hidden lg:flex items-center space-x-3 xl:space-x-7 shrink-0">
+            <div className="hidden lg:flex items-center space-x-6 xl:space-x-7 shrink-0">
               <Link href="/" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
                 Home
               </Link>
@@ -60,11 +70,11 @@ const Navbar: React.FC = () => {
               </Link>
               <Link href="/pricing" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors relative whitespace-nowrap">
                 Pricing
-                <span className="absolute -top-3 right-0 px-1.5 py-0.5 text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70 rounded-full uppercase leading-none">No Ads</span>
+                <span className="absolute -top-4 right-0 px-1.5 py-0.5 text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70 rounded-full uppercase leading-none">No Ads</span>
               </Link>
             </div>
 
-            <div className="hidden lg:flex items-center ml-2 xl:ml-4 shrink-0 gap-2 xl:gap-3">
+            <div className="hidden lg:flex items-center ml-4 shrink-0 gap-3">
               {isPro ? (
                 <span
                   className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200/80 px-2.5 py-1 text-xs font-semibold text-indigo-700 shadow-2xs"
@@ -77,7 +87,7 @@ const Navbar: React.FC = () => {
                 <button
                   type="button"
                   onClick={openPricingModal}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200/80 bg-indigo-50/80 px-3 xl:px-3.5 py-1.5 text-xs font-semibold text-indigo-700 shadow-2xs transition-all hover:bg-indigo-100 hover:border-indigo-300 active:scale-[0.98]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200/80 bg-indigo-50/80 px-3.5 py-1.5 text-xs font-semibold text-indigo-700 shadow-2xs transition-all hover:bg-indigo-100 hover:border-indigo-300 active:scale-[0.98]"
                 >
                   <Sparkles size={13} className="text-indigo-600" />
                   <span>Go Pro</span>

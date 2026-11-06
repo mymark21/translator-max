@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Loader2, AlertCircle, ArrowLeftRight, ChevronDown, Search, Send, Sparkles } from 'lucide-react';
+import { Loader2, AlertCircle, ArrowLeftRight, ChevronDown, Search } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { canSubmit, recordSubmit, getRemaining } from '../utils/rateLimit';
@@ -10,8 +10,7 @@ import languages from '../data/languages.json';
 import TranslatorRating from './TranslatorRating';
 import ProUpsellModal, { ProWallVariant } from './pro/ProUpsellModal';
 import QuotaBadge from './pro/QuotaBadge';
-import AdSlot from './ads/AdSlot';
-import { AD_CONFIG } from '../lib/adConfig';
+import ProInlineCta from './pro/ProInlineCta';
 import { track } from '../utils/analytics';
 import { TranslatorI18nProvider } from './translator/TranslatorI18nProvider';
 import uiLocales from '../data/ui-locales.json';
@@ -36,7 +35,6 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   const [inputText, setInputText] = useState('');
   const [translatedText, setTranslatedText] = useState('');
   const [isHydrated, setIsHydrated] = useState(false);
-  const [isInputFocused, setIsInputFocused] = useState(false);
   
   // Default languages for SSR - always consistent
   const fallbackSourceLanguage: Language = {code: 'auto', name: 'Auto Detect'};
@@ -60,10 +58,6 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   const [upsellOpen, setUpsellOpen] = useState(false);
   const [upsellVariant, setUpsellVariant] = useState<ProWallVariant>('hourly');
   const hasPromptedLongTextRef = useRef(false);
-  // Mobile scroll anchor for the result flow: the 300x250 block above the
-  // result. See anchorToOutput().
-  const mobileAdRef = useRef<HTMLDivElement | null>(null);
-  const outputRef = useRef<HTMLDivElement | null>(null);
 
   // Initialize remaining quota
   useEffect(() => {
@@ -126,10 +120,6 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
       // ignore
     }
   }, [inputText]);
-
-  // Mobile: the pinned bottom action bar is gone; the input's paper plane and
-  // the compact action strip below the card are the only entry points, so the
-  // tool no longer needs an IntersectionObserver to slide anything away.
 
   // Searchable dropdown states
   const [sourceDropdownOpen, setSourceDropdownOpen] = useState(false);
@@ -255,23 +245,6 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     setError(null);
   };
 
-  // Mobile: after tapping translate, bring the ad + result into view. The ad is
-  // the scroll anchor, not the output: the unit lands at the very top of the
-  // screen (just under the sticky navbar) so it is fully viewable, and the
-  // translation peeks in below it. Jumping straight to the output skipped the
-  // ad entirely — a wasted impression and a disorienting jump.
-  // Desktop never scrolls: both panes already sit side by side.
-  const anchorToOutput = () => {
-    if (typeof window === 'undefined') return;
-    if (window.matchMedia('(min-width: 1024px)').matches) return;
-    const el = mobileAdRef.current ?? outputRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    // Already parked at the anchor — leave the user where they are.
-    if (rect.top > -8 && rect.top < 96) return;
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
   const handleTranslate = async () => {
     if (!inputText.trim()) return;
 
@@ -299,7 +272,6 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     setRatingResetKey((current) => current + 1);
     setTranslatedText('');
     setError(null);
-    anchorToOutput();
 
     try {
       // Abort previous request if any to避免重复调用浪费
@@ -455,17 +427,6 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     }
   };
 
-  // Clear everything and return the caret to the input so the next
-  // translation can start immediately. Focus stays synchronous for iOS Safari.
-  const handleClearAndFocus = () => {
-    handleClearInput();
-    const input = document.getElementById('inputText') as HTMLTextAreaElement | null;
-    if (input) {
-      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      input.focus();
-    }
-  };
-
   const handleTryAnother = () => {
     setInputText('');
     setTranslatedText('');
@@ -485,8 +446,8 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   };
 
   // SVG Icons
-  const ClearIcon = ({ size = 16 }: { size?: number } = {}) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  const ClearIcon = () => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M3 6h18" />
       <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
       <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
@@ -520,7 +481,6 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     dropdownRef: React.RefObject<HTMLDivElement>;
     searchInputRef: React.RefObject<HTMLInputElement>;
     includeAutoDetect?: boolean;
-    className?: string;
   }> = ({
     label,
     selectedLanguage,
@@ -531,8 +491,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     setSearchTerm,
     dropdownRef,
     searchInputRef,
-    includeAutoDetect = false,
-    className = ''
+    includeAutoDetect = false
   }) => {
     const filteredLanguages = getFilteredLanguages(searchTerm);
 
@@ -552,73 +511,69 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     };
 
     return (
-      <div className={`relative min-w-0 w-full sm:w-auto sm:flex-1 ${className}`} ref={dropdownRef}>
-        <div className="flex items-center gap-1.5 sm:block">
-          <label className="w-8 shrink-0 text-xs sm:w-auto sm:text-sm font-medium text-gray-700 sm:mb-1">{label}</label>
-          <div className="relative flex-1 min-w-0">
-            <button
-              type="button"
-              onClick={handleOpen}
-              className="w-full flex items-center justify-between px-2.5 py-1.5 text-sm sm:p-3 sm:text-base border border-gray-300 rounded-lg bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-left transition-colors"
-            >
-              <span className="font-medium text-gray-800 truncate">{selectedLanguage.name}</span>
-              <ChevronDown size={16} className={`text-gray-500 shrink-0 transition-transform duration-200 ${isOpen ? 'transform rotate-180' : ''}`} />
-            </button>
+      <div className="relative flex-1" ref={dropdownRef}>
+        <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+        <button
+          type="button"
+          onClick={handleOpen}
+          className="w-full flex items-center justify-between p-3 border border-gray-300 rounded-lg bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-left transition-colors"
+        >
+          <span className="font-medium text-gray-800">{selectedLanguage.name}</span>
+          <ChevronDown size={16} className={`text-gray-500 transition-transform duration-200 ${isOpen ? 'transform rotate-180' : ''}`} />
+        </button>
 
-            {isOpen && (
-              <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-hidden flex flex-col">
-                {/* Search Input */}
-                <div className="p-2 border-b border-gray-200 sticky top-0 bg-white">
-                  <div className="relative">
-                    <Search size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-                    <input
-                      ref={searchInputRef}
-                      type="text"
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      placeholder="Search languages..."
-                      className="w-full pl-9 pr-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                    />
-                  </div>
-                </div>
-
-                {/* Language List */}
-                <div className="overflow-y-auto flex-1">
-                  {includeAutoDetect && !searchTerm && (
-                    <button
-                      type="button"
-                      onClick={() => handleSelect(fallbackSourceLanguage)}
-                      className={`w-full text-left px-4 py-2 text-sm hover:bg-indigo-50 flex items-center justify-between transition-colors ${
-                        selectedLanguage.code === 'auto' ? 'bg-indigo-50 text-indigo-600 font-medium' : 'text-gray-700'
-                      }`}
-                    >
-                      <span>Auto Detect</span>
-                      {selectedLanguage.code === 'auto' && <CheckIcon />}
-                    </button>
-                  )}
-
-                  {filteredLanguages.length === 0 ? (
-                    <div className="px-4 py-3 text-sm text-gray-500 text-center">No languages found</div>
-                  ) : (
-                    filteredLanguages.map((lang) => (
-                      <button
-                        key={lang.code}
-                        type="button"
-                        onClick={() => handleSelect(lang)}
-                        className={`w-full text-left px-4 py-2 text-sm hover:bg-indigo-50 flex items-center justify-between transition-colors ${
-                          selectedLanguage.code === lang.code ? 'bg-indigo-50 text-indigo-600 font-medium' : 'text-gray-700'
-                        }`}
-                      >
-                        <span>{lang.name}</span>
-                        {selectedLanguage.code === lang.code && <CheckIcon />}
-                      </button>
-                    ))
-                  )}
-                </div>
+        {isOpen && (
+          <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-hidden flex flex-col">
+            {/* Search Input */}
+            <div className="p-2 border-b border-gray-200 sticky top-0 bg-white">
+              <div className="relative">
+                <Search size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Search languages..."
+                  className="w-full pl-9 pr-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                />
               </div>
-            )}
+            </div>
+
+            {/* Language List */}
+            <div className="overflow-y-auto flex-1">
+              {includeAutoDetect && !searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => handleSelect(fallbackSourceLanguage)}
+                  className={`w-full text-left px-4 py-2 text-sm hover:bg-indigo-50 flex items-center justify-between transition-colors ${
+                    selectedLanguage.code === 'auto' ? 'bg-indigo-50 text-indigo-600 font-medium' : 'text-gray-700'
+                  }`}
+                >
+                  <span>Auto Detect</span>
+                  {selectedLanguage.code === 'auto' && <CheckIcon />}
+                </button>
+              )}
+
+              {filteredLanguages.length === 0 ? (
+                <div className="px-4 py-3 text-sm text-gray-500 text-center">No languages found</div>
+              ) : (
+                filteredLanguages.map((lang) => (
+                  <button
+                    key={lang.code}
+                    type="button"
+                    onClick={() => handleSelect(lang)}
+                    className={`w-full text-left px-4 py-2 text-sm hover:bg-indigo-50 flex items-center justify-between transition-colors ${
+                      selectedLanguage.code === lang.code ? 'bg-indigo-50 text-indigo-600 font-medium' : 'text-gray-700'
+                    }`}
+                  >
+                    <span>{lang.name}</span>
+                    {selectedLanguage.code === lang.code && <CheckIcon />}
+                  </button>
+                ))
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     );
   };
@@ -627,12 +582,11 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     <TranslatorI18nProvider locale="en" messages={uiLocales.en}>
       <div id="translator" className="bg-white rounded-lg shadow-lg border border-gray-200">
         {/* Language Selection Header */}
-        <div className="px-2 py-1 sm:p-3 lg:p-2.5 border-b border-gray-200 bg-gray-50 rounded-t-lg">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1 sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div className="p-4 border-b border-gray-200 bg-gray-50 rounded-t-lg">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             {/* Source Language */}
             <SearchableDropdown
               label="From"
-              className="col-start-1 row-start-1"
               selectedLanguage={sourceLanguage}
               onLanguageSelect={setSourceLanguage}
               isOpen={sourceDropdownOpen}
@@ -644,21 +598,20 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
               includeAutoDetect={true}
             />
 
-            {/* Swap Button — sits to the right of the stacked selects on mobile */}
-            <div className="col-start-2 row-start-1 row-span-2 flex items-center justify-center self-center sm:mx-4 sm:mt-6">
+            {/* Swap Button */}
+            <div className="mx-4 mt-6">
               <button
                 onClick={handleLanguageSwap}
-                className="p-1 sm:p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-full transition-colors duration-200"
+                className="p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-full transition-colors duration-200"
                 title={sourceLanguage.code === 'auto' ? 'Move target language to source and reset target' : 'Swap languages'}
               >
-                <ArrowLeftRight size={18} />
+                <ArrowLeftRight size={20} />
               </button>
             </div>
 
             {/* Target Language */}
             <SearchableDropdown
               label="To"
-              className="col-start-1 row-start-2"
               selectedLanguage={targetLanguage}
               onLanguageSelect={setTargetLanguage}
               isOpen={targetDropdownOpen}
@@ -685,169 +638,89 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
         </div>
 
         {/* Main Translation Areas */}
-        <div className="flex flex-col lg:flex-row lg:min-h-[400px]">
+        <div className="flex flex-col lg:flex-row min-h-[500px]">
           {/* Input Section */}
           <div className="flex-1 flex flex-col border-r-0 lg:border-r border-gray-200 relative">
-            <div className="hidden lg:flex items-center justify-between p-3 lg:p-2.5 border-b border-gray-200">
+            <div className="flex items-center justify-between p-4 border-b border-gray-200">
               <span className="text-lg font-medium text-gray-700">Enter text to translate</span>
             </div>
 
-            <div className="flex-1 p-2 pb-1 sm:p-3 lg:p-2.5 flex flex-col relative">
-              <div className="relative flex-1 flex flex-col min-h-0">
-                <textarea
-                  id="inputText"
-                  value={inputText}
-                  onChange={handleInputChange}
-                  onFocus={() => setIsInputFocused(true)}
-                  onBlur={() => setIsInputFocused(false)}
-                  className="flex-1 w-full p-2 sm:p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed min-h-[110px] max-h-[300px] overflow-y-auto lg:min-h-[190px] lg:max-h-none"
-                  aria-label="Type anything to translate"
-                />
-                {/* Placeholder rendered as an overlay so it can carry a blinking
-                    caret — a native placeholder cannot be animated per-character
-                    and would still show on desktop where the header says the same. */}
-                {!inputText && !isInputFocused && (
-                  <div className="pointer-events-none absolute left-2 top-2 right-2 text-lg text-gray-400">
-                    Type anything to translate
-                    <span className="caret-blink ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[0.18em] bg-gray-400 align-baseline" />
-                  </div>
-                )}
-                {/* Chatbot-style send control: a paper plane reads as "send"
-                    without explanation, which the plain arrow did not. */}
-                <button
-                  type="button"
-                  onClick={handleTranslate}
-                  disabled={isTranslating || !inputText.trim() || isSameLanguage}
-                  className="absolute bottom-2 right-2 flex h-10 w-10 items-center justify-center rounded-full bg-indigo-600 text-white shadow-lg transition-all duration-200 hover:bg-indigo-700 hover:shadow-xl disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500"
-                  title={isSameLanguage ? 'Please select different languages' : 'Translate'}
-                  aria-label="Translate"
-                >
-                  {isTranslating ? (
-                    <Loader2 size={18} className="animate-spin" />
-                  ) : (
-                    <Send size={18} aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-              <div className="mt-0.5 pt-1 sm:mt-1 sm:pt-1.5 border-t border-gray-100">
-                <div className="flex items-center justify-between gap-3">
+            <div className="flex-1 p-4 flex flex-col relative">
+              <textarea
+                id="inputText"
+                value={inputText}
+                onChange={handleInputChange}
+                className="flex-1 w-full p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed placeholder-gray-400"
+                placeholder="Type your text here..."
+                style={{ minHeight: '300px' }}
+              />
+              <div className="flex flex-wrap justify-between items-center gap-2 mt-2 pt-2 pr-16">
+                <div className="flex items-center gap-3 flex-wrap">
                   <QuotaBadge
                     remaining={hourlyRemaining}
                     limit={maxPerHour}
                     isPro={isPro}
                     onClick={() => openPricingModal()}
                   />
-                  <div className="flex items-center gap-2 shrink-0">
-                    {inputText.length >= MAX_CHARS && (
-                      <span className="text-sm text-red-500 font-medium">Maximum limit reached</span>
-                    )}
-                    <span className="text-sm text-gray-500 tabular-nums">
-                      {inputText.length}/{MAX_CHARS} characters
+                  {!isPro && (
+                    <span className="text-xs text-gray-500">
+                      Free plan: 1,500 characters. Pro: 3,000.
                     </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 ml-auto">
+                  {inputText.length >= MAX_CHARS && (
+                    <span className="text-sm text-red-500 font-medium">Maximum limit reached</span>
+                  )}
+                  <div className="text-sm text-gray-500">
+                    {inputText.length}/{MAX_CHARS} characters
                   </div>
                 </div>
-                {!isPro && (
-                  <p className="mt-1.5 hidden text-xs text-gray-500 lg:block">
-                    Free plan: 1,500 characters. Pro: 3,000.
-                  </p>
-                )}
               </div>
-
-              {/* Desktop action row. On mobile this lives outside the input pane
-                  as a compact 32px strip below the card, so the paper plane in
-                  the textarea is the primary entry point. */}
-              <div className="mt-2 hidden lg:block">
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={handleTranslate}
-                    disabled={isTranslating || !inputText.trim() || isSameLanguage}
-                    className="flex-1 h-12 min-h-12 px-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 active:bg-indigo-800 transition-all duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2 font-medium text-base shadow-sm hover:shadow"
-                    title={isSameLanguage ? 'Please select different languages' : ''}
-                  >
-                    {isTranslating ? (
-                      <>
-                        <Loader2 size={20} className="animate-spin" />
-                        <span>Translating...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles size={18} />
-                        <span>{isSameLanguage ? 'Select Different Languages' : 'Click to Start Translate'}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* ---------- Mobile-only blocks between input and result ---------- */}
-          {/* Action row: same two buttons, demoted to a secondary strip. */}
-          <div className="flex items-center gap-1.5 px-2 pb-1 pt-1.5 sm:pt-2 lg:hidden">
-            {(inputText || translatedText) && (
+              
+              {/* Clear Button - Right Bottom Corner */}
               <button
-                type="button"
-                onClick={handleClearAndFocus}
-                disabled={isTranslating}
-                className="flex h-8 min-h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50 active:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
+                onClick={handleClearInput}
+                disabled={!inputText}
+                className="absolute bottom-4 right-4 w-12 h-12 bg-gray-400 bg-opacity-30 hover:bg-indigo-600 disabled:bg-gray-300 disabled:bg-opacity-50 text-gray-600 hover:text-white disabled:text-gray-400 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group disabled:cursor-not-allowed"
+                title="Clear all text"
               >
-                <ClearIcon size={14} />
-                <span>Clear</span>
+                <ClearIcon />
+                <span className="absolute bottom-14 right-0 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
+                  Clear all
+                </span>
               </button>
-            )}
-            <button
-              type="button"
-              onClick={handleTranslate}
-              disabled={isTranslating || !inputText.trim() || isSameLanguage}
-              className="flex h-8 min-h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 active:bg-indigo-800 disabled:cursor-not-allowed disabled:bg-indigo-400"
-              title={isSameLanguage ? 'Please select different languages' : ''}
-            >
-              {isTranslating ? (
-                <>
-                  <Loader2 size={14} className="animate-spin" />
-                  <span>Translating...</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles size={14} />
-                  <span>{isSameLanguage ? 'Select Different Languages' : 'Click to Start Translate'}</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          {/* Guide: tells the user the result is below the ad, replacing the
-              large empty result box that used to eat the first screen. */}
-          <div className="px-2 pb-1 lg:hidden">
-            <div className="flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-center text-[12.5px] text-gray-500 sm:py-2">
-              <span aria-hidden="true">⬇️</span>
-              <span>Scroll down to check the translation result</span>
-              <span aria-hidden="true">⬇️</span>
             </div>
           </div>
 
-          {/* Single 300x250 for the whole mobile page: the first-screen 320x100
-              unit and the 90px bar below the tool were folded into this one.
-              `scroll-mt` keeps the unit clear of the sticky navbar when it is
-              used as the post-translate scroll anchor. */}
-          <div ref={mobileAdRef} className="scroll-mt-14 px-2 py-1.5 sm:scroll-mt-16 sm:py-2 lg:hidden">
-            <AdSlot
-              slot={AD_CONFIG.SLOTS.TRANSLATOR_BETWEEN_TOOL_COMMENTS}
-              fixedWidth={300}
-              fixedHeight={250}
-              minHeight={250}
-            />
+          {/* Mobile Action Bar (between input and output) */}
+          <div className="p-4 border-t border-b border-gray-200 bg-gray-50 lg:hidden">
+            <div className="flex justify-center">
+              <button
+                onClick={handleTranslate}
+                disabled={isTranslating || !inputText.trim() || isSameLanguage}
+                className="px-8 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center space-x-2 font-medium"
+                title={isSameLanguage ? 'Please select different languages' : ''}
+              >
+                {isTranslating ? (
+                  <>
+                    <Loader2 size={20} className="animate-spin" />
+                    <span>Translating...</span>
+                  </>
+                ) : (
+                  <span>{isSameLanguage ? 'Select Different Languages' : 'Click to Start Translate'}</span>
+                )}
+              </button>
+            </div>
           </div>
 
           {/* Output Section */}
-          <div ref={outputRef} className="flex flex-col bg-gray-50 relative min-h-[160px] lg:h-auto lg:flex-1 lg:min-h-0 border-t border-gray-200">
-            <div className="flex items-center justify-center lg:justify-between px-2 py-1 lg:p-2.5 border-b border-gray-200">
-              <span className="text-sm lg:text-lg font-medium text-gray-700">
-                Translation
-              </span>
+          <div className="flex-1 flex flex-col bg-gray-50 relative min-h-[400px] lg:min-h-0">
+            <div className="flex items-center justify-between p-4 border-b border-gray-200">
+              <span className="text-lg font-medium text-gray-700">Translation</span>
             </div>
 
-            <div className="flex-1 p-2 sm:p-3 lg:p-2.5 relative min-h-0">
+            <div className="flex-1 p-4 relative min-h-[300px] lg:min-h-0">
               {error && (
                 <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md flex flex-col items-start">
                   <div className="flex items-start">
@@ -873,12 +746,19 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
                     </div>
                   </div>
                 ) : translatedText ? (
-                  <div className="flex-1 overflow-y-auto p-4 pb-24">
-                    <p className="text-lg leading-relaxed whitespace-pre-wrap break-words">{translatedText}</p>
-                  </div>
+                  <>
+                    <div className="flex-1 overflow-y-auto p-4 pb-24">
+                      <p className="text-lg leading-relaxed whitespace-pre-wrap">{translatedText}</p>
+                    </div>
+                    {!isPro && (
+                      <div className="p-4 pt-0 pr-20">
+                        <ProInlineCta placement="result_inline_home" />
+                      </div>
+                    )}
+                  </>
                 ) : (
-                  <div className="flex-1 flex items-start justify-start">
-                    <p className="text-gray-400 italic text-base lg:text-lg">Translation will appear here...</p>
+                  <div className="flex-1 flex items-center justify-center">
+                    <p className="text-gray-400 italic text-lg">Translation will appear here...</p>
                   </div>
                 )}
               </div>
@@ -887,7 +767,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
               <button
                 onClick={handleCopy}
                 disabled={!translatedText}
-                className="absolute bottom-2 right-2 w-10 h-10 bg-gray-400 bg-opacity-30 hover:bg-green-500 disabled:bg-gray-300 disabled:bg-opacity-50 text-gray-600 hover:text-white disabled:text-gray-400 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group disabled:cursor-not-allowed"
+                className="absolute bottom-4 right-4 w-12 h-12 bg-gray-400 bg-opacity-30 hover:bg-green-500 disabled:bg-gray-300 disabled:bg-opacity-50 text-gray-600 hover:text-white disabled:text-gray-400 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group disabled:cursor-not-allowed"
                 title="Copy translation"
               >
                 {copied ? <CheckIcon /> : <CopyIcon />}
@@ -905,6 +785,27 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
             <TranslatorRating translatorId="home" resetKey={ratingResetKey} onTryAnother={handleTryAnother} />
           </div>
         )}
+
+        {/* Desktop Action Bar */}
+        <div className="p-6 border-t border-gray-200 bg-gray-50 rounded-b-lg hidden lg:block">
+          <div className="flex justify-center">
+            <button
+              onClick={handleTranslate}
+              disabled={isTranslating || !inputText.trim() || isSameLanguage}
+              className="px-12 py-4 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center space-x-3 font-medium text-lg shadow-md"
+              title={isSameLanguage ? 'Please select different languages' : ''}
+            >
+              {isTranslating ? (
+                <>
+                  <Loader2 size={22} className="animate-spin" />
+                  <span>Translating...</span>
+                </>
+              ) : (
+                <span>{isSameLanguage ? 'Select Different Languages' : 'Click to Start Translate'}</span>
+              )}
+            </button>
+          </div>
+        </div>
 
         {/* Pro Upsell Modal */}
         <ProUpsellModal

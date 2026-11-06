@@ -6,7 +6,7 @@ import Link from 'next/link';
 const Footer: React.FC = () => {
   return (
     <footer className="bg-gray-800 text-gray-300">
-      <div className="page-container py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
             <h3 className="text-lg font-semibold mb-4">My Translators</h3>
@@ -114,6 +114,19 @@ const Footer: React.FC = () => {
         </div>
 
         <div className="mt-8 pt-8 border-t border-gray-700 text-center">
+          {/* Keyword anchors for the two highest-impression translator pages.
+              Plain inline links on purpose — no heading, no box — so this reads
+              as footer navigation rather than a promo module. Anchor text
+              mirrors the queries those pages already rank for. */}
+          <p className="mb-4 text-sm">
+            <Link href="/translator/tagalog-bicol-translator" className="hover:text-white transition-colors duration-200">
+              Tagalog to Bicol translator
+            </Link>
+            <span className="mx-2 text-gray-500" aria-hidden="true">·</span>
+            <Link href="/translator/arabic-numbers-translator" className="hover:text-white transition-colors duration-200">
+              English to Arabic numbers translator
+            </Link>
+          </p>
           <p>Copyright © 2025 Translator Max</p>
           <div className="mt-4">
             <a href="https://www.dmca.com/Protection/Status.aspx?ID=91c5c181-a9e7-4baf-b2a9-edba5bda7c14" title="DMCA.com Protection Status" className="dmca-badge" suppressHydrationWarning> <img src="https://images.dmca.com/Badges/dmca_protected_sml_120l.png?ID=91c5c181-a9e7-4baf-b2a9-edba5bda7c14" alt="DMCA.com Protection Status" /></a>

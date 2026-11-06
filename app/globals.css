@@ -4,7 +4,9 @@
 
 @layer components {
   .page-container {
-    @apply mx-auto w-full max-w-[1536px] px-4 sm:px-6;
+    /* Restored to the pre-Oct-27 width (max-w-7xl) so every section lines up
+       with the reverted translator pages on the same 1280px grid. */
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }
 }
 

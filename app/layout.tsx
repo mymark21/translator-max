@@ -158,7 +158,7 @@ export default async function RootLayout({
           <SubscriptionProvider>
             <AdSenseScript />
             <Navbar />
-            <main className="flex-grow pb-[70px] lg:pb-0">
+            <main className="flex-grow">
               {children}
             </main>
             <Footer />
