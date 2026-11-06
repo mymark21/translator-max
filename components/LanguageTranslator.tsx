@@ -48,7 +48,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   const [ratingResetKey, setRatingResetKey] = useState(0);
 
   const MAX_CHARS = isPro ? 3000 : 1500;
-  const maxPerHour = isPro ? 60 : isVerifiedUser ? 15 : 3;
+  const maxPerHour = isPro ? 60 : isVerifiedUser ? 30 : 3;
   const tier = isPro ? 'pro' : isVerifiedUser ? 'verified' : 'guest';
 
   // Quota & Pro states

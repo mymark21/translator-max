@@ -74,7 +74,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
 
   const TIER = isPro ? 'pro' : isVerifiedUser ? 'verified' : 'guest';
   const MAX_CHARS = isPro ? 3000 : 1500;
-  const maxPerHour = isPro ? 60 : isVerifiedUser ? 15 : 3;
+  const maxPerHour = isPro ? 60 : isVerifiedUser ? 30 : 3;
 
   const [inputText, setInputText] = useState('');
   const [translatedText, setTranslatedText] = useState('');

@@ -4,7 +4,7 @@
  */
 
 export const USAGE_LIMITS = {
-	verified: { perHour: 15, monthlyChars: 1_000_000 },
+	verified: { perHour: 30, monthlyChars: 1_000_000 },
 	pro: { perHour: 60, monthlyChars: 2_000_000 },
 } as const;
 

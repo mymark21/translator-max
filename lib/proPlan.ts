@@ -8,7 +8,7 @@ export const MAX_CHARS_BY_TIER: Record<UserTier, number> = {
 
 export const HOURLY_LIMIT_BY_TIER: Record<UserTier, number> = {
   guest: 3,
-  verified: 15,
+  verified: 30,
   pro: 60,
 };
 

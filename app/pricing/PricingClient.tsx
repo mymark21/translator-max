@@ -190,7 +190,7 @@ export default function PricingClient() {
                     <Check size={13} strokeWidth={3} />
                   </div>
                   <div>
-                    <strong className="text-slate-900">60 translations per hour:</strong> Five times the verified-member allowance of 15 per hour.
+                    <strong className="text-slate-900">60 translations per hour:</strong> Twice the verified-member allowance of 30 per hour.
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
