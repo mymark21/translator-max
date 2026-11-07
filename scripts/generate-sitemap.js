@@ -479,19 +479,31 @@ function fileLastmod(filePath) {
   }
 }
 
-function lastmodForRoute(route, now) {
-  if (route.startsWith('/translator/')) {
-    return translatorLastmod(route) || now;
+/** Latest lastmod across a route list, so the index does not churn on every build. */
+function latestLastmodForRoutes(routes) {
+  let latest = null;
+  for (const route of routes) {
+    const lastmod = lastmodForRoute(route);
+    if (lastmod && (!latest || lastmod > latest)) latest = lastmod;
   }
+  return latest;
+}
+
+function lastmodForRoute(route) {
+  if (route.startsWith('/translator/')) {
+    return translatorLastmod(route);
+  }
+  // Dynamic segments (/blog/[slug], /blog/category/[slug]) have no page file at
+  // the literal path. Returning null makes the caller omit <lastmod>; a
+  // build-timestamp placeholder would teach Google to ignore the field.
   const pageFile = path.join(process.cwd(), 'app', route === '/' ? '' : route, 'page.tsx');
-  return fileLastmod(pageFile) || now;
+  return fileLastmod(pageFile);
 }
 
 // 生成 XML sitemap
 // alternateGroups: [{ default: '/translator/{id}', locales: { es: '/translator/es/{id}', ... } }]
 // 同一个 URL 组的每个成员都互相声明 hreflang 互链（en 为 x-default）
 function generateXMLSitemap(routes, alternateGroups = []) {
-  const now = new Date().toISOString();
   const hasAlternates = alternateGroups.length > 0;
 
   // route -> 该 route 所属 URL 组的 hreflang 链接列表
@@ -532,10 +544,11 @@ function generateXMLSitemap(routes, alternateGroups = []) {
       changefreq = 'monthly';
     }
     
+    const lastmod = lastmodForRoute(route);
     xml += `
   <url>
-    <loc>${baseUrl}${route}</loc>
-    <lastmod>${lastmodForRoute(route, now)}</lastmod>
+    <loc>${baseUrl}${route}</loc>${lastmod ? `
+    <lastmod>${lastmod}</lastmod>` : ''}
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>`;
 
@@ -611,16 +624,16 @@ function generateSitemap(options = {}) {
     console.log('✅ 成功生成 /public/main-sitemap.xml');
 
     // 生成 sitemap.xml (Sitemap Index，引用 main 与 lang-sitemap)
-    const now = new Date().toISOString();
+    // lastmod 取子 sitemap 里最新的一个，避免每次构建都刷新（那会让 Google 忽略它）。
+    const indexLastmod = latestLastmodForRoutes(sortedRoutes);
+    const indexLastmodTag = indexLastmod ? `\n    <lastmod>${indexLastmod}</lastmod>` : '';
     const indexXml = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
-    <loc>${baseUrl}/main-sitemap.xml</loc>
-    <lastmod>${now}</lastmod>
+    <loc>${baseUrl}/main-sitemap.xml</loc>${indexLastmodTag}
   </sitemap>
   <sitemap>
-    <loc>${baseUrl}/lang-sitemap.xml</loc>
-    <lastmod>${now}</lastmod>
+    <loc>${baseUrl}/lang-sitemap.xml</loc>${indexLastmodTag}
   </sitemap>
 </sitemapindex>`;
     fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), indexXml);
