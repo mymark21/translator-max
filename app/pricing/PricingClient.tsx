@@ -26,7 +26,7 @@ const faqs: FAQItem[] = [
   {
     question: 'How does the $3.99/month Pro subscription work?',
     answer:
-      'Translator Max Pro is a simple, recurring monthly subscription priced at $3.99/month. Once active, all advertisements across the platform are immediately and completely hidden for your account.',
+      'Translator Max Pro is a simple, recurring monthly subscription priced at $3.99/month. Once active, all advertisements across the platform are immediately and completely hidden for your account, your input limit doubles to 6,000 characters per translation, and you get a 4,000,000-character monthly budget with no hourly cap.',
   },
   {
     question: 'What is Creator Privilege?',
@@ -77,7 +77,7 @@ export default function PricingClient() {
             Supercharge Your Translation Experience
           </h1>
           <p className="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed">
-            Use Translator Max for free forever, or upgrade to Pro for just $3.99/month to eliminate all ads and give your visitors an ad-free experience.
+            Start free with 3,000 characters per translation. Pro doubles that to 6,000, adds a 4M-character monthly budget, removes every ad, and keeps every visitor to your translators ad-free — for $3.99/month.
           </p>
         </div>
 
@@ -108,7 +108,7 @@ export default function PricingClient() {
               <ul className="space-y-3 text-sm text-slate-700">
                 <li className="flex items-start gap-3">
                   <Check size={18} className="text-emerald-500 shrink-0 mt-0.5" />
-                  <span>Unlimited basic translations across 60+ languages</span>
+                  <span>3,000 characters per translation, up to 60 translations an hour</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Check size={18} className="text-emerald-500 shrink-0 mt-0.5" />
@@ -151,7 +151,7 @@ export default function PricingClient() {
               Recommended
             </div>
 
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="text-lg font-bold text-slate-900">Translator Max Pro</h3>
@@ -159,9 +159,9 @@ export default function PricingClient() {
                     PRO
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 mt-0.5">Pure, uncompromised translation power</p>
+                <p className="text-xs text-slate-500 mt-0.5">2× the input limit, 4M characters a month, and zero ads for you and your audience.</p>
               </div>
-              <span className="inline-flex items-center rounded-full border border-gold-300/80 bg-gold-50 px-3 py-1 text-xs font-semibold text-gold-800">
+              <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-gold-300/80 bg-gold-50 px-3 py-1 text-xs font-semibold text-gold-800">
                 Cancel anytime
               </span>
             </div>
@@ -182,7 +182,7 @@ export default function PricingClient() {
                     <Check size={13} strokeWidth={3} />
                   </div>
                   <div>
-                    <strong className="text-slate-900">6,000-character inputs:</strong> Translate long documents in a single pass (3,000 on the free plan).
+                    <strong className="text-slate-900">2× Longer Translations:</strong> 6,000 characters in one pass — double the free 3,000 limit. Full articles, contracts and pages, no chopping.
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
@@ -190,7 +190,7 @@ export default function PricingClient() {
                     <Check size={13} strokeWidth={3} />
                   </div>
                   <div>
-                    <strong className="text-slate-900">No hourly limits:</strong> Translate all day — Pro is only capped by a generous daily fair-use allowance and a 4M-character monthly budget.
+                    <strong className="text-slate-900">4,000,000 Characters a Month:</strong> 600+ long-form translations a month, no hourly cap, and up to 3,000 translations a day.
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
@@ -198,7 +198,7 @@ export default function PricingClient() {
                     <Check size={13} strokeWidth={3} />
                   </div>
                   <div>
-                    <strong className="text-slate-900">100% Ad-Free Experience:</strong> Completely remove all banner and popup advertisements across Translator Max.
+                    <strong className="text-slate-900">Zero Ads, Everywhere:</strong> No banners, popups or ad rails — on desktop, tablet and phone.
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
@@ -206,7 +206,7 @@ export default function PricingClient() {
                     <Check size={13} strokeWidth={3} />
                   </div>
                   <div>
-                    <strong className="text-slate-900">Creator Privilege:</strong> Any custom translator you build is 100% ad-free for all your audience and external visitors.
+                    <strong className="text-slate-900">Creator Privilege:</strong> Every translator you publish stays ad-free for every visitor, with no account needed.
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
@@ -214,7 +214,7 @@ export default function PricingClient() {
                     <Check size={13} strokeWidth={3} />
                   </div>
                   <div>
-                    <strong className="text-slate-900">Exclusive Pro Member Badge:</strong> Displayed on your user profile and featured next to your custom translators.
+                    <strong className="text-slate-900">Priority Translation Speed:</strong> Front-of-the-queue AI processing, even during peak traffic.
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
@@ -222,7 +222,7 @@ export default function PricingClient() {
                     <Check size={13} strokeWidth={3} />
                   </div>
                   <div>
-                    <strong className="text-slate-900">Support Independent Tools:</strong> Directly support ongoing maintenance, server capacity, and new translation models.
+                    <strong className="text-slate-900">Exclusive Gold Pro Badge:</strong> Gold badge on your profile and published translators, plus priority email support.
                   </div>
                 </li>
               </ul>

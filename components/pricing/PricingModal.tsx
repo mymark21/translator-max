@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { X, Sparkles, ShieldCheck, Crown, Zap, Check, Loader2, Lock } from 'lucide-react';
+import { X, Sparkles, ShieldCheck, Crown, Zap, Loader2, Lock, FileText, Gauge, BadgeCheck } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSubscription } from '../../contexts/SubscriptionContext';
 import { track } from '../../utils/analytics';
@@ -75,28 +75,40 @@ export default function PricingModal() {
 
   const benefits = [
     {
-      icon: ShieldCheck,
+      icon: FileText,
       iconBg: 'bg-blue-50 text-blue-600 border border-blue-200/60',
-      title: '100% Ad-Free Experience',
-      desc: 'Completely eliminate all banner and popup advertisements across the entire platform.',
+      title: '2× Longer Translations',
+      desc: '6,000 characters in one pass — double the free 3,000 limit. Full articles, contracts and pages, no chopping.',
+    },
+    {
+      icon: Gauge,
+      iconBg: 'bg-gold-50 text-gold-600 border border-gold-200/60',
+      title: '4,000,000 Characters a Month',
+      desc: '600+ long-form translations a month, no hourly cap, and up to 3,000 translations a day.',
+    },
+    {
+      icon: ShieldCheck,
+      iconBg: 'bg-emerald-50 text-emerald-600 border border-emerald-200/60',
+      title: 'Zero Ads, Everywhere',
+      desc: 'No banners, popups or ad rails — on desktop, tablet and phone.',
     },
     {
       icon: Crown,
       iconBg: 'bg-gold-50 text-gold-600 border border-gold-200/60',
       title: 'Creator Privilege',
-      desc: 'All custom translators you create are 100% ad-free for every external visitor who uses them.',
+      desc: 'Every translator you publish stays ad-free for every visitor, with no account needed.',
     },
     {
       icon: Zap,
       iconBg: 'bg-indigo-50 text-indigo-600 border border-indigo-200/60',
-      title: 'Priority AI Translation Speed',
-      desc: 'Accelerated processing pipeline with instant responses, even during peak traffic periods.',
+      title: 'Priority Translation Speed',
+      desc: 'Front-of-the-queue AI processing, even during peak traffic.',
     },
     {
-      icon: Sparkles,
+      icon: BadgeCheck,
       iconBg: 'bg-violet-50 text-violet-600 border border-violet-200/60',
-      title: 'Support Independent Development',
-      desc: 'Directly fund the ongoing development of custom AI tools and high-accuracy translation models.',
+      title: 'Exclusive Gold Pro Badge',
+      desc: 'Gold badge on your profile and published translators, plus priority email support.',
     },
   ];
 
@@ -114,7 +126,7 @@ export default function PricingModal() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="pricing-modal-title"
-        className="relative flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white text-slate-900 shadow-2xl border border-slate-200/80 animate-in fade-in zoom-in-95 duration-200"
+        className="relative flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-white text-slate-900 shadow-2xl border border-slate-200/80 animate-in fade-in zoom-in-95 duration-200"
       >
         {/* Header Section */}
         <div className="flex items-start justify-between border-b border-slate-100 bg-slate-50/70 px-6 py-5">
@@ -127,7 +139,7 @@ export default function PricingModal() {
               Upgrade to Pro
             </h2>
             <p className="mt-1 text-sm text-slate-600">
-              Unlock a clean, distraction-free environment for yourself and your audience.
+              Double your limits, erase every ad, and keep every visitor to your translators ad-free.
             </p>
           </div>
 
@@ -160,7 +172,7 @@ export default function PricingModal() {
         </div>
 
         {/* Benefits List */}
-        <div className="px-6 py-5 overflow-y-auto max-h-[42dvh]">
+        <div className="px-6 py-5 overflow-y-auto max-h-[48dvh]">
           <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
             What&apos;s Included
           </div>
