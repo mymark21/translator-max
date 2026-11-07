@@ -466,19 +466,19 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   return (
     <div id="translator" className="bg-white rounded-lg shadow-lg border border-gray-200">
       {/* Main Translation Areas */}
-      <div className="flex flex-col lg:flex-row min-h-0 lg:min-h-[500px]">
+      <div className="flex flex-col lg:flex-row min-h-0 lg:min-h-[340px]">
         {/* Input Section */}
         <div className="flex-1 flex flex-col border-r-0 lg:border-r border-gray-200 relative">
-          <div className="flex items-center justify-between p-4 border-b border-gray-200">
+          <div className="flex items-center justify-between p-4 lg:py-2.5 border-b border-gray-200">
             <span className="text-lg font-medium text-gray-700">{t('translationArea.labels.input')}</span>
           </div>
 
-          <div className="flex-1 p-4 flex flex-col relative">
+          <div className="flex-1 p-4 lg:p-3 flex flex-col relative">
             <textarea
               id="inputText"
               value={inputText}
               onChange={handleInputChange}
-              className="flex-1 w-full p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed placeholder-gray-400 min-h-[140px] sm:min-h-[240px] lg:min-h-[300px]"
+              className="flex-1 w-full p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed placeholder-gray-400 min-h-[140px] sm:min-h-[240px] lg:min-h-[210px]"
               placeholder={t('translationArea.placeholders.input')}
             />
             <div className="flex flex-wrap justify-between items-center gap-2 mt-2 pt-2 pr-16">
@@ -568,7 +568,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
           ref={outputRef}
           className="flex-1 flex flex-col bg-gray-50 relative min-h-[400px] lg:min-h-0 scroll-mt-20"
         >
-          <div className="flex items-center justify-between p-4 border-b border-gray-200">
+          <div className="flex items-center justify-between p-4 lg:py-2.5 border-b border-gray-200">
             <span className="text-lg font-medium text-gray-700">{t('translationArea.labels.output')}</span>
             {/* Copy lives in the header: a floating button collided with the
                 share rail and the result text on phones. */}
@@ -583,7 +583,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             </button>
           </div>
 
-          <div className="flex-1 p-4 relative min-h-[300px] lg:min-h-0">
+          <div className="flex-1 p-4 lg:p-3 relative min-h-[300px] lg:min-h-0">
             {showVerifyPrompt ? (
               <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50/95 p-4 text-amber-900">
                 <div className="flex items-start gap-2">
@@ -697,12 +697,12 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
       )}
 
       {/* Desktop Action Bar */}
-      <div className="p-6 border-t border-gray-200 bg-gray-50 rounded-b-lg hidden lg:block">
+      <div className="p-4 border-t border-gray-200 bg-gray-50 rounded-b-lg hidden lg:block">
         <div className="flex justify-center">
           <button
             onClick={handleTranslate}
             disabled={isTranslating || !inputText.trim()}
-            className="px-12 py-4 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-all duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center space-x-3 font-medium text-lg shadow-sm hover:shadow"
+            className="px-12 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-all duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center space-x-3 font-medium text-lg shadow-sm hover:shadow"
           >
             {isTranslating ? (
               <>

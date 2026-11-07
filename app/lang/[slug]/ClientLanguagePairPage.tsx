@@ -90,21 +90,21 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
   return (
     <div className="bg-gray-50 pb-16">
       {/* Header Section */}
-      <section className="bg-white py-8 border-b border-slate-200/80">
+      <section className="bg-white py-8 lg:py-5 border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Link 
-            href="/" 
-            className="inline-flex items-center text-slate-500 hover:text-slate-800 mb-6 transition-colors"
+          <Link
+            href="/"
+            className="inline-flex items-center text-slate-500 hover:text-slate-800 mb-6 lg:mb-4 transition-colors"
           >
             <ArrowLeft size={16} className="mr-2" />
             Back to home
           </Link>
           
           <div className="max-w-4xl">
-            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
+            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4 lg:mb-2">
               {source.name} to {target.name} AI Translator
             </h1>
-            <p className="text-xl text-slate-600 mb-6">
+            <p className="text-xl text-slate-600 mb-6 lg:mb-3">
               Professional AI-powered translation from {source.name} to {target.name}. 
               Fast, accurate, and free online translation tool.
             </p>
@@ -122,7 +122,7 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
         </div>
       </section>
       
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-8">
         {/* AI Translator Component */}
         <div className="mb-16 flex flex-col lg:flex-row gap-8 items-start">
           <div className="w-full lg:flex-1 min-w-0">

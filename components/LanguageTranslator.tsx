@@ -622,7 +622,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     <TranslatorI18nProvider locale="en" messages={uiLocales.en}>
       <div id="translator" className="bg-white rounded-lg shadow-lg border border-gray-200">
         {/* Language Selection Header */}
-        <div className="p-4 border-b border-gray-200 bg-gray-50 rounded-t-lg">
+        <div className="p-4 lg:p-3 border-b border-gray-200 bg-gray-50 rounded-t-lg">
           {/* Phones: From / To sit side by side with the swap between them, so
               the header stays one row instead of stacking into a tall column. */}
           <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:flex sm:flex-row sm:justify-between sm:gap-4">
@@ -680,19 +680,19 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
         </div>
 
         {/* Main Translation Areas */}
-        <div className="flex flex-col lg:flex-row min-h-0 lg:min-h-[500px]">
+        <div className="flex flex-col lg:flex-row min-h-0 lg:min-h-[340px]">
           {/* Input Section */}
           <div className="flex-1 flex flex-col border-r-0 lg:border-r border-gray-200 relative">
-            <div className="flex items-center justify-between p-4 border-b border-gray-200">
+            <div className="flex items-center justify-between p-4 lg:py-2.5 border-b border-gray-200">
               <span className="text-lg font-medium text-gray-700">Enter text to translate</span>
             </div>
 
-            <div className="flex-1 p-4 flex flex-col relative">
+            <div className="flex-1 p-4 lg:p-3 flex flex-col relative">
               <textarea
                 id="inputText"
                 value={inputText}
                 onChange={handleInputChange}
-                className="flex-1 w-full p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed placeholder-gray-400 min-h-[140px] sm:min-h-[240px] lg:min-h-[300px]"
+                className="flex-1 w-full p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed placeholder-gray-400 min-h-[140px] sm:min-h-[240px] lg:min-h-[210px]"
                 placeholder="Type your text here..."
               />
               <div className="flex flex-wrap justify-between items-center gap-2 mt-2 pt-2 pr-16">
@@ -773,7 +773,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
             ref={outputRef}
             className="flex-1 flex flex-col bg-gray-50 relative min-h-[400px] lg:min-h-0 scroll-mt-20"
           >
-            <div className="flex items-center justify-between p-4 border-b border-gray-200">
+            <div className="flex items-center justify-between p-4 lg:py-2.5 border-b border-gray-200">
               <span className="text-lg font-medium text-gray-700">Translation</span>
               <button
                 onClick={handleCopy}
@@ -786,7 +786,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
               </button>
             </div>
 
-            <div className="flex-1 p-4 relative min-h-[300px] lg:min-h-0">
+            <div className="flex-1 p-4 lg:p-3 relative min-h-[300px] lg:min-h-0">
               {error && (
                 <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md flex flex-col items-start">
                   <div className="flex items-start">
@@ -847,12 +847,12 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
         )}
 
         {/* Desktop Action Bar */}
-        <div className="p-6 border-t border-gray-200 bg-gray-50 rounded-b-lg hidden lg:block">
+        <div className="p-4 border-t border-gray-200 bg-gray-50 rounded-b-lg hidden lg:block">
           <div className="flex justify-center">
             <button
               onClick={handleTranslate}
               disabled={isTranslating || !inputText.trim() || isSameLanguage}
-              className="px-12 py-4 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center space-x-3 font-medium text-lg shadow-md"
+              className="px-12 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center space-x-3 font-medium text-lg shadow-md"
               title={isSameLanguage ? 'Please select different languages' : ''}
             >
               {isTranslating ? (
