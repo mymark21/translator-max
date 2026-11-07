@@ -13,6 +13,7 @@ import QuotaBadge from './pro/QuotaBadge';
 import ShareButton from './share/ShareButton';
 import SharePrompt from './share/SharePrompt';
 import { useShare } from './share/ShareProvider';
+import { MAX_CHARS_BY_TIER } from '../lib/proPlan';
 import { track } from '../utils/analytics';
 import { TranslatorI18nProvider } from './translator/TranslatorI18nProvider';
 import uiLocales from '../data/ui-locales.json';
@@ -55,7 +56,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
 
   const { bonus: shareBonus } = useShare();
 
-  const MAX_CHARS = isPro ? 6000 : 1500;
+  const MAX_CHARS = MAX_CHARS_BY_TIER[isPro ? 'pro' : isVerifiedUser ? 'verified' : 'guest'];
   // Share credits (per hour) count toward the client gate, so a visitor who
   // shared is not stopped here while the API would still accept the request.
   // Pro has no hourly cap (the worker meters it per rolling day), so the local

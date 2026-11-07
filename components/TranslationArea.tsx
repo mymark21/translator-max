@@ -15,6 +15,7 @@ import QuotaBadge from './pro/QuotaBadge';
 import ShareButton from './share/ShareButton';
 import SharePrompt from './share/SharePrompt';
 import { useShare } from './share/ShareProvider';
+import { MAX_CHARS_BY_TIER } from '../lib/proPlan';
 
 interface TranslationAreaProps {
   translatorId?: string;
@@ -79,7 +80,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const { bonus: shareBonus } = useShare();
 
   const TIER = isPro ? 'pro' : isVerifiedUser ? 'verified' : 'guest';
-  const MAX_CHARS = isPro ? 6000 : 1500;
+  const MAX_CHARS = MAX_CHARS_BY_TIER[TIER];
   // Share credits are granted per hour by the worker or, for guests, in
   // localStorage. The client gate has to count them too, otherwise a visitor is
   // stopped here while the API would still have allowed the request.

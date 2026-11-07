@@ -1,8 +1,11 @@
 export type UserTier = 'guest' | 'verified' | 'pro';
 
 export const MAX_CHARS_BY_TIER: Record<UserTier, number> = {
-  guest: 1500,
-  verified: 1500,
+  // Guests get the same 3,000-character input as signed-in users. A hard wall
+  // in the middle of a long document is the fastest way to lose a first-time
+  // visitor; Pro is sold on volume (monthly chars), ads and big-batch runs.
+  guest: 3000,
+  verified: 3000,
   pro: 6000,
 };
 
@@ -46,14 +49,17 @@ export const MONTHLY_CHARS_BY_TIER: Record<UserTier, number> = {
 };
 
 export const MAX_OUTPUT_TOKENS_BY_TIER: Record<UserTier, number> = {
-  guest: 500,
-  verified: 500,
+  // 1,200 tokens is roughly the 3,000-character input ceiling, so a normal
+  // translation finishes instead of being cut off mid-sentence. At 500 a
+  // Chinese/Japanese output of 1,500 characters silently lost its tail.
+  guest: 1200,
+  verified: 1200,
   pro: 8000,
 };
 
 export const MAX_OUTPUT_TOKENS_GENERIC_BY_TIER: Record<UserTier, number> = {
-  guest: 1000,
-  verified: 1000,
+  guest: 1200,
+  verified: 1200,
   pro: 8000,
 };
 
