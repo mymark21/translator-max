@@ -716,7 +716,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
                           onClick={() => openPricingModal()}
                         />
                         <span className="text-xs text-gray-500">
-                          Free plan: 1,500 characters. Pro: 6,000.
+                          Free plan: 3,000 characters. Pro: 6,000.
                         </span>
                       </>
                     )
