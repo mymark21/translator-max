@@ -360,7 +360,7 @@
     "proUpsell": {
       "longText": {
         "title": "Les textes plus longs sont réservés aux membres Pro",
-        "body": "Le forfait gratuit traduit jusqu'à 1 500 caractères à la fois. Pro quadruple cette limite à 6 000."
+        "body": "Le forfait gratuit traduit jusqu'à 3 000 caractères à la fois. Pro double cette limite à 6 000."
       },
       "hourly": {
         "title": "Vous avez épuisé vos traductions gratuites pour cette heure",
@@ -380,7 +380,7 @@
     "quota": {
       "remainingHour": "{{remaining}} / {{limit}} restantes cette heure",
       "monthlyChars": "{{used}} / {{limit}} caractères ce mois-ci",
-      "upgradeHint": "Forfait gratuit : 1 500 caractères. Pro : 6 000."
+      "upgradeHint": "Forfait gratuit : 3 000 caractères. Pro : 6 000."
     },
     "proCta": {
       "inline": "Pro : traductions de 6 000 caractères · sans limite horaire · sans publicité",
