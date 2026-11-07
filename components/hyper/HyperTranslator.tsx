@@ -8,6 +8,38 @@ import { TranslatorLocale, DEFAULT_TRANSLATOR_LOCALE } from '../../lib/translato
 import { getTranslatorMessages } from '../../lib/translatorI18n';
 import { getHyperTranslatorMessages, mergeHyperInto } from '../../lib/hyperTranslatorI18n';
 
+/**
+ * Hyper Translator runs many model calls per press, so free usage is capped per
+ * calendar day. The counter is persisted (it used to live only in memory, so a
+ * reload silently reset it) and the cap is generous: 10 runs a day covers
+ * ordinary use, while a verified email removes it entirely.
+ */
+const HYPER_DAILY_LIMIT = 10;
+const HYPER_USES_KEY = 'hyperTranslatorDailyUses';
+
+function todayKey(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function readHyperUses(): number {
+  try {
+    const raw = localStorage.getItem(HYPER_USES_KEY);
+    if (!raw) return 0;
+    const parsed = JSON.parse(raw) as { day?: string; count?: number };
+    return parsed.day === todayKey() ? Math.max(0, Number(parsed.count) || 0) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function writeHyperUses(count: number) {
+  try {
+    localStorage.setItem(HYPER_USES_KEY, JSON.stringify({ day: todayKey(), count }));
+  } catch {
+    // private mode / storage disabled — the in-memory count still applies
+  }
+}
+
 interface TranslationResult {
   text: string;
   time: number;
@@ -36,6 +68,10 @@ function HyperTranslatorInner() {
   const [copied, setCopied] = useState(false);
   const [showProgress, setShowProgress] = useState(false);
   const [hyperClickCount, setHyperClickCount] = useState(0);
+
+  useEffect(() => {
+    setHyperClickCount(readHyperUses());
+  }, []);
   const [checkingVerification, setCheckingVerification] = useState(false);
   const [verificationMessage, setVerificationMessage] = useState<string | null>(null);
   const [resendingEmail, setResendingEmail] = useState(false);
@@ -206,11 +242,11 @@ function HyperTranslatorInner() {
     // Check if user is blocked due to usage limit. Only verified members get
     // unlimited Hyper Translator usage; guests and unverified accounts share
     // the same 3-use cap.
-    if (!isVerifiedUser && hyperClickCount >= 3) {
+    if (!isVerifiedUser && hyperClickCount >= HYPER_DAILY_LIMIT) {
       alert(
         user
-          ? `Please verify your email (${user.email}) to continue using Hyper Translator.`
-          : t('hyperTranslator.alerts.login')
+          ? `You have used Hyper Translator ${HYPER_DAILY_LIMIT} times today. Verify your email (${user.email}) to keep going.`
+          : `You have used Hyper Translator ${HYPER_DAILY_LIMIT} times today. Come back tomorrow, or sign in with a verified email for unlimited use.`
       );
       return;
     }
@@ -238,7 +274,7 @@ function HyperTranslatorInner() {
     if (!isVerifiedUser) {
       const newCount = hyperClickCount + 1;
       setHyperClickCount(newCount);
-      localStorage.setItem('hyperTranslatorClicks', newCount.toString());
+      writeHyperUses(newCount);
     }
 
     setIsTranslating(true);
@@ -323,7 +359,7 @@ function HyperTranslatorInner() {
       <h3 className="text-xl font-bold text-gray-900 mb-6">{t('hyperTranslator.title')}</h3>
       
       {/* Warning for guests and unverified users after 3+ uses */}
-      {!isVerifiedUser && hyperClickCount >= 3 && (
+      {!isVerifiedUser && hyperClickCount >= HYPER_DAILY_LIMIT && (
         <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
           <div className="flex items-start gap-3">
             <AlertTriangle size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -417,12 +453,12 @@ function HyperTranslatorInner() {
         <div className="relative group">
             <button
               onClick={startTranslation}
-              disabled={isTranslating || (!isVerifiedUser && hyperClickCount >= 3)}
+              disabled={isTranslating || (!isVerifiedUser && hyperClickCount >= HYPER_DAILY_LIMIT)}
               className="px-8 py-3 bg-blue-500 text-white font-semibold rounded-lg hover:bg-blue-600 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
             >
             {isTranslating ? t('hyperTranslator.buttons.working') : t('hyperTranslator.buttons.start')}
           </button>
-          {!isVerifiedUser && hyperClickCount >= 3 && (
+          {!isVerifiedUser && hyperClickCount >= HYPER_DAILY_LIMIT && (
             <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-1 bg-gray-800 text-white text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap pointer-events-none">
               {t('hyperTranslator.withheldTooltip')}
               <div className="absolute top-full left-1/2 transform -translate-x-1/2 -mt-1">

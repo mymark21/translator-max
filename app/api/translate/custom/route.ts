@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import OpenAI from 'openai';
 import { MAX_OUTPUT_TOKENS_BY_TIER } from '../../../../lib/proPlan';
+import { TRUNCATION_NOTICE } from '../../../../lib/truncationNotice';
 import {
   guardTranslation,
   releaseQuotaForFailure,
@@ -61,10 +62,14 @@ IMPORTANT INSTRUCTION: Your task is to transform or translate the user's input t
     const readable = new ReadableStream<Uint8Array>({
       async start(controller) {
         try {
+          let truncated = false;
           for await (const chunk of stream) {
-            const content = chunk.choices[0]?.delta?.content || '';
+            const choice = chunk.choices[0];
+            if (choice?.finish_reason === 'length') truncated = true;
+            const content = choice?.delta?.content || '';
             if (content) controller.enqueue(encoder.encode(content));
           }
+          if (truncated) controller.enqueue(encoder.encode(TRUNCATION_NOTICE));
         } catch (err) {
           controller.error(err);
         } finally {

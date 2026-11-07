@@ -4,7 +4,9 @@ const matter = require('gray-matter');
 const languagesData = require('../data/languages.json');
 
 // 读取配置
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://translatormax.com';
+// The apex domain 301-redirects to www, so every sitemap URL used to be a
+// redirect. Canonicals use www as well — keep all three in sync.
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.translatormax.com';
 
 // ============================================================================
 // lang-sitemap 去重 + 低价值过滤
@@ -420,11 +422,88 @@ function scanAppDirectory() {
   return routes;
 }
 
+// ----------------------------------------------------------------------------
+// lastmod
+// ----------------------------------------------------------------------------
+// Every URL used to be stamped with `now` (the build time). A sitemap where all
+// 1,500 URLs claim they changed at the same second is a signal Google learns to
+// ignore, so lastmod now comes from the content itself:
+//   * translator pages -> `updatedAt` in migrate_temp/translator_data/<id>/<locale>.json
+//   * every other page -> the last git commit that touched its page file
+// Fallbacks keep the build working outside a git checkout.
+const translatorUpdatedAtCache = new Map();
+
+function translatorLastmod(route) {
+  const parts = route.split('/').filter(Boolean); // ['translator', 'ja', 'id']
+  if (parts[0] !== 'translator' || parts.length < 2) return null;
+  const hasLocale = parts.length >= 3;
+  const locale = hasLocale ? parts[1] : 'en';
+  const id = hasLocale ? parts[2] : parts[1];
+  const cacheKey = `${id}:${locale}`;
+  if (translatorUpdatedAtCache.has(cacheKey)) return translatorUpdatedAtCache.get(cacheKey);
+
+  const dir = path.join(process.cwd(), 'migrate_temp', 'translator_data', id);
+  const candidates = locale === 'en' ? ['en.json'] : [`${locale}.json`, 'en.json'];
+  let lastmod = null;
+  for (const file of candidates) {
+    try {
+      const json = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf-8'));
+      const stamp = json.updatedAt || json.createdAt;
+      if (stamp) {
+        const parsed = new Date(stamp);
+        if (!Number.isNaN(parsed.getTime())) lastmod = parsed.toISOString();
+        break;
+      }
+    } catch {
+      // missing locale file -> try the next candidate
+    }
+  }
+  translatorUpdatedAtCache.set(cacheKey, lastmod);
+  return lastmod;
+}
+
+function fileLastmod(filePath) {
+  try {
+    const out = require('child_process')
+      .execFileSync('git', ['log', '-1', '--format=%cI', '--', filePath], {
+        cwd: process.cwd(),
+        encoding: 'utf-8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      })
+      .trim();
+    if (!out) return null;
+    const parsed = new Date(out);
+    return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+  } catch {
+    return null;
+  }
+}
+
+/** Latest lastmod across a route list, so the index does not churn on every build. */
+function latestLastmodForRoutes(routes) {
+  let latest = null;
+  for (const route of routes) {
+    const lastmod = lastmodForRoute(route);
+    if (lastmod && (!latest || lastmod > latest)) latest = lastmod;
+  }
+  return latest;
+}
+
+function lastmodForRoute(route) {
+  if (route.startsWith('/translator/')) {
+    return translatorLastmod(route);
+  }
+  // Dynamic segments (/blog/[slug], /blog/category/[slug]) have no page file at
+  // the literal path. Returning null makes the caller omit <lastmod>; a
+  // build-timestamp placeholder would teach Google to ignore the field.
+  const pageFile = path.join(process.cwd(), 'app', route === '/' ? '' : route, 'page.tsx');
+  return fileLastmod(pageFile);
+}
+
 // 生成 XML sitemap
 // alternateGroups: [{ default: '/translator/{id}', locales: { es: '/translator/es/{id}', ... } }]
 // 同一个 URL 组的每个成员都互相声明 hreflang 互链（en 为 x-default）
 function generateXMLSitemap(routes, alternateGroups = []) {
-  const now = new Date().toISOString();
   const hasAlternates = alternateGroups.length > 0;
 
   // route -> 该 route 所属 URL 组的 hreflang 链接列表
@@ -465,10 +544,11 @@ function generateXMLSitemap(routes, alternateGroups = []) {
       changefreq = 'monthly';
     }
     
+    const lastmod = lastmodForRoute(route);
     xml += `
   <url>
-    <loc>${baseUrl}${route}</loc>
-    <lastmod>${now}</lastmod>
+    <loc>${baseUrl}${route}</loc>${lastmod ? `
+    <lastmod>${lastmod}</lastmod>` : ''}
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>`;
 
@@ -544,16 +624,16 @@ function generateSitemap(options = {}) {
     console.log('✅ 成功生成 /public/main-sitemap.xml');
 
     // 生成 sitemap.xml (Sitemap Index，引用 main 与 lang-sitemap)
-    const now = new Date().toISOString();
+    // lastmod 取子 sitemap 里最新的一个，避免每次构建都刷新（那会让 Google 忽略它）。
+    const indexLastmod = latestLastmodForRoutes(sortedRoutes);
+    const indexLastmodTag = indexLastmod ? `\n    <lastmod>${indexLastmod}</lastmod>` : '';
     const indexXml = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
-    <loc>${baseUrl}/main-sitemap.xml</loc>
-    <lastmod>${now}</lastmod>
+    <loc>${baseUrl}/main-sitemap.xml</loc>${indexLastmodTag}
   </sitemap>
   <sitemap>
-    <loc>${baseUrl}/lang-sitemap.xml</loc>
-    <lastmod>${now}</lastmod>
+    <loc>${baseUrl}/lang-sitemap.xml</loc>${indexLastmodTag}
   </sitemap>
 </sitemapindex>`;
     fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), indexXml);

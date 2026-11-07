@@ -182,7 +182,7 @@ export default function PricingClient() {
                     <Check size={13} strokeWidth={3} />
                   </div>
                   <div>
-                    <strong className="text-slate-900">6,000-character inputs:</strong> Translate long documents in a single pass (1,500 on the free plan).
+                    <strong className="text-slate-900">6,000-character inputs:</strong> Translate long documents in a single pass (3,000 on the free plan).
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
