@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import ClientTranslatorPage from './[id]/ClientTranslatorPage';
+import TranslatorJsonLd from '../../components/seo/TranslatorJsonLd';
 import { listTranslatorsTemp } from '../../lib/translatorTempSource';
 import { TranslatorI18nProvider } from '../../components/translator/TranslatorI18nProvider';
 import { getTranslatorMessages } from '../../lib/translatorI18n';
@@ -60,6 +61,11 @@ export async function renderTranslatorPage(translatorId: string, locale: Transla
 
   return (
     <TranslatorI18nProvider locale={locale} messages={messages}>
+      <TranslatorJsonLd
+        translator={localizedTranslator}
+        locale={locale}
+        path={buildTranslatorUrl(translatorId, locale)}
+      />
       <ClientTranslatorPage
         translator={localizedTranslator}
         otherTranslators={otherTranslators}
