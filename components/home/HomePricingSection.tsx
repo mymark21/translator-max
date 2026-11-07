@@ -75,14 +75,14 @@ export default function HomePricingSection() {
           </div>
 
           {/* Pro Tier Card */}
-          <div className="relative rounded-2xl bg-white border-2 border-indigo-600 p-8 shadow-md flex flex-col justify-between hover:shadow-lg transition-all duration-200">
-            <div className="absolute -top-3.5 right-6 bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full shadow-sm">
+          <div className="relative rounded-2xl bg-white border-2 border-gold-400 p-8 shadow-md shadow-gold-100/70 flex flex-col justify-between hover:shadow-lg transition-all duration-200">
+            <div className="absolute -top-3.5 right-6 bg-gradient-to-r from-gold-300 to-gold-500 text-gold-900 text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full shadow-sm">
               Most Popular
             </div>
             <div>
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-xl font-bold text-slate-900">TranslatorMax Pro</h3>
-                <span className="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-100">
+                <span className="pro-gold-chip text-xs font-semibold px-2.5 py-1 rounded-md">
                   Monthly Subscription
                 </span>
               </div>
@@ -94,35 +94,35 @@ export default function HomePricingSection() {
                 <span className="text-sm font-medium text-slate-500"> / month (cancel anytime)</span>
               </div>
               <ul className="space-y-3.5 text-sm text-slate-700 mb-8">
-                <li className="flex items-start font-medium text-indigo-950">
-                  <svg className="w-5 h-5 text-indigo-600 mr-2.5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <li className="flex items-start font-medium text-gold-900">
+                  <svg className="w-5 h-5 text-gold-600 mr-2.5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
                   </svg>
                   <span><strong>100% Ad-Free</strong> on all devices and tool pages</span>
                 </li>
                 <li className="flex items-start">
-                  <svg className="w-5 h-5 text-indigo-600 mr-2.5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-5 h-5 text-gold-600 mr-2.5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
                   </svg>
                   <span><strong>Creator Privileges</strong>: Build, customize &amp; publish translators</span>
                 </li>
                 <li className="flex items-start">
-                  <svg className="w-5 h-5 text-indigo-600 mr-2.5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-5 h-5 text-gold-600 mr-2.5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
                   </svg>
                   <span><strong>Creator Audience Benefit</strong>: Visitors to your tools enjoy zero ads</span>
                 </li>
                 <li className="flex items-start">
-                  <svg className="w-5 h-5 text-indigo-600 mr-2.5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-5 h-5 text-gold-600 mr-2.5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
                   </svg>
                   <span>Priority AI translation processing &amp; tone adjustment</span>
                 </li>
                 <li className="flex items-start">
-                  <svg className="w-5 h-5 text-indigo-600 mr-2.5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-5 h-5 text-gold-600 mr-2.5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
                   </svg>
-                  <span>Fast email customer support (<a href="mailto:hello@translatormax.com" className="underline hover:text-indigo-700">hello@translatormax.com</a>)</span>
+                  <span>Fast email customer support (<a href="mailto:hello@translatormax.com" className="underline hover:text-gold-800">hello@translatormax.com</a>)</span>
                 </li>
               </ul>
             </div>
@@ -130,13 +130,13 @@ export default function HomePricingSection() {
               <button
                 type="button"
                 onClick={openPricingModal}
-                className="w-full py-3.5 px-4 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 shadow-sm hover:shadow-md transition-all duration-200"
+                className="pro-gold-cta w-full py-3.5 px-4 rounded-xl font-bold transition-all duration-200 hover:shadow-md active:scale-[0.99]"
               >
                 {isPro ? 'Manage Pro Subscription' : 'Upgrade to Pro — $3.99/mo'}
               </button>
               <Link
                 href="/pricing"
-                className="block text-center text-xs font-semibold text-indigo-600 hover:text-indigo-800 py-1 transition-colors"
+                className="block text-center text-xs font-semibold text-gold-700 hover:text-gold-900 py-1 transition-colors"
               >
                 View Full Plan Comparison &amp; FAQ →
               </Link>

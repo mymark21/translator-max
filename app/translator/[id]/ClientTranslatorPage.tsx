@@ -152,17 +152,17 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
 
           <aside className="hidden lg:block w-full lg:w-[320px] shrink-0 lg:sticky lg:top-24">
             {!isPro && (
-              <div className="mb-4 rounded-xl border border-indigo-100 bg-indigo-50/60 p-4">
-                <h3 className="text-sm font-semibold text-indigo-950">
+              <div className="mb-4 rounded-xl border border-gold-200 bg-gold-50/60 p-4">
+                <h3 className="text-sm font-semibold text-gold-900">
                   {t('proCta.sidebarTitle')}
                 </h3>
-                <p className="mt-1.5 text-xs text-indigo-900/80 leading-relaxed">
+                <p className="mt-1.5 text-xs text-gold-800/80 leading-relaxed">
                   {t('proCta.sidebarBody')}
                 </p>
                 <button
                   type="button"
                   onClick={handleSidebarCtaClick}
-                  className="mt-3.5 inline-flex w-full items-center justify-center rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-2xs hover:bg-indigo-700 active:scale-[0.99] transition-all"
+                  className="pro-gold-cta mt-3.5 inline-flex w-full items-center justify-center rounded-lg px-3 py-2 text-xs font-semibold transition-all active:scale-[0.99]"
                 >
                   {t('proCta.upgrade')}
                 </button>

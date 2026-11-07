@@ -27,8 +27,8 @@ export default function QuotaBadge({
   const label = t('quota.remainingHour', { remaining, limit });
 
   const colorClasses = isPro
-    ? 'bg-indigo-50 text-indigo-700 border-indigo-200' +
-      (onClick ? ' hover:bg-indigo-100 hover:border-indigo-300 cursor-pointer' : '')
+    ? 'bg-gold-50 text-gold-800 border-gold-300' +
+      (onClick ? ' hover:bg-gold-100 hover:border-gold-400 cursor-pointer' : '')
     : 'bg-slate-100 text-slate-700 border-slate-200' +
       (onClick ? ' hover:bg-slate-200 hover:border-slate-300 cursor-pointer' : '');
 

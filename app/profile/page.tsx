@@ -230,8 +230,8 @@ export default function ProfilePage() {
             <div className="flex items-center gap-2">
               <span className="text-sm font-medium text-slate-500">Tier:</span>
               {isPro ? (
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200/80 px-3 py-1 text-sm font-semibold text-indigo-700">
-                  <Crown size={15} className="text-indigo-600" aria-hidden="true" />
+                <span className="pro-gold-chip inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold">
+                  <Crown size={15} className="text-gold-600" aria-hidden="true" />
                   Pro
                 </span>
               ) : isVerifiedUser ? (
@@ -266,7 +266,7 @@ export default function ProfilePage() {
               <div className="mt-4 pt-4 border-t border-slate-100">
                 <Link
                   href="/pricing"
-                  className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-700 hover:underline"
+                  className="inline-flex items-center text-sm font-medium text-gold-700 hover:text-gold-900 hover:underline"
                 >
                   Get 6,000-character translations, no hourly limits and no ads &rarr;
                 </Link>

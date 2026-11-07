@@ -119,7 +119,7 @@ export default function ClaimGiftClient() {
             <div className="mt-4 flex flex-col items-center text-center">
               <div className="flex items-center gap-2 text-3xl">
                 <Gift className="text-indigo-600" size={30} />
-                <Crown className="text-amber-400" size={26} />
+                <Crown className="text-gold-500" size={26} />
               </div>
               <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
                 🎁 Founder&apos;s Gift: 30 Days of TranslatorMax Pro ($3.99 Value)
@@ -356,7 +356,7 @@ function AlreadyProCard() {
   return (
     <div className="rounded-3xl border border-indigo-100 bg-white p-8 text-center shadow-[0_30px_80px_-40px_rgba(79,70,229,0.55)] sm:p-10">
       <div className="inline-flex items-center justify-center rounded-full bg-amber-50 p-3">
-        <Crown size={28} className="text-amber-400" />
+        <Crown size={28} className="text-gold-500" />
       </div>
       <h1 className="mt-4 text-xl font-bold tracking-tight text-slate-900">
         You are already an active Pro member!
