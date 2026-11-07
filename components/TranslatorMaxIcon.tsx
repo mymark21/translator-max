@@ -10,15 +10,21 @@ const TranslatorMaxIcon: React.FC<TranslatorMaxIconProps> = ({
   className = "" 
 }) => {
   return (
-    <svg 
-      width={size} 
-      height={size} 
-      viewBox="0 0 48 48" 
-      fill="none" 
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
+      // Decorative: it always sits next to the visible "Translator Max" wordmark
+      // (see Navbar). Without this, screen readers read the name twice. If the
+      // icon is ever used on its own, give that call site an aria-label instead
+      // of re-adding a <title> here — a <title> also makes naive crawlers treat
+      // it as the document title.
+      aria-hidden="true"
+      focusable="false"
     >
-      <title>Translator Max</title>
       {/* 背景：圆角矩形，现代蓝色 */}
       <rect x="0" y="0" width="48" height="48" rx="10" ry="10" fill="#1E90FF"/>
 
