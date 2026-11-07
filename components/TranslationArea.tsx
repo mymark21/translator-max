@@ -489,7 +489,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                 {user ? (
                   isPro ? (
                     monthlyUsed !== undefined && monthlyLimit !== undefined ? (
-                      <span className="inline-flex items-center text-xs font-medium px-2.5 py-1 rounded-full border bg-indigo-50 text-indigo-700 border-indigo-200">
+                      <span className="pro-gold-chip inline-flex items-center text-xs font-medium px-2.5 py-1 rounded-full">
                         {t('quota.monthlyChars', {
                           used: monthlyUsed.toLocaleString(),
                           limit: monthlyLimit.toLocaleString(),

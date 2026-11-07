@@ -82,7 +82,7 @@ export default function PricingModal() {
     },
     {
       icon: Crown,
-      iconBg: 'bg-amber-50 text-amber-600 border border-amber-200/60',
+      iconBg: 'bg-gold-50 text-gold-600 border border-gold-200/60',
       title: 'Creator Privilege',
       desc: 'All custom translators you create are 100% ad-free for every external visitor who uses them.',
     },
@@ -119,8 +119,8 @@ export default function PricingModal() {
         {/* Header Section */}
         <div className="flex items-start justify-between border-b border-slate-100 bg-slate-50/70 px-6 py-5">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200/80 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 mb-2">
-              <Sparkles size={13} className="text-indigo-600" />
+            <div className="pro-gold-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold mb-2">
+              <Sparkles size={13} className="text-gold-600" />
               Translator Max Pro
             </div>
             <h2 id="pricing-modal-title" className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
@@ -143,9 +143,9 @@ export default function PricingModal() {
 
         {/* Pricing Card Strip */}
         <div className="px-6 pt-5">
-          <div className="rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50/60 to-blue-50/40 p-4 flex items-center justify-between">
+          <div className="rounded-xl border border-gold-200 bg-gradient-to-br from-gold-50/70 to-gold-100/50 p-4 flex items-center justify-between">
             <div>
-              <div className="text-xs font-semibold uppercase tracking-wider text-indigo-700">
+              <div className="text-xs font-semibold uppercase tracking-wider text-gold-700">
                 Monthly Membership
               </div>
               <div className="mt-0.5 flex items-baseline gap-1">
@@ -194,7 +194,7 @@ export default function PricingModal() {
             type="button"
             onClick={handleUpgrade}
             disabled={creating}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            className="pro-gold-cta w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-all active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
           >
             {creating ? (
               <>
@@ -203,7 +203,7 @@ export default function PricingModal() {
               </>
             ) : (
               <>
-                <Sparkles size={16} className="text-indigo-200" />
+                <Sparkles size={16} className="text-gold-800/70" />
                 Subscribe Now — $3.99 / month
               </>
             )}

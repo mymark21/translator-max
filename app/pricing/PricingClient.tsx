@@ -144,9 +144,9 @@ export default function PricingClient() {
           </div>
 
           {/* Pro Tier (Featured) */}
-          <div className="relative flex flex-col rounded-2xl bg-white border-2 border-indigo-600 p-8 shadow-xl shadow-indigo-100/50">
+          <div className="relative flex flex-col rounded-2xl bg-white border-2 border-gold-400 p-8 shadow-xl shadow-gold-200/60">
             {/* Top Tag */}
-            <div className="absolute -top-3.5 right-6 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 px-3 py-1 text-xs font-bold text-white shadow-sm">
+            <div className="absolute -top-3.5 right-6 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-gold-300 to-gold-500 px-3 py-1 text-xs font-bold text-gold-900 shadow-sm">
               <Sparkles size={12} />
               Recommended
             </div>
@@ -155,13 +155,13 @@ export default function PricingClient() {
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="text-lg font-bold text-slate-900">Translator Max Pro</h3>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 text-[10px] font-bold text-indigo-700 uppercase tracking-wider">
+                  <span className="pro-gold-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
                     PRO
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 mt-0.5">Pure, uncompromised translation power</p>
               </div>
-              <span className="inline-flex items-center rounded-full bg-indigo-50 border border-indigo-200/70 px-3 py-1 text-xs font-semibold text-indigo-700">
+              <span className="inline-flex items-center rounded-full border border-gold-300/80 bg-gold-50 px-3 py-1 text-xs font-semibold text-gold-800">
                 Cancel anytime
               </span>
             </div>
@@ -173,12 +173,12 @@ export default function PricingClient() {
             <p className="mt-2 text-xs text-slate-500">Billed monthly • Single-click instant cancellation.</p>
 
             <div className="mt-8 border-t border-slate-100 pt-6 flex-1">
-              <div className="text-xs font-semibold uppercase tracking-wider text-indigo-700 mb-4">
+              <div className="text-xs font-semibold uppercase tracking-wider text-gold-700 mb-4">
                 Everything in Free, plus:
               </div>
               <ul className="space-y-3.5 text-sm text-slate-800">
                 <li className="flex items-start gap-3">
-                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 mt-0.5">
+                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold-100 text-gold-700 mt-0.5">
                     <Check size={13} strokeWidth={3} />
                   </div>
                   <div>
@@ -186,7 +186,7 @@ export default function PricingClient() {
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 mt-0.5">
+                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold-100 text-gold-700 mt-0.5">
                     <Check size={13} strokeWidth={3} />
                   </div>
                   <div>
@@ -194,7 +194,7 @@ export default function PricingClient() {
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 mt-0.5">
+                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold-100 text-gold-700 mt-0.5">
                     <Check size={13} strokeWidth={3} />
                   </div>
                   <div>
@@ -202,7 +202,7 @@ export default function PricingClient() {
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 mt-0.5">
+                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold-100 text-gold-700 mt-0.5">
                     <Check size={13} strokeWidth={3} />
                   </div>
                   <div>
@@ -210,7 +210,7 @@ export default function PricingClient() {
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 mt-0.5">
+                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold-100 text-gold-700 mt-0.5">
                     <Check size={13} strokeWidth={3} />
                   </div>
                   <div>
@@ -218,7 +218,7 @@ export default function PricingClient() {
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 mt-0.5">
+                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold-100 text-gold-700 mt-0.5">
                     <Check size={13} strokeWidth={3} />
                   </div>
                   <div>
@@ -230,7 +230,7 @@ export default function PricingClient() {
 
             <div className="mt-8 pt-4 border-t border-slate-100">
               {isPro ? (
-                <div className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-5 py-3 text-sm font-semibold text-emerald-800 shadow-2xs">
+                <div className="pro-gold-chip w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold shadow-2xs">
                   <Check size={16} />
                   <span>You Are an Active Pro Member</span>
                 </div>
@@ -238,9 +238,9 @@ export default function PricingClient() {
                 <button
                   type="button"
                   onClick={openPricingModal}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3.5 text-sm font-semibold text-white shadow-md hover:bg-indigo-700 active:scale-[0.99] transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                  className="pro-gold-cta w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold transition-all active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
                 >
-                  <Sparkles size={16} className="text-indigo-200" />
+                  <Sparkles size={16} className="text-gold-800/70" />
                   <span>Upgrade to Pro — $3.99 / mo</span>
                 </button>
               )}
@@ -249,13 +249,13 @@ export default function PricingClient() {
         </div>
 
         {/* Creator Privilege Spotlight Feature Banner */}
-        <div className="mt-16 max-w-5xl mx-auto rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50/80 via-white to-blue-50/80 p-8 shadow-xs">
+        <div className="mt-16 max-w-5xl mx-auto rounded-2xl border border-gold-200 bg-gradient-to-r from-gold-50/80 via-white to-gold-100/70 p-8 shadow-xs">
           <div className="flex flex-col md:flex-row items-center gap-6">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-600/20">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-gold-300 to-gold-500 text-gold-900 shadow-md shadow-gold-500/25">
               <Crown size={28} />
             </div>
             <div className="flex-1 text-center md:text-left">
-              <div className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-indigo-700 mb-1">
+              <div className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-gold-700 mb-1">
                 Exclusive Feature
               </div>
               <h3 className="text-xl font-bold text-slate-900">

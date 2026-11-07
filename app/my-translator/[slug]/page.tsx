@@ -43,10 +43,10 @@ function MyTranslatorContent({
               <h1 className="text-2xl md:text-3xl font-bold text-slate-900">{translator.title}</h1>
               {creatorIsPro && (
                 <span
-                  className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200/80 px-2.5 py-1 text-xs font-semibold text-indigo-700 shadow-2xs"
+                  className="pro-gold-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold shadow-2xs"
                   title="This translator is hosted by a Pro creator — ads are 100% removed for all visitors."
                 >
-                  <Sparkles size={13} className="text-indigo-600" />
+                  <Sparkles size={13} className="text-gold-600" />
                   <span>Ad-Free by Creator Pro</span>
                 </span>
               )}

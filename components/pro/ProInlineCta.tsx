@@ -32,16 +32,16 @@ export default function ProInlineCta({ placement, className = '' }: Props): JSX.
 
   return (
     <div
-      className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 bg-gradient-to-r from-indigo-50/80 to-blue-50/80 border border-indigo-100 rounded-xl text-sm ${className}`.trim()}
+      className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 bg-gradient-to-r from-gold-50/80 to-gold-100/80 border border-gold-200 rounded-xl text-sm ${className}`.trim()}
     >
-      <div className="flex items-center gap-2 text-slate-700 font-medium">
-        <Sparkles size={16} className="text-indigo-600 shrink-0" />
+      <div className="flex items-center gap-2 text-gold-900 font-medium">
+        <Sparkles size={16} className="text-gold-600 shrink-0" />
         <span>{t('proCta.inline')}</span>
       </div>
       <button
         type="button"
         onClick={handleClick}
-        className="shrink-0 px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-medium text-xs rounded-lg transition-colors shadow-sm"
+        className="pro-gold-cta shrink-0 px-3.5 py-1.5 font-medium text-xs rounded-lg transition-colors"
       >
         {t('proCta.upgrade')}
       </button>

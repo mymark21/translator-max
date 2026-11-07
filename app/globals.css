@@ -8,6 +8,16 @@
        with the reverted translator pages on the same 1280px grid. */
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }
+
+  /* Pro identity: every Pro badge/tag shares the same metallic gold chip. */
+  .pro-gold-chip {
+    @apply border border-gold-400/50 bg-gradient-to-r from-gold-100 to-gold-200 text-gold-800;
+  }
+
+  /* Pro call-to-action: bright metal with dark ink for AA contrast. */
+  .pro-gold-cta {
+    @apply border border-gold-500/40 bg-gradient-to-r from-gold-300 via-gold-400 to-gold-500 text-gold-900 shadow-sm hover:from-gold-200 hover:via-gold-300 hover:to-gold-400;
+  }
 }
 
 :root {

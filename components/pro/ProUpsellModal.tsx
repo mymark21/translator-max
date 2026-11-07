@@ -119,7 +119,7 @@ function ProUpsellModalContent({
             <button
               type="button"
               onClick={handleCtaClick}
-              className="w-full sm:w-auto px-5 py-2.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 rounded-xl transition-colors shadow-sm text-center"
+              className="pro-gold-cta w-full sm:w-auto px-5 py-2.5 text-sm font-medium rounded-xl transition-colors text-center"
             >
               {t('proUpsell.cta')}
             </button>

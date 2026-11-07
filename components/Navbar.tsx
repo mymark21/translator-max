@@ -77,19 +77,19 @@ const Navbar: React.FC = () => {
             <div className="hidden lg:flex items-center ml-4 shrink-0 gap-3">
               {isPro ? (
                 <span
-                  className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200/80 px-2.5 py-1 text-xs font-semibold text-indigo-700 shadow-2xs"
+                  className="pro-gold-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold shadow-2xs"
                   title="Translator Max Pro Member"
                 >
-                  <Crown size={12} className="text-indigo-600 fill-indigo-600" />
+                  <Crown size={12} className="text-gold-600 fill-gold-500" />
                   <span>PRO</span>
                 </span>
               ) : (
                 <button
                   type="button"
                   onClick={openPricingModal}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200/80 bg-indigo-50/80 px-3.5 py-1.5 text-xs font-semibold text-indigo-700 shadow-2xs transition-all hover:bg-indigo-100 hover:border-indigo-300 active:scale-[0.98]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-gold-300/80 bg-gradient-to-r from-gold-50 to-gold-100 px-3.5 py-1.5 text-xs font-semibold text-gold-800 shadow-2xs transition-all hover:border-gold-400 hover:from-gold-100 hover:to-gold-200 active:scale-[0.98]"
                 >
-                  <Sparkles size={13} className="text-indigo-600" />
+                  <Sparkles size={13} className="text-gold-600" />
                   <span>Go Pro</span>
                 </button>
               )}
@@ -99,10 +99,10 @@ const Navbar: React.FC = () => {
             <div className="lg:hidden flex items-center gap-2">
               {isPro ? (
                 <span
-                  className="inline-flex items-center gap-1 rounded-full bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 shadow-2xs select-none"
+                  className="pro-gold-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold shadow-2xs select-none"
                   title="Translator Max Pro Member"
                 >
-                  <Crown size={12} className="text-indigo-600 fill-indigo-600" />
+                  <Crown size={12} className="text-gold-600 fill-gold-500" />
                   <span>PRO</span>
                 </span>
               ) : (
@@ -110,9 +110,9 @@ const Navbar: React.FC = () => {
                   type="button"
                   onClick={openPricingModal}
                   aria-label="Upgrade to Pro"
-                  className="inline-flex items-center gap-1 rounded-full border border-indigo-200/80 bg-indigo-50/90 px-2.5 py-1 text-xs font-semibold text-indigo-700 shadow-2xs transition-all hover:bg-indigo-100 active:scale-95"
+                  className="inline-flex items-center gap-1 rounded-full border border-gold-300/80 bg-gradient-to-r from-gold-50 to-gold-100 px-2.5 py-1 text-xs font-semibold text-gold-800 shadow-2xs transition-all hover:border-gold-400 hover:from-gold-100 hover:to-gold-200 active:scale-95"
                 >
-                  <Sparkles size={12} className="text-indigo-600" />
+                  <Sparkles size={12} className="text-gold-600" />
                   <span>Pro</span>
                 </button>
               )}
@@ -186,8 +186,8 @@ const Navbar: React.FC = () => {
               <div className="px-3 py-3 border-t border-slate-100 space-y-2.5">
                 {isPro ? (
                   <div className="flex items-center gap-2 py-1">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200/80 px-2.5 py-1 text-xs font-semibold text-indigo-700">
-                      <Crown size={12} className="text-indigo-600 fill-indigo-600" />
+                    <span className="pro-gold-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold">
+                      <Crown size={12} className="text-gold-600 fill-gold-500" />
                       <span>Translator Pro Active</span>
                     </span>
                   </div>
@@ -198,7 +198,7 @@ const Navbar: React.FC = () => {
                       openPricingModal();
                       setIsMenuOpen(false);
                     }}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+                    className="pro-gold-cta w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition hover:brightness-105"
                   >
                     <Sparkles size={15} />
                     <span>Upgrade to Pro ($3.99/mo)</span>
