@@ -19,13 +19,13 @@ export default function Home() {
   return (
     <div className="bg-gray-50">
       {/* Language Translator Section */}
-      <section id="language-translator" className="bg-white pt-6 sm:pt-8 pb-16 border-b border-slate-200/80">
+      <section id="language-translator" className="bg-white pt-5 sm:pt-6 pb-16 border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="lg:flex lg:items-start lg:gap-8">
             {/* Left column: F-shape primary interaction area (~75%) */}
             <div className="w-full lg:flex-1 min-w-0">
-              <div className="mb-6">
-                <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mb-1.5 tracking-tight">
+              <div className="mb-4">
+                <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mb-1 tracking-tight">
                   Free AI Translator - Fast &amp; Accurate Online Translation
                 </h1>
                 <p className="text-sm text-slate-600 leading-relaxed max-w-3xl">
