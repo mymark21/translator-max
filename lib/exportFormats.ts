@@ -1,0 +1,188 @@
+import { PageSize, DEFAULT_PAGE_SIZE } from './pagePresets';
+
+export type ExportFormat = 'txt' | 'md' | 'pdf';
+
+export const DEFAULT_FORMAT_ORDER: ExportFormat[] = ['txt', 'md', 'pdf'];
+
+/**
+ * Reorders export formats so that the specified input format comes first,
+ * followed by the remaining formats in DEFAULT_FORMAT_ORDER.
+ * Returns a new array. When input is null/undefined or invalid, returns a copy of DEFAULT_FORMAT_ORDER.
+ */
+export function orderExportFormats(input: ExportFormat | null | undefined): ExportFormat[] {
+  if (!input || !DEFAULT_FORMAT_ORDER.includes(input)) {
+    return [...DEFAULT_FORMAT_ORDER];
+  }
+  return [input, ...DEFAULT_FORMAT_ORDER.filter((fmt) => fmt !== input)];
+}
+
+const CP1252_EXTRA_CODES = new Set<number>([
+  0x152, 0x153, // Œ, œ
+  0x160, 0x161, // Š, š
+  0x178,        // Ÿ
+  0x17d, 0x17e, // Ž, ž
+  0x192,        // ƒ
+  0x2c6,        // ˆ
+  0x2dc,        // ˜
+  0x2013, 0x2014, // –—
+  0x2018, 0x2019, 0x201a, 0x201b, 0x201c, 0x201d, 0x201e, // ‘’-”“„
+  0x2020, 0x2021, 0x2022, // †‡•
+  0x2026,       // …
+  0x2030,       // ‰
+  0x2039, 0x203a, // ‹›
+  0x20ac,       // €
+  0x2122,       // ™
+  0x2190, 0x2191, 0x2192, 0x2193, // ←↑→↓
+  0x25ca,       // ◊
+  0xfb01, 0xfb02, // ﬁﬂ
+]);
+
+/**
+ * Checks whether the text falls entirely within the cp1252 / WinAnsi range supported by standard jsPDF fonts.
+ * Returns true for empty text.
+ */
+export function canExportPdf(text: string): boolean {
+  if (!text) {
+    return true;
+  }
+  const normalized = text.replace(/\r\n?/g, '\n');
+  if (!normalized) {
+    return true;
+  }
+
+  for (const char of normalized) {
+    const cp = char.codePointAt(0);
+    if (cp === undefined) {
+      continue;
+    }
+    const isAllowed =
+      cp === 0x0a || // \n
+      cp === 0x09 || // \t
+      cp === 0x0d || // \r
+      (cp >= 0x20 && cp <= 0x7e) ||
+      (cp >= 0xa0 && cp <= 0xff) ||
+      CP1252_EXTRA_CODES.has(cp);
+
+    if (!isAllowed) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function sanitizeFilename(name: string): string {
+  return name.replace(/[/\\?%*:|"<>]/g, '-');
+}
+
+/**
+ * Triggers a client-side file download using Blob and a temporary anchor tag.
+ */
+export function downloadText(filename: string, text: string, mime: string): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return;
+  }
+  const safeFilename = sanitizeFilename(filename);
+  const blob = new Blob([text], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = safeFilename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  // Revoke on the next tick: revoking synchronously can cancel the download in
+  // some browsers (notably mobile Safari), which reads the blob asynchronously.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * Downloads text as a plain text file (.txt).
+ */
+export function downloadTxt(filenameBase: string, text: string): void {
+  downloadText(`${filenameBase}.txt`, text, 'text/plain;charset=utf-8');
+}
+
+/**
+ * Downloads text as Markdown (.md). Prepends title as '# {title}\n\n' if title is provided.
+ */
+export function downloadMarkdown(filenameBase: string, text: string, title?: string): void {
+  const content =
+    title && title.trim().length > 0 ? `# ${title.trim()}\n\n${text}\n` : text;
+  downloadText(`${filenameBase}.md`, content, 'text/markdown;charset=utf-8');
+}
+
+/**
+ * Generates and downloads a PDF file using dynamic jsPDF import.
+ */
+export async function exportPdf(
+  filenameBase: string,
+  text: string,
+  opts?: { title?: string; pageSize?: PageSize }
+): Promise<void> {
+  const { jsPDF } = await import('jspdf');
+
+  const pageSize =
+    opts?.pageSize && opts.pageSize.width > 0 && opts.pageSize.height > 0
+      ? opts.pageSize
+      : DEFAULT_PAGE_SIZE;
+  const { width, height } = pageSize;
+  const orientation = width > height ? 'landscape' : 'portrait';
+
+  const doc = new jsPDF({
+    orientation,
+    unit: 'pt',
+    format: [width, height],
+  });
+
+  const margin = 36;
+  const contentWidth = width - margin * 2;
+  const maxY = height - margin - 15;
+  let cursorY = margin;
+
+  if (opts?.title && opts.title.trim().length > 0) {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(16);
+    const titleLineHeight = 20;
+    const titleLines: string[] = doc.splitTextToSize(opts.title.trim(), contentWidth);
+    for (const line of titleLines) {
+      if (cursorY + titleLineHeight > maxY) {
+        doc.addPage();
+        cursorY = margin;
+      }
+      cursorY += titleLineHeight;
+      doc.text(line, margin, cursorY);
+    }
+    cursorY += 10;
+  }
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  const bodyLineHeight = 14;
+  const bodyLines: string[] = doc.splitTextToSize(text, contentWidth);
+
+  for (const line of bodyLines) {
+    if (cursorY + bodyLineHeight > maxY) {
+      doc.addPage();
+      cursorY = margin;
+    }
+    cursorY += bodyLineHeight;
+    if (line.length > 0) {
+      doc.text(line, margin, cursorY);
+    }
+  }
+
+  // Footer: 页码 / 总页数
+  const totalPages = doc.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(128, 128, 128);
+    const footerText = `${p} / ${totalPages}`;
+    doc.text(footerText, width / 2, height - 20, { align: 'center' });
+  }
+
+  const safeFilename = sanitizeFilename(filenameBase);
+  doc.save(`${safeFilename || 'document'}.pdf`);
+}

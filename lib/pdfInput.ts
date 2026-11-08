@@ -20,6 +20,8 @@ export interface PdfExtractionResult {
   text: string;
   /** Total page count of the source document. */
   pageCount: number;
+  /** Page size of the first page in points. */
+  pageSize?: { width: number; height: number };
 }
 
 /**
@@ -102,9 +104,15 @@ export async function extractPdfText(file: File): Promise<PdfExtractionResult> {
     }
 
     const pageTexts: string[] = [];
+    let firstPageSize: { width: number; height: number } | undefined;
+
     for (let i = 1; i <= numPages; i++) {
       try {
         const page = await pdf.getPage(i);
+        if (i === 1) {
+          const viewport = page.getViewport({ scale: 1 });
+          firstPageSize = { width: viewport.width, height: viewport.height };
+        }
         const content = await page.getTextContent();
         // Join the text run items on a space so words stay intact (not letter soup),
         // but preserve line breaks when item.hasEOL is true, and separate pages with a blank line.
@@ -128,7 +136,11 @@ export async function extractPdfText(file: File): Promise<PdfExtractionResult> {
       throw new Error('no_extractable_text');
     }
 
-    return { text, pageCount: numPages };
+    return {
+      text,
+      pageCount: numPages,
+      ...(firstPageSize ? { pageSize: firstPageSize } : {}),
+    };
   } finally {
     try {
       await loadingTask.destroy();
