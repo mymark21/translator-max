@@ -364,6 +364,24 @@
     <xhtml:link rel="alternate" hreflang="zh-TW" href="https://www.translatormax.com/translator/zh-tw/african-english-translator"/>
   </url>
   <url>
+    <loc>https://www.translatormax.com/translator/ai-markdown-translator</loc>
+    <lastmod>2026-11-08T00:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.translatormax.com/translator/ai-pdf-translator</loc>
+    <lastmod>2026-11-08T00:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.translatormax.com/translator/ai-txt-translator</loc>
+    <lastmod>2026-11-08T00:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.translatormax.com/translator/airplane-jive-translator</loc>
     <lastmod>2025-11-26T08:09:13.833Z</lastmod>
     <changefreq>weekly</changefreq>
