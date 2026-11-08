@@ -1,7 +1,7 @@
 'use client';
 
 import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, AlertCircle, AlertTriangle, RefreshCw, Send } from 'lucide-react';
+import { Loader2, AlertCircle, AlertTriangle, RefreshCw, Send, Upload } from 'lucide-react';
 import { performTranslation, performCustomTranslation } from '../utils/translationUtils';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
@@ -16,6 +16,8 @@ import ShareButton from './share/ShareButton';
 import SharePrompt from './share/SharePrompt';
 import { useShare } from './share/ShareProvider';
 import { MAX_CHARS_BY_TIER } from '../lib/proPlan';
+import { isSupportedFile, extractTextFromFile } from '../lib/fileInput';
+import { isPdfFile, extractPdfText } from '../lib/pdfInput';
 
 interface TranslationAreaProps {
   translatorId?: string;
@@ -68,6 +70,15 @@ const TranslationOutput = memo(function TranslationOutput({
     </div>
   );
 });
+ 
+const fileErrorKey: Record<string, string> = {
+  oversized_pdf: 'translationArea.upload.errors.oversized',
+  encrypted_pdf: 'translationArea.upload.errors.encrypted',
+  too_many_pages: 'translationArea.upload.errors.tooManyPages',
+  empty_pdf: 'translationArea.upload.errors.empty',
+  no_extractable_text: 'translationArea.upload.errors.noText',
+  empty_file: 'translationArea.upload.errors.empty',
+};
 
 const TranslationArea: React.FC<TranslationAreaProps> = ({
   translatorId,
@@ -104,6 +115,9 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const [verificationMessage, setVerificationMessage] = useState<string | null>(null);
   const [resendingEmail, setResendingEmail] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
+  const [fileMessage, setFileMessage] = useState<{ type: 'error' | 'warn'; text: string } | null>(null);
+  const [isReadingFile, setIsReadingFile] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Pro & Quota states
   const [hourlyRemaining, setHourlyRemaining] = useState<number | null>(null);
@@ -218,6 +232,37 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
       }
     } else {
       setInputText(text);
+    }
+  };
+
+  const handleFile = async (f: File) => {
+    setFileMessage(null);
+    setIsReadingFile(true);
+    try {
+      let text = '';
+      if (isPdfFile(f)) {
+        const result = await extractPdfText(f);
+        text = result.text;
+      } else if (isSupportedFile(f)) {
+        text = await extractTextFromFile(f);
+      } else {
+        throw new Error('unsupported');
+      }
+
+      const clipped = text.length > MAX_CHARS ? text.slice(0, MAX_CHARS) : text;
+      if (text.length > MAX_CHARS) {
+        setFileMessage({
+          type: 'warn',
+          text: t('translationArea.upload.truncated', { max: MAX_CHARS }),
+        });
+      }
+      setInputText(clipped);
+    } catch (err: unknown) {
+      const errCode = err instanceof Error ? err.message : '';
+      const key = fileErrorKey[errCode] || 'translationArea.upload.errors.unsupported';
+      setFileMessage({ type: 'error', text: t(key) });
+    } finally {
+      setIsReadingFile(false);
     }
   };
 
@@ -471,7 +516,34 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
         <div className="flex-1 flex flex-col border-r-0 lg:border-r border-gray-200 relative">
           <div className="flex items-center justify-between p-4 lg:py-2.5 border-b border-gray-200">
             <span className="text-lg font-medium text-gray-700">{t('translationArea.labels.input')}</span>
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isReadingFile}
+              className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-indigo-600 disabled:text-gray-400 disabled:cursor-wait transition-colors"
+              title={t('translationArea.upload.tooltip')}
+            >
+              <Upload size={16} />
+              <span>{isReadingFile ? t('translationArea.upload.reading') : t('translationArea.upload.button')}</span>
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".txt,.md,.pdf,text/plain,text/markdown,application/pdf"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) void handleFile(f);
+                e.target.value = ''; // 允许重复选择同一文件
+              }}
+            />
           </div>
+
+          {fileMessage && (
+            <p className={`px-4 pt-2 text-sm ${fileMessage.type === 'warn' ? 'text-amber-600' : 'text-red-500'}`}>
+              {fileMessage.text}
+            </p>
+          )}
 
           <div className="flex-1 p-4 lg:p-3 flex flex-col relative">
             <textarea
