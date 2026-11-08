@@ -129,6 +129,8 @@ export function downloadMarkdown(filenameBase: string, text: string, title?: str
   downloadText(`${filenameBase}.md`, content, 'text/markdown;charset=utf-8');
 }
 
+const MIN_USABLE_DIMENSION = 200;
+
 /**
  * Generates and downloads a PDF file using dynamic jsPDF import.
  */
@@ -140,7 +142,7 @@ export async function exportPdf(
   const { jsPDF } = await import('jspdf');
 
   const pageSize =
-    opts?.pageSize && opts.pageSize.width > 0 && opts.pageSize.height > 0
+    opts?.pageSize && opts.pageSize.width >= MIN_USABLE_DIMENSION && opts.pageSize.height >= MIN_USABLE_DIMENSION
       ? opts.pageSize
       : DEFAULT_PAGE_SIZE;
   const { width, height } = pageSize;
@@ -166,7 +168,7 @@ export async function exportPdf(
     contentWidth = width - marginLeft - marginRight;
   }
 
-  const maxY = height - marginBottom - 15;
+  const maxY = Math.max(marginTop + lineHeight, height - marginBottom - 15);
   let cursorY = marginTop;
 
   const titleFontSize = Math.max(14, fontSize + 5);

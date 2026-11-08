@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Loader2, AlertCircle, ArrowLeftRight, ChevronDown, Search } from 'lucide-react';
+import { Loader2, AlertCircle, ArrowLeftRight, ChevronDown, Search, Upload, Download } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { canSubmit, recordSubmit, getRemaining } from '../utils/rateLimit';
@@ -15,9 +15,33 @@ import SharePrompt from './share/SharePrompt';
 import { useShare } from './share/ShareProvider';
 import { MAX_CHARS_BY_TIER } from '../lib/proPlan';
 import { track } from '../utils/analytics';
-import { TranslatorI18nProvider } from './translator/TranslatorI18nProvider';
+import { TranslatorI18nProvider, useTranslatorI18n } from './translator/TranslatorI18nProvider';
 import uiLocales from '../data/ui-locales.json';
+import { isSupportedFile, extractTextFromFile } from '../lib/fileInput';
+import { isPdfFile, extractPdfText } from '../lib/pdfInput';
+import type { PdfLayout } from '../lib/pdfInput';
+import type { PageSize } from '../lib/pagePresets';
+import {
+  orderExportFormats,
+  canExportPdf,
+  downloadTxt,
+  downloadMarkdown,
+  exportPdf,
+} from '../lib/exportFormats';
+import type { ExportFormat } from '../lib/exportFormats';
 // Use server API for translation; avoid exposing API keys in client
+
+const fileErrorKey: Record<string, string> = {
+  oversized_pdf: 'translationArea.upload.errors.oversized',
+  oversized_file: 'translationArea.upload.errors.oversized',
+  encrypted_pdf: 'translationArea.upload.errors.encrypted',
+  too_many_pages: 'translationArea.upload.errors.tooManyPages',
+  empty_pdf: 'translationArea.upload.errors.empty',
+  no_extractable_text: 'translationArea.upload.errors.noText',
+  empty_file: 'translationArea.upload.errors.empty',
+  pdf_parse_failed: 'translationArea.upload.errors.parseFailed',
+  unsupported: 'translationArea.upload.errors.unsupported',
+};
 
 interface Language {
   code: string;
@@ -29,14 +53,23 @@ interface LanguageTranslatorProps {
   defaultTarget?: Language;
 }
 
-const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
+const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
   defaultSource,
   defaultTarget,
 }) => {
+  const { t } = useTranslatorI18n();
   const { user, isVerifiedUser, getIdToken } = useAuth();
   const { isPro, openPricingModal } = useSubscription();
   const [inputText, setInputText] = useState('');
   const [translatedText, setTranslatedText] = useState('');
+  const [fileMessage, setFileMessage] = useState<{ type: 'error' | 'warn'; text: string } | null>(null);
+  const [isReadingFile, setIsReadingFile] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [inputFormat, setInputFormat] = useState<ExportFormat | null>(null);
+  const [inputPageSize, setInputPageSize] = useState<PageSize | null>(null);
+  const [inputLayout, setInputLayout] = useState<PdfLayout | null>(null);
+  const [sourceFileName, setSourceFileName] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   // Phones show the result below the input; bring it into view once the first
   // chunk of a fresh translation arrives.
   const outputRef = useRef<HTMLDivElement>(null);
@@ -248,6 +281,11 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   }, [sourceLanguage, targetLanguage, isHydrated]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setInputFormat(null);
+    setInputPageSize(null);
+    setInputLayout(null);
+    setFileMessage(null);
+    setSourceFileName(null);
     const text = e.target.value;
     if (text.length > MAX_CHARS) {
       setInputText(text.slice(0, MAX_CHARS));
@@ -259,6 +297,68 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
       }
     } else {
       setInputText(text);
+    }
+  };
+
+  const handleFile = async (f: File) => {
+    if (isTranslating) return;
+    setFileMessage(null);
+    setIsReadingFile(true);
+    try {
+      const lowerName = f.name.toLowerCase();
+      const fmt: ExportFormat = isPdfFile(f)
+        ? 'pdf'
+        : lowerName.endsWith('.md') || lowerName.endsWith('.markdown')
+        ? 'md'
+        : 'txt';
+
+      let text = '';
+      let pageSize: PageSize | null = null;
+      let layout: PdfLayout | null = null;
+
+      if (isPdfFile(f)) {
+        const result = await extractPdfText(f);
+        text = result.text;
+        pageSize = result.pageSize ?? null;
+        layout = result.layout ?? null;
+      } else if (isSupportedFile(f)) {
+        text = await extractTextFromFile(f);
+      } else {
+        throw new Error('unsupported');
+      }
+
+      text = text.replace(/\r\n?/g, '\n');
+
+      const clipped = text.length > MAX_CHARS ? text.slice(0, MAX_CHARS) : text;
+      if (text.length > MAX_CHARS) {
+        setFileMessage({
+          type: 'warn',
+          text: t('translationArea.upload.truncated', { max: MAX_CHARS }),
+        });
+      }
+
+      setInputFormat(fmt);
+      setInputPageSize(pageSize);
+      setInputLayout(layout);
+      setInputText(clipped);
+      setTranslatedText('');
+      setRatingResetKey((k) => k + 1);
+
+      const baseName = f.name.replace(/\.[^/.]+$/, '');
+      setSourceFileName(baseName || null);
+    } catch (err: unknown) {
+      console.error('[LanguageTranslator] handleFile failed', err);
+      const errCode = err instanceof Error ? err.message : '';
+      let key = fileErrorKey[errCode];
+      if (!key) {
+        key =
+          errCode === 'unsupported'
+            ? 'translationArea.upload.errors.unsupported'
+            : 'translationArea.upload.errors.unreadable';
+      }
+      setFileMessage({ type: 'error', text: t(key) });
+    } finally {
+      setIsReadingFile(false);
     }
   };
 
@@ -275,9 +375,15 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     setInputText(translatedText);
     setTranslatedText('');
     setError(null);
+    setInputFormat(null);
+    setInputPageSize(null);
+    setInputLayout(null);
+    setSourceFileName(null);
+    setFileMessage(null);
   };
 
   const handleTranslate = async () => {
+    if (isReadingFile) return;
     if (!inputText.trim()) return;
 
     if (!isPro && !canSubmit('translate', maxPerHour)) {
@@ -460,6 +566,11 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     setTranslatedText('');
     setRatingResetKey((current) => current + 1);
     setError(null);
+    setInputFormat(null);
+    setInputPageSize(null);
+    setInputLayout(null);
+    setSourceFileName(null);
+    setFileMessage(null);
     try {
       localStorage.removeItem('translatorMax:home:input');
     } catch (e) {
@@ -472,6 +583,11 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     setTranslatedText('');
     setRatingResetKey((current) => current + 1);
     setError(null);
+    setInputFormat(null);
+    setInputPageSize(null);
+    setInputLayout(null);
+    setSourceFileName(null);
+    setFileMessage(null);
     try {
       localStorage.removeItem('translatorMax:home:input');
     } catch (e) {
@@ -482,6 +598,30 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
     if (input) {
       input.scrollIntoView({ behavior: 'smooth', block: 'center' });
       input.focus();
+    }
+  };
+
+  const handleDownload = async (fmt: ExportFormat) => {
+    if (!translatedText) return;
+    const base = (sourceFileName || 'translation').replace(/[/\\?%*:|"<>]/g, '-');
+    if (fmt === 'txt') {
+      downloadTxt(base, translatedText);
+    } else if (fmt === 'md') {
+      downloadMarkdown(base, translatedText);
+    } else {
+      if (!canExportPdf(translatedText) || isExporting) return;
+      setIsExporting(true);
+      try {
+        await exportPdf(base, translatedText, {
+          pageSize: inputPageSize ?? undefined,
+          layout: inputLayout ?? undefined,
+        });
+      } catch (err) {
+        console.error('[LanguageTranslator] PDF export failed', err);
+        setFileMessage({ type: 'error', text: t('translationArea.output.exportFailed') });
+      } finally {
+        setIsExporting(false);
+      }
     }
   };
 
@@ -619,8 +759,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
   };
 
   return (
-    <TranslatorI18nProvider locale="en" messages={uiLocales.en}>
-      <div id="translator" className="bg-white rounded-lg shadow-lg border border-gray-200">
+    <div id="translator" className="bg-white rounded-lg shadow-lg border border-gray-200">
         {/* Language Selection Header */}
         <div className="p-4 lg:p-3 border-b border-gray-200 bg-gray-50 rounded-t-lg">
           {/* Phones: From / To sit side by side with the swap between them, so
@@ -685,7 +824,38 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
           <div className="flex-1 flex flex-col border-r-0 lg:border-r border-gray-200 relative">
             <div className="flex items-center justify-between p-4 lg:py-2.5 border-b border-gray-200">
               <span className="text-lg font-medium text-gray-700">Enter text to translate</span>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isReadingFile || isTranslating}
+                className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-indigo-600 disabled:text-gray-400 disabled:cursor-wait transition-colors"
+                title={t('translationArea.upload.tooltip')}
+              >
+                <Upload size={16} />
+                <span>{isReadingFile ? t('translationArea.upload.reading') : t('translationArea.upload.button')}</span>
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".txt,.md,.markdown,.pdf,text/plain,text/markdown,application/pdf"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void handleFile(f);
+                  e.target.value = '';
+                }}
+              />
             </div>
+
+            {fileMessage && (
+              <p
+                role="status"
+                aria-live="polite"
+                className={`px-4 pt-2 text-sm ${fileMessage.type === 'warn' ? 'text-amber-600' : 'text-red-500'}`}
+              >
+                {fileMessage.text}
+              </p>
+            )}
 
             <div className="flex-1 p-4 lg:p-3 flex flex-col relative">
               <textarea
@@ -752,7 +922,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
             <div className="flex justify-center">
               <button
                 onClick={handleTranslate}
-                disabled={isTranslating || !inputText.trim() || isSameLanguage}
+                disabled={isTranslating || !inputText.trim() || isSameLanguage || isReadingFile}
                 className="w-full justify-center px-8 py-3.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center space-x-2 text-base font-semibold shadow-md"
                 title={isSameLanguage ? 'Please select different languages' : ''}
               >
@@ -775,15 +945,45 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
           >
             <div className="flex items-center justify-between p-4 lg:py-2.5 border-b border-gray-200">
               <span className="text-lg font-medium text-gray-700">Translation</span>
-              <button
-                onClick={handleCopy}
-                disabled={!translatedText}
-                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm text-gray-500 transition-colors hover:bg-white hover:text-gray-800 disabled:opacity-40 disabled:cursor-not-allowed"
-                title="Copy translation"
-              >
-                {copied ? <CheckIcon /> : <CopyIcon />}
-                <span>{copied ? 'Copied!' : 'Copy'}</span>
-              </button>
+              <div className="flex items-center gap-1 flex-wrap justify-end">
+                {translatedText &&
+                  orderExportFormats(inputFormat).map((fmt) => {
+                    const isPdf = fmt === 'pdf';
+                    const pdfSupported = !isPdf || canExportPdf(translatedText);
+                    const title = isPdf
+                      ? (pdfSupported
+                          ? t('translationArea.output.pdfTooltip')
+                          : t('translationArea.output.pdfUnsupported'))
+                      : fmt === 'md'
+                      ? t('translationArea.output.mdTooltip')
+                      : t('translationArea.output.txtTooltip');
+                    const label = fmt === 'txt' ? 'TXT' : fmt === 'md' ? 'MD' : 'PDF';
+                    return (
+                      <button
+                        key={fmt}
+                        type="button"
+                        onClick={() => void handleDownload(fmt)}
+                        disabled={isPdf && (!pdfSupported || isExporting)}
+                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-gray-500 transition-colors hover:bg-white hover:text-gray-800 disabled:opacity-40 disabled:cursor-not-allowed"
+                        title={title}
+                        aria-label={t('translationArea.output.downloadAs', { format: label })}
+                      >
+                        <Download size={14} />
+                        <span>{label}</span>
+                      </button>
+                    );
+                  })}
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  disabled={!translatedText}
+                  className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm text-gray-500 transition-colors hover:bg-white hover:text-gray-800 disabled:opacity-40 disabled:cursor-not-allowed"
+                  title="Copy translation"
+                >
+                  {copied ? <CheckIcon /> : <CopyIcon />}
+                  <span>{copied ? 'Copied!' : 'Copy'}</span>
+                </button>
+              </div>
             </div>
 
             <div className="flex-1 p-4 lg:p-3 relative min-h-[300px] lg:min-h-0">
@@ -851,7 +1051,7 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
           <div className="flex justify-center">
             <button
               onClick={handleTranslate}
-              disabled={isTranslating || !inputText.trim() || isSameLanguage}
+              disabled={isTranslating || !inputText.trim() || isSameLanguage || isReadingFile}
               className="px-12 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 disabled:bg-indigo-400 disabled:cursor-not-allowed flex items-center space-x-3 font-medium text-lg shadow-md"
               title={isSameLanguage ? 'Please select different languages' : ''}
             >
@@ -876,6 +1076,13 @@ const LanguageTranslator: React.FC<LanguageTranslatorProps> = ({
           monthlyLimit={monthlyLimit}
         />
       </div>
+  );
+};
+
+const LanguageTranslator: React.FC<LanguageTranslatorProps> = (props) => {
+  return (
+    <TranslatorI18nProvider locale="en" messages={uiLocales.en}>
+      <LanguageTranslatorInner {...props} />
     </TranslatorI18nProvider>
   );
 };

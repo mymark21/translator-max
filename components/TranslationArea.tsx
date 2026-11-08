@@ -82,7 +82,7 @@ const TranslationOutput = memo(function TranslationOutput({
     </div>
   );
 });
- 
+
 const fileErrorKey: Record<string, string> = {
   oversized_pdf: 'translationArea.upload.errors.oversized',
   oversized_file: 'translationArea.upload.errors.oversized',
@@ -245,6 +245,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     setInputPageSize(null);
     setInputLayout(null);
     setFileMessage(null);
+    setSourceFileName(null);
     const text = e.target.value;
     if (text.length > MAX_CHARS) {
       setInputText(text.slice(0, MAX_CHARS));
@@ -260,6 +261,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   };
 
   const handleFile = async (f: File) => {
+    if (isTranslating) return;
     setFileMessage(null);
     setIsReadingFile(true);
     try {
@@ -327,6 +329,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   }, [isPro]);
 
   const handleTranslate = async () => {
+    if (isReadingFile) return;
     if (!inputText.trim()) return;
     
     if (!isPro && !canSubmit('translate', maxPerHour)) {
@@ -612,7 +615,9 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
         {/* Input Section */}
         <div className="flex-1 flex flex-col border-r-0 lg:border-r border-gray-200 relative">
           <div className="flex items-center justify-between p-4 lg:py-2.5 border-b border-gray-200">
-            <span className="text-lg font-medium text-gray-700">{t('translationArea.labels.input')}</span>
+            <div className="flex items-center gap-3">
+              <span className="text-lg font-medium text-gray-700">{t('translationArea.labels.input')}</span>
+            </div>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
@@ -721,7 +726,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
           <div className="flex justify-center">
             <button
               onClick={handleTranslate}
-              disabled={isTranslating || !inputText.trim()}
+              disabled={isTranslating || isReadingFile || !inputText.trim()}
               className="w-full justify-center px-8 py-3.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-colors duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center space-x-2 text-base font-semibold shadow-md"
             >
               {isTranslating ? (
@@ -904,7 +909,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
         <div className="flex justify-center">
           <button
             onClick={handleTranslate}
-            disabled={isTranslating || !inputText.trim()}
+            disabled={isTranslating || isReadingFile || !inputText.trim()}
             className="px-12 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-all duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center space-x-3 font-medium text-lg shadow-sm hover:shadow"
           >
             {isTranslating ? (
