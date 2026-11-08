@@ -55,6 +55,20 @@
       "emptyState": "Translation will appear here...",
       "guide": {
         "scrollToResult": "Scroll down to check the translation result"
+      },
+      "upload": {
+        "button": "Upload file",
+        "tooltip": "Upload a .txt, .md or PDF file",
+        "reading": "Reading file…",
+        "truncated": "File is too long — using the first {{max}} characters.",
+        "errors": {
+          "unsupported": "Unsupported file type. Use .txt, .md or PDF.",
+          "oversized": "File is too large (max 10 MB).",
+          "encrypted": "This PDF is password-protected.",
+          "tooManyPages": "This PDF has more than 100 pages.",
+          "empty": "This file is empty.",
+          "noText": "No readable text found in this file. Scanned PDFs are not supported."
+        }
       }
     },
     "proUpsell": {
