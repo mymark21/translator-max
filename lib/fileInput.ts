@@ -4,6 +4,9 @@
 // File extensions we treat as plain-text source material.
 export const SUPPORTED_FILE_EXTENSIONS = ['.txt', '.md'] as const;
 
+// Hard file size cap (10 MB) for plain-text intake before reading into memory.
+export const MAX_TEXT_BYTES = 10 * 1024 * 1024;
+
 // Guard constant aligning a single file with the text limit. Note:
 // extraction does NOT hard-truncate here — files are read in full so the
 // existing over-limit prompts take over, and the counter always reports
@@ -41,6 +44,9 @@ export function isSupportedFile(file: File | undefined | null): boolean {
  * readable non-whitespace text.
  */
 export async function extractTextFromFile(file: File): Promise<string> {
+  if (file.size > MAX_TEXT_BYTES) {
+    throw new Error('oversized_file');
+  }
   const text = await file.text();
   if (!text || !text.trim()) {
     throw new Error('empty_file');

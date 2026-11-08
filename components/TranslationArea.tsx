@@ -73,11 +73,13 @@ const TranslationOutput = memo(function TranslationOutput({
  
 const fileErrorKey: Record<string, string> = {
   oversized_pdf: 'translationArea.upload.errors.oversized',
+  oversized_file: 'translationArea.upload.errors.oversized',
   encrypted_pdf: 'translationArea.upload.errors.encrypted',
   too_many_pages: 'translationArea.upload.errors.tooManyPages',
   empty_pdf: 'translationArea.upload.errors.empty',
   no_extractable_text: 'translationArea.upload.errors.noText',
   empty_file: 'translationArea.upload.errors.empty',
+  pdf_parse_failed: 'translationArea.upload.errors.parseFailed',
 };
 
 const TranslationArea: React.FC<TranslationAreaProps> = ({
@@ -221,6 +223,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   }, [inputText, translatorId]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setFileMessage(null);
     const text = e.target.value;
     if (text.length > MAX_CHARS) {
       setInputText(text.slice(0, MAX_CHARS));
@@ -249,6 +252,8 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
         throw new Error('unsupported');
       }
 
+      text = text.replace(/\r\n?/g, '\n');
+
       const clipped = text.length > MAX_CHARS ? text.slice(0, MAX_CHARS) : text;
       if (text.length > MAX_CHARS) {
         setFileMessage({
@@ -258,8 +263,15 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
       }
       setInputText(clipped);
     } catch (err: unknown) {
+      console.error('[TranslationArea] handleFile failed', err);
       const errCode = err instanceof Error ? err.message : '';
-      const key = fileErrorKey[errCode] || 'translationArea.upload.errors.unsupported';
+      let key = fileErrorKey[errCode];
+      if (!key) {
+        key =
+          errCode === 'unsupported'
+            ? 'translationArea.upload.errors.unsupported'
+            : 'translationArea.upload.errors.unreadable';
+      }
       setFileMessage({ type: 'error', text: t(key) });
     } finally {
       setIsReadingFile(false);
@@ -449,6 +461,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   };
 
   const handleClearInput = () => {
+    setFileMessage(null);
     setInputText('');
     setTranslatedText('');
     setRatingResetKey((current) => current + 1);
@@ -462,6 +475,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   };
 
   const handleTryAnother = () => {
+    setFileMessage(null);
     setInputText('');
     setTranslatedText('');
     setRatingResetKey((current) => current + 1);
@@ -519,7 +533,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              disabled={isReadingFile}
+              disabled={isReadingFile || isTranslating}
               className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-indigo-600 disabled:text-gray-400 disabled:cursor-wait transition-colors"
               title={t('translationArea.upload.tooltip')}
             >
@@ -540,7 +554,11 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
           </div>
 
           {fileMessage && (
-            <p className={`px-4 pt-2 text-sm ${fileMessage.type === 'warn' ? 'text-amber-600' : 'text-red-500'}`}>
+            <p
+              role="status"
+              aria-live="polite"
+              className={`px-4 pt-2 text-sm ${fileMessage.type === 'warn' ? 'text-amber-600' : 'text-red-500'}`}
+            >
               {fileMessage.text}
             </p>
           )}

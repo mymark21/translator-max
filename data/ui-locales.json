@@ -67,7 +67,9 @@
           "encrypted": "This PDF is password-protected.",
           "tooManyPages": "This PDF has more than 100 pages.",
           "empty": "This file is empty.",
-          "noText": "No readable text found in this file. Scanned PDFs are not supported."
+          "noText": "No readable text found in this file. Scanned PDFs are not supported.",
+          "parseFailed": "Could not read this PDF. The file may be damaged or unsupported.",
+          "unreadable": "Could not read this file."
         }
       }
     },

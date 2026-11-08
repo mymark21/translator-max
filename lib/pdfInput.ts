@@ -60,6 +60,7 @@ export async function isSupportedPdf(file: File): Promise<boolean> {
  *   - "too_many_pages"     more pages than MAX_PDF_PAGES
  *   - "empty_pdf"          document with zero pages
  *   - "no_extractable_text"  no text layer (scanned / image-only)
+ *   - "pdf_parse_failed"   damaged file, worker failure, or parse error
  */
 export async function extractPdfText(file: File): Promise<PdfExtractionResult> {
   if (file.size > MAX_PDF_BYTES) {
@@ -75,46 +76,64 @@ export async function extractPdfText(file: File): Promise<PdfExtractionResult> {
 
   const data = await file.arrayBuffer();
   const loadingTask = pdfjs.getDocument({ data });
-  let pdf: import('pdfjs-dist').PDFDocumentProxy;
 
   try {
-    pdf = await loadingTask.promise;
-  } catch (err) {
-    if (err instanceof Error) {
-      // Password-protected / encrypted documents surface as PasswordException
-      // or EncryptedPDFException on the loader promise.
-      if (/PasswordException|EncryptedPDFException/i.test(err.name)) {
-        throw new Error('encrypted_pdf');
+    let pdf: import('pdfjs-dist').PDFDocumentProxy;
+    try {
+      pdf = await loadingTask.promise;
+    } catch (err) {
+      if (err instanceof Error) {
+        // Password-protected / encrypted documents surface as PasswordException
+        // or EncryptedPDFException on the loader promise.
+        if (/PasswordException|EncryptedPDFException/i.test(err.name)) {
+          throw new Error('encrypted_pdf');
+        }
+      }
+      console.error('[pdfInput] failed to load PDF', err);
+      throw new Error('pdf_parse_failed');
+    }
+
+    const numPages = pdf.numPages;
+    if (!numPages || numPages === 0) {
+      throw new Error('empty_pdf');
+    }
+    if (numPages > MAX_PDF_PAGES) {
+      throw new Error('too_many_pages');
+    }
+
+    const pageTexts: string[] = [];
+    for (let i = 1; i <= numPages; i++) {
+      try {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        // Join the text run items on a space so words stay intact (not letter soup),
+        // but preserve line breaks when item.hasEOL is true, and separate pages with a blank line.
+        const pageText = content.items
+          .map((item) => {
+            if (!('str' in item)) return '';
+            const str = item.str;
+            return (item as { hasEOL?: boolean }).hasEOL ? str + '\n' : str;
+          })
+          .join(' ');
+        pageTexts.push(pageText);
+      } catch (err) {
+        console.error(`[pdfInput] failed to extract page ${i}`, err);
+        throw new Error('pdf_parse_failed');
       }
     }
-    throw new Error('no_extractable_text');
-  }
 
-  const numPages = pdf.numPages;
-  if (!numPages || numPages === 0) {
-    throw new Error('empty_pdf');
-  }
-  if (numPages > MAX_PDF_PAGES) {
-    throw new Error('too_many_pages');
-  }
+    const text = pageTexts.join('\n\n').trim();
+    if (!text) {
+      // Scanned / image-only PDF: nothing in the text layer to extract.
+      throw new Error('no_extractable_text');
+    }
 
-  const pageTexts: string[] = [];
-  for (let i = 1; i <= numPages; i++) {
-    const page = await pdf.getPage(i);
-    const content = await page.getTextContent();
-    // Join the text run items on a space so words stay intact (not letter soup),
-    // and separate pages with a blank line for readability.
-    const pageText = content.items
-      .map((item) => ('str' in item ? item.str : ''))
-      .join(' ');
-    pageTexts.push(pageText);
+    return { text, pageCount: numPages };
+  } finally {
+    try {
+      await loadingTask.destroy();
+    } catch {
+      // ignore destruction errors
+    }
   }
-
-  const text = pageTexts.join('\n\n').trim();
-  if (!text) {
-    // Scanned / image-only PDF: nothing in the text layer to extract.
-    throw new Error('no_extractable_text');
-  }
-
-  return { text, pageCount: numPages };
 }
