@@ -15,6 +15,12 @@ export const MAX_PDF_PAGES = 100;
 // Worker asset copied to public/ so Next.js can serve it without a CDN.
 const PDF_WORKER_SRC = '/pdf.worker.min.mjs';
 
+export interface PdfLayout {
+  fontSize: number;      // pt
+  lineHeight: number;    // pt
+  margin: { top: number; right: number; bottom: number; left: number }; // pt
+}
+
 export interface PdfExtractionResult {
   /** Extracted, human-readable text (empty => callers should treat as scanned). */
   text: string;
@@ -22,6 +28,8 @@ export interface PdfExtractionResult {
   pageCount: number;
   /** Page size of the first page in points. */
   pageSize?: { width: number; height: number };
+  /** Extracted layout metrics of the first page in points. */
+  layout?: PdfLayout;
 }
 
 /**
@@ -50,6 +58,148 @@ export async function isSupportedPdf(file: File): Promise<boolean> {
     return false;
   }
   return file.size <= MAX_PDF_BYTES;
+}
+
+function calculateMedian(numbers: number[]): number | undefined {
+  if (numbers.length === 0) return undefined;
+  const sorted = [...numbers].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  if (sorted.length % 2 === 0) {
+    return (sorted[mid - 1] + sorted[mid]) / 2;
+  }
+  return sorted[mid];
+}
+
+interface LayoutItem {
+  str: string;
+  transform: number[];
+  width: number;
+}
+
+/**
+ * Extracts layout metrics (fontSize, lineHeight, margin) from the first page's
+ * text items and viewport. Clamped to safe bounds to avoid malformed PDF issues.
+ */
+export function extractPdfLayout(
+  items: unknown[],
+  viewport: { width: number; height: number }
+): PdfLayout {
+  const textItems: LayoutItem[] = [];
+  for (const rawItem of items) {
+    if (!rawItem || typeof rawItem !== 'object') continue;
+    if (!('str' in rawItem) || typeof (rawItem as { str?: unknown }).str !== 'string') continue;
+    const str = (rawItem as { str: string }).str;
+    if (str.trim().length === 0) continue;
+    const transform = (rawItem as { transform?: unknown }).transform;
+    if (!Array.isArray(transform) || transform.length < 6) continue;
+    const rawWidth = (rawItem as { width?: unknown }).width;
+    const width = typeof rawWidth === 'number' && Number.isFinite(rawWidth) ? rawWidth : 0;
+    textItems.push({
+      str,
+      transform: transform as number[],
+      width,
+    });
+  }
+
+  // 1. Font size: median of abs(item.transform[3]), fallback 11
+  let rawFontSize = 11;
+  if (textItems.length > 0) {
+    const fontSizes = textItems.map((item) => Math.abs(item.transform[3]));
+    const medianFontSize = calculateMedian(fontSizes);
+    if (medianFontSize !== undefined) {
+      rawFontSize = medianFontSize;
+    }
+  }
+
+  let fontSize = 11;
+  if (Number.isFinite(rawFontSize) && rawFontSize >= 0) {
+    fontSize = Math.min(24, Math.max(8, rawFontSize));
+  }
+
+  // 2. Line height: median of adjacent distinct y differences, fallback fontSize * 1.4
+  let rawLineHeight = fontSize * 1.4;
+  if (textItems.length > 0) {
+    const uniqueYs = Array.from(new Set(textItems.map((item) => item.transform[5]))).sort((a, b) => a - b);
+    if (uniqueYs.length >= 2) {
+      const diffs: number[] = [];
+      for (let idx = 0; idx < uniqueYs.length - 1; idx++) {
+        const diff = Math.abs(uniqueYs[idx + 1] - uniqueYs[idx]);
+        if (diff > 0) {
+          diffs.push(diff);
+        }
+      }
+      const medianDiff = calculateMedian(diffs);
+      if (medianDiff !== undefined) {
+        rawLineHeight = medianDiff;
+      }
+    }
+  }
+
+  let lineHeight = 15.4;
+  if (Number.isFinite(rawLineHeight) && rawLineHeight >= 0) {
+    lineHeight = Math.min(40, Math.max(10, rawLineHeight));
+  }
+  lineHeight = Math.max(lineHeight, fontSize * 1.05);
+
+  // 3. Margin: visual coordinates from left-bottom PDF coordinates
+  let top = 36;
+  let right = 36;
+  let bottom = 36;
+  let left = 36;
+
+  if (textItems.length > 0) {
+    let minX = Infinity;
+    let maxXRight = -Infinity;
+    let minYTop = Infinity;
+    let maxYTop = -Infinity;
+
+    for (const item of textItems) {
+      const x = item.transform[4];
+      const xRight = x + item.width;
+      const yTop = viewport.height - item.transform[5];
+
+      if (x < minX) minX = x;
+      if (xRight > maxXRight) maxXRight = xRight;
+      if (yTop < minYTop) minYTop = yTop;
+      if (yTop > maxYTop) maxYTop = yTop;
+    }
+
+    const rawLeft = minX;
+    const rawRight = viewport.width - maxXRight;
+    const rawTop = minYTop;
+    const rawBottom = viewport.height - maxYTop;
+
+    const clampMargin = (raw: number): number => {
+      if (!Number.isFinite(raw) || raw < 0) {
+        return 36;
+      }
+      return Math.min(90, Math.max(18, raw));
+    };
+
+    left = clampMargin(rawLeft);
+    right = clampMargin(rawRight);
+    top = clampMargin(rawTop);
+    bottom = clampMargin(rawBottom);
+  }
+
+  // 4. Final rounding: 2 decimal places
+  const round2 = (val: number): number => Number(val.toFixed(2));
+  const finalFontSize = round2(fontSize);
+  let finalLineHeight = round2(lineHeight);
+  if (finalLineHeight < round2(finalFontSize * 1.05)) {
+    finalLineHeight = round2(finalFontSize * 1.05);
+  }
+
+  return {
+    fontSize: finalFontSize,
+    lineHeight: finalLineHeight,
+    margin: {
+      top: round2(top),
+      right: round2(right),
+      bottom: round2(bottom),
+      left: round2(left),
+    },
+  };
 }
 
 /**
@@ -105,15 +255,20 @@ export async function extractPdfText(file: File): Promise<PdfExtractionResult> {
 
     const pageTexts: string[] = [];
     let firstPageSize: { width: number; height: number } | undefined;
+    let firstPageLayout: PdfLayout | undefined;
 
     for (let i = 1; i <= numPages; i++) {
       try {
         const page = await pdf.getPage(i);
+        let viewport: import('pdfjs-dist').PageViewport | undefined;
         if (i === 1) {
-          const viewport = page.getViewport({ scale: 1 });
+          viewport = page.getViewport({ scale: 1 });
           firstPageSize = { width: viewport.width, height: viewport.height };
         }
         const content = await page.getTextContent();
+        if (i === 1 && viewport) {
+          firstPageLayout = extractPdfLayout(content.items, viewport);
+        }
         // Join the text run items on a space so words stay intact (not letter soup),
         // but preserve line breaks when item.hasEOL is true, and separate pages with a blank line.
         const pageText = content.items
@@ -140,6 +295,7 @@ export async function extractPdfText(file: File): Promise<PdfExtractionResult> {
       text,
       pageCount: numPages,
       ...(firstPageSize ? { pageSize: firstPageSize } : {}),
+      ...(firstPageLayout ? { layout: firstPageLayout } : {}),
     };
   } finally {
     try {

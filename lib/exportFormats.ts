@@ -1,4 +1,5 @@
 import { PageSize, DEFAULT_PAGE_SIZE } from './pagePresets';
+import type { PdfLayout } from './pdfInput';
 
 export type ExportFormat = 'txt' | 'md' | 'pdf';
 
@@ -118,7 +119,7 @@ export function downloadMarkdown(filenameBase: string, text: string, title?: str
 export async function exportPdf(
   filenameBase: string,
   text: string,
-  opts?: { title?: string; pageSize?: PageSize }
+  opts?: { title?: string; pageSize?: PageSize; layout?: PdfLayout }
 ): Promise<void> {
   const { jsPDF } = await import('jspdf');
 
@@ -135,40 +136,53 @@ export async function exportPdf(
     format: [width, height],
   });
 
-  const margin = 36;
-  const contentWidth = width - margin * 2;
-  const maxY = height - margin - 15;
-  let cursorY = margin;
+  const fontSize = opts?.layout?.fontSize ?? 11;
+  const lineHeight = opts?.layout?.lineHeight ?? 14;
+  let marginLeft = opts?.layout?.margin.left ?? 36;
+  let marginRight = opts?.layout?.margin.right ?? 36;
+  const marginTop = opts?.layout?.margin.top ?? 36;
+  const marginBottom = opts?.layout?.margin.bottom ?? 36;
+
+  let contentWidth = width - marginLeft - marginRight;
+  if (contentWidth < 100) {
+    marginLeft = 36;
+    marginRight = 36;
+    contentWidth = width - marginLeft - marginRight;
+  }
+
+  const maxY = height - marginBottom - 15;
+  let cursorY = marginTop;
+
+  const titleFontSize = Math.max(14, fontSize + 5);
+  const titleLineHeight = Math.max(lineHeight, Math.round(titleFontSize * 1.25));
 
   if (opts?.title && opts.title.trim().length > 0) {
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(16);
-    const titleLineHeight = 20;
+    doc.setFontSize(titleFontSize);
     const titleLines: string[] = doc.splitTextToSize(opts.title.trim(), contentWidth);
     for (const line of titleLines) {
       if (cursorY + titleLineHeight > maxY) {
         doc.addPage();
-        cursorY = margin;
+        cursorY = marginTop;
       }
       cursorY += titleLineHeight;
-      doc.text(line, margin, cursorY);
+      doc.text(line, marginLeft, cursorY);
     }
     cursorY += 10;
   }
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(11);
-  const bodyLineHeight = 14;
+  doc.setFontSize(fontSize);
   const bodyLines: string[] = doc.splitTextToSize(text, contentWidth);
 
   for (const line of bodyLines) {
-    if (cursorY + bodyLineHeight > maxY) {
+    if (cursorY + lineHeight > maxY) {
       doc.addPage();
-      cursorY = margin;
+      cursorY = marginTop;
     }
-    cursorY += bodyLineHeight;
+    cursorY += lineHeight;
     if (line.length > 0) {
-      doc.text(line, margin, cursorY);
+      doc.text(line, marginLeft, cursorY);
     }
   }
 
