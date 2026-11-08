@@ -37,6 +37,12 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
   const { t, locale } = useTranslatorI18n();
   const { isPro, openPricingModal } = useSubscription();
 
+  const formatHint =
+    translator.id === 'ai-pdf-translator' ? 'pdf'
+    : translator.id === 'ai-markdown-translator' ? 'md'
+    : translator.id === 'ai-txt-translator' ? 'txt'
+    : undefined;
+
   useEffect(() => {
     if (!isPro) {
       track('pro_cta_view', { placement: 'translator_sidebar' });
@@ -108,7 +114,11 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
                 <HyperTranslator locale={locale} />
               </div>
             )}
-            <TranslationArea translatorId={translator.id} translatorName={translator.name} />
+            <TranslationArea
+              translatorId={translator.id}
+              translatorName={translator.name}
+              formatHint={formatHint}
+            />
             
             {/* ProductRecommendation temporarily disabled to improve user experience 
                 and reduce advertising clutter. Can be manually re-enabled in the future if needed. */}

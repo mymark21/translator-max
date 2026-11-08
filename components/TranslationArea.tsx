@@ -1,7 +1,7 @@
 'use client';
 
 import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, AlertCircle, AlertTriangle, RefreshCw, Send, Upload } from 'lucide-react';
+import { Loader2, AlertCircle, AlertTriangle, RefreshCw, Send, Upload, Download } from 'lucide-react';
 import { performTranslation, performCustomTranslation } from '../utils/translationUtils';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
@@ -18,12 +18,24 @@ import { useShare } from './share/ShareProvider';
 import { MAX_CHARS_BY_TIER } from '../lib/proPlan';
 import { isSupportedFile, extractTextFromFile } from '../lib/fileInput';
 import { isPdfFile, extractPdfText } from '../lib/pdfInput';
+import type { PdfLayout } from '../lib/pdfInput';
+import type { PageSize } from '../lib/pagePresets';
+import {
+  orderExportFormats,
+  canExportPdf,
+  downloadTxt,
+  downloadMarkdown,
+  exportPdf,
+} from '../lib/exportFormats';
+import type { ExportFormat } from '../lib/exportFormats';
 
 interface TranslationAreaProps {
   translatorId?: string;
   customRules?: string;
   /** Human-readable name used in the share copy, e.g. "Tagalog to Bicol Translator". */
   translatorName?: string;
+  /** Preset format for this landing page: drives upload accept + export order. */
+  formatHint?: 'txt' | 'md' | 'pdf';
 }
 
 interface TranslationOutputProps {
@@ -86,6 +98,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   translatorId,
   customRules,
   translatorName,
+  formatHint,
 }) => {
   const { user, isVerifiedUser, reloadUser, resendVerificationEmail, getIdToken } = useAuth();
   const { isPro } = useSubscription();
@@ -103,6 +116,9 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
 
   const [inputText, setInputText] = useState('');
   const [translatedText, setTranslatedText] = useState('');
+  const [inputFormat, setInputFormat] = useState<ExportFormat | null>(null);
+  const [inputPageSize, setInputPageSize] = useState<PageSize | null>(null);
+  const [inputLayout, setInputLayout] = useState<PdfLayout | null>(null);
   // On phones the result sits below the input, so a finished translation can
   // land off-screen. Pull it into view once per run, the first time text
   // arrives (the rest streams in place).
@@ -242,12 +258,24 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     setFileMessage(null);
     setIsReadingFile(true);
     try {
+      const lowerName = f.name.toLowerCase();
+      const fmt: ExportFormat = isPdfFile(f)
+        ? 'pdf'
+        : lowerName.endsWith('.md') || lowerName.endsWith('.markdown')
+        ? 'md'
+        : 'txt';
+      setInputFormat(fmt);
+
       let text = '';
       if (isPdfFile(f)) {
         const result = await extractPdfText(f);
         text = result.text;
+        setInputPageSize(result.pageSize ?? null);
+        setInputLayout(result.layout ?? null);
       } else if (isSupportedFile(f)) {
         text = await extractTextFromFile(f);
+        setInputPageSize(null);
+        setInputLayout(null);
       } else {
         throw new Error('unsupported');
       }
@@ -464,6 +492,9 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     setFileMessage(null);
     setInputText('');
     setTranslatedText('');
+    setInputFormat(null);
+    setInputPageSize(null);
+    setInputLayout(null);
     setRatingResetKey((current) => current + 1);
     setErrorKey(null);
     setErrorMessage(null);
@@ -478,6 +509,9 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     setFileMessage(null);
     setInputText('');
     setTranslatedText('');
+    setInputFormat(null);
+    setInputPageSize(null);
+    setInputLayout(null);
     setRatingResetKey((current) => current + 1);
     setErrorKey(null);
     setErrorMessage(null);
@@ -493,6 +527,32 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
       input.focus();
     }
   };
+
+  const exportBaseName = (translatorName || 'translation').replace(/[/\\?%*:|"<>]/g, '-');
+  const handleDownload = (fmt: ExportFormat) => {
+    if (!translatedText) return;
+    if (fmt === 'txt') {
+      downloadTxt(exportBaseName, translatedText);
+    } else if (fmt === 'md') {
+      downloadMarkdown(exportBaseName, translatedText, translatorName);
+    } else {
+      if (!canExportPdf(translatedText)) return;
+      void exportPdf(exportBaseName, translatedText, {
+        title: translatorName,
+        pageSize: inputPageSize ?? undefined,
+        layout: inputLayout ?? undefined,
+      });
+    }
+  };
+
+  const uploadAccept =
+    formatHint === 'pdf'
+      ? '.pdf,application/pdf'
+      : formatHint === 'md'
+      ? '.md,.markdown,.txt,text/markdown,text/plain'
+      : formatHint === 'txt'
+      ? '.txt,text/plain'
+      : '.txt,.md,.pdf,text/plain,text/markdown,application/pdf';
 
   // SVG Icons
   const ClearIcon = () => (
@@ -543,7 +603,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             <input
               ref={fileInputRef}
               type="file"
-              accept=".txt,.md,.pdf,text/plain,text/markdown,application/pdf"
+              accept={uploadAccept}
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0];
@@ -660,17 +720,47 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
         >
           <div className="flex items-center justify-between p-4 lg:py-2.5 border-b border-gray-200">
             <span className="text-lg font-medium text-gray-700">{t('translationArea.labels.output')}</span>
-            {/* Copy lives in the header: a floating button collided with the
-                share rail and the result text on phones. */}
-            <button
-              onClick={handleCopy}
-              disabled={!translatedText}
-              className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm text-gray-500 transition-colors hover:bg-white hover:text-gray-800 disabled:opacity-40 disabled:cursor-not-allowed"
-              title={t('translationArea.copyTooltip')}
-            >
-              {copied ? <CheckIcon /> : <CopyIcon />}
-              <span>{copied ? t('translationArea.copySuccess') : t('translationArea.copyIdle')}</span>
-            </button>
+            <div className="flex items-center gap-1 flex-wrap justify-end">
+              {translatedText &&
+                orderExportFormats(inputFormat ?? formatHint).map((fmt) => {
+                  const isPdf = fmt === 'pdf';
+                  const pdfSupported = !isPdf || canExportPdf(translatedText);
+                  const title = isPdf
+                    ? (pdfSupported
+                        ? t('translationArea.output.pdfTooltip')
+                        : t('translationArea.output.pdfUnsupported'))
+                    : fmt === 'md'
+                    ? t('translationArea.output.mdTooltip')
+                    : t('translationArea.output.txtTooltip');
+                  const label = fmt === 'txt' ? 'TXT' : fmt === 'md' ? 'MD' : 'PDF';
+                  return (
+                    <button
+                      key={fmt}
+                      type="button"
+                      onClick={() => handleDownload(fmt)}
+                      disabled={isPdf && !pdfSupported}
+                      className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-gray-500 transition-colors hover:bg-white hover:text-gray-800 disabled:opacity-40 disabled:cursor-not-allowed"
+                      title={title}
+                      aria-label={t('translationArea.output.downloadAs', { format: label })}
+                    >
+                      <Download size={14} />
+                      <span>{label}</span>
+                    </button>
+                  );
+                })}
+              {/* Copy lives in the header: a floating button collided with the
+                  share rail and the result text on phones. */}
+              <button
+                type="button"
+                onClick={handleCopy}
+                disabled={!translatedText}
+                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm text-gray-500 transition-colors hover:bg-white hover:text-gray-800 disabled:opacity-40 disabled:cursor-not-allowed"
+                title={t('translationArea.copyTooltip')}
+              >
+                {copied ? <CheckIcon /> : <CopyIcon />}
+                <span>{copied ? t('translationArea.copySuccess') : t('translationArea.copyIdle')}</span>
+              </button>
+            </div>
           </div>
 
           <div className="flex-1 p-4 lg:p-3 relative min-h-[300px] lg:min-h-0">
