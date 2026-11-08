@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Menu, X, Sparkles, Crown } from 'lucide-react';
+import { Menu, X, Sparkles, Crown, ChevronDown } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import LoginButton from './auth/LoginButton';
@@ -13,12 +13,38 @@ import TranslatorMaxIcon from './TranslatorMaxIcon';
 
 const Navbar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isFilesMenuOpen, setIsFilesMenuOpen] = useState(false);
+  const filesMenuRef = useRef<HTMLDivElement>(null);
   const { user, isVerifiedUser } = useAuth();
   const { isPro, openPricingModal } = useSubscription();
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
   };
+
+  useEffect(() => {
+    if (!isFilesMenuOpen) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (filesMenuRef.current && !filesMenuRef.current.contains(event.target as Node)) {
+        setIsFilesMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsFilesMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isFilesMenuOpen]);
 
   // Single announcement slot: unverified members get the verification reminder;
   // everyone else gets the lightweight promo strip.
@@ -55,6 +81,49 @@ const Navbar: React.FC = () => {
               <Link href="/translators" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
                 All Translators
               </Link>
+              <div className="relative" ref={filesMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsFilesMenuOpen((prev) => !prev)}
+                  aria-haspopup="menu"
+                  aria-expanded={isFilesMenuOpen}
+                  className="flex items-center gap-1 text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap"
+                >
+                  AI File Translators
+                  <ChevronDown size={14} />
+                </button>
+                {isFilesMenuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute top-full left-0 mt-2 w-56 bg-white border border-slate-200 rounded-lg shadow-lg py-1 z-50"
+                  >
+                    <Link
+                      href="/translator/ai-txt-translator"
+                      role="menuitem"
+                      className="block px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
+                      onClick={() => setIsFilesMenuOpen(false)}
+                    >
+                      AI TXT Translator
+                    </Link>
+                    <Link
+                      href="/translator/ai-markdown-translator"
+                      role="menuitem"
+                      className="block px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
+                      onClick={() => setIsFilesMenuOpen(false)}
+                    >
+                      AI Markdown Translator
+                    </Link>
+                    <Link
+                      href="/translator/ai-pdf-translator"
+                      role="menuitem"
+                      className="block px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
+                      onClick={() => setIsFilesMenuOpen(false)}
+                    >
+                      AI PDF Translator
+                    </Link>
+                  </div>
+                )}
+              </div>
               <Link href="/all-languages" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
                 All Languages
               </Link>
@@ -144,6 +213,27 @@ const Navbar: React.FC = () => {
                 onClick={() => setIsMenuOpen(false)}
               >
                 All Translators
+              </Link>
+              <Link
+                href="/translator/ai-txt-translator"
+                className="block pl-6 pr-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-100"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                AI TXT Translator
+              </Link>
+              <Link
+                href="/translator/ai-markdown-translator"
+                className="block pl-6 pr-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-100"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                AI Markdown Translator
+              </Link>
+              <Link
+                href="/translator/ai-pdf-translator"
+                className="block pl-6 pr-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-100"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                AI PDF Translator
               </Link>
               <Link
                 href="/all-languages"
