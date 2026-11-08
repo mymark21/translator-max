@@ -51,6 +51,14 @@ const nextConfig = {
   // Enable standalone output for Docker-friendly builds (Dokploy)
   output: 'standalone',
   outputFileTracingRoot: path.resolve(__dirname),
+  outputFileTracingIncludes: {
+    '/api/export/pdf': [
+      './assets/fonts/**/*',
+      './node_modules/harfbuzzjs/**/*',
+      './node_modules/subset-font/**/*',
+    ],
+  },
+  serverExternalPackages: ['subset-font'],
   reactStrictMode: true,
   images: {
     remotePatterns: [

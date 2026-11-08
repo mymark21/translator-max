@@ -22,7 +22,6 @@ import type { PdfLayout } from '../lib/pdfInput';
 import type { PageSize } from '../lib/pagePresets';
 import {
   orderExportFormats,
-  canExportPdf,
   downloadTxt,
   downloadMarkdown,
   exportPdf,
@@ -555,7 +554,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     } else if (fmt === 'md') {
       downloadMarkdown(exportBaseName, translatedText);
     } else {
-      if (!canExportPdf(translatedText) || isExporting) return;
+      if (isExporting) return;
       setIsExporting(true);
       try {
         await exportPdf(exportBaseName, translatedText, {
@@ -564,7 +563,11 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
         });
       } catch (err) {
         console.error('[TranslationArea] PDF export failed', err);
-        setFileMessage({ type: 'error', text: t('translationArea.output.exportFailed') });
+        const text =
+          err instanceof Error && err.message === 'pdf_unsupported_characters'
+            ? t('translationArea.output.pdfUnsupportedLanguage')
+            : t('translationArea.output.exportFailed');
+        setFileMessage({ type: 'error', text });
       } finally {
         setIsExporting(false);
       }
@@ -752,11 +755,8 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
               {translatedText &&
                 orderExportFormats(inputFormat ?? formatHint).map((fmt) => {
                   const isPdf = fmt === 'pdf';
-                  const pdfSupported = !isPdf || canExportPdf(translatedText);
                   const title = isPdf
-                    ? (pdfSupported
-                        ? t('translationArea.output.pdfTooltip')
-                        : t('translationArea.output.pdfUnsupported'))
+                    ? t('translationArea.output.pdfTooltip')
                     : fmt === 'md'
                     ? t('translationArea.output.mdTooltip')
                     : t('translationArea.output.txtTooltip');
@@ -766,7 +766,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                       key={fmt}
                       type="button"
                       onClick={() => void handleDownload(fmt)}
-                      disabled={isPdf && (!pdfSupported || isExporting)}
+                      disabled={isPdf && isExporting}
                       className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-gray-500 transition-colors hover:bg-white hover:text-gray-800 disabled:opacity-40 disabled:cursor-not-allowed"
                       title={title}
                       aria-label={t('translationArea.output.downloadAs', { format: label })}

@@ -93,6 +93,24 @@ function sanitizeFilename(name: string): string {
 }
 
 /**
+ * Triggers a client-side file download for a Blob using a temporary anchor tag.
+ */
+export function downloadBlob(filename: string, blob: Blob): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return;
+  }
+  const safeFilename = sanitizeFilename(filename);
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = safeFilename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
  * Triggers a client-side file download using Blob and a temporary anchor tag.
  */
 export function downloadText(filename: string, text: string, mime: string): void {
@@ -132,13 +150,59 @@ export function downloadMarkdown(filenameBase: string, text: string, title?: str
 const MIN_USABLE_DIMENSION = 200;
 
 /**
- * Generates and downloads a PDF file using dynamic jsPDF import.
+ * Renders and downloads a PDF via the server-side export API (pdf-lib + Noto Sans CJK).
+ */
+export async function exportPdfViaServer(
+  filenameBase: string,
+  text: string,
+  opts?: { title?: string; pageSize?: PageSize; layout?: PdfLayout }
+): Promise<void> {
+  const res = await fetch('/api/export/pdf', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      text,
+      title: opts?.title,
+      pageSize: opts?.pageSize,
+      layout: opts?.layout,
+    }),
+  });
+
+  if (!res.ok) {
+    if (res.status === 422) {
+      try {
+        const data = (await res.json()) as { error?: string };
+        if (data?.error === 'unsupported_characters') {
+          throw new Error('pdf_unsupported_characters');
+        }
+      } catch (err) {
+        if (err instanceof Error && err.message === 'pdf_unsupported_characters') {
+          throw err;
+        }
+      }
+    }
+    throw new Error('pdf_export_failed');
+  }
+
+  const blob = await res.blob();
+  downloadBlob(`${filenameBase}.pdf`, blob);
+}
+
+/**
+ * Generates and downloads a PDF file using dynamic jsPDF import for pure Latin text,
+ * or delegates to the server-side export route for CJK / non-Latin texts.
  */
 export async function exportPdf(
   filenameBase: string,
   text: string,
   opts?: { title?: string; pageSize?: PageSize; layout?: PdfLayout }
 ): Promise<void> {
+  if (!canExportPdf(text)) {
+    return exportPdfViaServer(filenameBase, text, opts);
+  }
+
   const { jsPDF } = await import('jspdf');
 
   const pageSize =
