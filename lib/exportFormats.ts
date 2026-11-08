@@ -33,10 +33,26 @@ const CP1252_EXTRA_CODES = new Set<number>([
   0x2039, 0x203a, // ‹›
   0x20ac,       // €
   0x2122,       // ™
-  0x2190, 0x2191, 0x2192, 0x2193, // ←↑→↓
-  0x25ca,       // ◊
-  0xfb01, 0xfb02, // ﬁﬂ
 ]);
+
+/**
+ * Normalizes text for PDF export by converting newlines to \n and mapping
+ * characters that jsPDF's standard fonts misrender into clean ASCII equivalents.
+ */
+export function normalizeForPdf(text: string): string {
+  if (!text) {
+    return '';
+  }
+  return text
+    .replace(/\r\n?/g, '\n')
+    .replace(/→/g, '->')
+    .replace(/←/g, '<-')
+    .replace(/↑/g, '^')
+    .replace(/↓/g, 'v')
+    .replace(/◊/g, '*')
+    .replace(/ﬁ/g, 'fi')
+    .replace(/ﬂ/g, 'fl');
+}
 
 /**
  * Checks whether the text falls entirely within the cp1252 / WinAnsi range supported by standard jsPDF fonts.
@@ -46,7 +62,7 @@ export function canExportPdf(text: string): boolean {
   if (!text) {
     return true;
   }
-  const normalized = text.replace(/\r\n?/g, '\n');
+  const normalized = normalizeForPdf(text);
   if (!normalized) {
     return true;
   }
@@ -159,7 +175,8 @@ export async function exportPdf(
   if (opts?.title && opts.title.trim().length > 0) {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(titleFontSize);
-    const titleLines: string[] = doc.splitTextToSize(opts.title.trim(), contentWidth);
+    const safeTitle = normalizeForPdf(opts.title.trim());
+    const titleLines: string[] = doc.splitTextToSize(safeTitle, contentWidth);
     for (const line of titleLines) {
       if (cursorY + titleLineHeight > maxY) {
         doc.addPage();
@@ -173,7 +190,8 @@ export async function exportPdf(
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(fontSize);
-  const bodyLines: string[] = doc.splitTextToSize(text, contentWidth);
+  const safeBody = normalizeForPdf(text);
+  const bodyLines: string[] = doc.splitTextToSize(safeBody, contentWidth);
 
   for (const line of bodyLines) {
     if (cursorY + lineHeight > maxY) {

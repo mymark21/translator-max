@@ -119,6 +119,8 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const [inputFormat, setInputFormat] = useState<ExportFormat | null>(null);
   const [inputPageSize, setInputPageSize] = useState<PageSize | null>(null);
   const [inputLayout, setInputLayout] = useState<PdfLayout | null>(null);
+  const [sourceFileName, setSourceFileName] = useState<string | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
   // On phones the result sits below the input, so a finished translation can
   // land off-screen. Pull it into view once per run, the first time text
   // arrives (the rest streams in place).
@@ -239,6 +241,9 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   }, [inputText, translatorId]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setInputFormat(null);
+    setInputPageSize(null);
+    setInputLayout(null);
     setFileMessage(null);
     const text = e.target.value;
     if (text.length > MAX_CHARS) {
@@ -264,18 +269,18 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
         : lowerName.endsWith('.md') || lowerName.endsWith('.markdown')
         ? 'md'
         : 'txt';
-      setInputFormat(fmt);
 
       let text = '';
+      let pageSize: PageSize | null = null;
+      let layout: PdfLayout | null = null;
+
       if (isPdfFile(f)) {
         const result = await extractPdfText(f);
         text = result.text;
-        setInputPageSize(result.pageSize ?? null);
-        setInputLayout(result.layout ?? null);
+        pageSize = result.pageSize ?? null;
+        layout = result.layout ?? null;
       } else if (isSupportedFile(f)) {
         text = await extractTextFromFile(f);
-        setInputPageSize(null);
-        setInputLayout(null);
       } else {
         throw new Error('unsupported');
       }
@@ -289,7 +294,16 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
           text: t('translationArea.upload.truncated', { max: MAX_CHARS }),
         });
       }
+
+      setInputFormat(fmt);
+      setInputPageSize(pageSize);
+      setInputLayout(layout);
       setInputText(clipped);
+      setTranslatedText('');
+      setRatingResetKey((k) => k + 1);
+
+      const baseName = f.name.replace(/\.[^/.]+$/, '');
+      setSourceFileName(baseName || null);
     } catch (err: unknown) {
       console.error('[TranslationArea] handleFile failed', err);
       const errCode = err instanceof Error ? err.message : '';
@@ -495,6 +509,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     setInputFormat(null);
     setInputPageSize(null);
     setInputLayout(null);
+    setSourceFileName(null);
     setRatingResetKey((current) => current + 1);
     setErrorKey(null);
     setErrorMessage(null);
@@ -512,6 +527,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     setInputFormat(null);
     setInputPageSize(null);
     setInputLayout(null);
+    setSourceFileName(null);
     setRatingResetKey((current) => current + 1);
     setErrorKey(null);
     setErrorMessage(null);
@@ -528,20 +544,27 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     }
   };
 
-  const exportBaseName = (translatorName || 'translation').replace(/[/\\?%*:|"<>]/g, '-');
-  const handleDownload = (fmt: ExportFormat) => {
+  const exportBaseName = (sourceFileName || translatorName || 'translation').replace(/[/\\?%*:|"<>]/g, '-');
+  const handleDownload = async (fmt: ExportFormat) => {
     if (!translatedText) return;
     if (fmt === 'txt') {
       downloadTxt(exportBaseName, translatedText);
     } else if (fmt === 'md') {
-      downloadMarkdown(exportBaseName, translatedText, translatorName);
+      downloadMarkdown(exportBaseName, translatedText);
     } else {
-      if (!canExportPdf(translatedText)) return;
-      void exportPdf(exportBaseName, translatedText, {
-        title: translatorName,
-        pageSize: inputPageSize ?? undefined,
-        layout: inputLayout ?? undefined,
-      });
+      if (!canExportPdf(translatedText) || isExporting) return;
+      setIsExporting(true);
+      try {
+        await exportPdf(exportBaseName, translatedText, {
+          pageSize: inputPageSize ?? undefined,
+          layout: inputLayout ?? undefined,
+        });
+      } catch (err) {
+        console.error('[TranslationArea] PDF export failed', err);
+        setFileMessage({ type: 'error', text: t('translationArea.output.exportFailed') });
+      } finally {
+        setIsExporting(false);
+      }
     }
   };
 
@@ -737,8 +760,8 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                     <button
                       key={fmt}
                       type="button"
-                      onClick={() => handleDownload(fmt)}
-                      disabled={isPdf && !pdfSupported}
+                      onClick={() => void handleDownload(fmt)}
+                      disabled={isPdf && (!pdfSupported || isExporting)}
                       className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-gray-500 transition-colors hover:bg-white hover:text-gray-800 disabled:opacity-40 disabled:cursor-not-allowed"
                       title={title}
                       aria-label={t('translationArea.output.downloadAs', { format: label })}

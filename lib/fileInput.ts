@@ -2,7 +2,7 @@
 // and clipboard-file flows consistent across generator and translator surfaces.
 
 // File extensions we treat as plain-text source material.
-export const SUPPORTED_FILE_EXTENSIONS = ['.txt', '.md'] as const;
+export const SUPPORTED_FILE_EXTENSIONS = ['.txt', '.md', '.markdown'] as const;
 
 // Hard file size cap (10 MB) for plain-text intake before reading into memory.
 export const MAX_TEXT_BYTES = 10 * 1024 * 1024;

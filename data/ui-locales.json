@@ -77,7 +77,8 @@
         "txtTooltip": "Download as plain text (.txt)",
         "mdTooltip": "Download as Markdown (.md)",
         "pdfTooltip": "Download as PDF",
-        "pdfUnsupported": "PDF export isn't available for this language yet. Use TXT or Markdown."
+        "pdfUnsupported": "PDF export isn't available for this language yet. Use TXT or Markdown.",
+        "exportFailed": "Could not generate the PDF. Please try TXT or Markdown."
       }
     },
     "proUpsell": {
