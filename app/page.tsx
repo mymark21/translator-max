@@ -25,11 +25,11 @@ export default function Home() {
           <div className="lg:flex lg:items-start lg:gap-8">
             {/* Left column: F-shape primary interaction area (~75%) */}
             <div className="w-full lg:flex-1 min-w-0">
-              <div className="mb-4">
+              <div className="mb-4 text-center">
                 <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mb-1 tracking-tight">
                   Free AI Translator - Fast &amp; Accurate Online Translation
                 </h1>
-                <p className="text-sm text-slate-600 leading-relaxed max-w-3xl">
+                <p className="text-sm text-slate-600 leading-relaxed max-w-3xl mx-auto">
                   Instant, accurate translation across 60+ languages with smart auto-detection and reliable AI technology.
                 </p>
               </div>
