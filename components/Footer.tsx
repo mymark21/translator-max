@@ -119,10 +119,12 @@ const Footer: React.FC = () => {
         </div>
 
         <div className="mt-8 pt-8 border-t border-gray-700 text-center">
-          {/* Keyword anchors for the two highest-impression translator pages.
-              Plain inline links on purpose — no heading, no box — so this reads
-              as footer navigation rather than a promo module. Anchor text
-              mirrors the queries those pages already rank for. */}
+          {/*
+            Footer keyword anchors — removed on 2026-11-18 (both links).
+            Kept in place so they can be restored without rewriting.
+            Original intent: keyword anchors for the two highest-impression
+            translator pages, plain inline links so this reads as footer
+            navigation rather than a promo module.
           <p className="mb-4 text-sm">
             <Link href="/translator/tagalog-bicol-translator" className="hover:text-white transition-colors duration-200">
               Tagalog to Bicol translator
@@ -132,6 +134,7 @@ const Footer: React.FC = () => {
               English to Arabic numbers translator
             </Link>
           </p>
+          */}
           <p>{`Copyright © ${COPYRIGHT_YEAR} Translator Max`}</p>
           <div className="mt-4">
             <a href="https://www.dmca.com/Protection/Status.aspx?ID=91c5c181-a9e7-4baf-b2a9-edba5bda7c14" title="DMCA.com Protection Status" className="dmca-badge" suppressHydrationWarning> <img src="https://images.dmca.com/Badges/dmca_protected_sml_120l.png?ID=91c5c181-a9e7-4baf-b2a9-edba5bda7c14" alt="DMCA.com Protection Status" /></a>
