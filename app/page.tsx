@@ -39,14 +39,19 @@ export default function Home() {
               <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={100} className="my-8 lg:hidden" />
             </div>
 
-            {/* Right column: sticky companion ad (~25%) */}
+            {/*
+              Right column: sticky companion ad — temporarily removed on 2026-11-18.
+              Only this right-side placement is disabled; the mobile AdSlot above
+              (lg:hidden) and every other ad slot on the site are untouched.
+              Restore by uncommenting the <aside> block below.
             <aside className="hidden lg:block w-full lg:w-[320px] shrink-0 lg:sticky lg:top-24">
-              <AdSlot 
-                slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} 
-                format="vertical" 
-                minHeight={600} 
+              <AdSlot
+                slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL}
+                format="vertical"
+                minHeight={600}
               />
             </aside>
+            */}
           </div>
         </div>
       </section>
