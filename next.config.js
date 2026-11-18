@@ -68,6 +68,10 @@ const nextConfig = {
   },
   env: {
     NEXT_PUBLIC_NOCODB_API_URL: process.env.NEXT_PUBLIC_NOCODB_API_URL,
+    // Build-time literal: evaluated when Next.js loads this config (build or
+    // dev start) and inlined into both server and client bundles, so the
+    // footer year is plain text instead of a runtime expression.
+    NEXT_PUBLIC_BUILD_YEAR: String(new Date().getFullYear()),
   },
   async redirects() {
     return loadRedirects();

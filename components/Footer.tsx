@@ -3,6 +3,11 @@
 import React from 'react';
 import Link from 'next/link';
 
+// Inlined as a literal string at build time (see next.config.js `env`), and
+// rendered as a single text node below so the HTML contains plain static text.
+const COPYRIGHT_YEAR =
+  process.env.NEXT_PUBLIC_BUILD_YEAR ?? String(new Date().getFullYear());
+
 const Footer: React.FC = () => {
   return (
     <footer className="bg-gray-800 text-gray-300">
@@ -127,7 +132,7 @@ const Footer: React.FC = () => {
               English to Arabic numbers translator
             </Link>
           </p>
-          <p>Copyright © 2025 Translator Max</p>
+          <p>{`Copyright © ${COPYRIGHT_YEAR} Translator Max`}</p>
           <div className="mt-4">
             <a href="https://www.dmca.com/Protection/Status.aspx?ID=91c5c181-a9e7-4baf-b2a9-edba5bda7c14" title="DMCA.com Protection Status" className="dmca-badge" suppressHydrationWarning> <img src="https://images.dmca.com/Badges/dmca_protected_sml_120l.png?ID=91c5c181-a9e7-4baf-b2a9-edba5bda7c14" alt="DMCA.com Protection Status" /></a>
           </div>
