@@ -71,9 +71,6 @@ export default function AllTranslatorsPreview() {
             </ul>
 
             <div className="text-center">
-              <div className="mb-4">
-                <p className="text-gray-600 mb-6">This is just a sample!</p>
-              </div>
               <Link
                 href="/translators"
                 className="inline-block bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg font-medium shadow-sm transition-all duration-200 text-lg hover:shadow-md transform hover:-translate-y-1"
