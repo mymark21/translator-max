@@ -1,5 +1,6 @@
 import LanguageTranslator from "@/components/LanguageTranslator";
-import CommentSection from "@/components/CommentSection";
+// Homepage comment section disabled on 2026-11-18; other pages still use it.
+// import CommentSection from "@/components/CommentSection";
 import AboutSection from "@/components/home/AboutSection";
 import FeaturesSection from "@/components/home/FeaturesSection";
 import TranslationTypesSection from "@/components/home/TranslationTypesSection";
@@ -33,9 +34,14 @@ export default function Home() {
                 </p>
               </div>
               <LanguageTranslator />
+              {/*
+                Homepage comment section removed on 2026-11-18.
+                Other pages (translator/[id], lang/[slug]) still render it.
+                Restore by uncommenting this block and the import at the top.
               <div className="mt-6 sm:mt-8">
                 <CommentSection />
               </div>
+              */}
               <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={100} className="my-8 lg:hidden" />
             </div>
 
