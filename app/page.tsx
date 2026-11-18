@@ -62,8 +62,8 @@ export default function Home() {
         </div>
       </section>
       
-      <PopularLanguagePairs />
       <AllTranslatorsPreview />
+      <PopularLanguagePairs />
       <AboutSection />
       <FeaturesSection />
       <TranslationTypesSection />
