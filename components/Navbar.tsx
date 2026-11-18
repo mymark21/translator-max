@@ -92,9 +92,9 @@ const Navbar: React.FC = () => {
                 <button
                   type="button"
                   onClick={openPricingModal}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-gold-300/80 bg-gradient-to-r from-gold-50 to-gold-100 px-3.5 py-1.5 text-xs font-semibold text-gold-800 shadow-2xs transition-all hover:border-gold-400 hover:from-gold-100 hover:to-gold-200 active:scale-[0.98]"
+                  className="inline-flex h-9 items-center gap-2 rounded-xl border border-gold-300/80 bg-gradient-to-r from-gold-50 to-gold-100 px-4 text-sm font-medium text-gold-800 shadow-sm transition-all hover:border-gold-400 hover:from-gold-100 hover:to-gold-200 hover:shadow active:scale-[0.98]"
                 >
-                  <Sparkles size={13} className="text-gold-600" />
+                  <Sparkles size={16} className="text-gold-600" />
                   <span>Go Pro</span>
                 </button>
               )}
