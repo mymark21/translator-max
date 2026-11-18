@@ -20,8 +20,9 @@ const Navbar: React.FC = () => {
     setIsMenuOpen(!isMenuOpen);
   };
 
-  // Single announcement slot: unverified members get the verification reminder;
-  // everyone else gets the lightweight promo strip.
+  // Single announcement slot: unverified members get the verification reminder.
+  // The promo strip for the custom-translator feature is temporarily disabled
+  // (see the commented block below); re-enable it by restoring that markup.
   const showVerificationBanner = !!user && !isVerifiedUser;
 
   return (
@@ -30,6 +31,10 @@ const Navbar: React.FC = () => {
       {showVerificationBanner ? (
         <EmailVerificationBanner />
       ) : (
+        /*
+         * 2026-11-18 暂时下线「创建自定义翻译器」推广通知栏。
+         * 代码保留，恢复时把下面的 null 换回这个 <div> 整块即可。
+         *
         <div className="border-b border-slate-200/80 bg-slate-50 text-slate-600 text-xs py-1.5">
           <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
             <a href="/create" className="transition-colors hover:text-blue-600 hover:underline">
@@ -37,6 +42,8 @@ const Navbar: React.FC = () => {
             </a>
           </div>
         </div>
+        */
+        null
       )}
       <nav className="bg-white/90 backdrop-blur-md text-slate-800 border-b border-slate-200/80 sticky top-0 z-40 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -58,9 +65,8 @@ const Navbar: React.FC = () => {
               <Link href="/all-languages" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
                 All Languages
               </Link>
-              <Link href="/create" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors relative whitespace-nowrap">
+              <Link href="/create" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
                 Create Your Own
-                <span className="absolute -top-2 -right-6 px-1.5 py-0.5 text-[9px] font-bold bg-blue-50 text-blue-700 border border-blue-200/70 rounded-full uppercase leading-none">new</span>
               </Link>
               <Link href="/search" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
                 Search
@@ -68,9 +74,8 @@ const Navbar: React.FC = () => {
               <Link href="/blog" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
                 Blog
               </Link>
-              <Link href="/pricing" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors relative whitespace-nowrap">
+              <Link href="/pricing" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
                 Pricing
-                <span className="absolute -top-4 right-0 px-1.5 py-0.5 text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70 rounded-full uppercase leading-none">No Ads</span>
               </Link>
             </div>
 
@@ -158,7 +163,6 @@ const Navbar: React.FC = () => {
                 onClick={() => setIsMenuOpen(false)}
               >
                 Create Your Own
-                <span className="ml-1.5 px-1.5 py-0.5 text-[9px] font-bold bg-blue-50 text-blue-700 border border-blue-200/70 rounded-full uppercase leading-none align-top inline-block">new</span>
               </Link>
               <Link
                 href="/search"
@@ -176,11 +180,10 @@ const Navbar: React.FC = () => {
               </Link>
               <Link
                 href="/pricing"
-                className="flex items-center justify-between px-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-100"
+                className="block px-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-100"
                 onClick={() => setIsMenuOpen(false)}
               >
-                <span>Pricing</span>
-                <span className="px-1.5 py-0.5 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70 rounded-full uppercase leading-none">No Ads</span>
+                Pricing
               </Link>
 
               <div className="px-3 py-3 border-t border-slate-100 space-y-2.5">
