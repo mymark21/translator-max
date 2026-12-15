@@ -18,6 +18,7 @@ export interface AdSlotProps {
   style?: React.CSSProperties;
   format?: string;
   minHeight?: number | string;
+  minHeightClassName?: string;
   responsive?: boolean;
   /**
    * Force the slot to be skipped regardless of subscription state. Used by
@@ -46,6 +47,7 @@ export default function AdSlot({
   style,
   format = "auto",
   minHeight = DEFAULT_MIN_HEIGHT,
+  minHeightClassName,
   responsive = true,
   suppressed = false,
 }: AdSlotProps) {
@@ -66,6 +68,7 @@ export default function AdSlot({
   });
   const hideContainer = shouldHideAdContainer({ isPro, statusError, suppressed });
   const resolvedMinHeight = toCssSize(minHeight);
+  const minHeightStyle = minHeightClassName ? undefined : resolvedMinHeight;
 
   useEffect(() => {
     if (!canMountUnit || mountAdIns) return;
@@ -169,8 +172,9 @@ export default function AdSlot({
         }}
       >
         <div
+          className={minHeightClassName}
           style={{
-            minHeight: resolvedMinHeight,
+            minHeight: minHeightStyle,
             width: "100%",
             maxWidth: "100%",
             overflow: "hidden",
@@ -184,9 +188,10 @@ export default function AdSlot({
           {isPlaceholder ? (
             <div
               aria-hidden="true"
+              className={minHeightClassName}
               style={{
                 width: "100%",
-                minHeight: resolvedMinHeight,
+                minHeight: minHeightStyle,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -205,10 +210,10 @@ export default function AdSlot({
           ) : canMountUnit && mountAdIns ? (
             <ins
               ref={insRef}
-              className="adsbygoogle"
+              className={minHeightClassName ? `adsbygoogle ${minHeightClassName}` : "adsbygoogle"}
               style={{
                 display: "block",
-                minHeight: resolvedMinHeight,
+                minHeight: minHeightStyle,
                 width: "100%",
                 maxWidth: "100%",
                 overflow: "hidden",
@@ -219,7 +224,7 @@ export default function AdSlot({
               data-full-width-responsive={responsive ? "true" : "false"}
             />
           ) : (
-            <div aria-hidden="true" style={{ width: "100%", minHeight: resolvedMinHeight }} />
+            <div aria-hidden="true" className={minHeightClassName} style={{ width: "100%", minHeight: minHeightStyle }} />
           )}
         </div>
 

@@ -193,15 +193,17 @@ export async function renderTranslatorPage(translatorId: string, locale: Transla
                 formatHint={formatHint}
               />
 
+              <AdSlot
+                slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL}
+                format="auto"
+                minHeight={100}
+                minHeightClassName="min-h-[250px] sm:min-h-[100px]"
+                className="my-6 sm:my-8"
+              />
+
               <div className="mt-6 sm:mt-8">
                 <LazyCommentSection />
               </div>
-
-              <AdSlot
-                slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL}
-                minHeight={100}
-                className="my-10 xl:hidden"
-              />
 
               <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 mt-6 text-sm text-yellow-800">
                 <p>{tServer(messages, 'translatorPage.entertainmentNotice')}</p>

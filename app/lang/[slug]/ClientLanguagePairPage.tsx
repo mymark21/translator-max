@@ -94,8 +94,9 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
             />
             <AdSlot
               slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL}
-              format="horizontal"
+              format="auto"
               minHeight={100}
+              minHeightClassName="min-h-[250px] sm:min-h-[100px]"
               className="my-6 sm:my-8"
             />
           </div>

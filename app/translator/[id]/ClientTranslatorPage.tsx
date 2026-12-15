@@ -100,19 +100,6 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
 
             <p className="text-sm text-slate-600 leading-relaxed mb-5">{translator.shortDescription}</p>
 
-            {/* On non-Hyper pages keep the top desktop banner; on Hyper pages move it
-                below the tool so the primary interactive workspace sits above the fold. */}
-            {!hasHyper && (
-              <div className="mb-6 hidden xl:block">
-                <AdSlot
-                  slot={AD_CONFIG.SLOTS.TRANSLATOR_BEFORE_TOOL}
-                  format="horizontal"
-                  minHeight={90}
-                  className="w-full"
-                />
-              </div>
-            )}
-
             {hasHyper ? (
               <div>
                 <div
@@ -159,15 +146,6 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
                     formatHint={formatHint}
                   />
                 )}
-
-                <div className="mt-6 hidden xl:block">
-                  <AdSlot
-                    slot={AD_CONFIG.SLOTS.TRANSLATOR_BEFORE_TOOL}
-                    format="horizontal"
-                    minHeight={90}
-                    className="w-full"
-                  />
-                </div>
               </div>
             ) : (
               <TranslationArea
@@ -176,6 +154,14 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
                 formatHint={formatHint}
               />
             )}
+
+            <AdSlot
+              slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL}
+              format="auto"
+              minHeight={100}
+              minHeightClassName="min-h-[250px] sm:min-h-[100px]"
+              className="my-6 sm:my-8"
+            />
             
             {/* ProductRecommendation temporarily disabled to improve user experience 
                 and reduce advertising clutter. Can be manually re-enabled in the future if needed. */}
@@ -184,8 +170,6 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
             <div className="mt-6 sm:mt-8">
               <CommentSection />
             </div>
-
-            <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL} minHeight={100} className="my-10 xl:hidden" />
             
             <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 mt-6 text-sm text-yellow-800">
               <p>{t('translatorPage.entertainmentNotice')}</p>
@@ -237,8 +221,8 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
             )}
             <AdSlot 
               slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR} 
-              format="vertical" 
-              minHeight={600} 
+              format="rectangle" 
+              minHeight={250} 
             />
           </aside>
         </div>

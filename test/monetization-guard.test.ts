@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import AD_CONFIG from '../lib/adConfig';
 import {
   PRO_HINT_KEY,
@@ -95,5 +97,42 @@ test('AD_CONFIG exposes valid publisher client ID and non-empty numeric slot IDs
   assert.ok(slotEntries.length >= 13, `Expected >= 13 slots, got ${slotEntries.length}`);
   for (const [name, id] of slotEntries) {
     assert.match(id, /^\d+$/, `Slot ${name} must have a non-empty numeric AdSense unit ID`);
+  }
+});
+
+const repoRoot = process.cwd();
+
+test('translator page renders unified TRANSLATOR_AFTER_TOOL before LazyCommentSection without xl:hidden', () => {
+  const source = fs.readFileSync(path.join(repoRoot, 'app/translator/page-helpers.tsx'), 'utf8');
+  const adIdx = source.indexOf('slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL}');
+  const commentsIdx = source.indexOf('<LazyCommentSection');
+  assert.ok(adIdx > -1, 'TRANSLATOR_AFTER_TOOL must be present');
+  assert.ok(commentsIdx > -1, 'LazyCommentSection must be present');
+  assert.ok(adIdx < commentsIdx, 'TRANSLATOR_AFTER_TOOL must render BEFORE LazyCommentSection');
+  assert.equal(source.includes('xl:hidden'), false, 'Post-tool ad slot must not be xl:hidden');
+});
+
+test('TranslationArea avoids bloated min-h-[300px] on mobile empty output', () => {
+  const source = fs.readFileSync(path.join(repoRoot, 'components/TranslationArea.tsx'), 'utf8');
+  assert.equal(source.includes('min-h-[300px]'), false);
+});
+
+test('post-tool slots enable auto format and mobile 250px -> sm 100px responsive height', () => {
+  const files = [
+    'app/page.tsx',
+    'app/lang/[slug]/ClientLanguagePairPage.tsx',
+    'app/translator/page-helpers.tsx',
+    'app/translator/[id]/ClientTranslatorPage.tsx',
+  ];
+  for (const rel of files) {
+    const source = fs.readFileSync(path.join(repoRoot, rel), 'utf8');
+    assert.ok(
+      source.includes('minHeightClassName="min-h-[250px] sm:min-h-[100px]"'),
+      `${rel} must configure mobile 250px -> sm 100px post-tool slot height`
+    );
+    assert.ok(
+      source.includes('format="auto"'),
+      `${rel} must use format="auto" for post-tool slot`
+    );
   }
 });

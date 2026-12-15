@@ -1025,7 +1025,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
         <div
           ref={outputRef}
           className={`flex-1 flex flex-col bg-slate-50/50 relative scroll-mt-20 ${
-            translatedText || isTranslating ? 'min-h-[260px] lg:min-h-0' : 'min-h-[160px] lg:min-h-0'
+            translatedText || isTranslating ? 'min-h-[220px] lg:min-h-0' : 'min-h-[130px] lg:min-h-0'
           }`}
         >
           <div className="flex items-center justify-between p-3 sm:px-4 lg:py-2.5 border-b border-slate-200/70">
@@ -1091,7 +1091,11 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             </div>
           </div>
 
-          <div className="flex-1 p-4 lg:p-3 relative min-h-[300px] lg:min-h-0">
+          <div
+            className={`flex-1 p-4 lg:p-3 relative ${
+              translatedText || isTranslating ? 'min-h-[200px] lg:min-h-0' : 'min-h-[110px] lg:min-h-0'
+            }`}
+          >
             {showVerifyPrompt ? (
               <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50/95 p-4 text-amber-900">
                 <div className="flex items-start gap-2">

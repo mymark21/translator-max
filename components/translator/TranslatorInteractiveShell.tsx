@@ -4,8 +4,6 @@ import React, { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Sparkles, Languages } from 'lucide-react';
 import TranslationArea from '../TranslationArea';
-import AdSlot from '../ads/AdSlot';
-import { AD_CONFIG } from '@/lib/adConfig';
 import { useTranslatorI18n } from './TranslatorI18nProvider';
 
 const HyperTranslator = dynamic(() => import('../hyper/HyperTranslator'), {
@@ -50,21 +48,11 @@ export default function TranslatorInteractiveShell({
 
   if (!hasHyper) {
     return (
-      <>
-        <TranslationArea
-          translatorId={translatorId}
-          translatorName={translatorName}
-          formatHint={formatHint}
-        />
-        <div className="mt-6 hidden xl:block">
-          <AdSlot
-            slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL}
-            format="horizontal"
-            minHeight={100}
-            className="w-full"
-          />
-        </div>
-      </>
+      <TranslationArea
+        translatorId={translatorId}
+        translatorName={translatorName}
+        formatHint={formatHint}
+      />
     );
   }
 
@@ -114,15 +102,6 @@ export default function TranslatorInteractiveShell({
           formatHint={formatHint}
         />
       )}
-
-      <div className="mt-6 hidden xl:block">
-        <AdSlot
-          slot={AD_CONFIG.SLOTS.TRANSLATOR_BEFORE_TOOL}
-          format="horizontal"
-          minHeight={90}
-          className="w-full"
-        />
-      </div>
     </div>
   );
 }
