@@ -136,3 +136,40 @@ test('post-tool slots enable auto format and mobile 250px -> sm 100px responsive
     );
   }
 });
+
+test('wide-desktop dual 300x600 companion rails and tightened Active View rootMargin are configured', () => {
+  const leftRail = fs.readFileSync(path.join(repoRoot, 'components/ads/DesktopLeftAdRail.tsx'), 'utf8');
+  assert.ok(leftRail.includes('TRANSLATOR_DESKTOP_SIDEBAR_LEFT'));
+  assert.ok(leftRail.includes('shouldHideAdContainer'));
+
+  const adSlotSrc = fs.readFileSync(path.join(repoRoot, 'components/ads/AdSlot.tsx'), 'utf8');
+  assert.ok(adSlotSrc.includes('rootMargin: "80px"'));
+
+  const desktopPages = [
+    'app/page.tsx',
+    'app/translator/page-helpers.tsx',
+    'app/lang/[slug]/ClientLanguagePairPage.tsx',
+  ];
+  for (const rel of desktopPages) {
+    const src = fs.readFileSync(path.join(repoRoot, rel), 'utf8');
+    assert.ok(src.includes('<DesktopLeftAdRail'), `${rel} must mount DesktopLeftAdRail`);
+    assert.ok(src.includes('2xl:max-w-[1760px]'), `${rel} must widen container at 2xl for dual rails`);
+    assert.ok(src.includes('minHeight={600}'), `${rel} must use 300x600 desktop right sidebar`);
+  }
+
+  const homeSrc = fs.readFileSync(path.join(repoRoot, 'app/page.tsx'), 'utf8');
+  assert.equal(homeSrc.includes('HOME_LOWER_CONTENT'), false, 'Low-viewability HOME_LOWER_CONTENT should be pruned');
+});
+
+test('3-layer viral share compensation avoids right ad rail overlap and zero-bloat direct intents', () => {
+  const fabSrc = fs.readFileSync(path.join(repoRoot, 'components/share/ShareFab.tsx'), 'utf8');
+  assert.ok(fabSrc.includes('min-[1920px]:flex'), 'ShareFab must wait for >=1920px so it never overlaps 2xl right 300x600 rail');
+
+  const promptSrc = fs.readFileSync(path.join(repoRoot, 'components/share/SharePrompt.tsx'), 'utf8');
+  assert.equal(promptSrc.includes('react-share'), false, 'SharePrompt must not pull react-share into initial bundle');
+  assert.ok(promptSrc.includes('twitter.com/intent/tweet'));
+  assert.ok(promptSrc.includes('Copy Link'));
+
+  const navbarSrc = fs.readFileSync(path.join(repoRoot, 'components/Navbar.tsx'), 'utf8');
+  assert.ok(navbarSrc.includes('openShare'));
+});

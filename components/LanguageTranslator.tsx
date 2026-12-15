@@ -26,6 +26,7 @@ import {
   RefreshCw,
   CheckCircle2,
   Zap,
+  Share2,
 } from 'lucide-react';
 import {
   buildTranslationCacheKey,
@@ -116,7 +117,6 @@ interface LanguageOutputPaneProps {
   isTranslating: boolean;
   translatedText: string;
   isRtl: boolean;
-  isPro: boolean;
   shareContext: string;
 }
 
@@ -129,7 +129,6 @@ const LanguageOutputPane = memo(function LanguageOutputPane({
   isTranslating,
   translatedText,
   isRtl,
-  isPro,
   shareContext,
 }: LanguageOutputPaneProps) {
   if (isTranslating && !translatedText) {
@@ -154,7 +153,7 @@ const LanguageOutputPane = memo(function LanguageOutputPane({
             {translatedText}
           </p>
         </div>
-        {!isTranslating && !isPro && (
+        {!isTranslating && (
           <div className="px-3 sm:px-4 pb-2">
             <SharePrompt context={shareContext} />
           </div>
@@ -482,7 +481,7 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
     toggleListening,
   } = useSpeech();
 
-  const { bonus: shareBonus } = useShare();
+  const { bonus: shareBonus, openShare } = useShare();
 
   const MAX_CHARS = MAX_CHARS_BY_TIER[isPro ? 'pro' : isVerifiedUser ? 'verified' : 'guest'];
   const maxPerHour = 60 + shareBonus;
@@ -2017,6 +2016,17 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
                   </button>
                 )}
 
+                {translatedText && (
+                  <button
+                    type="button"
+                    onClick={() => openShare({ context: shareContext })}
+                    className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50/80 px-2 py-1 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-100"
+                    title="Share this translator"
+                  >
+                    <Share2 size={13} />
+                    <span>Share</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={handleCopy}
@@ -2072,7 +2082,6 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
                   isTranslating={isTranslating}
                   translatedText={translatedText}
                   isRtl={targetRtl}
-                  isPro={isPro}
                   shareContext={shareContext}
                 />
 

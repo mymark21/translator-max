@@ -17,6 +17,7 @@ import AllTranslatorsPreview from "@/components/home/AllTranslatorsPreview";
 import PopularLanguagePairs from "@/components/home/PopularLanguagePairs";
 import HomePricingSection from "@/components/home/HomePricingSection";
 import AdSlot from "@/components/ads/AdSlot";
+import DesktopLeftAdRail from "@/components/ads/DesktopLeftAdRail";
 import ProCompanionCard from "@/components/ads/ProCompanionCard";
 import { AD_CONFIG } from "@/lib/adConfig";
 import { SITE_URL } from "@/lib/siteConfig";
@@ -42,10 +43,13 @@ export default function Home() {
     <div className="bg-gray-50">
       <HomeJsonLd />
       {/* Language Translator Section */}
-      <section id="language-translator" className="bg-white pt-4 sm:pt-5 pb-12 sm:pb-16 border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="xl:flex xl:items-start xl:gap-8">
-            {/* Left column: F-shape primary interaction area (~75%) */}
+      <section id="language-translator" className="bg-white pt-4 sm:pt-5 pb-10 sm:pb-14 border-b border-slate-200/80">
+        <div className="max-w-7xl 2xl:max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="xl:flex xl:items-start xl:gap-6">
+            {/* Wide-desktop (>=1536px) sticky left 300x600 companion ad rail */}
+            <DesktopLeftAdRail />
+
+            {/* Primary interaction workspace */}
             <div className="w-full xl:flex-1 min-w-0">
               <div className="mb-3 sm:mb-4 text-center">
                 <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 mb-1 tracking-tight">
@@ -61,17 +65,18 @@ export default function Home() {
                 format="auto"
                 minHeight={100}
                 minHeightClassName="min-h-[250px] sm:min-h-[100px]"
-                className="my-6 sm:my-8"
+                className="mt-3 mb-5 sm:mt-4 sm:mb-6"
               />
             </div>
 
-            {/* Right column: sticky companion Pro CTA + 300x250 rectangle on xl+ desktop (≥1280px) */}
-            <aside className="hidden xl:block w-full xl:w-[320px] shrink-0 xl:sticky xl:top-24">
+            {/* Right column: sticky companion Pro CTA + 300x600 skyscraper on xl+ desktop (≥1280px) */}
+            <aside className="hidden xl:block w-full xl:w-[310px] shrink-0 xl:sticky xl:top-20">
               <ProCompanionCard placement="home_sidebar" />
               <AdSlot
                 slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR}
-                format="rectangle"
-                minHeight={250}
+                format="vertical"
+                minHeight={600}
+                responsive={false}
               />
             </aside>
           </div>
@@ -91,9 +96,6 @@ export default function Home() {
         <UseCasesSection />
         <FeaturedTranslatorsSection />
         <FAQSection />
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <AdSlot slot={AD_CONFIG.SLOTS.HOME_LOWER_CONTENT} format="auto" minHeight={120} />
-        </div>
         <BlogSection />
         <TechnicalFeaturesSection />
         <CTASection />

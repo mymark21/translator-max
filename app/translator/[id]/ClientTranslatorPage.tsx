@@ -10,6 +10,7 @@ import hyperEnabledIds from '../../../data/hypertranslator_enabled.json';
 import TranslatorCard from '../../../components/TranslatorCard';
 import MarkdownRenderer from '../../../components/MarkdownRenderer';
 import AdSlot from "@/components/ads/AdSlot";
+import DesktopLeftAdRail from "@/components/ads/DesktopLeftAdRail";
 import { AD_CONFIG } from "@/lib/adConfig";
 import ProductRecommendation from '../../../components/ProductRecommendation';
 import { Translator } from '../../../types';
@@ -78,8 +79,9 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
 
   return (
     <div className="bg-gray-50 pb-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-12">
-        <div className="flex flex-col xl:flex-row gap-8 items-start">
+      <div className="max-w-7xl 2xl:max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-12">
+        <div className="flex flex-col xl:flex-row gap-6 items-start">
+          <DesktopLeftAdRail />
           <div className="w-full xl:flex-1 min-w-0">
             <Link
               href="/"
@@ -160,7 +162,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
               format="auto"
               minHeight={100}
               minHeightClassName="min-h-[250px] sm:min-h-[100px]"
-              className="my-6 sm:my-8"
+              className="mt-3 mb-5 sm:mt-4 sm:mb-6"
             />
             
             {/* ProductRecommendation temporarily disabled to improve user experience 
@@ -201,19 +203,19 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
             </section>
           </div>
 
-          <aside className="hidden xl:block w-full xl:w-[320px] shrink-0 xl:sticky xl:top-24">
+          <aside className="hidden xl:block w-full xl:w-[310px] shrink-0 xl:sticky xl:top-20">
             {!isPro && (
-              <div className="mb-4 rounded-xl border border-gold-200 bg-gold-50/60 p-4">
+              <div className="mb-3 rounded-xl border border-gold-200 bg-gold-50/60 p-3.5">
                 <h3 className="text-sm font-semibold text-gold-900">
                   {t('proCta.sidebarTitle')}
                 </h3>
-                <p className="mt-1.5 text-xs text-gold-800/80 leading-relaxed">
+                <p className="mt-1 text-xs text-gold-800/80 leading-snug">
                   {t('proCta.sidebarBody')}
                 </p>
                 <button
                   type="button"
                   onClick={handleSidebarCtaClick}
-                  className="pro-gold-cta mt-3.5 inline-flex w-full items-center justify-center rounded-lg px-3 py-2 text-xs font-semibold transition-all active:scale-[0.99]"
+                  className="pro-gold-cta mt-2.5 inline-flex w-full items-center justify-center rounded-lg px-3 py-1.5 text-xs font-semibold transition-all active:scale-[0.99]"
                 >
                   {t('proCta.upgrade')}
                 </button>
@@ -221,8 +223,9 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
             )}
             <AdSlot 
               slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR} 
-              format="rectangle" 
-              minHeight={250} 
+              format="vertical" 
+              minHeight={600} 
+              responsive={false}
             />
           </aside>
         </div>

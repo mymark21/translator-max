@@ -4,6 +4,7 @@ import { Globe, Users, BookOpen, TrendingUp, ArrowRight, ChevronRight } from 'lu
 import LanguageTranslator from '../../../components/LanguageTranslator';
 import LazyCommentSection from '../../../components/LazyCommentSection';
 import AdSlot from '../../../components/ads/AdSlot';
+import DesktopLeftAdRail from '../../../components/ads/DesktopLeftAdRail';
 import ProCompanionCard from '../../../components/ads/ProCompanionCard';
 import AD_CONFIG from '../../../lib/adConfig';
 import { type Language } from '../../../utils/languageUtils';
@@ -84,9 +85,10 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div className="max-w-7xl 2xl:max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {/* AI Translator Component */}
-        <div className="mb-14 flex flex-col xl:flex-row gap-8 items-start">
+        <div className="mb-14 flex flex-col xl:flex-row gap-6 items-start">
+          <DesktopLeftAdRail />
           <div className="w-full xl:flex-1 min-w-0">
             <LanguageTranslator
               defaultSource={source}
@@ -97,15 +99,16 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
               format="auto"
               minHeight={100}
               minHeightClassName="min-h-[250px] sm:min-h-[100px]"
-              className="my-6 sm:my-8"
+              className="mt-3 mb-5 sm:mt-4 sm:mb-6"
             />
           </div>
-          <aside className="hidden xl:block w-full xl:w-[320px] shrink-0 xl:sticky xl:top-24">
+          <aside className="hidden xl:block w-full xl:w-[310px] shrink-0 xl:sticky xl:top-20">
             <ProCompanionCard placement="lang_sidebar" />
             <AdSlot
               slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR}
-              format="rectangle"
-              minHeight={250}
+              format="vertical"
+              minHeight={600}
+              responsive={false}
             />
           </aside>
         </div>

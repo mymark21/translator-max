@@ -104,7 +104,7 @@ export default function AdSlot({
             activateIfVisible();
           }
         },
-        { rootMargin: "400px" }
+        { rootMargin: "80px" }
       );
       io.observe(el);
     } else {
@@ -113,7 +113,7 @@ export default function AdSlot({
 
     if (typeof ResizeObserver !== "undefined") {
       ro = new ResizeObserver(() => {
-        if (el.offsetWidth > 0 && (typeof IntersectionObserver === "undefined" || el.getBoundingClientRect().top < window.innerHeight + 400)) {
+        if (el.offsetWidth > 0 && (typeof IntersectionObserver === "undefined" || el.getBoundingClientRect().top < window.innerHeight + 80)) {
           activateIfVisible();
         }
       });

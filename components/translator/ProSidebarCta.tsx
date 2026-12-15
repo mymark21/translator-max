@@ -23,17 +23,17 @@ export default function ProSidebarCta() {
   };
 
   return (
-    <div className="mb-4 rounded-xl border border-gold-200 bg-gold-50/60 p-4">
+    <div className="mb-3 rounded-xl border border-gold-200 bg-gold-50/60 p-3.5">
       <h3 className="text-sm font-semibold text-gold-900">
         {t('proCta.sidebarTitle')}
       </h3>
-      <p className="mt-1.5 text-xs text-gold-800/80 leading-relaxed">
+      <p className="mt-1 text-xs text-gold-800/80 leading-snug">
         {t('proCta.sidebarBody')}
       </p>
       <button
         type="button"
         onClick={handleClick}
-        className="pro-gold-cta mt-3.5 inline-flex w-full items-center justify-center rounded-lg px-3 py-2 text-xs font-semibold transition-all active:scale-[0.99]"
+        className="pro-gold-cta mt-2.5 inline-flex w-full items-center justify-center rounded-lg px-3 py-1.5 text-xs font-semibold transition-all active:scale-[0.99]"
       >
         {t('proCta.upgrade')}
       </button>

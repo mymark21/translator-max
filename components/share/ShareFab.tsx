@@ -148,7 +148,7 @@ export default function ShareFab() {
         transform: `translateY(calc(-50% + ${offset}px))`,
         touchAction: 'none',
       }}
-      className={`fixed right-0 top-[46%] z-40 hidden 2xl:flex select-none flex-col items-end gap-[2px] opacity-80 transition-opacity duration-200 hover:opacity-100 ${
+      className={`fixed right-0 top-[46%] z-40 hidden min-[1920px]:flex select-none flex-col items-end gap-[2px] opacity-80 transition-opacity duration-200 hover:opacity-100 ${
         dragging ? 'cursor-grabbing' : 'cursor-grab'
       }`}
     >

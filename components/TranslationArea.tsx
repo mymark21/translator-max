@@ -16,6 +16,7 @@ import {
   Square,
   X,
   Zap,
+  Share2,
 } from 'lucide-react';
 import { performTranslation, performCustomTranslation } from '../utils/translationUtils';
 import { useAuth } from '../contexts/AuthContext';
@@ -120,7 +121,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const { user, isVerifiedUser, reloadUser, resendVerificationEmail, getIdToken } = useAuth();
   const { isPro, openPricingModal } = useSubscription();
   const { t } = useTranslatorI18n();
-  const { bonus: shareBonus } = useShare();
+  const { bonus: shareBonus, openShare } = useShare();
 
   const TIER = isPro ? 'pro' : isVerifiedUser ? 'verified' : 'guest';
   const MAX_CHARS = MAX_CHARS_BY_TIER[TIER];
@@ -1078,6 +1079,17 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                 })}
               {/* Copy lives in the header: a floating button collided with the
                   share rail and the result text on phones. */}
+              {translatedText && (
+                <button
+                  type="button"
+                  onClick={() => openShare({ context: shareContext })}
+                  className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50/80 px-2 py-1 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-100"
+                  title="Share this translator"
+                >
+                  <Share2 size={13} />
+                  <span>Share</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={handleCopy}
@@ -1255,7 +1267,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
               )}
               {/* The reward only means something to free tiers; Pro members
                   already have more than enough allowance. */}
-              {translatedText && !isTranslating && !isPro && (
+              {translatedText && !isTranslating && (
                 <div className="px-4 pb-2">
                   <SharePrompt context={shareContext} />
                 </div>

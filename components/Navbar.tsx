@@ -4,9 +4,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X, Sparkles, Crown, ChevronDown, Search } from 'lucide-react';
+import { Menu, X, Sparkles, Crown, ChevronDown, Search, Share2 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
+import { useShare } from './share/ShareProvider';
 import LoginButton from './auth/LoginButton';
 import UserProfile from './auth/UserProfile';
 import EmailVerificationBanner from './auth/EmailVerificationBanner';
@@ -23,6 +24,7 @@ const Navbar: React.FC = () => {
   const filesMenuRef = useRef<HTMLDivElement>(null);
   const { user, isVerifiedUser } = useAuth();
   const { isPro, openPricingModal } = useSubscription();
+  const { openShare, sharesLeft } = useShare();
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -185,6 +187,20 @@ const Navbar: React.FC = () => {
             </div>
 
             <div className="hidden xl:flex items-center ml-2 shrink-0 gap-3">
+              <button
+                type="button"
+                onClick={() => openShare({})}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/80 px-3 text-sm font-medium text-indigo-700 transition-all hover:border-indigo-300 hover:bg-indigo-100 active:scale-[0.98]"
+                title="Share Translator Max"
+              >
+                <Share2 size={15} />
+                <span>Share</span>
+                {!isPro && sharesLeft > 0 && (
+                  <span className="rounded-full bg-indigo-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                    +10
+                  </span>
+                )}
+              </button>
               {isPro ? (
                 <span
                   className="pro-gold-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold shadow-2xs"
@@ -214,6 +230,15 @@ const Navbar: React.FC = () => {
                 className="p-2 rounded-lg text-slate-600 hover:bg-slate-100"
               >
                 <Search size={18} />
+              </button>
+              <button
+                type="button"
+                onClick={() => openShare({})}
+                aria-label="Share Translator Max"
+                title="Share Translator Max"
+                className="p-2 rounded-lg text-indigo-600 hover:bg-indigo-50"
+              >
+                <Share2 size={18} />
               </button>
               {isPro ? (
                 <span
