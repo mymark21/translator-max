@@ -1286,9 +1286,9 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
       )}
 
       {/* Desktop Action Bar */}
-      <div className="px-4 py-3 border-t border-slate-200/80 bg-slate-50/70 rounded-b-2xl hidden lg:flex items-center justify-between gap-4">
-        <span className="text-xs text-slate-400">Tip: press ⌘/Ctrl + Enter to translate</span>
-        <div className="flex justify-end">
+      <div className="relative px-4 py-3 border-t border-slate-200/80 bg-slate-50/70 rounded-b-2xl hidden lg:flex items-center justify-center gap-4">
+        <span className="absolute left-4 text-xs text-slate-400">Tip: press ⌘/Ctrl + Enter to translate</span>
+        <div className="flex justify-center">
           {isTranslating ? (
             <button
               type="button"
