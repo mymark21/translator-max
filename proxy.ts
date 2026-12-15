@@ -15,12 +15,17 @@ import { isCrawler } from './utils/crawlerDetection';
  * @param request - Next.js请求对象
  */
 export function proxy(request: NextRequest) {
-  // 步骤1: 爬虫检测（仅对 /api/translate* 生效，通过 matcher 控制）
+  const pathname = request.nextUrl.pathname;
+  const isAiApi =
+    pathname.startsWith('/api/translate') ||
+    pathname.startsWith('/api/generate-translator');
+
+  // 步骤1: 爬虫检测（仅对 AI API 生效，通过 matcher 控制）
   const crawlerCheck = isCrawler(request);
 
-  // 如果是其他爬虫且访问API，则拒绝请求
+  // 如果是爬虫且访问 AI API，则拒绝请求
   // 注意: 我们只阻止对API的爬虫请求，允许爬虫访问页面内容
-  if (crawlerCheck.isCrawler && request.nextUrl.pathname.startsWith('/api/translate')) {
+  if (crawlerCheck.isCrawler && isAiApi) {
     return new NextResponse('Access Denied', {
       status: 403,
       headers: {
@@ -28,12 +33,12 @@ export function proxy(request: NextRequest) {
       },
     });
   }
-  
-  // 步骤2: 对翻译API路由应用限流（缩小范围以减少边缘开销）
-  if (request.nextUrl.pathname.startsWith('/api/translate')) {
+
+  // 步骤2: 对所有 AI API 路由应用限流（按真实客户端 IP）
+  if (isAiApi) {
     // 应用限流逻辑
     const { limited, retryAfter } = serverRateLimit(request);
-    
+
     if (limited) {
       // 返回429状态码，表示请求过多
       return new NextResponse('Too Many Requests', {
@@ -58,7 +63,8 @@ export function proxy(request: NextRequest) {
  */
 export const config = {
   matcher: [
-    // 仅对翻译API应用中间件，减少 Edge Requests 与 CPU
+    // 仅对 AI API 应用中间件，减少 Edge Requests 与 CPU
     '/api/translate/:path*',
+    '/api/generate-translator',
   ],
 };

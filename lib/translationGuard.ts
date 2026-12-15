@@ -1,3 +1,4 @@
+import { createHash } from 'crypto';
 import {
   UserTier,
   MAX_CHARS_BY_TIER,
@@ -92,9 +93,53 @@ function buildSuccessHeaders(
   };
 }
 
+export interface GuardTranslationOptions {
+  /** Client IP from requestMeta.getClientIp(); used to meter guests. */
+  clientIp?: string;
+  /** Extra prompt characters that cost tokens (e.g. custom rules). */
+  extraChars?: number;
+}
+
+/**
+ * Normalize an IP for guest quota keys. IPv6 addresses are bucketed by /64 so
+ * a visitor rotating the interface identifier in the same prefix does not get
+ * a fresh quota every request.
+ */
+function normalizeIpForQuota(ip: string): string {
+  const addr = (ip || 'unknown').trim().toLowerCase().split('%')[0];
+  if (!addr.includes(':')) return addr;
+
+  const [head, tail] = addr.split('::');
+  const h = head ? head.split(':').filter(Boolean) : [];
+  const t = tail !== undefined ? tail.split(':').filter(Boolean) : [];
+  let groups: string[];
+  if (tail !== undefined) {
+    const fill = Math.max(0, 8 - h.length - t.length);
+    groups = [...h, ...Array<string>(fill).fill('0'), ...t];
+  } else {
+    groups = h;
+  }
+  if (groups.length < 4) return addr;
+  const prefix = groups
+    .slice(0, 4)
+    .map((g) => g.replace(/^0+(?=.)/, ''))
+    .join(':');
+  return `${prefix}::/64`;
+}
+
+export function guestUsageKeyForIp(ip: string): string {
+  const normalized = normalizeIpForQuota(ip);
+  const hash = createHash('sha256')
+    .update(`guest:${normalized}`)
+    .digest('hex')
+    .slice(0, 32);
+  return `g:${hash}`;
+}
+
 export async function guardTranslation(
   text: unknown,
-  idToken: unknown
+  idToken: unknown,
+  opts?: GuardTranslationOptions
 ): Promise<GuardOutcome> {
   if (typeof text !== 'string' || text.length === 0) {
     return {
@@ -155,41 +200,60 @@ export async function guardTranslation(
     };
   }
 
+  const extraChars =
+    typeof opts?.extraChars === 'number' &&
+    Number.isFinite(opts.extraChars) &&
+    opts.extraChars > 0
+      ? Math.floor(opts.extraChars)
+      : 0;
+  const billableChars = text.length + extraChars;
+
   let quota: QuotaSnapshot | null = null;
   if (isMeteredTier(identity.tier)) {
     const userKey =
       identity.userKey ||
       (identity.uid ? usageKeyForUser(identity.uid) : 'unknown');
-    quota = await consumeQuota(userKey, identity.tier, text.length);
+    quota = await consumeQuota(userKey, identity.tier, billableChars);
+  } else if (identity.tier === 'guest') {
+    // Guests used to be unmetered server-side, which let a bot spend tokens
+    // without limit. Meter them in the same quota store under an IP-derived
+    // key with the verified-tier allowance (60 req/hour, 1M chars/month).
+    const ip =
+      typeof opts?.clientIp === 'string' && opts.clientIp.trim()
+        ? opts.clientIp.trim()
+        : 'unknown';
+    quota = await consumeQuota(guestUsageKeyForIp(ip), 'verified', billableChars);
+  }
 
-    if (!quota.allowed) {
-      const error = quota.reason || 'HOURLY_LIMIT';
-      const body: Record<string, unknown> = {
-        error,
-        tier: identity.tier,
-        limit: quota.limit ?? rateLimitForTier(identity.tier),
-        used: quota.used ?? rateLimitForTier(identity.tier),
-        remaining: quota.remaining ?? 0,
-        resetAt: quota.resetAt || new Date().toISOString(),
-        monthlyUsed: quota.monthlyUsed ?? 0,
-        monthlyLimit: quota.monthlyLimit ?? MONTHLY_CHARS_BY_TIER[identity.tier],
-      };
+  if (quota && !quota.allowed) {
+    const error = quota.reason || 'HOURLY_LIMIT';
+    const body: Record<string, unknown> = {
+      error,
+      tier: identity.tier,
+      limit: quota.limit ?? rateLimitForTier(identity.tier),
+      used: quota.used ?? rateLimitForTier(identity.tier),
+      remaining: quota.remaining ?? 0,
+      resetAt: quota.resetAt || new Date().toISOString(),
+      monthlyUsed: quota.monthlyUsed ?? 0,
+      monthlyLimit:
+        quota.monthlyLimit ??
+        (identity.tier === 'guest' ? 1_000_000 : MONTHLY_CHARS_BY_TIER[identity.tier]),
+    };
 
-      if (identity.tier === 'verified') {
-        body.upgradeUrl = '/pricing';
-      }
-
-      return {
-        ok: false,
-        response: new Response(JSON.stringify(body), {
-          status: 429,
-          headers: {
-            'Content-Type': 'application/json',
-            'Cache-Control': 'no-store',
-          },
-        }),
-      };
+    if (identity.tier === 'verified') {
+      body.upgradeUrl = '/pricing';
     }
+
+    return {
+      ok: false,
+      response: new Response(JSON.stringify(body), {
+        status: 429,
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store',
+        },
+      }),
+    };
   }
 
   const headers = buildSuccessHeaders(identity, quota);

@@ -9,7 +9,7 @@ import { canSubmitDaily, recordSubmitDaily, getResetTimeString } from '../../uti
 type Stage = 'form' | 'generating' | 'generated' | 'publishing';
 
 export default function CreatePage() {
-  const { user, isVerifiedUser } = useAuth();
+  const { user, isVerifiedUser, getIdToken } = useAuth();
   const [formData, setFormData] = useState({ name: '', description: '', rules: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [stage, setStage] = useState<Stage>('form');
@@ -42,13 +42,28 @@ export default function CreatePage() {
     setFormData(prev => ({ ...prev, rules: '' }));
 
     try {
+      const idToken = await getIdToken();
+      if (!idToken) throw new Error('Please sign in to use Generate Translator.');
+
       const res = await fetch('/api/generate-translator', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: formData.name, description: formData.description, rules: formData.rules }),
+        body: JSON.stringify({
+          title: formData.name,
+          description: formData.description,
+          rules: formData.rules,
+          idToken,
+        }),
       });
 
-      if (!res.ok) throw new Error('Failed to generate');
+      if (!res.ok) {
+        let message = 'Failed to generate';
+        try {
+          const data = await res.json();
+          if (data?.error) message = data.error;
+        } catch {}
+        throw new Error(message);
+      }
 
       const reader = res.body?.getReader();
       const decoder = new TextDecoder();
