@@ -23,7 +23,15 @@ import {
   Copy,
   Check,
   Columns2,
+  RefreshCw,
+  CheckCircle2,
+  Zap,
 } from 'lucide-react';
+import {
+  buildTranslationCacheKey,
+  getCachedTranslation,
+  setCachedTranslation,
+} from '../lib/translationCache';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { canSubmit, recordSubmit, getRemaining } from '../utils/rateLimit';
@@ -446,6 +454,17 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
   const [copiedBilingual, setCopiedBilingual] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ratingResetKey, setRatingResetKey] = useState(0);
+  const [translationLatency, setTranslationLatency] = useState<{
+    ms: number;
+    cached: boolean;
+  } | null>(null);
+  const [backTranslation, setBackTranslation] = useState<{
+    text: string;
+    loading: boolean;
+    error: string | null;
+    targetLabel: string;
+  } | null>(null);
+  const [proNudgeDismissed, setProNudgeDismissed] = useState(false);
 
   // History & favorites
   const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>([]);
@@ -493,6 +512,12 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
     if (!trimmed) return 0;
     return trimmed.split(/\s+/).length;
   }, [deferredInputText]);
+
+  const targetWordCount = useMemo(() => {
+    const trimmed = translatedText.trim();
+    if (!trimmed) return 0;
+    return trimmed.split(/\s+/).length;
+  }, [translatedText]);
 
   // Sample chips customized to the active source language (when set)
   const sampleChips = useMemo(() => {
@@ -577,6 +602,9 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
       if (saved) setInputText(saved);
       const savedAuto = localStorage.getItem('translatorMax:autoTranslate');
       if (savedAuto === 'false') setAutoTranslate(false);
+      if (sessionStorage.getItem('tm:pro_nudge_dismissed') === '1') {
+        setProNudgeDismissed(true);
+      }
     } catch {
       // ignore
     }
@@ -871,6 +899,47 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
         return;
       }
 
+      const sig = buildSignature(textToTranslate, activeTone, contextHint);
+      lastTranslatedSigRef.current = sig;
+
+      const cacheKey = buildTranslationCacheKey({
+        sourceCode: sourceLanguage.code,
+        targetCode: targetLanguage.code,
+        tone: activeTone,
+        context: contextHint,
+        text: textToTranslate,
+      });
+
+      const cached = getCachedTranslation(cacheKey);
+      if (cached) {
+        if (activeAbortRef.current) {
+          try {
+            activeAbortRef.current.abort();
+          } catch {
+            // ignore
+          }
+          activeAbortRef.current = null;
+        }
+        setIsTranslating(false);
+        setError(null);
+        setBackTranslation(null);
+        setTranslatedText(cached);
+        setTranslationLatency({ ms: 0, cached: true });
+        setRatingResetKey((current) => current + 1);
+        const saved = addHistoryEntry({
+          sourceCode: sourceLanguage.code,
+          sourceName: sourceLanguage.name,
+          targetCode: targetLanguage.code,
+          targetName: targetLanguage.name,
+          sourceText: textToTranslate,
+          translatedText: cached,
+          tone: activeTone,
+        });
+        setHistoryEntries(saved.entries);
+        setCurrentHistoryId(saved.entry.id);
+        return;
+      }
+
       if (activeAbortRef.current) {
         try {
           activeAbortRef.current.abort();
@@ -881,13 +950,13 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
       const controller = new AbortController();
       activeAbortRef.current = controller;
 
-      const sig = buildSignature(textToTranslate, activeTone, contextHint);
-      lastTranslatedSigRef.current = sig;
-
+      const startMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
       setIsTranslating(true);
       scrolledToResult.current = false;
       setRatingResetKey((current) => current + 1);
       setTranslatedText('');
+      setBackTranslation(null);
+      setTranslationLatency(null);
       setCurrentHistoryId(null);
       setError(null);
 
@@ -1003,6 +1072,12 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
         }
 
         if (fullOutput.trim()) {
+          const elapsed = Math.max(
+            100,
+            Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - startMs)
+          );
+          setTranslationLatency({ ms: elapsed, cached: false });
+          setCachedTranslation(cacheKey, fullOutput);
           const saved = addHistoryEntry({
             sourceCode: sourceLanguage.code,
             sourceName: sourceLanguage.name,
@@ -1102,16 +1177,35 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
     }
   };
 
+  const copyToClipboard = (text: string) => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch {
+          /* ignore clipboard fallback errors */
+        }
+      });
+    }
+  };
+
   const handleCopy = () => {
     if (!translatedText) return;
-    navigator.clipboard.writeText(translatedText);
+    copyToClipboard(translatedText);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   const handleCopyBilingual = () => {
     if (!translatedText || !inputText.trim()) return;
-    navigator.clipboard.writeText(`${inputText.trim()}\n---\n${translatedText.trim()}`);
+    copyToClipboard(`${inputText.trim()}\n---\n${translatedText.trim()}`);
     setCopiedBilingual(true);
     setTimeout(() => setCopiedBilingual(false), 2000);
   };
@@ -1129,11 +1223,122 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
     }
   };
 
+  const handleBackTranslate = async () => {
+    if (!translatedText.trim() || isTranslating || backTranslation?.loading) return;
+    const verifyTarget =
+      sourceLanguage.code !== 'auto'
+        ? sourceLanguage
+        : targetLanguage.code === 'en'
+          ? { code: 'es', name: 'Spanish' }
+          : { code: 'en', name: 'English' };
+
+    if (verifyTarget.code === targetLanguage.code) return;
+
+    const verifyKey = buildTranslationCacheKey({
+      sourceCode: targetLanguage.code,
+      targetCode: verifyTarget.code,
+      tone: 'standard',
+      context: '',
+      text: translatedText,
+    });
+    const cachedVerify = getCachedTranslation(verifyKey);
+    if (cachedVerify) {
+      setBackTranslation({
+        text: cachedVerify,
+        loading: false,
+        error: null,
+        targetLabel: verifyTarget.name,
+      });
+      return;
+    }
+
+    setBackTranslation({
+      text: '',
+      loading: true,
+      error: null,
+      targetLabel: verifyTarget.name,
+    });
+    try {
+      const idToken = await getIdToken();
+      const res = await fetch('/api/translate/generic', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: translatedText,
+          sourceLanguage: targetLanguage.name,
+          sourceLanguageCode: targetLanguage.code,
+          targetLanguage: verifyTarget.name,
+          targetLanguageCode: verifyTarget.code,
+          tone: 'standard',
+          idToken: idToken || undefined,
+        }),
+      });
+      if (!res.ok || !res.body) {
+        throw new Error('Verification failed. Please try again.');
+      }
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let out = '';
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value, { stream: true });
+        if (chunk) {
+          out += chunk;
+          setBackTranslation((prev) => (prev ? { ...prev, text: out } : prev));
+        }
+      }
+      if (out.trim()) {
+        setCachedTranslation(verifyKey, out);
+      }
+      setBackTranslation({
+        text: out,
+        loading: false,
+        error: null,
+        targetLabel: verifyTarget.name,
+      });
+    } catch {
+      setBackTranslation({
+        text: '',
+        loading: false,
+        error: 'Could not verify back-translation right now.',
+        targetLabel: verifyTarget.name,
+      });
+    }
+  };
+
+  // Power-user keyboard shortcuts: Cmd/Ctrl+Shift+C (copy translation), Cmd/Ctrl+Shift+S (swap)
+  const shortcutHandlersRef = useRef<{ copy: () => void; swap: () => void }>({
+    copy: () => {},
+    swap: () => {},
+  });
+  shortcutHandlersRef.current = {
+    copy: handleCopy,
+    swap: handleLanguageSwap,
+  };
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || !e.shiftKey) return;
+      const k = e.key.toLowerCase();
+      if (k === 'c') {
+        e.preventDefault();
+        shortcutHandlersRef.current.copy();
+      } else if (k === 's') {
+        e.preventDefault();
+        shortcutHandlersRef.current.swap();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   const handleClearInput = () => {
     stopSpeaking();
     handleStopTranslation();
     setInputText('');
     setTranslatedText('');
+    setBackTranslation(null);
+    setTranslationLatency(null);
     lastTranslatedSigRef.current = '';
     setCurrentHistoryId(null);
     setRatingResetKey((current) => current + 1);
@@ -1324,8 +1529,8 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
                 className="p-2.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl border border-transparent hover:border-indigo-100 transition-colors duration-150"
                 title={
                   sourceLanguage.code === 'auto'
-                    ? 'Move target language to source'
-                    : 'Swap languages'
+                    ? 'Move target language to source (⌘⇧S)'
+                    : 'Swap languages (⌘⇧S)'
                 }
               >
                 <ArrowLeftRight size={18} />
@@ -1614,7 +1819,16 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
                     )
                   ) : null}
                 </div>
-                <div className="flex items-center gap-2 ml-auto text-xs text-slate-500">
+                <div className="flex items-center gap-2 ml-auto text-xs text-slate-500 flex-wrap justify-end">
+                  {!isPro && deferredInputText.length >= 2100 && (
+                    <button
+                      type="button"
+                      onClick={() => openPricingModal()}
+                      className="pro-gold-chip inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold hover:brightness-95 transition"
+                    >
+                      Unlock 6,000 chars with Pro →
+                    </button>
+                  )}
                   {deferredInputText.length >= MAX_CHARS && (
                     <span className="text-red-500 font-medium">Limit reached</span>
                   )}
@@ -1748,12 +1962,30 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
                   </button>
                 )}
 
+                {translatedText && !isTranslating && (
+                  <button
+                    type="button"
+                    onClick={() => void handleBackTranslate()}
+                    disabled={backTranslation?.loading}
+                    className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
+                      backTranslation?.text
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : 'text-slate-600 hover:bg-white hover:text-indigo-600'
+                    }`}
+                    title="Translate back to source language to verify accuracy"
+                    aria-label="Verify translation via back-translation"
+                  >
+                    <CheckCircle2 size={13} />
+                    <span>{backTranslation?.loading ? 'Verifying…' : 'Verify'}</span>
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={handleCopy}
                   disabled={!translatedText}
                   className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-white hover:text-slate-900 disabled:opacity-40 disabled:cursor-not-allowed"
-                  title="Copy translation"
+                  title="Copy translation (⌘⇧C)"
                 >
                   {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
                   <span>{copied ? 'Copied!' : 'Copy'}</span>
@@ -1764,9 +1996,21 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
             <div className="flex-1 p-1 sm:p-2 relative flex flex-col">
               {error && (
                 <div className="m-3 p-3.5 bg-red-50 border border-red-200 rounded-xl flex flex-col items-start">
-                  <div className="flex items-start">
-                    <AlertCircle size={18} className="text-red-500 mr-2 mt-0.5 shrink-0" />
-                    <p className="text-sm text-red-700">{error}</p>
+                  <div className="flex items-start justify-between gap-3 w-full">
+                    <div className="flex items-start">
+                      <AlertCircle size={18} className="text-red-500 mr-2 mt-0.5 shrink-0" />
+                      <p className="text-sm text-red-700">{error}</p>
+                    </div>
+                    {!isTranslating && !isSameLanguage && (
+                      <button
+                        type="button"
+                        onClick={() => void handleTranslate()}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-100/70 transition-colors"
+                      >
+                        <RefreshCw size={12} />
+                        Retry
+                      </button>
+                    )}
                   </div>
 
                   {!user && error.includes('Login to unlock more quota') && (
@@ -1794,6 +2038,89 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
                   isPro={isPro}
                   shareContext={shareContext}
                 />
+
+                {backTranslation && (
+                  <div className="mx-3 mb-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-slate-700">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="font-semibold text-emerald-800 inline-flex items-center gap-1">
+                        <CheckCircle2 size={13} />
+                        Back-translation check (into {backTranslation.targetLabel})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setBackTranslation(null)}
+                        aria-label="Close verification"
+                        className="rounded p-0.5 text-slate-400 hover:bg-emerald-100 hover:text-slate-700"
+                      >
+                        <X size={13} />
+                      </button>
+                    </div>
+                    {backTranslation.error ? (
+                      <p className="text-red-600">{backTranslation.error}</p>
+                    ) : (
+                      <p className="leading-relaxed whitespace-pre-wrap text-slate-800">
+                        {backTranslation.text || 'Verifying accuracy…'}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {translatedText && (
+                  <div className="mx-3 mb-1.5 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70 text-[11px] text-slate-500">
+                    <span>
+                      {targetWordCount} {targetWordCount === 1 ? 'word' : 'words'} ·{' '}
+                      {translatedText.length.toLocaleString()} chars
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      {translationLatency?.cached ? (
+                        <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 rounded-full px-2 py-0.5">
+                          <Zap size={11} />
+                          Instant
+                        </span>
+                      ) : translationLatency ? (
+                        <span className="text-slate-500">
+                          Done in {(translationLatency.ms / 1000).toFixed(1)}s
+                        </span>
+                      ) : isTranslating ? (
+                        <span className="text-indigo-600 font-medium animate-pulse">
+                          Streaming…
+                        </span>
+                      ) : null}
+                    </span>
+                  </div>
+                )}
+
+                {!isPro && translatedText && !isTranslating && !proNudgeDismissed && (
+                  <div className="mx-3 mb-2 flex items-center justify-between gap-2 rounded-lg border border-gold-200 bg-gold-50/75 px-3 py-1.5 text-xs text-gold-900">
+                    <span className="truncate">
+                      Go 100% ad-free + 6,000 chars + 50 PDF pages/day — <strong>$3.99/mo</strong>
+                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => openPricingModal()}
+                        className="font-semibold text-gold-800 hover:underline whitespace-nowrap"
+                      >
+                        Upgrade →
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProNudgeDismissed(true);
+                          try {
+                            window.sessionStorage.setItem('tm:pro_nudge_dismissed', '1');
+                          } catch {
+                            /* ignore */
+                          }
+                        }}
+                        aria-label="Dismiss Pro tip"
+                        className="rounded p-0.5 text-gold-700/70 hover:bg-gold-100 hover:text-gold-900"
+                      >
+                        <X size={12} />
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>

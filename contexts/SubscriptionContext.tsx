@@ -48,6 +48,7 @@ interface SubscriptionContextType {
  * the notice on — and it is consumed once, so the notice never repeats.
  */
 const PAYMENT_SUCCESS_KEY = 'tm:payment-success';
+export const PENDING_CHECKOUT_KEY = 'tm:pending_checkout';
 
 const SubscriptionContext = createContext<SubscriptionContextType | undefined>(undefined);
 
@@ -139,6 +140,19 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   useEffect(() => {
     refreshSubscription();
   }, [refreshSubscription]);
+
+  // Resume Pro checkout modal automatically right after guest signs in.
+  useEffect(() => {
+    if (!user || !resolved || isPro) return;
+    try {
+      if (window.sessionStorage.getItem(PENDING_CHECKOUT_KEY) === '1') {
+        window.sessionStorage.removeItem(PENDING_CHECKOUT_KEY);
+        setPricingModalOpen(true);
+      }
+    } catch {
+      /* ignore storage errors */
+    }
+  }, [user, resolved, isPro]);
 
   // Detect a successful checkout return (?payment=success).
   //

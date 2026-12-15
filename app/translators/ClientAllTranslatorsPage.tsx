@@ -17,7 +17,6 @@ const ITEMS_PER_PAGE = 9;
 export default function ClientAllTranslatorsPage({ translators }: ClientAllTranslatorsPageProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
-  const [isSearchFocused, setIsSearchFocused] = useState(false);
 
   // Filter translators based on search term
   const filteredTranslators = useMemo(() => {
@@ -33,7 +32,7 @@ export default function ClientAllTranslatorsPage({ translators }: ClientAllTrans
 
   // Calculate pagination data for default view (when not searching)
   const { defaultTranslators, defaultTotalPages } = useMemo(() => {
-    if (isSearchFocused || searchTerm.trim() !== '') {
+    if (searchTerm.trim() !== '') {
       return { defaultTranslators: [], defaultTotalPages: 0 };
     }
     const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
@@ -45,7 +44,7 @@ export default function ClientAllTranslatorsPage({ translators }: ClientAllTrans
       defaultTranslators,
       defaultTotalPages
     };
-  }, [translators, currentPage, isSearchFocused, searchTerm]);
+  }, [translators, currentPage, searchTerm]);
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -57,20 +56,9 @@ export default function ClientAllTranslatorsPage({ translators }: ClientAllTrans
     setSearchTerm(e.target.value);
   };
 
-  const handleSearchFocus = () => {
-    setIsSearchFocused(true);
-  };
-
-  const handleSearchBlur = () => {
-    // Only hide search results if search term is empty
-    if (searchTerm.trim() === '') {
-      setIsSearchFocused(false);
-    }
-  };
-
-  // Determine what to show
-  const showDefaultView = !isSearchFocused && searchTerm.trim() === '';
-  const showSearchResults = isSearchFocused || searchTerm.trim() !== '';
+  // Immediately restore paginated directory whenever search input is empty
+  const showDefaultView = searchTerm.trim() === '';
+  const showSearchResults = searchTerm.trim() !== '';
 
   return (
     <div className="bg-gray-50 py-16">
@@ -90,8 +78,6 @@ export default function ClientAllTranslatorsPage({ translators }: ClientAllTrans
               type="text"
               value={searchTerm}
               onChange={handleSearchChange}
-              onFocus={handleSearchFocus}
-              onBlur={handleSearchBlur}
               placeholder="Search translators by name or description..."
               className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
             />

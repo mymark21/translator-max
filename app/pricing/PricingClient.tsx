@@ -116,6 +116,10 @@ export default function PricingClient() {
                 </li>
                 <li className="flex items-start gap-3">
                   <Check size={18} className="text-emerald-500 shrink-0 mt-0.5" />
+                  <span>10 layout-preserving PDF pages/day &amp; 10 TXT/MD files/day</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Check size={18} className="text-emerald-500 shrink-0 mt-0.5" />
                   <span>Create and share your own custom AI translators</span>
                 </li>
                 <li className="flex items-start gap-3">
@@ -166,9 +170,12 @@ export default function PricingClient() {
               </span>
             </div>
 
-            <div className="mt-6 flex items-baseline gap-1">
+            <div className="mt-6 flex flex-wrap items-baseline gap-x-2 gap-y-1">
               <span className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900">$3.99</span>
               <span className="text-sm font-medium text-slate-500">/ month</span>
+              <span className="rounded-full bg-gold-50 border border-gold-200 px-2.5 py-0.5 text-xs font-semibold text-gold-800">
+                $0.13/day · Save 54% vs DeepL Pro ($8.74/mo)
+              </span>
             </div>
             <p className="mt-2 text-xs text-slate-500">Billed monthly • Single-click instant cancellation.</p>
 
@@ -191,6 +198,14 @@ export default function PricingClient() {
                   </div>
                   <div>
                     <strong className="text-slate-900">4,000,000 Characters a Month:</strong> 600+ long-form translations a month, no hourly cap, and up to 3,000 translations a day.
+                  </div>
+                </li>
+                <li className="flex items-start gap-3">
+                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold-100 text-gold-700 mt-0.5">
+                    <Check size={13} strokeWidth={3} />
+                  </div>
+                  <div>
+                    <strong className="text-slate-900">50 Layout-Preserving PDF Pages/Day &amp; Unlimited TXT/MD Files:</strong> 5× the free PDF allowance plus unmetered Markdown &amp; plain-text documents.
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
@@ -244,6 +259,47 @@ export default function PricingClient() {
                   <span>Upgrade to Pro — $3.99 / mo</span>
                 </button>
               )}
+            </div>
+          </div>
+        </div>
+
+        {/* DeepL Pro vs Google Translate Value Comparison */}
+        <div className="mt-14 max-w-5xl mx-auto">
+          <div className="text-center mb-6">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              Why Professionals Switch from DeepL Pro
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              More AI control, layout-preserving PDFs, and creator privileges at less than half the price.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="rounded-2xl border-2 border-gold-400 bg-white p-6 shadow-md">
+              <div className="text-xs font-bold uppercase tracking-wider text-gold-700">Translator Max Pro</div>
+              <div className="mt-1 text-2xl font-extrabold text-slate-900">$3.99<span className="text-sm font-medium text-slate-500">/mo</span></div>
+              <ul className="mt-4 space-y-2 text-xs text-slate-700">
+                <li>✓ 65+ languages + 5 AI tones + Context hints</li>
+                <li>✓ 50 layout PDF pages/day &amp; unlimited TXT/MD</li>
+                <li>✓ 100% ad-free for you &amp; your shared tools</li>
+              </ul>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-6">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-500">DeepL Pro Starter</div>
+              <div className="mt-1 text-2xl font-extrabold text-slate-900">$8.74<span className="text-sm font-medium text-slate-500">/mo</span></div>
+              <ul className="mt-4 space-y-2 text-xs text-slate-600">
+                <li>• ~33 languages, limited tone styles</li>
+                <li>• Strictly capped document quota per month</li>
+                <li>• More than 2× higher monthly cost</li>
+              </ul>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-6">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Google Translate</div>
+              <div className="mt-1 text-2xl font-extrabold text-slate-900">Free</div>
+              <ul className="mt-4 space-y-2 text-xs text-slate-600">
+                <li>• Zero tone control or domain context hints</li>
+                <li>• Rewrites destroy PDF &amp; Markdown structure</li>
+                <li>• No custom shareable translators or verify view</li>
+              </ul>
             </div>
           </div>
         </div>
