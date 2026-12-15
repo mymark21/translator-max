@@ -57,6 +57,11 @@ const nextConfig = {
       './node_modules/harfbuzzjs/**/*',
       './node_modules/subset-font/**/*',
     ],
+    '/api/export/font-subset': [
+      './assets/fonts/**/*',
+      './node_modules/harfbuzzjs/**/*',
+      './node_modules/subset-font/**/*',
+    ],
   },
   serverExternalPackages: ['subset-font'],
   reactStrictMode: true,

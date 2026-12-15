@@ -7,9 +7,13 @@ import { reconcileSubscriptions } from './creemReconcile';
 import { mapCreemEvent, verifyCreemSignature } from './creemWebhook';
 import {
 	USAGE_LIMITS,
+	PDF_LIMITS,
+	TEXT_FILE_LIMITS,
+	TEXT_FILES_PER_DAY,
 	resolveTier,
 	rateWindow,
 	HOUR_MS,
+	DAY_MS,
 	startOfMonthUTC,
 	nextMonthStartUTC,
 } from './usage-config';
@@ -238,7 +242,246 @@ export default {
 					userKey?: string;
 					tier?: string;
 					chars?: number;
+					pages?: number;
+					fileHash?: string;
+					pageIndex?: number;
+					kind?: string;
+					files?: number;
 				};
+
+				// PDF 分支：若 pages 是有限数字且 > 0 走 PDF 分支
+				if (body.pages !== undefined && body.pages !== 0) {
+					if (!body.userKey) {
+						return json({ error: 'userKey is required' }, 400);
+					}
+					if (typeof body.pages !== 'number' || !Number.isInteger(body.pages) || body.pages < 1 || body.pages > 500) {
+						return json({ error: 'invalid_pages' }, 400);
+					}
+
+					const userKey = body.userKey;
+					const pages = body.pages;
+					const tier = resolveTier(body.tier);
+					const limit = PDF_LIMITS[tier].pagesPerDay ?? (tier === 'pro' ? 50 : 10);
+					const now = Date.now();
+					const windowStart = now - DAY_MS;
+
+					// 幂等检查：若提供了 fileHash 与 pageIndex，且 24 小时内已成功记账，则不重复扣额度
+					if (body.fileHash && typeof body.pageIndex === 'number') {
+						const existingRow = await env.DB.prepare(
+							'SELECT id FROM usage_events WHERE user_key = ? AND kind = \'pdf\' AND file_hash = ? AND page_index = ? AND ts > ? LIMIT 1'
+						).bind(userKey, body.fileHash, body.pageIndex, windowStart).first<{ id: number }>();
+
+						if (existingRow) {
+							const pdfWindowRow = await env.DB.prepare(
+								'SELECT COALESCE(SUM(pages), 0) AS total, COUNT(*) AS count, MIN(ts) AS min_ts FROM usage_events WHERE user_key = ? AND kind = \'pdf\' AND ts > ?'
+							).bind(userKey, windowStart).first<{ total: number; count: number; min_ts: number | null }>();
+
+							const total = Number(pdfWindowRow?.total ?? 0);
+							const count = Number(pdfWindowRow?.count ?? 0);
+							const minTs = pdfWindowRow?.min_ts !== null && pdfWindowRow?.min_ts !== undefined ? Number(pdfWindowRow.min_ts) : null;
+							const resetTs = (minTs !== null ? minTs : now) + DAY_MS;
+							const resetAt = new Date(resetTs).toISOString();
+
+							return json({
+								allowed: true,
+								idempotent: true,
+								deducted: false,
+								code: 'page_budget',
+								limit,
+								used: total,
+								remaining: Math.max(0, limit - total),
+								requested: pages,
+								allowedPages: pages,
+								resetAt,
+								window: 'day',
+								eventId: existingRow.id,
+								pdfJobsUsed: count,
+								pdfJobsLimit: PDF_LIMITS[tier].jobsPerDay,
+								pdfPagesUsed: total,
+								pdfPagesLimit: limit,
+							});
+						}
+					}
+
+					const pdfWindowRow = await env.DB.prepare(
+						'SELECT COALESCE(SUM(pages), 0) AS total, COUNT(*) AS count, MIN(ts) AS min_ts FROM usage_events WHERE user_key = ? AND kind = \'pdf\' AND ts > ?'
+					).bind(userKey, windowStart).first<{ total: number; count: number; min_ts: number | null }>();
+
+					const total = Number(pdfWindowRow?.total ?? 0);
+					const count = Number(pdfWindowRow?.count ?? 0);
+					const minTs = pdfWindowRow?.min_ts !== null && pdfWindowRow?.min_ts !== undefined ? Number(pdfWindowRow.min_ts) : null;
+					const resetTs = (minTs !== null ? minTs : now) + DAY_MS;
+					const resetAt = new Date(resetTs).toISOString();
+					const remaining = Math.max(0, limit - total);
+					const requested = pages;
+
+					// 额度已完全耗尽
+					if (remaining <= 0) {
+						return json({
+							allowed: false,
+							code: 'page_budget',
+							reason: 'PDF_PAGE_LIMIT',
+							limit,
+							used: total,
+							remaining: 0,
+							requested,
+							allowedPages: 0,
+							resetAt,
+							window: 'day',
+							pdfJobsUsed: count,
+							pdfJobsLimit: PDF_LIMITS[tier].jobsPerDay,
+							pdfPagesUsed: total,
+							pdfPagesLimit: limit,
+						});
+					}
+
+					// 预算超出但部分可用：只翻剩余页数，其余不整体拒绝
+					if (requested > remaining) {
+						const pagesToConsume = remaining;
+						const insertResult = await env.DB.prepare(
+							'INSERT INTO usage_events (user_key, ts, chars, pages, kind, file_hash, page_index) VALUES (?, ?, 0, ?, \'pdf\', ?, ?)'
+						).bind(userKey, now, pagesToConsume, body.fileHash || null, typeof body.pageIndex === 'number' ? body.pageIndex : null).run();
+
+						const eventId = insertResult.meta.last_row_id;
+						const newTotal = total + pagesToConsume;
+
+						return json({
+							allowed: pagesToConsume,
+							partial: true,
+							code: 'page_budget',
+							limit,
+							used: newTotal,
+							remaining: 0,
+							requested,
+							allowedPages: pagesToConsume,
+							resetAt,
+							window: 'day',
+							eventId,
+							pdfJobsUsed: count + 1,
+							pdfJobsLimit: PDF_LIMITS[tier].jobsPerDay,
+							pdfPagesUsed: newTotal,
+							pdfPagesLimit: limit,
+						});
+					}
+
+					// 全量放行：requested <= remaining
+					const pagesToConsume = requested;
+					const insertResult = await env.DB.prepare(
+						'INSERT INTO usage_events (user_key, ts, chars, pages, kind, file_hash, page_index) VALUES (?, ?, 0, ?, \'pdf\', ?, ?)'
+					).bind(userKey, now, pagesToConsume, body.fileHash || null, typeof body.pageIndex === 'number' ? body.pageIndex : null).run();
+
+					const eventId = insertResult.meta.last_row_id;
+					const newTotal = total + pagesToConsume;
+
+					return json({
+						allowed: true,
+						code: 'page_budget',
+						limit,
+						used: newTotal,
+						remaining: limit - newTotal,
+						requested,
+						allowedPages: pagesToConsume,
+						resetAt,
+						window: 'day',
+						eventId,
+						pdfJobsUsed: count + 1,
+						pdfJobsLimit: PDF_LIMITS[tier].jobsPerDay,
+						pdfPagesUsed: newTotal,
+						pdfPagesLimit: limit,
+					});
+				}
+
+				// TXT/Markdown 文件分支：按文件计数
+				if (body.files !== undefined || body.kind === 'text_file' || body.kind === 'file') {
+					if (!body.userKey) {
+						return json({ error: 'userKey is required' }, 400);
+					}
+
+					const userKey = body.userKey;
+					const files = typeof body.files === 'number' && Number.isInteger(body.files) && body.files > 0 ? body.files : 1;
+					const tier = resolveTier(body.tier);
+					const limit = TEXT_FILE_LIMITS[tier].filesPerDay;
+					const now = Date.now();
+					const windowStart = now - DAY_MS;
+
+					// 幂等检查：若提供了 fileHash 且 24 小时内已记账，则不重复计入
+					if (body.fileHash) {
+						const existingRow = await env.DB.prepare(
+							'SELECT id FROM usage_events WHERE user_key = ? AND (kind = \'text_file\' OR kind = \'file\') AND file_hash = ? AND ts > ? LIMIT 1'
+						).bind(userKey, body.fileHash, windowStart).first<{ id: number }>();
+
+						if (existingRow) {
+							const fileRow = await env.DB.prepare(
+								'SELECT COUNT(*) AS count, MIN(ts) AS min_ts FROM usage_events WHERE user_key = ? AND (kind = \'text_file\' OR kind = \'file\') AND ts > ?'
+							).bind(userKey, windowStart).first<{ count: number; min_ts: number | null }>();
+
+							const used = Number(fileRow?.count ?? 0);
+							const minTs = fileRow?.min_ts !== null && fileRow?.min_ts !== undefined ? Number(fileRow.min_ts) : null;
+							const resetTs = (minTs !== null ? minTs : now) + DAY_MS;
+							const resetAt = new Date(resetTs).toISOString();
+
+							return json({
+								allowed: true,
+								idempotent: true,
+								deducted: false,
+								code: 'file_budget',
+								limit: limit ?? 0,
+								used,
+								remaining: limit !== null ? Math.max(0, limit - used) : null,
+								resetAt,
+								window: 'day',
+								eventId: existingRow.id,
+								textFilesUsed: used,
+								textFilesLimit: limit,
+							});
+						}
+					}
+
+					const fileRow = await env.DB.prepare(
+						'SELECT COUNT(*) AS count, MIN(ts) AS min_ts FROM usage_events WHERE user_key = ? AND (kind = \'text_file\' OR kind = \'file\') AND ts > ?'
+					).bind(userKey, windowStart).first<{ count: number; min_ts: number | null }>();
+
+					const used = Number(fileRow?.count ?? 0);
+					const minTs = fileRow?.min_ts !== null && fileRow?.min_ts !== undefined ? Number(fileRow.min_ts) : null;
+					const resetTs = (minTs !== null ? minTs : now) + DAY_MS;
+					const resetAt = new Date(resetTs).toISOString();
+
+					if (limit !== null && used + files > limit) {
+						return json({
+							allowed: false,
+							code: 'file_budget',
+							reason: 'FILE_DAILY_LIMIT',
+							limit,
+							used,
+							remaining: Math.max(0, limit - used),
+							resetAt,
+							window: 'day',
+							textFilesUsed: used,
+							textFilesLimit: limit,
+						});
+					}
+
+					const insertResult = await env.DB.prepare(
+						'INSERT INTO usage_events (user_key, ts, chars, pages, kind, file_hash) VALUES (?, ?, ?, 0, \'text_file\', ?)'
+					).bind(userKey, now, body.chars ?? 0, body.fileHash || null).run();
+
+					const eventId = insertResult.meta.last_row_id;
+					const newUsed = used + files;
+
+					return json({
+						allowed: true,
+						code: 'file_budget',
+						limit: limit ?? 0,
+						used: newUsed,
+						remaining: limit !== null ? Math.max(0, limit - newUsed) : null,
+						resetAt,
+						window: 'day',
+						eventId,
+						textFilesUsed: newUsed,
+						textFilesLimit: limit,
+					});
+				}
+
 
 				if (!body.userKey || typeof body.chars !== 'number' || !Number.isFinite(body.chars) || body.chars < 0) {
 					return json({ error: 'userKey and numeric chars are required' }, 400);
@@ -323,7 +566,7 @@ export default {
 
 				// 5. 写入额度记录
 				const insertResult = await env.DB.prepare(
-					'INSERT INTO usage_events (user_key, ts, chars, kind) VALUES (?, ?, ?, \'translate\')'
+					'INSERT INTO usage_events (user_key, ts, chars, pages, kind) VALUES (?, ?, ?, 0, \'translate\')'
 				).bind(userKey, now, chars).run();
 
 				const eventId = insertResult.meta.last_row_id;
@@ -409,6 +652,25 @@ export default {
 					resetAt = new Date(resetTs).toISOString();
 				}
 
+				// 3. 滚动 24 小时 PDF 任务与页数统计 (kind='pdf')
+				const dayStart = now - DAY_MS;
+				const pdfRow = await env.DB.prepare(
+					'SELECT COALESCE(SUM(pages), 0) AS total, COUNT(*) AS count FROM usage_events WHERE user_key = ? AND kind = \'pdf\' AND ts > ?'
+				).bind(userKey, dayStart).first<{ total: number; count: number }>();
+				const pdfJobsUsed = Number(pdfRow?.count ?? 0);
+				const pdfPagesUsed = Number(pdfRow?.total ?? 0);
+				const pdfJobsLimit = PDF_LIMITS[tier].jobsPerDay;
+				const pdfPagesLimit = PDF_LIMITS[tier].pagesPerDay;
+				const pdfPagesRemaining = pdfPagesLimit !== null ? Math.max(0, pdfPagesLimit - pdfPagesUsed) : null;
+
+				// 4. 滚动 24 小时 TXT/Markdown 文件任务统计 (kind in ('text_file', 'file'))
+				const textFileRow = await env.DB.prepare(
+					'SELECT COUNT(*) AS count FROM usage_events WHERE user_key = ? AND (kind = \'text_file\' OR kind = \'file\') AND ts > ?'
+				).bind(userKey, dayStart).first<{ count: number }>();
+				const textFilesUsed = Number(textFileRow?.count ?? 0);
+				const textFilesLimit = TEXT_FILE_LIMITS[tier].filesPerDay;
+				const textFilesRemaining = textFilesLimit !== null ? Math.max(0, textFilesLimit - textFilesUsed) : null;
+
 				return json({
 					allowed: isAllowed,
 					limit: countedLimit,
@@ -419,6 +681,14 @@ export default {
 					monthlyLimit,
 					bonus,
 					window: rate.kind,
+					pdfJobsUsed,
+					pdfJobsLimit,
+					pdfPagesUsed,
+					pdfPagesLimit,
+					pdfPagesRemaining,
+					textFilesUsed,
+					textFilesLimit,
+					textFilesRemaining,
 				});
 			}
 

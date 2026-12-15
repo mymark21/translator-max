@@ -6,7 +6,12 @@ import {
   renderTranslatorPage,
   getLocalizedStaticParams,
 } from '../page-helpers';
-import { DEFAULT_TRANSLATOR_LOCALE, TranslatorLocale, buildTranslatorUrl } from '../../../lib/translatorLocalesCore';
+import {
+  DEFAULT_TRANSLATOR_LOCALE,
+  TranslatorLocale,
+  buildTranslatorUrl,
+  isFileTranslatorId,
+} from '../../../lib/translatorLocalesCore';
 
 interface PageProps {
   params: Promise<{
@@ -19,22 +24,24 @@ function resolveParams(slug?: string[]): { locale: TranslatorLocale; id: string 
     notFound();
   }
 
+  let locale: TranslatorLocale;
+  let id: string;
+
   if (slug.length === 1) {
-    return {
-      locale: DEFAULT_TRANSLATOR_LOCALE,
-      id: slug[0],
-    };
+    locale = DEFAULT_TRANSLATOR_LOCALE;
+    id = slug[0];
+  } else if (slug.length === 2) {
+    locale = normalizeTranslatorLocale(slug[0]);
+    id = slug[1];
+  } else {
+    notFound();
   }
 
-  if (slug.length === 2) {
-    const locale = normalizeTranslatorLocale(slug[0]);
-    return {
-      locale,
-      id: slug[1],
-    };
+  if (isFileTranslatorId(id)) {
+    notFound();
   }
 
-  notFound();
+  return { locale, id };
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -46,7 +53,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export function generateStaticParams() {
   const localized = getLocalizedStaticParams();
-  return localized.map(({ locale, id }) => ({ slug: [locale, id] }));
+  return localized
+    .filter(({ id }) => !isFileTranslatorId(id))
+    .map(({ locale, id }) => ({ slug: [locale, id] }));
 }
 
 export default async function TranslatorRoute({ params }: PageProps) {

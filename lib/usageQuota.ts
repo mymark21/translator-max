@@ -1,12 +1,15 @@
 import { UserTier } from './proPlan';
 
 export interface QuotaSnapshot {
-  allowed: boolean;
+  allowed: boolean | number;
   degraded?: boolean;
-  reason?: 'HOURLY_LIMIT' | 'DAILY_LIMIT' | 'MONTHLY_CHAR_LIMIT' | string;
+  code?: string;
+  reason?: 'HOURLY_LIMIT' | 'DAILY_LIMIT' | 'MONTHLY_CHAR_LIMIT' | 'PDF_PAGE_LIMIT' | 'PDF_DAILY_LIMIT' | 'FILE_DAILY_LIMIT' | string;
   limit?: number;
   used?: number;
   remaining?: number;
+  requested?: number;
+  allowedPages?: number;
   resetAt?: string;
   monthlyUsed?: number;
   monthlyLimit?: number;
@@ -15,11 +18,24 @@ export interface QuotaSnapshot {
   /** Extra translations granted for sharing in the current hour bucket. */
   bonus?: number;
   eventId?: number;
+  pdfPagesUsed?: number;
+  pdfPagesLimit?: number;
+  pdfPagesRemaining?: number | null;
+  pdfJobsUsed?: number;
+  pdfJobsLimit?: number;
+  textFilesUsed?: number;
+  textFilesLimit?: number | null;
+  textFilesRemaining?: number | null;
+  idempotent?: boolean;
+  deducted?: boolean;
 }
 
-const API_BASE =
-  process.env.CLOUDFLARE_WORKER_API_BASE ||
-  'https://translator-api.tangchijin.workers.dev';
+function getApiBase(): string {
+  return (
+    process.env.CLOUDFLARE_WORKER_API_BASE ||
+    'https://translator-api.tangchijin.workers.dev'
+  );
+}
 
 let secretMissingWarned = false;
 
@@ -37,7 +53,10 @@ function getInternalSecret(): string | null {
   return secret;
 }
 
-function getFetchDispatcher() {
+function getFetchDispatcher(url?: string) {
+  if (url && (url.includes('mock') || url.includes('localhost') || url.includes('127.0.0.1'))) {
+    return undefined;
+  }
   const proxyUrl = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
   if (!proxyUrl) return undefined;
   try {
@@ -48,25 +67,60 @@ function getFetchDispatcher() {
   }
 }
 
+export interface ConsumeQuotaOptions {
+  fileHash?: string;
+  pageIndex?: number;
+  kind?: string;
+  files?: number;
+}
+
 export async function consumeQuota(
   userKey: string,
   tier: 'verified' | 'pro' | UserTier,
-  chars: number
+  chars: number,
+  pages?: number,
+  opts?: ConsumeQuotaOptions
 ): Promise<QuotaSnapshot> {
   const secret = getInternalSecret();
   if (!secret) {
     return { allowed: true, degraded: true };
   }
 
-  const dispatcher = getFetchDispatcher();
+  const isPageMode = typeof pages === 'number' && Number.isFinite(pages) && pages > 0;
+  const isFileMode = opts?.files !== undefined || opts?.kind === 'text_file' || opts?.kind === 'file';
+
+  const requestBody: Record<string, unknown> = {
+    userKey,
+    tier,
+    chars: isPageMode ? 0 : chars,
+  };
+  if (isPageMode) {
+    requestBody.pages = pages;
+  }
+  if (opts?.fileHash) {
+    requestBody.fileHash = opts.fileHash;
+  }
+  if (typeof opts?.pageIndex === 'number') {
+    requestBody.pageIndex = opts.pageIndex;
+  }
+  if (opts?.kind) {
+    requestBody.kind = opts.kind;
+  }
+  if (typeof opts?.files === 'number') {
+    requestBody.files = opts.files;
+  }
+
+  const apiBase = getApiBase();
+  const url = `${apiBase}/api/usage/consume`;
+  const dispatcher = getFetchDispatcher(url);
   try {
-    const res = await fetch(`${API_BASE}/api/usage/consume`, {
+    const res = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'x-internal-secret': secret,
       },
-      body: JSON.stringify({ userKey, tier, chars }),
+      body: JSON.stringify(requestBody),
       cache: 'no-store',
       signal: AbortSignal.timeout(2500),
       ...(dispatcher ? { dispatcher } : {}),
@@ -87,6 +141,35 @@ export async function consumeQuota(
   }
 }
 
+/**
+ * Idempotently consume quota for a batch of PDF pages identified by (fileHash, pageIndex).
+ */
+export async function consumePdfPageQuota(
+  userKey: string,
+  tier: 'verified' | 'pro' | UserTier,
+  fileHash: string,
+  pageIndex: number,
+  pages: number = 1
+): Promise<QuotaSnapshot> {
+  return consumeQuota(userKey, tier, 0, pages, { fileHash, pageIndex, kind: 'pdf' });
+}
+
+/**
+ * Consume quota for a TXT or Markdown file (1 file count).
+ */
+export async function consumeFileQuota(
+  userKey: string,
+  tier: 'verified' | 'pro' | UserTier,
+  fileHash?: string,
+  chars?: number
+): Promise<QuotaSnapshot> {
+  return consumeQuota(userKey, tier, chars ?? 0, undefined, {
+    fileHash,
+    files: 1,
+    kind: 'text_file',
+  });
+}
+
 export async function readQuota(
   userKey: string,
   tier: 'verified' | 'pro' | UserTier
@@ -96,9 +179,10 @@ export async function readQuota(
     return null;
   }
 
-  const dispatcher = getFetchDispatcher();
+  const apiBase = getApiBase();
+  const url = `${apiBase}/api/usage/status?userKey=${encodeURIComponent(userKey)}&tier=${encodeURIComponent(tier)}`;
+  const dispatcher = getFetchDispatcher(url);
   try {
-    const url = `${API_BASE}/api/usage/status?userKey=${encodeURIComponent(userKey)}&tier=${encodeURIComponent(tier)}`;
     const res = await fetch(url, {
       method: 'GET',
       headers: {
@@ -137,9 +221,11 @@ export async function creditQuotaBonus(
     return 0;
   }
 
-  const dispatcher = getFetchDispatcher();
+  const apiBase = getApiBase();
+  const url = `${apiBase}/api/usage/bonus`;
+  const dispatcher = getFetchDispatcher(url);
   try {
-    const res = await fetch(`${API_BASE}/api/usage/bonus`, {
+    const res = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -175,9 +261,11 @@ export async function releaseQuota(eventId?: number): Promise<void> {  if (typeo
     return;
   }
 
-  const dispatcher = getFetchDispatcher();
+  const apiBase = getApiBase();
+  const url = `${apiBase}/api/usage/release`;
+  const dispatcher = getFetchDispatcher(url);
   try {
-    await fetch(`${API_BASE}/api/usage/release`, {
+    await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

@@ -44,7 +44,7 @@ IMPORTANT INSTRUCTION: Your task is to transform or translate the user's input t
     let stream;
     try {
       stream = await openai.chat.completions.create({
-        model: 'deepseek-chat',
+        model: process.env.AI_MODEL || 'deepseek-chat',
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: text },

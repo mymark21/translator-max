@@ -13,6 +13,33 @@ export const USAGE_LIMITS = {
 	pro: { perHour: null, perDay: 3_000, monthlyChars: 4_000_000 },
 } as const;
 
+/**
+ * PDF 任务额度。PDF 任务只按页数计量，不消耗字符额度。
+ * 必须与仓库 lib/proPlan.ts 保持一致。
+ *
+ * 增长策略（上线策略）：
+ * - verified（与 guest 一致）：10 页/天，跨文件共享预算；不再设 jobsPerDay 次数门槛。
+ * - pro：50 页/天，跨文件共享。
+ */
+export const PDF_FREE_PAGES_PER_DAY = 10;
+export const PDF_LIMITS = {
+	verified: { pagesPerDay: 10, jobsPerDay: null },
+	pro: { pagesPerDay: 50, jobsPerDay: null },
+} as const;
+
+/**
+ * TXT/Markdown 文件任务额度（按文件计数）。
+ * 必须与仓库 lib/proPlan.ts 保持一致。
+ *
+ * - verified：10 文件/天
+ * - pro：unmetered（null 表示不按天设限）
+ */
+export const TEXT_FILES_PER_DAY = 10;
+export const TEXT_FILE_LIMITS = {
+	verified: { filesPerDay: 10 },
+	pro: { filesPerDay: null },
+} as const;
+
 export type UsageTier = keyof typeof USAGE_LIMITS;
 
 /**

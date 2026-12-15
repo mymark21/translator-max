@@ -40,7 +40,8 @@ export const performCustomTranslation = async (
   text: string,
   rules: string,
   onStream: (chunk: string) => void,
-  idToken?: string | null
+  idToken?: string | null,
+  opts?: { signal?: AbortSignal }
 ): Promise<TranslationResult> => {
   if (!text.trim()) {
     return { original: text, translated: '' };
@@ -55,6 +56,7 @@ export const performCustomTranslation = async (
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(bodyPayload),
+      signal: opts?.signal,
     });
 
     if (!res.ok) {
@@ -111,7 +113,10 @@ export const performCustomTranslation = async (
 
     const usage = parseUsageHeaders(res.headers);
     return { original: text, translated: translatedText, usage };
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.name === 'AbortError') {
+      return { original: text, translated: '', aborted: true };
+    }
     console.error('Translation error:', error);
     return { original: text, translated: 'Translation failed. Please try again later.' };
   }
@@ -121,7 +126,8 @@ export const performTranslation = async (
   text: string,
   translatorId: string,
   onStream: (chunk: string) => void,
-  idToken?: string | null
+  idToken?: string | null,
+  opts?: { targetLang?: string; autoDetect?: boolean; signal?: AbortSignal }
 ): Promise<TranslationResult> => {
   if (!text.trim()) {
     return { original: text, translated: '' };
@@ -131,11 +137,18 @@ export const performTranslation = async (
     if (idToken) {
       bodyPayload.idToken = idToken;
     }
+    if (opts?.targetLang !== undefined) {
+      bodyPayload.targetLang = opts.targetLang;
+    }
+    if (opts?.autoDetect !== undefined) {
+      bodyPayload.autoDetect = opts.autoDetect;
+    }
 
     const res = await fetch('/api/translate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(bodyPayload),
+      signal: opts?.signal,
     });
 
     if (!res.ok) {
@@ -192,7 +205,10 @@ export const performTranslation = async (
 
     const usage = parseUsageHeaders(res.headers);
     return { original: text, translated: translatedText, usage };
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.name === 'AbortError') {
+      return { original: text, translated: '', aborted: true };
+    }
     console.error('Translation error:', error);
     return { original: text, translated: 'Translation failed. Please try again later.' };
   }

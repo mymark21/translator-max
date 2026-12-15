@@ -16,8 +16,51 @@ export function normalizeTranslatorLocale(value?: string): TranslatorLocale {
   return isTranslatorLocale(lower) ? (lower as TranslatorLocale) : DEFAULT_TRANSLATOR_LOCALE;
 }
 
+export const FILE_TRANSLATOR_SLUG_TO_ID = {
+  'ai-pdf-translator': 'ai-pdf-translator',
+  'ai-markdown-translator': 'ai-markdown-translator',
+  'ai-txt-translator': 'ai-txt-translator',
+} as const;
+
+export type FileTranslatorSlug = keyof typeof FILE_TRANSLATOR_SLUG_TO_ID;
+
+export const FILE_TRANSLATOR_ID_TO_SLUG: Record<string, FileTranslatorSlug> = {
+  'ai-pdf-translator': 'ai-pdf-translator',
+  'ai-markdown-translator': 'ai-markdown-translator',
+  'ai-txt-translator': 'ai-txt-translator',
+};
+
+export const FILE_TRANSLATOR_IDS = Object.values(FILE_TRANSLATOR_SLUG_TO_ID);
+
+export function isFileTranslatorId(id: string): boolean {
+  return id in FILE_TRANSLATOR_ID_TO_SLUG;
+}
+
+export function isFileTranslatorSlug(slug: string): slug is FileTranslatorSlug {
+  return slug in FILE_TRANSLATOR_SLUG_TO_ID;
+}
+
+export function getFileSlugByTranslatorId(id: string): FileTranslatorSlug | undefined {
+  return FILE_TRANSLATOR_ID_TO_SLUG[id];
+}
+
+export function getTranslatorIdByFileSlug(slug: string): string | undefined {
+  return FILE_TRANSLATOR_SLUG_TO_ID[slug as FileTranslatorSlug];
+}
+
+export function buildFileUrl(slug: FileTranslatorSlug, locale: TranslatorLocale): string {
+  return locale === DEFAULT_TRANSLATOR_LOCALE
+    ? `/file/${slug}`
+    : `/file/${locale}/${slug}`;
+}
+
 export function buildTranslatorUrl(translatorId: string, locale: TranslatorLocale): string {
+  const fileSlug = FILE_TRANSLATOR_ID_TO_SLUG[translatorId];
+  if (fileSlug) {
+    return buildFileUrl(fileSlug, locale);
+  }
   return locale === DEFAULT_TRANSLATOR_LOCALE
     ? `/translator/${translatorId}`
     : `/translator/${locale}/${translatorId}`;
 }
+

@@ -2,13 +2,14 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ShieldAlert, Ban, AlertTriangle, Scale, Mail } from 'lucide-react';
 import { Metadata } from 'next';
+import { SITE_URL } from '@/lib/siteConfig';
 
 export const metadata: Metadata = {
   title: 'Acceptable Use Policy - Translator Max',
   description:
     'Read our Acceptable Use Policy governing AI translation services, custom translator creation, and user submissions on Translator Max.',
   alternates: {
-    canonical: 'https://translatormax.com/acceptable-use-policy',
+    canonical: `${SITE_URL}/acceptable-use-policy`,
   },
 };
 

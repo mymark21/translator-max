@@ -2,10 +2,20 @@ import { Metadata } from 'next';
 import { getAllPosts } from '@/lib/blog';
 import BlogList from '@/components/blog/BlogList';
 import CategoryFilter from '@/components/blog/CategoryFilter';
+import { SITE_URL } from '@/lib/siteConfig';
 
 export const metadata: Metadata = {
-  title: 'Blog - Translator Max',
-  description: 'Sharing translation tips, language learning insights, and AI tool experiences',
+  title: 'Blog - Translation Guides, AI Tips & Language Insights | Translator Max',
+  description: 'Sharing translation tips, language learning insights, and AI tool experiences.',
+  alternates: {
+    canonical: `${SITE_URL}/blog`,
+  },
+  openGraph: {
+    title: 'Blog - Translation Guides, AI Tips & Language Insights | Translator Max',
+    description: 'Sharing translation tips, language learning insights, and AI tool experiences.',
+    url: `${SITE_URL}/blog`,
+    type: 'website',
+  },
 };
 
 export default async function BlogPage() {

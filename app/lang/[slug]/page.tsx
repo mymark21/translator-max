@@ -2,6 +2,8 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import ClientLanguagePairPage from './ClientLanguagePairPage';
 import { parseLanguageSlug, generateLanguagePairUrl, popularLanguagePairs } from '../../../utils/languageUtils';
+import { getLanguageMeta } from '../../../lib/languageMeta';
+import { SITE_NAME, SITE_URL } from '../../../lib/siteConfig';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -11,23 +13,29 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return {
       title: 'Language Translator Not Found',
       description: 'The requested language translator was not found.',
+      robots: { index: false, follow: false },
     };
   }
 
   const { source, target } = languagePair;
-  const title = `${source.name} to ${target.name} AI Translator - Free & Accurate Translation`;
-  const description = `Free AI translator from ${source.name} to ${target.name}. Instant, accurate translations with auto-detection. Professional ${source.name}-${target.name} translation tool online.`;
+  const srcMeta = getLanguageMeta(source.code);
+  const tgtMeta = getLanguageMeta(target.code);
+  const url = `${SITE_URL}/lang/${slug}`;
+
+  const title = `${source.name} to ${target.name} AI Translator (${tgtMeta.nativeName}) - Free & Accurate`;
+  const description = `Translate ${source.name} (${srcMeta.nativeName}) to ${target.name} (${tgtMeta.nativeName}) instantly with AI. Free streaming translation, 5 tone modes, voice playback, and PDF/Markdown/TXT export.`;
 
   return {
     title,
     description,
-    keywords: `${source.name} translator, ${target.name} translator, ${source.name} to ${target.name}, AI translator, free translation, online translator`,
+    keywords: `${source.name} to ${target.name} translator, ${source.name} translator, ${target.name} translator, ${srcMeta.nativeName}, ${tgtMeta.nativeName}, AI translator, free translation`,
 
     openGraph: {
       title,
       description,
       type: 'website',
-      url: `https://translatormax.com/lang/${slug}`,
+      url,
+      siteName: SITE_NAME,
     },
 
     twitter: {
@@ -37,7 +45,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     },
 
     alternates: {
-      canonical: `https://translatormax.com/lang/${slug}`,
+      canonical: url,
     },
   };
 }
@@ -50,7 +58,71 @@ export default async function LanguagePairPage({ params }: { params: Promise<{ s
     notFound();
   }
 
-  return <ClientLanguagePairPage languagePair={languagePair} />;
+  const { source, target } = languagePair;
+  const url = `${SITE_URL}/lang/${slug}`;
+  const srcMeta = getLanguageMeta(source.code);
+  const tgtMeta = getLanguageMeta(target.code);
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'SoftwareApplication',
+        name: `${source.name} to ${target.name} AI Translator`,
+        description: `Instant AI translation from ${source.name} (${srcMeta.nativeName}) to ${target.name} (${tgtMeta.nativeName}) with tone control, voice playback, and PDF/Markdown/TXT support.`,
+        url,
+        applicationCategory: 'UtilitiesApplication',
+        applicationSubCategory: 'Translator',
+        operatingSystem: 'Any',
+        isAccessibleForFree: true,
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
+        },
+        provider: {
+          '@type': 'Organization',
+          name: SITE_NAME,
+          url: `${SITE_URL}/`,
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: SITE_NAME,
+            item: `${SITE_URL}/`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'All Languages',
+            item: `${SITE_URL}/all-languages`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: `${source.name} to ${target.name}`,
+            item: url,
+          },
+        ],
+      },
+    ],
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+        }}
+      />
+      <ClientLanguagePairPage languagePair={languagePair} />
+    </>
+  );
 }
 
 // Generate static params for popular language pairs for better performance

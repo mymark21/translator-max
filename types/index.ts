@@ -48,6 +48,7 @@ export interface TranslationUsage {
 export interface TranslationResult {
   original: string;
   translated: string;
+  aborted?: boolean;
   error?: TranslationErrorInfo;
   usage?: TranslationUsage;
 }

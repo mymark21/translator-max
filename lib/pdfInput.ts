@@ -26,6 +26,8 @@ export interface PdfExtractionResult {
   text: string;
   /** Total page count of the source document. */
   pageCount: number;
+  /** Page count actually translated/extracted. */
+  translatedPageCount: number;
   /** Page size of the first page in points. */
   pageSize?: { width: number; height: number };
   /** Extracted layout metrics of the first page in points. */
@@ -214,7 +216,26 @@ export function extractPdfLayout(
  *   - "no_extractable_text"  no text layer (scanned / image-only)
  *   - "pdf_parse_failed"   damaged file, worker failure, or parse error
  */
-export async function extractPdfText(file: File): Promise<PdfExtractionResult> {
+function isCjkCode(code: number): boolean {
+  return (
+    (code >= 0x1100 && code <= 0x11ff) ||
+    (code >= 0x2e80 && code <= 0x2fdf) ||
+    (code >= 0x3000 && code <= 0x9fff) ||
+    (code >= 0xac00 && code <= 0xd7af) ||
+    (code >= 0xf900 && code <= 0xfaff) ||
+    (code >= 0xff00 && code <= 0xffef) ||
+    (code >= 0x20000 && code <= 0x2fa1f)
+  );
+}
+
+function normalizeCjkRadicals(text: string): string {
+  return text.replace(/[⺀-⿕]/g, (ch) => ch.normalize('NFKC'));
+}
+
+export async function extractPdfText(
+  file: File,
+  opts?: { maxPages?: number }
+): Promise<PdfExtractionResult> {
   if (file.size > MAX_PDF_BYTES) {
     throw new Error('oversized_pdf');
   }
@@ -253,11 +274,16 @@ export async function extractPdfText(file: File): Promise<PdfExtractionResult> {
       throw new Error('too_many_pages');
     }
 
+    const pagesToRead =
+      typeof opts?.maxPages === 'number' && opts.maxPages > 0
+        ? Math.min(numPages, Math.floor(opts.maxPages))
+        : numPages;
+
     const pageTexts: string[] = [];
     let firstPageSize: { width: number; height: number } | undefined;
     let firstPageLayout: PdfLayout | undefined;
 
-    for (let i = 1; i <= numPages; i++) {
+    for (let i = 1; i <= pagesToRead; i++) {
       try {
         const page = await pdf.getPage(i);
         let viewport: import('pdfjs-dist').PageViewport | undefined;
@@ -269,23 +295,42 @@ export async function extractPdfText(file: File): Promise<PdfExtractionResult> {
         if (i === 1 && viewport) {
           firstPageLayout = extractPdfLayout(content.items, viewport);
         }
-        // Join the text run items on a space so words stay intact (not letter soup),
-        // but preserve line breaks when item.hasEOL is true, and separate pages with a blank line.
-        const pageText = content.items
-          .map((item) => {
-            if (!('str' in item)) return '';
-            const str = item.str;
-            return (item as { hasEOL?: boolean }).hasEOL ? str + '\n' : str;
-          })
-          .join(' ');
-        pageTexts.push(pageText);
+        let out = '';
+        let prevLastChar: string | null = null;
+
+        for (const item of content.items) {
+          if (!item || typeof item !== 'object' || !('str' in item)) continue;
+          const rawStr = (item as { str?: unknown }).str;
+          if (typeof rawStr !== 'string' || rawStr.length === 0) continue;
+
+          const hasEOL = Boolean((item as { hasEOL?: boolean }).hasEOL);
+
+          if (out.length > 0 && prevLastChar !== null && !out.endsWith('\n')) {
+            const prevCode = prevLastChar.codePointAt(0)!;
+            const nextCode = rawStr.codePointAt(0)!;
+            const isAdjacentCjk = isCjkCode(prevCode) || isCjkCode(nextCode);
+            const sep = isAdjacentCjk || out.endsWith(' ') || rawStr.startsWith(' ') ? '' : ' ';
+            out += sep;
+          }
+
+          out += rawStr;
+
+          if (hasEOL) {
+            out += '\n';
+            prevLastChar = null;
+          } else {
+            const chars = Array.from(rawStr);
+            prevLastChar = chars[chars.length - 1] || null;
+          }
+        }
+        pageTexts.push(out);
       } catch (err) {
         console.error(`[pdfInput] failed to extract page ${i}`, err);
         throw new Error('pdf_parse_failed');
       }
     }
 
-    const text = pageTexts.join('\n\n').trim();
+    const text = normalizeCjkRadicals(pageTexts.join('\n\n').trim());
     if (!text) {
       // Scanned / image-only PDF: nothing in the text layer to extract.
       throw new Error('no_extractable_text');
@@ -294,6 +339,7 @@ export async function extractPdfText(file: File): Promise<PdfExtractionResult> {
     return {
       text,
       pageCount: numPages,
+      translatedPageCount: pagesToRead,
       ...(firstPageSize ? { pageSize: firstPageSize } : {}),
       ...(firstPageLayout ? { layout: firstPageLayout } : {}),
     };

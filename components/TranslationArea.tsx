@@ -1,7 +1,20 @@
 'use client';
 
 import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { Loader2, AlertCircle, AlertTriangle, RefreshCw, Send, Upload, Download } from 'lucide-react';
+import {
+  Loader2,
+  AlertCircle,
+  AlertTriangle,
+  RefreshCw,
+  Send,
+  Upload,
+  Download,
+  Volume2,
+  VolumeX,
+  ClipboardPaste,
+  Square,
+  X,
+} from 'lucide-react';
 import { performTranslation, performCustomTranslation } from '../utils/translationUtils';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
@@ -17,7 +30,8 @@ import SharePrompt from './share/SharePrompt';
 import { useShare } from './share/ShareProvider';
 import { MAX_CHARS_BY_TIER } from '../lib/proPlan';
 import { isSupportedFile, extractTextFromFile } from '../lib/fileInput';
-import { isPdfFile, extractPdfText } from '../lib/pdfInput';
+import { isPdfFile } from '../lib/pdfInput';
+import PdfTranslator from './PdfTranslator';
 import type { PdfLayout } from '../lib/pdfInput';
 import type { PageSize } from '../lib/pagePresets';
 import {
@@ -27,6 +41,9 @@ import {
   exportPdf,
 } from '../lib/exportFormats';
 import type { ExportFormat } from '../lib/exportFormats';
+import languagesData from '../data/languages.json';
+import { getLanguageMeta } from '../lib/languageMeta';
+import { useSpeech } from './translator/useSpeech';
 
 interface TranslationAreaProps {
   translatorId?: string;
@@ -115,9 +132,13 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
 
   const [inputText, setInputText] = useState('');
   const [translatedText, setTranslatedText] = useState('');
+  const [targetLangCode, setTargetLangCode] = useState('auto');
+  const selectedLang = languagesData.languages.find((l) => l.code === targetLangCode);
+  const targetLanguageName = selectedLang?.name ?? '';
   const [inputFormat, setInputFormat] = useState<ExportFormat | null>(null);
   const [inputPageSize, setInputPageSize] = useState<PageSize | null>(null);
   const [inputLayout, setInputLayout] = useState<PdfLayout | null>(null);
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [sourceFileName, setSourceFileName] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   // On phones the result sits below the input, so a finished translation can
@@ -136,7 +157,11 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const [resendCooldown, setResendCooldown] = useState(0);
   const [fileMessage, setFileMessage] = useState<{ type: 'error' | 'warn'; text: string } | null>(null);
   const [isReadingFile, setIsReadingFile] = useState(false);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const dragDepthRef = useRef(0);
+  const activeAbortRef = useRef<AbortController | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { ttsSupported, speakingId, speak, stopSpeaking } = useSpeech();
 
   // Pro & Quota states
   const [hourlyRemaining, setHourlyRemaining] = useState<number | null>(null);
@@ -152,6 +177,10 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   // own paint. The textarea keeps the raw (urgent) `inputText` value.
   const deferredInputText = useDeferredValue(inputText);
   const charCount = deferredInputText.length;
+  const wordCount = useMemo(() => {
+    const trimmed = deferredInputText.trim();
+    return trimmed ? trimmed.split(/\s+/).length : 0;
+  }, [deferredInputText]);
   const charCountLabel = useMemo(
     () => t('translationArea.charCount', { count: charCount, max: MAX_CHARS }),
     [t, charCount, MAX_CHARS]
@@ -243,6 +272,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     setInputFormat(null);
     setInputPageSize(null);
     setInputLayout(null);
+    setPdfFile(null);
     setFileMessage(null);
     setSourceFileName(null);
     const text = e.target.value;
@@ -262,25 +292,21 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const handleFile = async (f: File) => {
     if (isTranslating) return;
     setFileMessage(null);
+    if (isPdfFile(f)) {
+      setPdfFile(f);
+      return;
+    }
+    setPdfFile(null);
     setIsReadingFile(true);
     try {
       const lowerName = f.name.toLowerCase();
-      const fmt: ExportFormat = isPdfFile(f)
-        ? 'pdf'
-        : lowerName.endsWith('.md') || lowerName.endsWith('.markdown')
+      const fmt: ExportFormat =
+        lowerName.endsWith('.md') || lowerName.endsWith('.markdown')
         ? 'md'
         : 'txt';
 
       let text = '';
-      let pageSize: PageSize | null = null;
-      let layout: PdfLayout | null = null;
-
-      if (isPdfFile(f)) {
-        const result = await extractPdfText(f);
-        text = result.text;
-        pageSize = result.pageSize ?? null;
-        layout = result.layout ?? null;
-      } else if (isSupportedFile(f)) {
+      if (isSupportedFile(f)) {
         text = await extractTextFromFile(f);
       } else {
         throw new Error('unsupported');
@@ -297,8 +323,8 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
       }
 
       setInputFormat(fmt);
-      setInputPageSize(pageSize);
-      setInputLayout(layout);
+      setInputPageSize(null);
+      setInputLayout(null);
       setInputText(clipped);
       setTranslatedText('');
       setRatingResetKey((k) => k + 1);
@@ -327,6 +353,31 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     setUpsellOpen(true);
   }, [isPro]);
 
+  const handleStopTranslation = useCallback(() => {
+    if (activeAbortRef.current) {
+      try {
+        activeAbortRef.current.abort();
+      } catch {
+        // ignore
+      }
+      activeAbortRef.current = null;
+    }
+    setIsTranslating(false);
+  }, []);
+
+  const handlePaste = async () => {
+    try {
+      const clip = await navigator.clipboard.readText();
+      if (clip) {
+        setInputText(clip.slice(0, MAX_CHARS));
+        setErrorKey(null);
+        setErrorMessage(null);
+      }
+    } catch {
+      document.getElementById('inputText')?.focus();
+    }
+  };
+
   const handleTranslate = async () => {
     if (isReadingFile) return;
     if (!inputText.trim()) return;
@@ -348,6 +399,16 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
       return;
     }
 
+    if (activeAbortRef.current) {
+      try {
+        activeAbortRef.current.abort();
+      } catch {
+        // ignore
+      }
+    }
+    const controller = new AbortController();
+    activeAbortRef.current = controller;
+
     setIsTranslating(true);
     scrolledToResult.current = false;
     setRatingResetKey((current) => current + 1);
@@ -365,7 +426,18 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
           (chunk) => {
             setTranslatedText((prev) => prev + chunk);
           },
-          idToken
+          idToken,
+          { signal: controller.signal }
+        );
+      } else if (targetLangCode !== 'auto') {
+        result = await performTranslation(
+          inputText,
+          translatorId!,
+          (chunk) => {
+            setTranslatedText((prev) => prev + chunk);
+          },
+          idToken,
+          { targetLang: targetLanguageName, autoDetect: false, signal: controller.signal }
         );
       } else {
         result = await performTranslation(
@@ -374,8 +446,13 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
           (chunk) => {
             setTranslatedText((prev) => prev + chunk);
           },
-          idToken
+          idToken,
+          { signal: controller.signal }
         );
+      }
+
+      if (result.aborted) {
+        return;
       }
 
       if (result.error) {
@@ -455,7 +532,10 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
       setErrorKey('unexpected');
       setErrorMessage(t('translationArea.errors.unexpected'));
     } finally {
-      setIsTranslating(false);
+      if (activeAbortRef.current === controller) {
+        activeAbortRef.current = null;
+        setIsTranslating(false);
+      }
     }
   };
 
@@ -505,12 +585,15 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   };
 
   const handleClearInput = () => {
+    stopSpeaking();
+    handleStopTranslation();
     setFileMessage(null);
     setInputText('');
     setTranslatedText('');
     setInputFormat(null);
     setInputPageSize(null);
     setInputLayout(null);
+    setPdfFile(null);
     setSourceFileName(null);
     setRatingResetKey((current) => current + 1);
     setErrorKey(null);
@@ -529,6 +612,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     setInputFormat(null);
     setInputPageSize(null);
     setInputLayout(null);
+    setPdfFile(null);
     setSourceFileName(null);
     setRatingResetKey((current) => current + 1);
     setErrorKey(null);
@@ -557,10 +641,16 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
       if (isExporting) return;
       setIsExporting(true);
       try {
-        await exportPdf(exportBaseName, translatedText, {
+        const result = await exportPdf(exportBaseName, translatedText, {
           pageSize: inputPageSize ?? undefined,
           layout: inputLayout ?? undefined,
         });
+        if (result && result.omitted > 0) {
+          setFileMessage({
+            type: 'warn',
+            text: t('translationArea.output.pdfOmittedChars', { count: result.omitted }),
+          });
+        }
       } catch (err) {
         console.error('[TranslationArea] PDF export failed', err);
         const text =
@@ -611,26 +701,108 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const showLoginPrompt = !user && errorKey === 'quotaGuest';
   const showVerifyPrompt = !!user && !isVerifiedUser && errorKey === 'quotaGuest';
 
+  if (formatHint === 'pdf' || pdfFile) {
+    return (
+      <PdfTranslator
+        initialFile={pdfFile}
+        onReset={() => setPdfFile(null)}
+        translatorId={translatorId}
+        translatorName={translatorName}
+      />
+    );
+  }
+
   return (
-    <div id="translator" className="bg-white rounded-lg shadow-lg border border-gray-200">
+    <div
+      id="translator"
+      className="relative bg-white rounded-2xl shadow-sm border border-slate-200/90"
+      onDragEnter={(e) => {
+        e.preventDefault();
+        dragDepthRef.current += 1;
+        setIsDraggingFile(true);
+      }}
+      onDragOver={(e) => {
+        e.preventDefault();
+      }}
+      onDragLeave={(e) => {
+        e.preventDefault();
+        dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+        if (dragDepthRef.current === 0) setIsDraggingFile(false);
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        dragDepthRef.current = 0;
+        setIsDraggingFile(false);
+        const f = e.dataTransfer.files?.[0];
+        if (f) void handleFile(f);
+      }}
+    >
+      {isDraggingFile && (
+        <div className="absolute inset-0 z-40 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-500 bg-blue-50/95 backdrop-blur-xs pointer-events-none">
+          <Upload size={32} className="text-blue-600 mb-2" />
+          <p className="text-base font-semibold text-blue-950">
+            Drop .txt, .md, or .pdf to translate
+          </p>
+        </div>
+      )}
+
       {/* Main Translation Areas */}
       <div className="flex flex-col lg:flex-row min-h-0 lg:min-h-[340px]">
         {/* Input Section */}
-        <div className="flex-1 flex flex-col border-r-0 lg:border-r border-gray-200 relative">
-          <div className="flex items-center justify-between p-4 lg:py-2.5 border-b border-gray-200">
-            <div className="flex items-center gap-3">
-              <span className="text-lg font-medium text-gray-700">{t('translationArea.labels.input')}</span>
+        <div className="flex-1 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-200/80 relative">
+          <div className="flex items-center justify-between p-3 sm:px-4 lg:py-2.5 border-b border-slate-100 gap-2">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="text-sm sm:text-base font-medium text-slate-700 truncate">{t('translationArea.labels.input')}</span>
+              {formatHint && (
+                <select
+                  value={targetLangCode}
+                  onChange={(e) => setTargetLangCode(e.target.value)}
+                  aria-label={t('translationArea.targetLanguage.label')}
+                  className="text-sm border border-slate-200 rounded-lg px-2 py-1 bg-white text-slate-700"
+                >
+                  <option value="auto">{t('translationArea.targetLanguage.auto')}</option>
+                  {languagesData.languages.map((l) => (
+                    <option key={l.code} value={l.code}>
+                      {l.name}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={isReadingFile || isTranslating}
-              className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-indigo-600 disabled:text-gray-400 disabled:cursor-wait transition-colors"
-              title={t('translationArea.upload.tooltip')}
-            >
-              <Upload size={16} />
-              <span>{isReadingFile ? t('translationArea.upload.reading') : t('translationArea.upload.button')}</span>
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {!inputText && (
+                <button
+                  type="button"
+                  onClick={() => void handlePaste()}
+                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-indigo-600 transition-colors"
+                  title="Paste from clipboard"
+                >
+                  <ClipboardPaste size={14} />
+                  <span>Paste</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isReadingFile || isTranslating}
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-indigo-600 disabled:text-slate-400 disabled:cursor-wait transition-colors"
+                title={t('translationArea.upload.tooltip')}
+              >
+                <Upload size={14} />
+                <span>{isReadingFile ? t('translationArea.upload.reading') : t('translationArea.upload.button')}</span>
+              </button>
+              {inputText && (
+                <button
+                  type="button"
+                  onClick={handleClearInput}
+                  aria-label={t('translationArea.clearAll')}
+                  title={t('translationArea.clearTooltip')}
+                  className="inline-flex items-center justify-center rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors"
+                >
+                  <X size={15} />
+                </button>
+              )}
+            </div>
             <input
               ref={fileInputRef}
               type="file"
@@ -654,20 +826,22 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             </p>
           )}
 
-          <div className="flex-1 p-4 lg:p-3 flex flex-col relative">
+          <div className="flex-1 p-3 sm:p-4 flex flex-col relative">
             <textarea
               id="inputText"
               value={inputText}
               onChange={handleInputChange}
-              className="flex-1 w-full p-4 border-0 resize-none focus:outline-none text-lg leading-relaxed placeholder-gray-400 min-h-[140px] sm:min-h-[240px] lg:min-h-[210px]"
+              onKeyDown={(e) => {
+                if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                  e.preventDefault();
+                  void handleTranslate();
+                }
+              }}
+              className="flex-1 w-full p-1 border-0 resize-none focus:outline-none text-base sm:text-lg leading-relaxed placeholder-slate-400 min-h-[140px] sm:min-h-[220px] lg:min-h-[210px] bg-transparent"
               placeholder={t('translationArea.placeholders.input')}
             />
-            <div className="flex flex-wrap justify-between items-center gap-2 mt-2 pt-2 pr-16">
+            <div className="flex flex-wrap justify-between items-center gap-2 mt-3 pt-2 border-t border-slate-100">
               <div className="flex items-center gap-3 flex-wrap">
-                {/* Guests get a clean workspace: the meter is noise until
-                    they have an account and a plan to compare against.
-                    Pro has no hourly meter — its allowance is the monthly
-                    character budget, which is what matters there. */}
                 {user ? (
                   isPro ? (
                     monthlyUsed !== undefined && monthlyLimit !== undefined ? (
@@ -686,72 +860,88 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                         isPro={false}
                         onClick={handleBadgeClick}
                       />
-                      <span className="text-xs text-gray-500">
+                      <span className="text-xs text-slate-500">
                         {t('quota.upgradeHint')}
                       </span>
                     </>
                   )
                 ) : null}
               </div>
-              <div className="flex items-center gap-2 ml-auto">
+              <div className="flex items-center gap-2 ml-auto text-xs">
                 {inputText.length >= MAX_CHARS && (
-                  <span className="text-sm text-red-500 font-medium">
+                  <span className="text-red-500 font-medium">
                     {t('translationArea.charLimitReached')}
                   </span>
                 )}
                 <div
-                  className={`text-sm ${
-                    inputText.length >= MAX_CHARS ? 'text-red-500 font-medium' : 'text-gray-500'
-                  }`}
+                  className={
+                    inputText.length >= MAX_CHARS ? 'text-red-500 font-medium' : 'text-slate-500'
+                  }
                 >
+                  {wordCount > 0 ? `${wordCount} words · ` : ''}
                   {charCountLabel}
                 </div>
               </div>
             </div>
-            
-            {/* Clear Button - Right Bottom Corner */}
-            <button
-              onClick={handleClearInput}
-              disabled={!inputText}
-              className="absolute bottom-4 right-4 w-12 h-12 bg-gray-400 bg-opacity-30 hover:bg-indigo-600 disabled:bg-gray-300 disabled:bg-opacity-50 text-gray-600 hover:text-white disabled:text-gray-400 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center group disabled:cursor-not-allowed"
-              title={t('translationArea.clearAll')}
-            >
-              <ClearIcon />
-              <span className="absolute bottom-14 right-0 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
-                {t('translationArea.clearTooltip')}
-              </span>
-            </button>
           </div>
         </div>
 
         {/* Mobile Action Bar (between input and output) */}
-        <div className="p-4 border-t border-b border-gray-200 bg-gray-50 lg:hidden">
+        <div className="p-3 border-b border-slate-200 bg-slate-50 lg:hidden">
           <div className="flex justify-center">
-            <button
-              onClick={handleTranslate}
-              disabled={isTranslating || isReadingFile || !inputText.trim()}
-              className="w-full justify-center px-8 py-3.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-colors duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center space-x-2 text-base font-semibold shadow-md"
-            >
-              {isTranslating ? (
-                <>
-                  <Loader2 size={20} className="animate-spin" />
-                  <span>{t('translationArea.buttons.working')}</span>
-                </>
-              ) : (
+            {isTranslating ? (
+              <button
+                type="button"
+                onClick={handleStopTranslation}
+                className="w-full justify-center px-8 py-3 bg-slate-800 text-white rounded-xl hover:bg-slate-900 transition-colors flex items-center space-x-2 text-base font-semibold shadow-sm"
+              >
+                <Square size={16} className="fill-current" />
+                <span>Stop</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleTranslate}
+                disabled={isReadingFile || !inputText.trim()}
+                className="w-full justify-center px-8 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-colors duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center space-x-2 text-base font-semibold shadow-sm"
+              >
                 <span>{t('translationArea.buttons.idle')}</span>
-              )}
-            </button>
+              </button>
+            )}
           </div>
         </div>
 
         {/* Output Section */}
         <div
           ref={outputRef}
-          className="flex-1 flex flex-col bg-gray-50 relative min-h-[400px] lg:min-h-0 scroll-mt-20"
+          className={`flex-1 flex flex-col bg-slate-50/50 relative scroll-mt-20 ${
+            translatedText || isTranslating ? 'min-h-[260px] lg:min-h-0' : 'min-h-[160px] lg:min-h-0'
+          }`}
         >
-          <div className="flex items-center justify-between p-4 lg:py-2.5 border-b border-gray-200">
-            <span className="text-lg font-medium text-gray-700">{t('translationArea.labels.output')}</span>
+          <div className="flex items-center justify-between p-3 sm:px-4 lg:py-2.5 border-b border-slate-200/70">
+            <span className="text-sm sm:text-base font-medium text-slate-700">{t('translationArea.labels.output')}</span>
             <div className="flex items-center gap-1 flex-wrap justify-end">
+              {ttsSupported && translatedText && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    speak(
+                      'area-target',
+                      translatedText,
+                      targetLangCode !== 'auto' ? getLanguageMeta(targetLangCode).bcp47 : 'en-US'
+                    )
+                  }
+                  className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
+                    speakingId === 'area-target'
+                      ? 'bg-indigo-50 text-indigo-700'
+                      : 'text-slate-600 hover:bg-white hover:text-slate-900'
+                  }`}
+                  title="Listen to translation"
+                  aria-label="Listen to translation"
+                >
+                  {speakingId === 'area-target' ? <VolumeX size={14} /> : <Volume2 size={14} />}
+                </button>
+              )}
               {translatedText &&
                 orderExportFormats(inputFormat ?? formatHint).map((fmt) => {
                   const isPdf = fmt === 'pdf';
@@ -905,22 +1095,31 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
       )}
 
       {/* Desktop Action Bar */}
-      <div className="p-4 border-t border-gray-200 bg-gray-50 rounded-b-lg hidden lg:block">
-        <div className="flex justify-center">
-          <button
-            onClick={handleTranslate}
-            disabled={isTranslating || isReadingFile || !inputText.trim()}
-            className="px-12 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-all duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center space-x-3 font-medium text-lg shadow-sm hover:shadow"
-          >
-            {isTranslating ? (
-              <>
-                <Loader2 size={22} className="animate-spin" />
-                <span>{t('translationArea.buttons.working')}</span>
-              </>
-            ) : (
+      <div className="px-4 py-3 border-t border-slate-200/80 bg-slate-50/70 rounded-b-2xl hidden lg:flex items-center justify-between gap-4">
+        <span className="text-xs text-slate-400">Tip: press ⌘/Ctrl + Enter to translate</span>
+        <div className="flex justify-end">
+          {isTranslating ? (
+            <button
+              type="button"
+              onClick={handleStopTranslation}
+              className="px-8 py-2.5 bg-slate-800 text-white rounded-xl hover:bg-slate-900 transition-colors flex items-center space-x-2 font-medium text-base shadow-sm"
+            >
+              <Square size={16} className="fill-current" />
+              <span>Stop Generating</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleTranslate}
+              disabled={isReadingFile || !inputText.trim()}
+              className="px-10 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-all duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center space-x-2.5 font-medium text-base shadow-sm hover:shadow"
+            >
               <span>{t('translationArea.buttons.idle')}</span>
-            )}
-          </button>
+              <kbd className="rounded bg-blue-500/50 px-1.5 py-0.5 text-[10px] font-mono text-blue-50">
+                ⌘↵
+              </kbd>
+            </button>
+          )}
         </div>
       </div>
       {/* Pro Upsell Modal */}

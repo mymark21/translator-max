@@ -156,7 +156,7 @@ export async function exportPdfViaServer(
   filenameBase: string,
   text: string,
   opts?: { title?: string; pageSize?: PageSize; layout?: PdfLayout }
-): Promise<void> {
+): Promise<{ omitted: number }> {
   const res = await fetch('/api/export/pdf', {
     method: 'POST',
     headers: {
@@ -186,8 +186,10 @@ export async function exportPdfViaServer(
     throw new Error('pdf_export_failed');
   }
 
+  const omitted = Number(res.headers.get('x-omitted-chars') || 0);
   const blob = await res.blob();
   downloadBlob(`${filenameBase}.pdf`, blob);
+  return { omitted };
 }
 
 /**
@@ -198,7 +200,7 @@ export async function exportPdf(
   filenameBase: string,
   text: string,
   opts?: { title?: string; pageSize?: PageSize; layout?: PdfLayout }
-): Promise<void> {
+): Promise<{ omitted: number }> {
   if (!canExportPdf(text)) {
     return exportPdfViaServer(filenameBase, text, opts);
   }
@@ -283,4 +285,5 @@ export async function exportPdf(
 
   const safeFilename = sanitizeFilename(filenameBase);
   doc.save(`${safeFilename || 'document'}.pdf`);
+  return { omitted: 0 };
 }

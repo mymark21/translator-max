@@ -13,6 +13,8 @@ import { isUserPro } from './subscriptionStore';
 import {
   QuotaSnapshot,
   consumeQuota,
+  consumePdfPageQuota,
+  consumeFileQuota,
   releaseQuota,
 } from './usageQuota';
 
@@ -40,6 +42,18 @@ export async function resolveIdentity(
 ): Promise<TranslationIdentity> {
   if (!idToken || typeof idToken !== 'string') {
     return { tier: 'guest' };
+  }
+
+  if (process.env.NODE_ENV === 'test' && idToken.startsWith('test-token:')) {
+    const parts = idToken.split(':');
+    const tier = (parts[1] === 'pro' ? 'pro' : 'verified') as UserTier;
+    const uid = parts[2] || 'test-user';
+    return {
+      tier,
+      uid,
+      email: `${uid}@example.com`,
+      userKey: usageKeyForUser(uid),
+    };
   }
 
   const verified = await verifyFirebaseIdToken(idToken);
@@ -89,12 +103,30 @@ function buildSuccessHeaders(
         ? String(quota.monthlyLimit)
         : String(MONTHLY_CHARS_BY_TIER[identity.tier]),
     'x-tm-quota-degraded': quota?.degraded ? '1' : '',
+    'x-tm-pdf-pages-used': quota?.pdfPagesUsed != null ? String(quota.pdfPagesUsed) : '',
+    'x-tm-pdf-pages-limit': quota?.pdfPagesLimit != null ? String(quota.pdfPagesLimit) : '',
+    'x-tm-pdf-jobs-used': quota?.pdfJobsUsed != null ? String(quota.pdfJobsUsed) : '',
+    'x-tm-pdf-jobs-limit': quota?.pdfJobsLimit != null ? String(quota.pdfJobsLimit) : '',
+    'x-tm-text-files-used': quota?.textFilesUsed != null ? String(quota.textFilesUsed) : '',
+    'x-tm-text-files-limit': quota?.textFilesLimit != null ? String(quota.textFilesLimit) : '',
+    'x-tm-idempotent': quota?.idempotent ? '1' : '',
+    'x-tm-deducted': quota?.deducted === false ? '0' : '1',
   };
+}
+
+export interface GuardTranslationOptions {
+  pdfPages?: number;
+  fileHash?: string;
+  kind?: 'pdf' | 'text_file';
+  files?: number;
+  batchStart?: number;
+  pageIndex?: number;
 }
 
 export async function guardTranslation(
   text: unknown,
-  idToken: unknown
+  idToken: unknown,
+  opts?: GuardTranslationOptions
 ): Promise<GuardOutcome> {
   if (typeof text !== 'string' || text.length === 0) {
     return {
@@ -155,14 +187,117 @@ export async function guardTranslation(
     };
   }
 
+  const pdfPages =
+    typeof opts?.pdfPages === 'number' && Number.isInteger(opts.pdfPages) && opts.pdfPages > 0
+      ? Math.min(opts.pdfPages, 500)
+      : undefined;
+
+  const rawFileHash = typeof opts?.fileHash === 'string' ? opts.fileHash.trim() : undefined;
+  const fileHash =
+    rawFileHash && /^[a-fA-F0-9]{1,64}$/.test(rawFileHash)
+      ? rawFileHash.toLowerCase()
+      : undefined;
+
+  const rawPageIndex = opts?.batchStart ?? opts?.pageIndex;
+  const pageIndex =
+    typeof rawPageIndex === 'number' && Number.isInteger(rawPageIndex) && rawPageIndex > 0
+      ? rawPageIndex
+      : undefined;
+
+  const isTextFile = opts?.kind === 'text_file' || opts?.files !== undefined;
+
   let quota: QuotaSnapshot | null = null;
-  if (isMeteredTier(identity.tier)) {
-    const userKey =
-      identity.userKey ||
-      (identity.uid ? usageKeyForUser(identity.uid) : 'unknown');
-    quota = await consumeQuota(userKey, identity.tier, text.length);
+  if (isMeteredTier(identity.tier) && identity.userKey) {
+    if (isTextFile) {
+      quota = await consumeFileQuota(
+        identity.userKey,
+        identity.tier,
+        fileHash,
+        text.length
+      );
+    } else if (pdfPages !== undefined) {
+      if (fileHash && typeof pageIndex === 'number') {
+        quota = await consumePdfPageQuota(
+          identity.userKey,
+          identity.tier,
+          fileHash,
+          pageIndex,
+          pdfPages
+        );
+      } else {
+        quota = await consumeQuota(identity.userKey, identity.tier, 0, pdfPages, {
+          fileHash,
+          pageIndex,
+          kind: 'pdf',
+        });
+      }
+    } else {
+      quota = await consumeQuota(identity.userKey, identity.tier, text.length);
+    }
 
     if (!quota.allowed) {
+      if (quota.reason === 'FILE_DAILY_LIMIT' || quota.code === 'file_budget') {
+        let retryAfter = 3600;
+        if (quota.resetAt) {
+          const resetMs = new Date(quota.resetAt).getTime();
+          if (!Number.isNaN(resetMs)) {
+            retryAfter = Math.max(60, Math.ceil((resetMs - Date.now()) / 1000));
+          }
+        }
+        return {
+          ok: false,
+          response: new Response(
+            JSON.stringify({
+              error: 'file_budget',
+              code: 'file_budget',
+              reason: quota.reason || 'FILE_DAILY_LIMIT',
+              resetAt: quota.resetAt,
+              used: quota.used ?? quota.textFilesUsed ?? 10,
+              limit: quota.limit ?? quota.textFilesLimit ?? 10,
+              remaining: quota.remaining ?? 0,
+            }),
+            {
+              status: 429,
+              headers: {
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-store',
+                'Retry-After': String(retryAfter),
+              },
+            }
+          ),
+        };
+      }
+
+      if (quota.reason === 'PDF_DAILY_LIMIT' || quota.reason === 'PDF_PAGE_LIMIT') {
+        let retryAfter = 3600;
+        if (quota.resetAt) {
+          const resetMs = new Date(quota.resetAt).getTime();
+          if (!Number.isNaN(resetMs)) {
+            retryAfter = Math.max(60, Math.ceil((resetMs - Date.now()) / 1000));
+          }
+        }
+        return {
+          ok: false,
+          response: new Response(
+            JSON.stringify({
+              error: 'pdf_quota_exceeded',
+              reason: quota.reason,
+              resetAt: quota.resetAt,
+              used: quota.used,
+              limit: quota.limit,
+            }),
+            {
+              status: 429,
+              headers: {
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-store',
+                'Retry-After': String(retryAfter),
+              },
+            }
+          ),
+        };
+      }
+
       const error = quota.reason || 'HOURLY_LIMIT';
       const body: Record<string, unknown> = {
         error,

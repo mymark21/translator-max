@@ -67,9 +67,18 @@ describe('usage quota endpoints', () => {
 				user_key TEXT NOT NULL,
 				ts INTEGER NOT NULL,
 				chars INTEGER NOT NULL,
-				kind TEXT NOT NULL DEFAULT 'translate'
+				pages INTEGER NOT NULL DEFAULT 0,
+				kind TEXT NOT NULL DEFAULT 'translate',
+				file_hash TEXT,
+				page_index INTEGER
 			)
 		`).run();
+		try {
+			await env.DB.prepare('ALTER TABLE usage_events ADD COLUMN file_hash TEXT').run();
+		} catch {}
+		try {
+			await env.DB.prepare('ALTER TABLE usage_events ADD COLUMN page_index INTEGER').run();
+		} catch {}
 		await env.DB.prepare(
 			'CREATE INDEX IF NOT EXISTS idx_usage_user_ts ON usage_events(user_key, ts)'
 		).run();
@@ -287,6 +296,7 @@ describe('share bonus credits', () => {
 				user_key TEXT NOT NULL,
 				ts INTEGER NOT NULL,
 				chars INTEGER NOT NULL,
+				pages INTEGER NOT NULL DEFAULT 0,
 				kind TEXT NOT NULL DEFAULT 'translate'
 			)
 		`).run();

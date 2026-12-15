@@ -2,10 +2,14 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Languages, Heart, Users } from 'lucide-react';
 import { Metadata } from 'next';
+import { SITE_URL } from '@/lib/siteConfig';
 
 export const metadata: Metadata = {
   title: 'About Us - Translator Max',
   description: 'Learn about Translator Max, our mission, values, and the team behind the platform.',
+  alternates: {
+    canonical: `${SITE_URL}/about`,
+  },
 };
 
 export default function AboutPage() {

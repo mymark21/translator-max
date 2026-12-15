@@ -1,6 +1,15 @@
+import type { Metadata } from 'next';
 import ClientHyperTranslatorTest from './Client';
 
 export const dynamic = 'force-static';
+
+export const metadata: Metadata = {
+  title: 'HyperTranslator Test - Translator Max',
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default async function Page() {
   return (

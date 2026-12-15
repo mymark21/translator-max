@@ -186,6 +186,18 @@ function resolvePruneFile(explicit) {
 const DEFAULT_TRANSLATOR_LOCALE = 'en';
 const SUPPORTED_TRANSLATOR_LOCALES = ['en', 'es', 'zh-tw', 'de', 'fr', 'it', 'pt', 'ja', 'ko'];
 
+const FILE_TRANSLATOR_ID_TO_SLUG = {
+  'ai-pdf-translator': 'ai-pdf-translator',
+  'ai-markdown-translator': 'ai-markdown-translator',
+  'ai-txt-translator': 'ai-txt-translator',
+};
+
+const FILE_TRANSLATOR_SLUG_TO_ID = {
+  'ai-pdf-translator': 'ai-pdf-translator',
+  'ai-markdown-translator': 'ai-markdown-translator',
+  'ai-txt-translator': 'ai-txt-translator',
+};
+
 // locale -> hreflang 值（zh-tw 需用 BCP-47 的 zh-TW）
 function toHreflang(locale) {
   return locale === 'zh-tw' ? 'zh-TW' : locale;
@@ -193,6 +205,12 @@ function toHreflang(locale) {
 
 // 译者 URL 构造（与 lib/translatorLocalesCore.ts 的 buildTranslatorUrl 保持一致）
 function buildTranslatorRoute(translatorId, locale) {
+  const fileSlug = FILE_TRANSLATOR_ID_TO_SLUG[translatorId];
+  if (fileSlug) {
+    return locale === DEFAULT_TRANSLATOR_LOCALE
+      ? `/file/${fileSlug}`
+      : `/file/${locale}/${fileSlug}`;
+  }
   return locale === DEFAULT_TRANSLATOR_LOCALE
     ? `/translator/${translatorId}`
     : `/translator/${locale}/${translatorId}`;
@@ -320,7 +338,7 @@ function scanDynamicRoutes() {
           .filter(d => d.isDirectory())
           .map(d => d.name);
         ids.forEach(id => {
-          routes.push(`/translator/${id}`);
+          routes.push(buildTranslatorRoute(id, DEFAULT_TRANSLATOR_LOCALE));
 
           // 该 id 实际存在的非 en locale JSON
           const locales = scanTranslatorLocales(path.join(baseDir, id));
@@ -361,7 +379,7 @@ function scanDynamicRoutes() {
       const translatorsData = JSON.parse(fs.readFileSync(translatorSource.legacyFile, 'utf8'));
       const translators = translatorsData.translators || [];
       translators.forEach(translator => {
-        routes.push(`/translator/${translator.id}`);
+        routes.push(buildTranslatorRoute(translator.id, DEFAULT_TRANSLATOR_LOCALE));
       });
       console.log(`✅ 扫描到 ${translators.length} 个译者页面`);
     } else {
@@ -434,11 +452,15 @@ function scanAppDirectory() {
 const translatorUpdatedAtCache = new Map();
 
 function translatorLastmod(route) {
-  const parts = route.split('/').filter(Boolean); // ['translator', 'ja', 'id']
-  if (parts[0] !== 'translator' || parts.length < 2) return null;
+  const parts = route.split('/').filter(Boolean); // ['translator', 'ja', 'id'] or ['file', 'pdf'] or ['file', 'ja', 'pdf']
+  if ((parts[0] !== 'translator' && parts[0] !== 'file') || parts.length < 2) return null;
+  const isFile = parts[0] === 'file';
   const hasLocale = parts.length >= 3;
   const locale = hasLocale ? parts[1] : 'en';
-  const id = hasLocale ? parts[2] : parts[1];
+  let id = hasLocale ? parts[2] : parts[1];
+  if (isFile) {
+    id = FILE_TRANSLATOR_SLUG_TO_ID[id] || id;
+  }
   const cacheKey = `${id}:${locale}`;
   if (translatorUpdatedAtCache.has(cacheKey)) return translatorUpdatedAtCache.get(cacheKey);
 
@@ -490,7 +512,7 @@ function latestLastmodForRoutes(routes) {
 }
 
 function lastmodForRoute(route) {
-  if (route.startsWith('/translator/')) {
+  if (route.startsWith('/translator/') || route.startsWith('/file/')) {
     return translatorLastmod(route);
   }
   // Dynamic segments (/blog/[slug], /blog/category/[slug]) have no page file at
@@ -533,7 +555,7 @@ function generateXMLSitemap(routes, alternateGroups = []) {
     } else if (route === '/translators' || route === '/create' || route === '/blog') {
       priority = '0.8';
       changefreq = 'daily';
-    } else if (route.startsWith('/translator/')) {
+    } else if (route.startsWith('/translator/') || route.startsWith('/file/')) {
       priority = '0.7';
       changefreq = 'weekly';
     } else if (route.startsWith('/blog/')) {

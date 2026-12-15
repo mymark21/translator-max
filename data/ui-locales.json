@@ -53,6 +53,10 @@
       "swapTitle": "Swap languages",
       "swapTitleAuto": "Move target language to source and reset target",
       "emptyState": "Translation will appear here...",
+      "targetLanguage": {
+        "label": "Target language",
+        "auto": "Auto (English by default)"
+      },
       "guide": {
         "scrollToResult": "Scroll down to check the translation result"
       },
@@ -61,6 +65,8 @@
         "tooltip": "Upload a .txt, .md or PDF file",
         "reading": "Reading file…",
         "truncated": "File is too long — using the first {{max}} characters.",
+        "partialPages": "Only the first {{done}} of {{total}} pages will be translated. The rest are shown as locked pages in the exported PDF.",
+        "pdfDailyLimit": "You've used today's {{limit}} PDF translations. Upgrade to Pro for 50 pages a day, or come back tomorrow.",
         "errors": {
           "unsupported": "Unsupported file type. Use .txt, .md or PDF.",
           "oversized": "File is too large (max 10 MB).",
@@ -78,7 +84,12 @@
         "mdTooltip": "Download as Markdown (.md)",
         "pdfTooltip": "Download as PDF",
         "exportFailed": "Could not generate the PDF. Please try TXT or Markdown.",
-        "pdfUnsupportedLanguage": "This language can't be exported as PDF yet (it needs Arabic, Thai, Hindi or another complex script). Please use TXT or Markdown."
+        "pdfUnsupportedLanguage": "This language can't be exported as PDF yet (it needs Arabic, Thai, Hindi or another complex script). Please use TXT or Markdown.",
+        "pdfOmittedChars": "{{count}} symbol(s) in this text aren't in the PDF font and were left out.",
+        "keepLayoutLabel": "Keep original layout",
+        "keepLayoutHint": "Keeps the original pages, images and design, and re-typesets the translated text in place.",
+        "layoutFallback": "Couldn't keep the original layout for this file, so a reflowed PDF was generated instead.",
+        "layoutWorking": "Rebuilding the PDF with the original layout…"
       }
     },
     "proUpsell": {
@@ -179,6 +190,84 @@
         "failed": "Verification failed · Tap to retry"
       },
       "charCount": "{{count}}/1000"
+    },
+    "fileWorkspace": {
+      "nav": {
+        "translate": "Translate",
+        "tools": "Tools",
+        "pricing": "Pricing",
+        "upgrade": "Upgrade",
+        "quotaPdf": "Free · {{limit}} pages / day",
+        "quotaPdfPro": "Pro · {{limit}} pages / day",
+        "quotaPdfMobile": "{{limit}} pages/day"
+      },
+      "footer": {
+        "retention": "Files are deleted within 1 hour",
+        "otherFormats": "Other formats:",
+        "mobileRetention": "Deleted within 1 hour"
+      },
+      "dropzone": {
+        "title": "Drop your PDF here",
+        "orClick": "or click to choose",
+        "limits": "PDF up to 10 MB · 50 pages. Encrypted PDFs are not supported.",
+        "privacy": "No account needed. Files are deleted within 1 hour.",
+        "autoDetectHint": "Pick your language now — we detect the source automatically.",
+        "samplePdf": "Try a sample PDF →"
+      },
+      "action": {
+        "translateTo": "Translate to",
+        "translate": "Translate",
+        "translatePages": "Translate {{count}} of {{total}} pages",
+        "translating": "Translating...",
+        "cancel": "Cancel",
+        "sourceHelper": "Uses today's {{limit}} free pages. Everything after page {{limit}} stays locked.",
+        "scanHelper": "Source language is detected while translating — scans have no text to read first.",
+        "sameLanguageWarning": "Source and target languages are both {{lang}}."
+      },
+      "source": {
+        "heading": "Source",
+        "previewPage": "Preview page {{page}}",
+        "textLayer": "text layer",
+        "scanLayer": "detected while translating",
+        "clearTooltip": "Remove file"
+      },
+      "result": {
+        "placeholder": "Your translated PDF will appear here",
+        "heading": "Result · {{target}}",
+        "layoutPreserved": "Layout preserved",
+        "layoutKept": "Layout kept",
+        "rebuiltLayout": "Rebuilt layout",
+        "translated": "Translated",
+        "original": "Original",
+        "copyText": "Copy text",
+        "copied": "Copied!",
+        "downloadPdf": "Download PDF",
+        "downloadTxt": "Download .txt",
+        "downloadMd": "Download .md",
+        "pageIndicator": "Page {{current}} of {{total}}",
+        "lockedPagesTitle": "{{count}} pages locked",
+        "lockedPagesSubtitle": "Free plan covers 10 pages a day",
+        "pageMissing": "1 page missing",
+        "pagesMissing": "{{count}} pages missing",
+        "noPagePreview": "Page preview isn't available for layout-preserved PDFs. Download the PDF to view the translation."
+      },
+      "progress": {
+        "translatingPage": "Translating page {{current}} of {{total}}",
+        "timeLeft": "About {{seconds}} seconds left. You can switch tabs — keep this one open.",
+        "realtimeHint": "Finished pages appear on the right as they complete."
+      },
+      "partialError": {
+        "title": "Page {{page}} could not be translated",
+        "description": "The other {{ready}} pages are ready. Retrying page {{page}} does not use another free translation.",
+        "retry": "Retry page {{page}}",
+        "downloadPartial": "Download {{ready}}-page PDF",
+        "helper": "Retrying only translates this page without using extra quota. If skipped, the output PDF will indicate page {{page}} is missing.",
+        "retryRefillNote": "Retrying only refills this page — it does not use another free page."
+      },
+      "scanNotice": {
+        "title": "This PDF has no text layer",
+        "body": "We'll translate it by rebuilding the pages as a new document. The result keeps the text but not the original page design, images or stamps."
+      }
     }
   },
   "es": {

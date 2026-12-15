@@ -1,34 +1,16 @@
-import { readFile } from 'fs/promises';
-import path from 'path';
 import { NextRequest, NextResponse } from 'next/server';
-import { PDFDocument, rgb } from 'pdf-lib';
+import { PDFDocument, StandardFonts, rgb, type Color, type PDFPage } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
-// @ts-expect-error - subset-font does not provide TypeScript declarations
-import subsetFont from 'subset-font';
+import {
+  loadPdfSourceFont,
+  checkCoverage,
+  shouldRejectCoverage,
+  stripMissingChars,
+  buildSubsetFont,
+} from '@/lib/pdfFont';
+import { splitTextRuns, makeRunMeasurer } from '@/lib/pdfTextRuns';
 
 export const runtime = 'nodejs';
-
-let fontBytesPromise: Promise<Buffer> | null = null;
-let cachedSourceFont: any = null;
-
-function getFontBytes(): Promise<Buffer> {
-  if (!fontBytesPromise) {
-    const fontPath = path.join(process.cwd(), 'assets/fonts/NotoSansCJKsc-Regular.ttf');
-    fontBytesPromise = readFile(fontPath).catch((err) => {
-      fontBytesPromise = null;
-      cachedSourceFont = null;
-      throw err;
-    });
-  }
-  return fontBytesPromise;
-}
-
-function getSourceFont(bytes: Buffer): any {
-  if (!cachedSourceFont) {
-    cachedSourceFont = fontkit.create(bytes);
-  }
-  return cachedSourceFont;
-}
 
 interface RequestBody {
   text?: unknown;
@@ -225,8 +207,9 @@ export async function POST(req: NextRequest) {
   let fontBytes: Buffer;
   let sourceFont: any;
   try {
-    fontBytes = await getFontBytes();
-    sourceFont = getSourceFont(fontBytes);
+    const loaded = await loadPdfSourceFont();
+    fontBytes = loaded.bytes;
+    sourceFont = loaded.font;
   } catch (err) {
     console.error('[pdf export] Font unavailable:', err);
     return NextResponse.json({ error: 'font_unavailable' }, { status: 500 });
@@ -234,48 +217,73 @@ export async function POST(req: NextRequest) {
 
   try {
     const rawTitle = typeof body.title === 'string' ? body.title : '';
-    const rawCombined = `${rawTitle}${body.text}0123456789/ `;
-    const uniqueChars = Array.from(new Set([...rawCombined]));
+    const fullContent = `${rawTitle}${body.text}`;
+    const coverage = checkCoverage(sourceFont, fullContent);
 
-    const missing: string[] = [];
-    for (const char of uniqueChars) {
-      const code = char.codePointAt(0)!;
-      if (code === 0x0a || code === 0x0d || code === 0x09) {
-        continue;
+    let omittedCount = 0;
+    let titleToRender = rawTitle;
+    let textToRender = body.text;
+
+    if (coverage.missing.length > 0) {
+      if (shouldRejectCoverage(coverage)) {
+        return NextResponse.json(
+          {
+            error: 'unsupported_characters',
+            missing: coverage.missing.slice(0, 10).join(''),
+          },
+          { status: 422 }
+        );
       }
-      if (!sourceFont.hasGlyphForCodePoint(code)) {
-        missing.push(char);
-      }
+
+      const strippedTitle = stripMissingChars(rawTitle, coverage.missing);
+      const strippedText = stripMissingChars(body.text, coverage.missing);
+      titleToRender = strippedTitle.text;
+      textToRender = strippedText.text;
+      omittedCount = strippedTitle.omittedCount + strippedText.omittedCount;
     }
 
-    if (missing.length > 0) {
-      return NextResponse.json(
-        {
-          error: 'unsupported_characters',
-          missing: missing.slice(0, 10).join(''),
-        },
-        { status: 422 }
-      );
-    }
-
-    const usedText = uniqueChars.join('');
-    const subsetBytes = await subsetFont(fontBytes, usedText, { targetFormat: 'sfnt' });
+    const subsetBytes = await buildSubsetFont(
+      fontBytes,
+      `${titleToRender}${textToRender}0123456789/ `
+    );
 
     const pdfDoc = await PDFDocument.create();
     pdfDoc.registerFontkit(fontkit);
     const font = await pdfDoc.embedFont(subsetBytes, { subset: false });
+    const latinFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
+
+    const drawMixed = (
+      p: PDFPage,
+      text: string,
+      x: number,
+      y: number,
+      size: number,
+      color: Color
+    ) => {
+      let cursor = x;
+      for (const run of splitTextRuns(text)) {
+        const f = run.latin ? latinFont : font;
+        p.drawText(run.text, { x: cursor, y, size, font: f, color });
+        cursor += f.widthOfTextAtSize(run.text, size);
+      }
+    };
+
+    const measure = makeRunMeasurer(
+      { latin: latinFont, cjk: font },
+      (f, s, size) => f.widthOfTextAtSize(s, size)
+    );
 
     const maxY = height - marginBottom - 15;
     let cursorY = marginTop;
     let page = pdfDoc.addPage([width, height]);
 
-    const titleStr = typeof body.title === 'string' ? body.title.trim() : '';
+    const titleStr = titleToRender.trim();
     if (titleStr.length > 0) {
       const titleFontSize = Math.max(14, fontSize + 5);
       const titleLineHeight = Math.max(lineHeight, Math.round(titleFontSize * 1.25));
       const titleLines = wrapParagraph(
         titleStr,
-        (s) => font.widthOfTextAtSize(s, titleFontSize),
+        (s) => measure(s, titleFontSize),
         contentWidth
       );
       for (const tLine of titleLines) {
@@ -285,24 +293,28 @@ export async function POST(req: NextRequest) {
         }
         cursorY += titleLineHeight;
         if (tLine.length > 0) {
-          page.drawText(tLine, {
-            x: marginLeft,
-            y: height - cursorY,
-            size: titleFontSize,
-            font,
-            color: rgb(0, 0, 0),
-          });
+          drawMixed(
+            page,
+            tLine,
+            marginLeft,
+            height - cursorY,
+            titleFontSize,
+            rgb(0, 0, 0)
+          );
         }
       }
       cursorY += 10;
     }
 
-    const normalizedText = body.text.replace(/\r\n?/g, '\n');
+    const normalizedText = textToRender.replace(/\r\n?/g, '\n');
     const paragraphs = normalizedText.split('\n');
-    const measure = (s: string) => font.widthOfTextAtSize(s, fontSize);
 
     for (const para of paragraphs) {
-      const lines = wrapParagraph(para, measure, contentWidth);
+      const lines = wrapParagraph(
+        para,
+        (s) => measure(s, fontSize),
+        contentWidth
+      );
       for (const line of lines) {
         if (cursorY + lineHeight > maxY) {
           page = pdfDoc.addPage([width, height]);
@@ -310,13 +322,14 @@ export async function POST(req: NextRequest) {
         }
         cursorY += lineHeight;
         if (line.length > 0) {
-          page.drawText(line, {
-            x: marginLeft,
-            y: height - cursorY,
-            size: fontSize,
-            font,
-            color: rgb(0, 0, 0),
-          });
+          drawMixed(
+            page,
+            line,
+            marginLeft,
+            height - cursorY,
+            fontSize,
+            rgb(0, 0, 0)
+          );
         }
       }
     }
@@ -326,24 +339,22 @@ export async function POST(req: NextRequest) {
     for (let p = 1; p <= totalPages; p++) {
       const pDoc = pages[p - 1];
       const footerText = `${p} / ${totalPages}`;
-      const footerWidth = font.widthOfTextAtSize(footerText, 9);
+      const footerWidth = measure(footerText, 9);
       const footerX = (pDoc.getWidth() - footerWidth) / 2;
-      pDoc.drawText(footerText, {
-        x: footerX,
-        y: 20,
-        size: 9,
-        font,
-        color: rgb(0.5, 0.5, 0.5),
-      });
+      drawMixed(pDoc, footerText, footerX, 20, 9, rgb(0.5, 0.5, 0.5));
     }
 
     const pdfBytes = await pdfDoc.save();
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/pdf',
+      'Cache-Control': 'no-store',
+    };
+    if (omittedCount > 0) {
+      headers['X-Omitted-Chars'] = String(omittedCount);
+    }
     return new NextResponse(new Uint8Array(pdfBytes), {
       status: 200,
-      headers: {
-        'Content-Type': 'application/pdf',
-        'Cache-Control': 'no-store',
-      },
+      headers,
     });
   } catch (err) {
     console.error('[pdf export] Render failed:', err);

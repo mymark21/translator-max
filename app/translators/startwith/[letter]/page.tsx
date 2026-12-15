@@ -3,6 +3,7 @@ import { listTranslatorsTemp } from '../../../../lib/translatorTempSource';
 import { Metadata } from 'next';
 import ClientLetterFilterPage from './ClientLetterFilterPage';
 import { notFound } from 'next/navigation';
+import { SITE_URL } from '@/lib/siteConfig';
 
 interface PageProps {
   params: Promise<{
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { letter: rawLetter } = await params;
   const letter = rawLetter.toLowerCase();
   const isValidLetter = /^[a-z]$/.test(letter) || letter === 'special';
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://translatormax.com'; // Added for canonical URL
+  const baseUrl = SITE_URL;
 
   if (!isValidLetter) {
     const title = 'Page Not Found - Translator Max';

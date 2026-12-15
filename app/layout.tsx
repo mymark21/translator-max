@@ -1,10 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
 import { Inter, Roboto_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import FontLoader from "../components/FontLoader";
 import { AuthProvider } from "../contexts/AuthContext";
 import { SubscriptionProvider } from "../contexts/SubscriptionContext";
 import AdSenseScript from "@/components/ads/AdSenseScript";
@@ -13,6 +11,7 @@ import ShareFab from "@/components/share/ShareFab";
 import PricingModal from "../components/pricing/PricingModal";
 import BackToTop from "../components/BackToTop";
 import Script from "next/script";
+import { SITE_NAME, SITE_TWITTER, SITE_URL } from "@/lib/siteConfig";
 
 const inter = Inter({
   subsets: ["latin", "latin-ext"],
@@ -29,12 +28,13 @@ const robotoMono = Roboto_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AI Translator - Fast & Accurate Language Translation | Translator Max",
-  description: "Free AI translator with instant, accurate translations between 60+ languages. Auto-detect source language or choose manually. Fast, reliable AI-powered translation tool.",
-  keywords: "translator, language, translation, creative translation, language learning, text transformation",
+  metadataBase: new URL(SITE_URL),
+  title: "AI Translator - 65+ Languages, Tone Control & Layout PDF | Translator Max",
+  description: "Free AI translator with instant streaming across 65+ languages, 5 AI tones, context hints, voice & layout-preserving PDF/Markdown/TXT translation.",
+  keywords: "AI translator, online translation, free translator, tone translator, PDF translator, language translation, custom translator",
   authors: [{ name: "Translator Max Team" }],
-  creator: "Translator Max",
-  publisher: "Translator Max",
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
 
   // Google Search Console verification
   verification: {
@@ -45,13 +45,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://translatormax.com",
-    title: "AI Translator - Fast & Accurate Language Translation | Translator Max",
-    description: "Free AI translator with instant, accurate translations between 60+ languages. Auto-detect source language or choose manually. Fast, reliable AI-powered translation tool.",
-    siteName: "Translator Max",
+    url: `${SITE_URL}/`,
+    title: "AI Translator - 65+ Languages, Tone Control & Layout PDF | Translator Max",
+    description: "Free AI translator with instant streaming across 65+ languages, 5 AI tones, context hints, voice & layout-preserving PDF/Markdown/TXT translation.",
+    siteName: SITE_NAME,
     images: [
       {
-        url: "https://translatormax.com/android-chrome-512x512.png",
+        url: `${SITE_URL}/android-chrome-512x512.png`,
         width: 512,
         height: 512,
         alt: "Translator Max Logo",
@@ -62,27 +62,27 @@ export const metadata: Metadata = {
   // Twitter
   twitter: {
     card: "summary_large_image",
-    title: "AI Translator - Fast & Accurate Language Translation | Translator Max",
-    description: "Free AI translator with instant, accurate translations between 60+ languages. Auto-detect source language or choose manually. Fast, reliable AI-powered translation tool.",
-    images: ["https://translatormax.com/android-chrome-512x512.png"],
-    creator: "@translatormax",
+    title: "AI Translator - 65+ Languages, Tone Control & Layout PDF | Translator Max",
+    description: "Free AI translator with instant streaming across 65+ languages, 5 AI tones, context hints, voice & layout-preserving PDF/Markdown/TXT translation.",
+    images: [`${SITE_URL}/android-chrome-512x512.png`],
+    creator: SITE_TWITTER,
   },
 
   // Icons and favicons
   icons: {
     icon: [
-      { url: "https://translatormax.com/favicon.ico", type: "image/x-icon" },
-      { url: "https://translatormax.com/favicon.svg", type: "image/svg+xml" },
-      { url: "https://translatormax.com/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-      { url: "https://translatormax.com/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: `${SITE_URL}/favicon.ico`, type: "image/x-icon" },
+      { url: `${SITE_URL}/favicon.svg`, type: "image/svg+xml" },
+      { url: `${SITE_URL}/favicon-32x32.png`, sizes: "32x32", type: "image/png" },
+      { url: `${SITE_URL}/favicon-16x16.png`, sizes: "16x16", type: "image/png" },
     ],
     apple: [
-      { url: "https://translatormax.com/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+      { url: `${SITE_URL}/apple-touch-icon.png`, sizes: "180x180", type: "image/png" },
     ],
     other: [
       {
         rel: "mask-icon",
-        url: "https://translatormax.com/favicon.svg",
+        url: `${SITE_URL}/favicon.svg`,
         color: "#1E90FF",
       },
     ],
@@ -114,17 +114,13 @@ export const viewport: Viewport = {
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // 从中间件注入的请求头中获取语言，用于SSR设置 <html lang="...">
-  const h = await headers();
-  const reqLocale = (h.get('x-locale') || 'en').toLowerCase();
-  const htmlLang = reqLocale === 'zh-tw' ? 'zh-TW' : reqLocale;
   return (
-    <html lang={htmlLang}>
+    <html lang="en">
       <head>
         <Script
           id="umami-analytics"
@@ -152,10 +148,9 @@ export default async function RootLayout({
         )}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="icon" type="image/x-icon" href="https://translatormax.com/favicon.ico" />
+        <link rel="icon" type="image/x-icon" href={`${SITE_URL}/favicon.ico`} />
       </head>
       <body className={`${inter.variable} ${robotoMono.variable} antialiased flex flex-col min-h-screen font-sans bg-slate-50 text-slate-900`}>
-        <FontLoader />
         <AuthProvider>
           <SubscriptionProvider>
             <ShareProvider>

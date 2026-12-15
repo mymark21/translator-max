@@ -9,16 +9,36 @@ const Footer: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
-            <h3 className="text-lg font-semibold mb-4">My Translators</h3>
+            <h3 className="text-lg font-semibold mb-4">Tools &amp; Translators</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/profile" className="hover:text-white transition-colors duration-200">
-                  My Own Translators
+                <Link href="/all-languages" className="hover:text-white transition-colors duration-200">
+                  All 65+ Languages
+                </Link>
+              </li>
+              <li>
+                <Link href="/file/ai-pdf-translator" className="hover:text-white transition-colors duration-200">
+                  AI PDF Translator
+                </Link>
+              </li>
+              <li>
+                <Link href="/file/ai-markdown-translator" className="hover:text-white transition-colors duration-200">
+                  AI Markdown Translator
+                </Link>
+              </li>
+              <li>
+                <Link href="/file/ai-txt-translator" className="hover:text-white transition-colors duration-200">
+                  AI TXT Translator
                 </Link>
               </li>
               <li>
                 <Link href="/create" className="hover:text-white transition-colors duration-200">
                   Create Your Own
+                </Link>
+              </li>
+              <li>
+                <Link href="/profile" className="hover:text-white transition-colors duration-200">
+                  My Own Translators
                 </Link>
               </li>
             </ul>
@@ -106,8 +126,8 @@ const Footer: React.FC = () => {
               </a>
             </div>
             <p className="mt-4 text-sm">
-              <a href="https://translatormax.com" className="hover:text-white transition-colors duration-200">
-                translatormax.com
+              <a href="https://www.translatormax.com" className="hover:text-white transition-colors duration-200">
+                www.translatormax.com
               </a>
             </p>
           </div>
@@ -127,7 +147,7 @@ const Footer: React.FC = () => {
               English to Arabic numbers translator
             </Link>
           </p>
-          <p>Copyright © 2025 Translator Max</p>
+          <p>Copyright © 2026 Translator Max</p>
           <div className="mt-4">
             <a href="https://www.dmca.com/Protection/Status.aspx?ID=91c5c181-a9e7-4baf-b2a9-edba5bda7c14" title="DMCA.com Protection Status" className="dmca-badge" suppressHydrationWarning> <img src="https://images.dmca.com/Badges/dmca_protected_sml_120l.png?ID=91c5c181-a9e7-4baf-b2a9-edba5bda7c14" alt="DMCA.com Protection Status" /></a>
           </div>

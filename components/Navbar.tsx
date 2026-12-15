@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Menu, X, Sparkles, Crown, ChevronDown } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { Menu, X, Sparkles, Crown, ChevronDown, Search } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import LoginButton from './auth/LoginButton';
@@ -10,10 +11,13 @@ import UserProfile from './auth/UserProfile';
 import EmailVerificationBanner from './auth/EmailVerificationBanner';
 import SubscriptionSuccessBanner from './pricing/SubscriptionSuccessBanner';
 import TranslatorMaxIcon from './TranslatorMaxIcon';
+import CommandPalette from './translator/CommandPalette';
 
 const Navbar: React.FC = () => {
+  const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isFilesMenuOpen, setIsFilesMenuOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const filesMenuRef = useRef<HTMLDivElement>(null);
   const { user, isVerifiedUser } = useAuth();
   const { isPro, openPricingModal } = useSubscription();
@@ -21,6 +25,17 @@ const Navbar: React.FC = () => {
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
   };
+
+  useEffect(() => {
+    const handleGlobalShortcut = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    document.addEventListener('keydown', handleGlobalShortcut);
+    return () => document.removeEventListener('keydown', handleGlobalShortcut);
+  }, []);
 
   useEffect(() => {
     if (!isFilesMenuOpen) return;
@@ -45,6 +60,18 @@ const Navbar: React.FC = () => {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isFilesMenuOpen]);
+
+  // /file routes use FileWorkspace's dedicated brand header
+  if (pathname?.startsWith('/file')) {
+    return null;
+  }
+
+  const navLinkClass = (href: string) => {
+    const active = href === '/' ? pathname === '/' : pathname?.startsWith(href);
+    return `font-medium text-sm transition-colors whitespace-nowrap ${
+      active ? 'text-indigo-600 font-semibold' : 'text-slate-600 hover:text-slate-900'
+    }`;
+  };
 
   // Single announcement slot: unverified members get the verification reminder;
   // everyone else gets the lightweight promo strip.
@@ -74,11 +101,11 @@ const Navbar: React.FC = () => {
               </Link>
             </div>
 
-            <div className="hidden lg:flex items-center space-x-6 xl:space-x-7 shrink-0">
-              <Link href="/" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
+            <div className="hidden lg:flex items-center space-x-5 xl:space-x-6 shrink-0">
+              <Link href="/" className={navLinkClass('/')}>
                 Home
               </Link>
-              <Link href="/translators" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
+              <Link href="/translators" className={navLinkClass('/translators')}>
                 All Translators
               </Link>
               <div className="relative" ref={filesMenuRef}>
@@ -98,7 +125,7 @@ const Navbar: React.FC = () => {
                     className="absolute top-full left-0 mt-2 w-56 bg-white border border-slate-200 rounded-lg shadow-lg py-1 z-50"
                   >
                     <Link
-                      href="/translator/ai-txt-translator"
+                      href="/file/ai-txt-translator"
                       role="menuitem"
                       className="block px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
                       onClick={() => setIsFilesMenuOpen(false)}
@@ -106,7 +133,7 @@ const Navbar: React.FC = () => {
                       AI TXT Translator
                     </Link>
                     <Link
-                      href="/translator/ai-markdown-translator"
+                      href="/file/ai-markdown-translator"
                       role="menuitem"
                       className="block px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
                       onClick={() => setIsFilesMenuOpen(false)}
@@ -114,7 +141,7 @@ const Navbar: React.FC = () => {
                       AI Markdown Translator
                     </Link>
                     <Link
-                      href="/translator/ai-pdf-translator"
+                      href="/file/ai-pdf-translator"
                       role="menuitem"
                       className="block px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
                       onClick={() => setIsFilesMenuOpen(false)}
@@ -124,20 +151,27 @@ const Navbar: React.FC = () => {
                   </div>
                 )}
               </div>
-              <Link href="/all-languages" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
+              <Link href="/all-languages" className={navLinkClass('/all-languages')}>
                 All Languages
               </Link>
-              <Link href="/create" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors relative whitespace-nowrap">
+              <Link href="/create" className={`${navLinkClass('/create')} relative`}>
                 Create Your Own
                 <span className="absolute -top-2 -right-6 px-1.5 py-0.5 text-[9px] font-bold bg-blue-50 text-blue-700 border border-blue-200/70 rounded-full uppercase leading-none">new</span>
               </Link>
-              <Link href="/search" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
-                Search
-              </Link>
-              <Link href="/blog" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">
+              <button
+                type="button"
+                onClick={() => setPaletteOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 transition-colors whitespace-nowrap"
+                title="Quick search languages & translators (⌘K)"
+              >
+                <Search size={13} />
+                <span>Search</span>
+                <kbd className="rounded bg-white px-1 py-0.5 text-[10px] font-mono text-slate-400 border border-slate-200">⌘K</kbd>
+              </button>
+              <Link href="/blog" className={navLinkClass('/blog')}>
                 Blog
               </Link>
-              <Link href="/pricing" className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors relative whitespace-nowrap">
+              <Link href="/pricing" className={`${navLinkClass('/pricing')} relative`}>
                 Pricing
                 <span className="absolute -top-4 right-0 px-1.5 py-0.5 text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70 rounded-full uppercase leading-none">No Ads</span>
               </Link>
@@ -165,7 +199,15 @@ const Navbar: React.FC = () => {
               {user ? <UserProfile /> : <LoginButton />}
             </div>
 
-            <div className="lg:hidden flex items-center gap-2">
+            <div className="lg:hidden flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setPaletteOpen(true)}
+                aria-label="Quick search"
+                className="p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+              >
+                <Search size={18} />
+              </button>
               {isPro ? (
                 <span
                   className="pro-gold-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold shadow-2xs select-none"
@@ -215,21 +257,21 @@ const Navbar: React.FC = () => {
                 All Translators
               </Link>
               <Link
-                href="/translator/ai-txt-translator"
+                href="/file/ai-txt-translator"
                 className="block pl-6 pr-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-100"
                 onClick={() => setIsMenuOpen(false)}
               >
                 AI TXT Translator
               </Link>
               <Link
-                href="/translator/ai-markdown-translator"
+                href="/file/ai-markdown-translator"
                 className="block pl-6 pr-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-100"
                 onClick={() => setIsMenuOpen(false)}
               >
                 AI Markdown Translator
               </Link>
               <Link
-                href="/translator/ai-pdf-translator"
+                href="/file/ai-pdf-translator"
                 className="block pl-6 pr-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-100"
                 onClick={() => setIsMenuOpen(false)}
               >
@@ -300,6 +342,7 @@ const Navbar: React.FC = () => {
           </div>
         )}
       </nav>
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </>
   );
 };

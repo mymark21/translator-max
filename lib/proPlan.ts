@@ -70,3 +70,58 @@ export function isMeteredTier(tier: string | UserTier): tier is 'verified' | 'pr
 export function usageKeyForUser(uid: string): string {
   return `u:${uid}`;
 }
+
+/** PDF page allowances. Must mirror cloudflare-worker/translator-api/src/usage-config.ts PDF_LIMITS. */
+export const PDF_FREE_PAGES_PER_DAY = 10;
+export const PDF_PAGES_PER_DAY: Record<UserTier, number> = {
+  guest: PDF_FREE_PAGES_PER_DAY,
+  verified: PDF_FREE_PAGES_PER_DAY,
+  pro: 50,
+};
+
+/**
+ * @deprecated Attempt-based gating has been replaced by the daily page budget (PDF_FREE_PAGES_PER_DAY).
+ * Retained for backward compatibility.
+ */
+export const PDF_FREE_ATTEMPTS_PER_DAY: Record<UserTier, number> = {
+  guest: 0,
+  verified: 0,
+  pro: 0,
+};
+
+/**
+ * @deprecated Replaced by daily page budget. In the new model, single-attempt page ceiling
+ * matches the daily page ceiling for that tier.
+ */
+export const PDF_FREE_PAGES_PER_ATTEMPT = PDF_FREE_PAGES_PER_DAY;
+
+/** How many pages this tier may send for translation in one attempt. 0 = no per-attempt cap. */
+export function pdfPagesPerAttempt(tier: UserTier): number {
+  return PDF_PAGES_PER_DAY[tier];
+}
+
+/** Daily PDF page limit for this tier. */
+export function pdfPagesPerDay(tier: UserTier): number {
+  return PDF_PAGES_PER_DAY[tier];
+}
+
+/**
+ * @deprecated No longer used as gate. Daily page budget is used instead.
+ * Returns 0 to indicate no attempt ceiling.
+ */
+export function pdfAttemptsPerDay(tier: UserTier): number {
+  return 0;
+}
+
+/** TXT and Markdown file allowances per rolling day. Must mirror cloudflare-worker/translator-api/src/usage-config.ts. */
+export const TEXT_FILES_PER_DAY = 10;
+export const TEXT_FILES_PER_DAY_BY_TIER: Record<UserTier, number> = {
+  guest: TEXT_FILES_PER_DAY,
+  verified: TEXT_FILES_PER_DAY,
+  pro: 0, // 0 = unmetered daily files for Pro
+};
+
+/** Number of text/markdown files this tier may translate per rolling 24-hour day (0 = unmetered). */
+export function textFilesPerDay(tier: UserTier): number {
+  return TEXT_FILES_PER_DAY_BY_TIER[tier];
+}

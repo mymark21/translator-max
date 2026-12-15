@@ -18,7 +18,79 @@ import {
 import { APP_CONFIG } from '../../lib/config';
 import { getTranslatorByIdTemp } from '../../lib/translatorTempSource';
 
-const SITE_URL = 'https://www.translatormax.com';
+import { SITE_NAME, SITE_URL } from '../../lib/siteConfig';
+import type { Translator } from '../../types';
+
+const STOP_WORDS = new Set([
+  'translator',
+  'translate',
+  'translation',
+  'ai',
+  'free',
+  'online',
+  'tool',
+  'text',
+  'converter',
+  'generator',
+  'to',
+  'and',
+  'the',
+  'for',
+  'of',
+  'in',
+  'with',
+  'a',
+  'an',
+]);
+
+function tokenizeTranslator(item: Translator): Set<string> {
+  const raw = `${item.id} ${item.name} ${item.shortDescription || ''}`
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, ' ');
+  const tokens = new Set<string>();
+  for (const part of raw.split(/[\s-]+/)) {
+    if (part.length >= 2 && !STOP_WORDS.has(part)) {
+      tokens.add(part);
+    }
+  }
+  return tokens;
+}
+
+function stableHash(str: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function selectRelatedTranslators(
+  current: Translator,
+  all: Translator[],
+  limit = 6
+): Translator[] {
+  const targetTokens = tokenizeTranslator(current);
+
+  const scored = all
+    .filter((t) => t.id !== current.id)
+    .map((candidate) => {
+      const candTokens = tokenizeTranslator(candidate);
+      let overlap = 0;
+      for (const tok of candTokens) {
+        if (targetTokens.has(tok)) overlap += 1;
+      }
+      const tieBreaker = stableHash(`${current.id}:${candidate.id}`);
+      return { candidate, overlap, tieBreaker };
+    });
+
+  scored.sort((a, b) => {
+    if (b.overlap !== a.overlap) return b.overlap - a.overlap;
+    return a.tieBreaker - b.tieBreaker;
+  });
+
+  return scored.slice(0, limit).map((s) => s.candidate);
+}
 const localeMap: Record<TranslatorLocale, string> = {
   en: 'en_US',
   es: 'es_ES',
@@ -49,10 +121,7 @@ export async function renderTranslatorPage(translatorId: string, locale: Transla
   const messages = await getTranslatorMessages(locale);
 
   const allTranslators = await listTranslatorsTemp();
-  const otherTranslators = allTranslators
-    .filter((t) => t.id !== translator.id)
-    .sort(() => 0.5 - Math.random())
-    .slice(0, 3);
+  const otherTranslators = selectRelatedTranslators(translator, allTranslators, 6);
 
   const availableLocales = getTranslatorLocales(translatorId);
   const otherEnabledInLocaleIds = otherTranslators
@@ -82,9 +151,10 @@ function buildAlternates(translatorId: string) {
 
   locales.forEach((locale) => {
     const key = locale === 'zh-tw' ? 'zh-TW' : locale;
-    languages[key] = buildTranslatorUrl(translatorId, locale);
+    languages[key] = `${SITE_URL}${buildTranslatorUrl(translatorId, locale)}`;
   });
 
+  languages['x-default'] = `${SITE_URL}${buildTranslatorUrl(translatorId, DEFAULT_TRANSLATOR_LOCALE)}`;
   return languages;
 }
 
@@ -124,7 +194,7 @@ export async function buildTranslatorMetadata(translatorId: string, locale: Tran
       description,
       url,
       type: 'website',
-      siteName: 'Translator Max',
+      siteName: SITE_NAME,
       locale: localeMap[locale],
     },
     twitter: {
