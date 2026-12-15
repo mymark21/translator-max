@@ -8,6 +8,7 @@ import {
   guardTranslation,
   releaseQuotaForFailure,
 } from '../../../lib/translationGuard';
+import { getClientIp, logAiRequest } from '../../../lib/requestMeta';
 
 export const runtime = 'nodejs';
 
@@ -27,6 +28,7 @@ export async function POST(req: NextRequest) {
       files?: unknown;
     };
     const { text, segments, translatorId, idToken, targetLang, pdfPages } = body;
+    const clientIp = getClientIp(req);
 
     // Layout-preserving PDF export sends the document as numbered segments so
     // each translation can be placed back into its own layout block.
@@ -69,6 +71,7 @@ export async function POST(req: NextRequest) {
         : undefined;
 
     const guard = await guardTranslation(sourceText, idToken, {
+      clientIp,
       pdfPages: parsedPdfPages,
       fileHash,
       batchStart,
@@ -76,6 +79,14 @@ export async function POST(req: NextRequest) {
       files,
     });
     if (!guard.ok) {
+      logAiRequest({
+        route: '/api/translate',
+        status: 'blocked',
+        ip: clientIp,
+        translatorId,
+        inputChars: sourceText.length,
+        detail: String(guard.response.status),
+      });
       if (guard.response.status === 429) {
         try {
           const raw = await guard.response.text();
@@ -123,6 +134,16 @@ export async function POST(req: NextRequest) {
       return guard.response;
     }
 
+    const startedAt = Date.now();
+    logAiRequest({
+      route: '/api/translate',
+      status: 'start',
+      ip: clientIp,
+      tier: guard.identity.tier,
+      uid: guard.identity.uid,
+      translatorId,
+      inputChars: sourceText.length,
+    });
 
     const cleanedLang = typeof targetLang === 'string' ? targetLang.trim() : '';
     const isValidLang = cleanedLang.length > 0 && languagesData.languages.some((l) => l.name === cleanedLang);
@@ -176,18 +197,38 @@ export async function POST(req: NextRequest) {
     const encoder = new TextEncoder();
     const readable = new ReadableStream<Uint8Array>({
       async start(controller) {
+        let outputChars = 0;
+        let failed = false;
+        let detail: string | undefined;
         try {
           let truncated = false;
           for await (const chunk of stream) {
             const choice = chunk.choices[0];
             if (choice?.finish_reason === 'length') truncated = true;
             const content = choice?.delta?.content || '';
-            if (content) controller.enqueue(encoder.encode(content));
+            if (content) {
+              outputChars += content.length;
+              controller.enqueue(encoder.encode(content));
+            }
           }
           if (truncated) controller.enqueue(encoder.encode(TRUNCATION_NOTICE));
         } catch (err) {
+          failed = true;
+          detail = err instanceof Error ? err.message.slice(0, 160) : 'stream_error';
           controller.error(err);
         } finally {
+          logAiRequest({
+            route: '/api/translate',
+            status: failed ? 'error' : 'done',
+            ip: clientIp,
+            tier: guard.identity.tier,
+            uid: guard.identity.uid,
+            translatorId,
+            inputChars: sourceText.length,
+            outputChars,
+            ms: Date.now() - startedAt,
+            ...(detail ? { detail } : {}),
+          });
           controller.close();
         }
       },

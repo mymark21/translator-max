@@ -3,31 +3,31 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://www.translatormax.com/</loc>
-    <lastmod>2026-11-07T05:28:07.000Z</lastmod>
+    <lastmod>2026-12-15T05:58:12.000Z</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://www.translatormax.com/about</loc>
-    <lastmod>2026-09-20T01:29:04.000Z</lastmod>
+    <lastmod>2026-12-15T05:58:12.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://www.translatormax.com/acceptable-use-policy</loc>
-    <lastmod>2026-09-23T06:02:16.000Z</lastmod>
+    <lastmod>2026-12-15T05:58:12.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://www.translatormax.com/all-languages</loc>
-    <lastmod>2025-08-14T16:32:23.000Z</lastmod>
+    <lastmod>2026-12-15T05:58:12.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://www.translatormax.com/blog</loc>
-    <lastmod>2025-08-05T09:14:59.000Z</lastmod>
+    <lastmod>2026-12-15T05:58:12.000Z</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
@@ -111,7 +111,7 @@
   </url>
   <url>
     <loc>https://www.translatormax.com/pricing</loc>
-    <lastmod>2026-09-22T11:24:35.000Z</lastmod>
+    <lastmod>2026-12-15T05:58:12.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -129,7 +129,7 @@
   </url>
   <url>
     <loc>https://www.translatormax.com/search</loc>
-    <lastmod>2026-03-07T17:22:45.000Z</lastmod>
+    <lastmod>2026-12-15T05:58:12.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -147,13 +147,13 @@
   </url>
   <url>
     <loc>https://www.translatormax.com/test/hypertranslator</loc>
-    <lastmod>2025-11-29T06:57:42.000Z</lastmod>
+    <lastmod>2026-12-15T05:58:12.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://www.translatormax.com/test/test-page</loc>
-    <lastmod>2026-09-20T01:29:04.000Z</lastmod>
+    <lastmod>2026-12-15T05:58:12.000Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -15431,7 +15431,7 @@
   </url>
   <url>
     <loc>https://www.translatormax.com/translators</loc>
-    <lastmod>2025-11-28T11:45:26.000Z</lastmod>
+    <lastmod>2026-12-15T05:58:12.000Z</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>

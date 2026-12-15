@@ -7,6 +7,7 @@ import {
   guardTranslation,
   releaseQuotaForFailure,
 } from '../../../../lib/translationGuard';
+import { getClientIp } from '../../../../lib/requestMeta';
 
 export const runtime = 'nodejs';
 /** Ten scanned pages at roughly 12 s each still fits well inside this. */
@@ -148,9 +149,12 @@ export async function POST(req: NextRequest) {
     return json({ error: 'payload_too_large', limit: MAX_TOTAL_BYTES }, 413);
   }
 
+  const clientIp = getClientIp(req);
+
   // One guard call for the whole request, metered by page count exactly like
   // the PDF path in app/api/translate/generic/route.ts.
   const guard = await guardTranslation(GUARD_PLACEHOLDER, idToken, {
+    clientIp,
     pdfPages: parsed.length,
     fileHash,
     batchStart,

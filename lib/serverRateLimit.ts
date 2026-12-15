@@ -1,73 +1,68 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
+import { getClientIp } from './requestMeta';
 
-/**
- * 请求限流信息接口
- * 用于记录每个IP的请求次数和上次重置时间
- */
 interface RateLimitInfo {
-  count: number;      // 当前时间窗口内的请求次数
-  lastReset: number;  // 上次重置计数器的时间戳
+  count: number;
+  lastReset: number;
+  windowMs: number;
 }
 
 /**
- * 内存存储请求计数
- * 注意: 服务器重启时会重置所有计数
- * 生产环境建议替换为Redis等持久化存储
+ * In-memory counters. Single-container deployment; counts reset on restart.
+ * Bounded so a flood of distinct keys cannot grow it without limit.
  */
-const requests = new Map<string, RateLimitInfo>();
+const buckets = new Map<string, RateLimitInfo>();
+const MAX_BUCKETS = 50_000;
 
-// 限流配置
-const WINDOW_SIZE_MS = 60 * 1000;        // 时间窗口大小: 1分钟
-const MAX_REQUESTS_PER_WINDOW = 30;      // 每个窗口允许的最大请求数: 30次/分钟
+const WINDOW_SIZE_MS = 60 * 1000; // 1 minute
+const MAX_REQUESTS_PER_WINDOW = 30; // per IP, across all AI endpoints
 
-/**
- * 服务器端请求限流函数
- * 
- * 基于IP地址的简单限流实现，同时允许谷歌爬虫无限制访问
- * 
- * @param req - Next.js请求对象
- * @returns 包含限流状态和重试时间的对象
- */
-export function serverRateLimit(req: NextRequest) {
-  // 获取客户端IP地址
-  // 在代理环境(如Vercel)中使用x-forwarded-for
-  const ip = req.headers.get('x-forwarded-for') || 'unknown';
+function prune(now: number): void {
+  if (buckets.size <= MAX_BUCKETS) return;
+  for (const [key, info] of buckets) {
+    if (now - info.lastReset > info.windowMs) buckets.delete(key);
+  }
+  // Still oversized after pruning stale entries: drop oldest insertion order.
+  while (buckets.size > MAX_BUCKETS) {
+    const oldest = buckets.keys().next().value;
+    if (oldest === undefined) break;
+    buckets.delete(oldest);
+  }
+}
 
-  // 检查是否为搜索引擎爬虫(特别是谷歌爬虫)
-  const userAgent = req.headers.get('user-agent') || '';
+function hit(key: string, windowMs: number, max: number) {
+  const now = Date.now();
+  let info = buckets.get(key);
 
-  // 谷歌爬虫识别 - 允许所有谷歌爬虫变体无限制访问
-  // Googlebot (标准网页爬虫)
-  // Googlebot-Image (图片爬虫)
-  // Googlebot-Mobile (移动网页爬虫)
-  // Googlebot-News (新闻爬虫)
-  // Googlebot-Video (视频爬虫)
-  if (userAgent.includes('Googlebot') ||
-    userAgent.includes('Google-Site-Verification') ||
-    userAgent.includes('Google Web Preview')) {
-    // 优先处理谷歌爬虫，不进行任何限制
+  if (!info || now - info.lastReset > windowMs) {
+    info = { count: 1, lastReset: now, windowMs };
+    buckets.set(key, info);
+    prune(now);
     return { limited: false };
   }
 
-  const now = Date.now();
-  let info = requests.get(ip);
-
-  if (!info || now - info.lastReset > WINDOW_SIZE_MS) {
-    // 重置或初始化此IP的计数
-    info = { count: 1, lastReset: now };
-    requests.set(ip, info);
-  } else {
-    // 增加请求计数
-    info.count++;
-    if (info.count > MAX_REQUESTS_PER_WINDOW) {
-      // 超出限制，返回限流信息
-      return {
-        limited: true,
-        retryAfter: Math.ceil((info.lastReset + WINDOW_SIZE_MS - now) / 1000)
-      };
-    }
+  info.count++;
+  if (info.count > max) {
+    return {
+      limited: true,
+      retryAfter: Math.max(1, Math.ceil((info.lastReset + windowMs - now) / 1000)),
+    };
   }
-
-  // 未超出限制
   return { limited: false };
-} 
+}
+
+/**
+ * Per-IP request limit for AI endpoints.
+ *
+ * Keys on CF-Connecting-IP (the origin only accepts Cloudflare traffic), not
+ * on the client-controlled X-Forwarded-For header. No crawler UA exemption:
+ * search crawlers have no reason to call these APIs.
+ */
+export function serverRateLimit(req: NextRequest) {
+  return hit(`ip:${getClientIp(req)}`, WINDOW_SIZE_MS, MAX_REQUESTS_PER_WINDOW);
+}
+
+/** Per-user rolling 24h action limit for authenticated AI endpoints. */
+export function serverUserDailyLimit(uid: string, action: string, max: number) {
+  return hit(`daily:${action}:${uid}`, 24 * 60 * 60 * 1000, max);
+}

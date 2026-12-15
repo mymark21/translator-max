@@ -9,7 +9,9 @@ from translate_json import JSONTranslator
 
 def main():
     # 设置环境变量
-    api_key = os.getenv('NEXT_PUBLIC_DEEPSEEK_API_KEY', 'sk-f48d94fc8ef84177bae3afe2a7a5eee7')
+    api_key = os.getenv('NEXT_PUBLIC_DEEPSEEK_API_KEY')
+    if not api_key:
+        raise SystemExit('NEXT_PUBLIC_DEEPSEEK_API_KEY is required')
 
     # 创建翻译器
     translator = JSONTranslator(

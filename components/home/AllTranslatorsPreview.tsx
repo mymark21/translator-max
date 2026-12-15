@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import TranslatorCard from "@/components/TranslatorCard";
 import { Translator } from "@/types";
+import { buildTranslatorUrl, DEFAULT_TRANSLATOR_LOCALE } from "@/lib/translatorLocalesCore";
 
 // Function to shuffle array and get random items
 const getRandomTranslators = (translators: Translator[], count: number): Translator[] => {
@@ -23,7 +23,7 @@ export default function AllTranslatorsPreview() {
         const list: Translator[] = data?.translators || [];
         const selected = getRandomTranslators(list, Math.min(30, list.length));
         setRandomTranslators(selected);
-      } catch (e) {
+      } catch {
         setRandomTranslators([]);
       } finally {
         setIsLoading(false);
@@ -57,16 +57,20 @@ export default function AllTranslatorsPreview() {
 
         {randomTranslators.length > 0 ? (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-12">
+            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-3 mb-12">
               {randomTranslators.map((translator) => (
-                <TranslatorCard key={translator.id} translator={translator} />
+                <li key={translator.id} className="min-w-0">
+                  <Link
+                    href={buildTranslatorUrl(translator.id, DEFAULT_TRANSLATOR_LOCALE)}
+                    className="text-sm text-blue-600 hover:text-blue-800 hover:underline break-words"
+                  >
+                    {translator.name}
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
 
             <div className="text-center">
-              <div className="mb-4">
-                <p className="text-gray-600 mb-6">This is just a sample!</p>
-              </div>
               <Link
                 href="/translators"
                 className="inline-block bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg font-medium shadow-sm transition-all duration-200 text-lg hover:shadow-md transform hover:-translate-y-1"

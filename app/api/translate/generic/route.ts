@@ -9,6 +9,7 @@ import {
   guardTranslation,
   releaseQuotaForFailure,
 } from '../../../../lib/translationGuard';
+import { getClientIp, logAiRequest } from '../../../../lib/requestMeta';
 
 export const runtime = 'nodejs';
 
@@ -256,6 +257,7 @@ export async function POST(req: NextRequest) {
 
     void sourceLanguageCode;
     void targetLanguageCode;
+    const clientIp = getClientIp(req);
 
     // Layout-preserving PDF export sends the document as numbered segments so
     // each translation can be placed back into its own layout block. Same
@@ -296,6 +298,7 @@ export async function POST(req: NextRequest) {
     // One guard call per request. Batches below are an implementation detail
     // and must never consume quota again.
     const guard = await guardTranslation(sourceText, idToken, {
+      clientIp,
       pdfPages: parsedPdfPages,
       fileHash,
       batchStart,
@@ -303,8 +306,25 @@ export async function POST(req: NextRequest) {
       files,
     });
     if (!guard.ok) {
+      logAiRequest({
+        route: '/api/translate/generic',
+        status: 'blocked',
+        ip: clientIp,
+        inputChars: sourceText.length,
+        detail: String(guard.response.status),
+      });
       return guard.response;
     }
+
+    const startedAt = Date.now();
+    logAiRequest({
+      route: '/api/translate/generic',
+      status: 'start',
+      ip: clientIp,
+      tier: guard.identity.tier,
+      uid: guard.identity.uid,
+      inputChars: sourceText.length,
+    });
 
     const apiKey = process.env.DEEPSEEK_API_KEY;
     if (!apiKey) {
@@ -357,18 +377,37 @@ export async function POST(req: NextRequest) {
       const encoder = new TextEncoder();
       const readable = new ReadableStream<Uint8Array>({
         async start(controller) {
+          let outputChars = 0;
+          let failed = false;
+          let detail: string | undefined;
           try {
             let truncated = false;
             for await (const chunk of stream) {
               const choice = chunk.choices[0];
               if (choice?.finish_reason === 'length') truncated = true;
               const content = choice?.delta?.content || '';
-              if (content) controller.enqueue(encoder.encode(content));
+              if (content) {
+                outputChars += content.length;
+                controller.enqueue(encoder.encode(content));
+              }
             }
             if (truncated) controller.enqueue(encoder.encode(TRUNCATION_NOTICE));
           } catch (err) {
+            failed = true;
+            detail = err instanceof Error ? err.message.slice(0, 160) : 'stream_error';
             controller.error(err);
           } finally {
+            logAiRequest({
+              route: '/api/translate/generic',
+              status: failed ? 'error' : 'done',
+              ip: clientIp,
+              tier: guard.identity.tier,
+              uid: guard.identity.uid,
+              inputChars: sourceText.length,
+              outputChars,
+              ms: Date.now() - startedAt,
+              ...(detail ? { detail } : {}),
+            });
             controller.close();
           }
         },
@@ -395,6 +434,9 @@ export async function POST(req: NextRequest) {
     const readable = new ReadableStream<Uint8Array>({
       async start(controller) {
         let anySucceeded = false;
+        let outputChars = 0;
+        let failed = false;
+        let detail: string | undefined;
         try {
           for (let b = 0; b < batches.length; b++) {
             // The client navigated away or aborted: stop spending model calls.
@@ -426,6 +468,7 @@ export async function POST(req: NextRequest) {
             for (let i = 0; i < batch.length; i++) {
               chunk += `[[${batch[i] + 1}]] ${texts[i] ?? ''}\n`;
             }
+            outputChars += chunk.length;
             controller.enqueue(encoder.encode(chunk));
           }
 
@@ -436,8 +479,22 @@ export async function POST(req: NextRequest) {
             await releaseQuotaForFailure(guard.quota);
           }
         } catch (err) {
+          failed = true;
+          detail = err instanceof Error ? err.message.slice(0, 160) : 'stream_error';
           controller.error(err);
           return;
+        } finally {
+          logAiRequest({
+            route: '/api/translate/generic',
+            status: failed ? 'error' : 'done',
+            ip: clientIp,
+            tier: guard.identity.tier,
+            uid: guard.identity.uid,
+            inputChars: sourceText.length,
+            outputChars,
+            ms: Date.now() - startedAt,
+            ...(detail ? { detail } : {}),
+          });
         }
         controller.close();
       },

@@ -1,3 +1,4 @@
+import { createHash } from 'crypto';
 import {
   UserTier,
   MAX_CHARS_BY_TIER,
@@ -121,6 +122,46 @@ export interface GuardTranslationOptions {
   files?: number;
   batchStart?: number;
   pageIndex?: number;
+  /** Client IP from requestMeta.getClientIp(); used to meter guests. */
+  clientIp?: string;
+  /** Extra prompt characters that cost tokens (e.g. custom rules). */
+  extraChars?: number;
+}
+
+/**
+ * Normalize an IP for guest quota keys. IPv6 addresses are bucketed by /64 so
+ * a visitor rotating the interface identifier in the same prefix does not get
+ * a fresh quota every request.
+ */
+function normalizeIpForQuota(ip: string): string {
+  const addr = (ip || 'unknown').trim().toLowerCase().split('%')[0];
+  if (!addr.includes(':')) return addr;
+
+  const [head, tail] = addr.split('::');
+  const h = head ? head.split(':').filter(Boolean) : [];
+  const t = tail !== undefined ? tail.split(':').filter(Boolean) : [];
+  let groups: string[];
+  if (tail !== undefined) {
+    const fill = Math.max(0, 8 - h.length - t.length);
+    groups = [...h, ...Array<string>(fill).fill('0'), ...t];
+  } else {
+    groups = h;
+  }
+  if (groups.length < 4) return addr;
+  const prefix = groups
+    .slice(0, 4)
+    .map((g) => g.replace(/^0+(?=.)/, ''))
+    .join(':');
+  return `${prefix}::/64`;
+}
+
+export function guestUsageKeyForIp(ip: string): string {
+  const normalized = normalizeIpForQuota(ip);
+  const hash = createHash('sha256')
+    .update(`guest:${normalized}`)
+    .digest('hex')
+    .slice(0, 32);
+  return `g:${hash}`;
 }
 
 export async function guardTranslation(
@@ -206,125 +247,142 @@ export async function guardTranslation(
 
   const isTextFile = opts?.kind === 'text_file' || opts?.files !== undefined;
 
-  let quota: QuotaSnapshot | null = null;
-  if (isMeteredTier(identity.tier) && identity.userKey) {
-    if (isTextFile) {
-      quota = await consumeFileQuota(
-        identity.userKey,
-        identity.tier,
-        fileHash,
-        text.length
+  const extraChars =
+    typeof opts?.extraChars === 'number' &&
+    Number.isFinite(opts.extraChars) &&
+    opts.extraChars > 0
+      ? Math.floor(opts.extraChars)
+      : 0;
+  const billableChars = text.length + extraChars;
+
+  const effectiveKey = isMeteredTier(identity.tier)
+    ? identity.userKey || (identity.uid ? usageKeyForUser(identity.uid) : 'unknown')
+    : guestUsageKeyForIp(
+        typeof opts?.clientIp === 'string' && opts.clientIp.trim()
+          ? opts.clientIp.trim()
+          : 'unknown'
       );
-    } else if (pdfPages !== undefined) {
-      if (fileHash && typeof pageIndex === 'number') {
-        quota = await consumePdfPageQuota(
-          identity.userKey,
-          identity.tier,
-          fileHash,
-          pageIndex,
-          pdfPages
-        );
-      } else {
-        quota = await consumeQuota(identity.userKey, identity.tier, 0, pdfPages, {
-          fileHash,
-          pageIndex,
-          kind: 'pdf',
-        });
-      }
+  const effectiveTier: UserTier = isMeteredTier(identity.tier) ? identity.tier : 'verified';
+
+  let quota: QuotaSnapshot | null = null;
+  if (isTextFile) {
+    quota = await consumeFileQuota(
+      effectiveKey,
+      effectiveTier,
+      fileHash,
+      billableChars
+    );
+  } else if (pdfPages !== undefined) {
+    if (fileHash && typeof pageIndex === 'number') {
+      quota = await consumePdfPageQuota(
+        effectiveKey,
+        effectiveTier,
+        fileHash,
+        pageIndex,
+        pdfPages
+      );
     } else {
-      quota = await consumeQuota(identity.userKey, identity.tier, text.length);
+      quota = await consumeQuota(effectiveKey, effectiveTier, 0, pdfPages, {
+        fileHash,
+        pageIndex,
+        kind: 'pdf',
+      });
     }
+  } else {
+    quota = await consumeQuota(effectiveKey, effectiveTier, billableChars);
+  }
 
-    if (!quota.allowed) {
-      if (quota.reason === 'FILE_DAILY_LIMIT' || quota.code === 'file_budget') {
-        let retryAfter = 3600;
-        if (quota.resetAt) {
-          const resetMs = new Date(quota.resetAt).getTime();
-          if (!Number.isNaN(resetMs)) {
-            retryAfter = Math.max(60, Math.ceil((resetMs - Date.now()) / 1000));
-          }
+  if (quota && !quota.allowed) {
+    if (quota.reason === 'FILE_DAILY_LIMIT' || quota.code === 'file_budget') {
+      let retryAfter = 3600;
+      if (quota.resetAt) {
+        const resetMs = new Date(quota.resetAt).getTime();
+        if (!Number.isNaN(resetMs)) {
+          retryAfter = Math.max(60, Math.ceil((resetMs - Date.now()) / 1000));
         }
-        return {
-          ok: false,
-          response: new Response(
-            JSON.stringify({
-              error: 'file_budget',
-              code: 'file_budget',
-              reason: quota.reason || 'FILE_DAILY_LIMIT',
-              resetAt: quota.resetAt,
-              used: quota.used ?? quota.textFilesUsed ?? 10,
-              limit: quota.limit ?? quota.textFilesLimit ?? 10,
-              remaining: quota.remaining ?? 0,
-            }),
-            {
-              status: 429,
-              headers: {
-                'Content-Type': 'application/json',
-                'Cache-Control': 'no-store',
-                'Retry-After': String(retryAfter),
-              },
-            }
-          ),
-        };
       }
-
-      if (quota.reason === 'PDF_DAILY_LIMIT' || quota.reason === 'PDF_PAGE_LIMIT') {
-        let retryAfter = 3600;
-        if (quota.resetAt) {
-          const resetMs = new Date(quota.resetAt).getTime();
-          if (!Number.isNaN(resetMs)) {
-            retryAfter = Math.max(60, Math.ceil((resetMs - Date.now()) / 1000));
-          }
-        }
-        return {
-          ok: false,
-          response: new Response(
-            JSON.stringify({
-              error: 'pdf_quota_exceeded',
-              reason: quota.reason,
-              resetAt: quota.resetAt,
-              used: quota.used,
-              limit: quota.limit,
-            }),
-            {
-              status: 429,
-              headers: {
-                'Content-Type': 'application/json',
-                'Cache-Control': 'no-store',
-                'Retry-After': String(retryAfter),
-              },
-            }
-          ),
-        };
-      }
-
-      const error = quota.reason || 'HOURLY_LIMIT';
-      const body: Record<string, unknown> = {
-        error,
-        tier: identity.tier,
-        limit: quota.limit ?? rateLimitForTier(identity.tier),
-        used: quota.used ?? rateLimitForTier(identity.tier),
-        remaining: quota.remaining ?? 0,
-        resetAt: quota.resetAt || new Date().toISOString(),
-        monthlyUsed: quota.monthlyUsed ?? 0,
-        monthlyLimit: quota.monthlyLimit ?? MONTHLY_CHARS_BY_TIER[identity.tier],
-      };
-
-      if (identity.tier === 'verified') {
-        body.upgradeUrl = '/pricing';
-      }
-
       return {
         ok: false,
-        response: new Response(JSON.stringify(body), {
-          status: 429,
-          headers: {
-            'Content-Type': 'application/json',
-            'Cache-Control': 'no-store',
-          },
-        }),
+        response: new Response(
+          JSON.stringify({
+            error: 'file_budget',
+            code: 'file_budget',
+            reason: quota.reason || 'FILE_DAILY_LIMIT',
+            resetAt: quota.resetAt,
+            used: quota.used ?? quota.textFilesUsed ?? 10,
+            limit: quota.limit ?? quota.textFilesLimit ?? 10,
+            remaining: quota.remaining ?? 0,
+          }),
+          {
+            status: 429,
+            headers: {
+              'Content-Type': 'application/json',
+              'Cache-Control': 'no-store',
+              'Retry-After': String(retryAfter),
+            },
+          }
+        ),
       };
     }
+
+    if (quota.reason === 'PDF_DAILY_LIMIT' || quota.reason === 'PDF_PAGE_LIMIT') {
+      let retryAfter = 3600;
+      if (quota.resetAt) {
+        const resetMs = new Date(quota.resetAt).getTime();
+        if (!Number.isNaN(resetMs)) {
+          retryAfter = Math.max(60, Math.ceil((resetMs - Date.now()) / 1000));
+        }
+      }
+      return {
+        ok: false,
+        response: new Response(
+          JSON.stringify({
+            error: 'pdf_quota_exceeded',
+            reason: quota.reason,
+            resetAt: quota.resetAt,
+            used: quota.used,
+            limit: quota.limit,
+          }),
+          {
+            status: 429,
+            headers: {
+              'Content-Type': 'application/json',
+              'Cache-Control': 'no-store',
+              'Retry-After': String(retryAfter),
+            },
+          }
+        ),
+      };
+    }
+
+    const error = quota.reason || 'HOURLY_LIMIT';
+    const body: Record<string, unknown> = {
+      error,
+      tier: identity.tier,
+      limit: quota.limit ?? rateLimitForTier(identity.tier),
+      used: quota.used ?? rateLimitForTier(identity.tier),
+      remaining: quota.remaining ?? 0,
+      resetAt: quota.resetAt || new Date().toISOString(),
+      monthlyUsed: quota.monthlyUsed ?? 0,
+      monthlyLimit:
+        quota.monthlyLimit ??
+        (identity.tier === 'guest' ? 1_000_000 : MONTHLY_CHARS_BY_TIER[identity.tier]),
+    };
+
+    if (identity.tier === 'verified') {
+      body.upgradeUrl = '/pricing';
+    }
+
+    return {
+      ok: false,
+      response: new Response(JSON.stringify(body), {
+        status: 429,
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store',
+        },
+      }),
+    };
   }
 
   const headers = buildSuccessHeaders(identity, quota);
