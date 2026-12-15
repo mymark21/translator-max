@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSubscription, isUserPro } from '../../../../lib/subscriptionStore';
+import { getSubscription, isSubscriptionActive } from '../../../../lib/subscriptionStore';
 
 export const runtime = 'nodejs';
 
@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
 
     const query = { userId, email };
     const subscription = await getSubscription(query);
-    const isPro = await isUserPro(query);
+    const isPro = isSubscriptionActive(subscription);
 
     return NextResponse.json({ success: true, isPro, subscription });
   } catch (err: any) {

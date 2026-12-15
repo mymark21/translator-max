@@ -1,5 +1,11 @@
 import { NextRequest } from 'next/server';
-import OpenAI from 'openai';
+import {
+  STREAM_RESPONSE_HEADERS,
+  createStreamWithRetry,
+  getOpenAIClient,
+  isAbortLikeError,
+  isTransientAiError,
+} from '../../../../lib/aiClient';
 import { MAX_OUTPUT_TOKENS_BY_TIER } from '../../../../lib/proPlan';
 import { TRUNCATION_NOTICE } from '../../../../lib/truncationNotice';
 import {
@@ -77,32 +83,42 @@ export async function POST(req: NextRequest) {
       return new Response('API key missing', { status: 500 });
     }
 
-    const openai = new OpenAI({
+    const openai = getOpenAIClient(
       apiKey,
-      baseURL: process.env.AI_API_BASE_URL || 'https://api.deepseek.com/v1',
-    });
+      process.env.AI_API_BASE_URL || 'https://api.deepseek.com/v1'
+    );
 
     const systemPrompt = `${rules}
 
 IMPORTANT INSTRUCTION: Your task is to transform or translate the user's input text according to the style and rules defined above. Do NOT respond conversationally to the input. Do NOT answer questions or react to the content. Simply output the transformed/translated result directly. Do not add explanations, introductions, or quotation marks around the result.`;
 
-    let stream;
+    let streamHandle: Awaited<
+      ReturnType<typeof createStreamWithRetry<AsyncIterable<any>>>
+    >;
     try {
-      stream = await openai.chat.completions.create({
-        model: process.env.AI_MODEL || 'deepseek-chat',
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: text },
-        ],
-        stream: true,
-        temperature: 0.7,
-        max_tokens: MAX_OUTPUT_TOKENS_BY_TIER[guard.identity.tier],
-      });
+      streamHandle = await createStreamWithRetry(
+        (signal) =>
+          openai.chat.completions.create(
+            {
+              model: process.env.AI_MODEL || 'deepseek-chat',
+              messages: [
+                { role: 'system', content: systemPrompt },
+                { role: 'user', content: text },
+              ],
+              stream: true,
+              temperature: 0.7,
+              max_tokens: MAX_OUTPUT_TOKENS_BY_TIER[guard.identity.tier],
+            },
+            { signal }
+          ),
+        req.signal
+      );
     } catch (modelErr) {
       await releaseQuotaForFailure(guard.quota);
       throw modelErr;
     }
 
+    const { stream, cleanup } = streamHandle;
     const encoder = new TextEncoder();
     const readable = new ReadableStream<Uint8Array>({
       async start(controller) {
@@ -112,6 +128,7 @@ IMPORTANT INSTRUCTION: Your task is to transform or translate the user's input t
         try {
           let truncated = false;
           for await (const chunk of stream) {
+            if (req.signal.aborted) break;
             const choice = chunk.choices[0];
             if (choice?.finish_reason === 'length') truncated = true;
             const content = choice?.delta?.content || '';
@@ -120,12 +137,18 @@ IMPORTANT INSTRUCTION: Your task is to transform or translate the user's input t
               controller.enqueue(encoder.encode(content));
             }
           }
-          if (truncated) controller.enqueue(encoder.encode(TRUNCATION_NOTICE));
+          if (truncated && !req.signal.aborted) {
+            controller.enqueue(encoder.encode(TRUNCATION_NOTICE));
+          }
         } catch (err) {
           failed = true;
           detail = err instanceof Error ? err.message.slice(0, 160) : 'stream_error';
+          if (outputChars === 0) {
+            await releaseQuotaForFailure(guard.quota);
+          }
           controller.error(err);
         } finally {
+          cleanup();
           logAiRequest({
             route: '/api/translate/custom',
             status: failed ? 'error' : 'done',
@@ -138,19 +161,28 @@ IMPORTANT INSTRUCTION: Your task is to transform or translate the user's input t
             ms: Date.now() - startedAt,
             ...(detail ? { detail } : {}),
           });
-          controller.close();
+          if (!failed) {
+            controller.close();
+          }
         }
       },
     });
 
     return new Response(readable, {
       headers: {
-        'Content-Type': 'text/plain; charset=utf-8',
-        'Cache-Control': 'no-cache',
+        ...STREAM_RESPONSE_HEADERS,
         ...guard.headers,
       },
     });
   } catch (err: any) {
+    if (isAbortLikeError(err) || req.signal.aborted) {
+      return new Response('Request aborted', { status: 499 });
+    }
+    if (isTransientAiError(err)) {
+      return new Response('Service is experiencing high demand. Please retry in a moment.', {
+        status: 503,
+      });
+    }
     return new Response(err?.message || 'Internal Server Error', { status: 500 });
   }
 }

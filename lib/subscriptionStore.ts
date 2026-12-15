@@ -26,6 +26,68 @@ const D1_API_BASE =
   process.env.CLOUDFLARE_WORKER_API_BASE ||
   'https://translator-api.tangchijin.workers.dev';
 
+const SUB_CACHE_TTL_MS = 45_000;
+const MAX_SUB_CACHE_ENTRIES = 10_000;
+const subMemoryCache = new Map<string, { record: SubscriptionRecord | null; expiresAt: number }>();
+
+function subCacheKeys(query: { userId?: string; email?: string }): string[] {
+  const keys: string[] = [];
+  if (query.userId) keys.push(`uid:${query.userId}`);
+  if (query.email) keys.push(`email:${query.email.trim().toLowerCase()}`);
+  return keys;
+}
+
+function getCachedSub(query: { userId?: string; email?: string }): SubscriptionRecord | null | undefined {
+  const now = Date.now();
+  for (const key of subCacheKeys(query)) {
+    const hit = subMemoryCache.get(key);
+    if (!hit) continue;
+    if (now > hit.expiresAt) {
+      subMemoryCache.delete(key);
+      continue;
+    }
+    return hit.record;
+  }
+  return undefined;
+}
+
+function setCachedSub(
+  query: { userId?: string; email?: string },
+  record: SubscriptionRecord | null
+): void {
+  const keys = subCacheKeys(query);
+  if (record?.userId) keys.push(`uid:${record.userId}`);
+  if (record?.email) keys.push(`email:${record.email.trim().toLowerCase()}`);
+  const expiresAt = Date.now() + SUB_CACHE_TTL_MS;
+  for (const key of new Set(keys)) {
+    if (subMemoryCache.size >= MAX_SUB_CACHE_ENTRIES) {
+      const oldest = subMemoryCache.keys().next().value;
+      if (oldest !== undefined) subMemoryCache.delete(oldest);
+    }
+    subMemoryCache.set(key, { record, expiresAt });
+  }
+}
+
+export function invalidateSubscriptionCache(query: { userId?: string; email?: string }): void {
+  for (const key of subCacheKeys(query)) {
+    subMemoryCache.delete(key);
+  }
+}
+
+export function isSubscriptionActive(
+  record: SubscriptionRecord | null | undefined,
+  now = Date.now()
+): boolean {
+  if (!record || record.status !== 'active') return false;
+  if (record.currentPeriodEnd) {
+    const periodEnd = new Date(record.currentPeriodEnd).getTime();
+    if (!Number.isNaN(periodEnd) && periodEnd < now) {
+      return false;
+    }
+  }
+  return true;
+}
+
 let internalSecretWarned = false;
 function getInternalSecret(): string | undefined {
   const secret = process.env.INTERNAL_API_SECRET;
@@ -153,14 +215,20 @@ export function getAllSubscriptions(): SubscriptionRecord[] {
 }
 
 /**
- * Query subscription: primary source is Cloudflare D1 database.
- * Falls back to local filesystem store if network query fails.
+ * Query subscription: checks bounded in-memory TTL cache first, then Cloudflare D1
+ * database (with timeout), falling back to local filesystem store only on error.
+ * Never performs synchronous disk writes on the read path so concurrency stays non-blocking.
  */
 export async function getSubscription(query: {
   userId?: string;
   email?: string;
 }): Promise<SubscriptionRecord | null> {
   if (!query || (!query.userId && !query.email)) return null;
+
+  const cached = getCachedSub(query);
+  if (cached !== undefined) {
+    return cached;
+  }
 
   try {
     const params = new URLSearchParams();
@@ -176,6 +244,7 @@ export async function getSubscription(query: {
         ...(secret ? { 'x-internal-secret': secret } : {}),
       },
       cache: 'no-store',
+      signal: AbortSignal.timeout(2500),
       ...(dispatcher ? { dispatcher } : {}),
     } as any);
 
@@ -185,10 +254,11 @@ export async function getSubscription(query: {
         data?: SubscriptionRecord | null;
       };
       if (data && data.success && data.data) {
-        saveToLocalCache(data.data);
+        setCachedSub(query, data.data);
         return data.data;
       }
       if (data && data.success && data.data === null) {
+        setCachedSub(query, null);
         return null;
       }
     }
@@ -200,8 +270,9 @@ export async function getSubscription(query: {
   }
 
   const records = readAll();
-  const found = records.find((record) => matches(record, query));
-  return found || null;
+  const found = records.find((record) => matches(record, query)) || null;
+  if (found) setCachedSub(query, found);
+  return found;
 }
 
 /**
@@ -211,6 +282,7 @@ export async function saveSubscription(
   record: Partial<SubscriptionRecord> & { status: string }
 ): Promise<SubscriptionRecord> {
   const localSaved = saveToLocalCache(record);
+  invalidateSubscriptionCache({ userId: record.userId, email: record.email });
 
   try {
     const secret = getInternalSecret();
@@ -222,6 +294,7 @@ export async function saveSubscription(
         ...(secret ? { 'x-internal-secret': secret } : {}),
       },
       body: JSON.stringify(record),
+      signal: AbortSignal.timeout(4000),
       ...(dispatcher ? { dispatcher } : {}),
     } as any);
 
@@ -232,6 +305,7 @@ export async function saveSubscription(
       };
       if (data && data.success && data.data) {
         saveToLocalCache(data.data);
+        setCachedSub({ userId: data.data.userId, email: data.data.email }, data.data);
         return data.data;
       }
     }
@@ -242,6 +316,7 @@ export async function saveSubscription(
     );
   }
 
+  setCachedSub({ userId: localSaved.userId, email: localSaved.email }, localSaved);
   return localSaved;
 }
 
@@ -250,16 +325,7 @@ export async function isUserPro(query: {
   email?: string;
 }): Promise<boolean> {
   const record = await getSubscription(query);
-  if (!record || record.status !== 'active') return false;
-
-  if (record.currentPeriodEnd) {
-    const periodEnd = new Date(record.currentPeriodEnd).getTime();
-    if (!Number.isNaN(periodEnd) && periodEnd < Date.now()) {
-      return false;
-    }
-  }
-
-  return true;
+  return isSubscriptionActive(record);
 }
 
 const GIFT_PRODUCT_ID = 'gift_founder_pro_30d';

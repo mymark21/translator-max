@@ -940,6 +940,13 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
         return;
       }
 
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        setError(
+          'You appear to be offline. Your text is saved locally — tap Retry once reconnected.'
+        );
+        return;
+      }
+
       if (activeAbortRef.current) {
         try {
           activeAbortRef.current.abort();
@@ -963,30 +970,53 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
       try {
         const idToken = await getIdToken();
 
-        const res = await fetch('/api/translate/generic', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            text: textToTranslate,
-            sourceLanguage: sourceLanguage.name,
-            sourceLanguageCode: sourceLanguage.code,
-            targetLanguage: targetLanguage.name,
-            targetLanguageCode: targetLanguage.code,
-            tone: activeTone,
-            context: contextHint.trim() || undefined,
-            idToken: idToken || undefined,
-          }),
-          signal: controller.signal,
+        const payload = JSON.stringify({
+          text: textToTranslate,
+          sourceLanguage: sourceLanguage.name,
+          sourceLanguageCode: sourceLanguage.code,
+          targetLanguage: targetLanguage.name,
+          targetLanguageCode: targetLanguage.code,
+          tone: activeTone,
+          context: contextHint.trim() || undefined,
+          idToken: idToken || undefined,
         });
 
-        if (!res.ok || !res.body) {
+        let res: Response | null = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            res = await fetch('/api/translate/generic', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: payload,
+              signal: controller.signal,
+            });
+            if (
+              (res.status === 502 || res.status === 503 || res.status === 504) &&
+              attempt === 0 &&
+              !controller.signal.aborted
+            ) {
+              await new Promise((r) => setTimeout(r, 450));
+              continue;
+            }
+            break;
+          } catch (fetchErr: any) {
+            if (fetchErr?.name === 'AbortError' || controller.signal.aborted || attempt === 1) {
+              throw fetchErr;
+            }
+            await new Promise((r) => setTimeout(r, 450));
+          }
+        }
+
+        if (!res || !res.ok || !res.body) {
           let parsedError: any = null;
           let rawText = '';
-          try {
-            rawText = await res.text();
-            parsedError = JSON.parse(rawText);
-          } catch {
-            // not JSON
+          if (res) {
+            try {
+              rawText = await res.text();
+              parsedError = JSON.parse(rawText);
+            } catch {
+              // not JSON
+            }
           }
 
           if (parsedError && parsedError.error) {
@@ -1027,7 +1057,14 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
             }
           }
 
-          setError(`Translation failed: ${rawText || res.statusText}`);
+          if (res && (res.status === 502 || res.status === 503 || res.status === 504)) {
+            setError(
+              'Translator Max is experiencing peak demand. Your text is safe — tap Retry in a second.'
+            );
+            return;
+          }
+
+          setError(`Translation failed: ${rawText || res?.statusText || 'Temporary error'}`);
           return;
         }
 

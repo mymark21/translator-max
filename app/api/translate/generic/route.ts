@@ -1,5 +1,11 @@
 import { NextRequest } from 'next/server';
-import OpenAI from 'openai';
+import {
+  STREAM_RESPONSE_HEADERS,
+  createStreamWithRetry,
+  getOpenAIClient,
+  isAbortLikeError,
+  isTransientAiError,
+} from '../../../../lib/aiClient';
 import {
   MAX_OUTPUT_TOKENS_GENERIC_BY_TIER,
   type UserTier,
@@ -151,42 +157,53 @@ function buildSegmentInstruction(direction: string, count: number, styleSuffix: 
 
 /** One model call for a batch. Throws on transport/model errors. */
 async function translateSegmentBatch(
-  openai: OpenAI,
+  openai: ReturnType<typeof getOpenAIClient>,
   model: string,
   batch: string[],
   maxTokens: number,
   direction: string,
   styleSuffix: string,
-  temperature: number
+  temperature: number,
+  reqSignal?: AbortSignal
 ): Promise<{ texts: string[] | null; truncated: boolean }> {
-  const stream = await openai.chat.completions.create(
-    {
-      model,
-      messages: [
+  const { stream, cleanup } = await createStreamWithRetry(
+    (signal) =>
+      openai.chat.completions.create(
         {
-          role: 'system',
-          content: 'You are a professional translator. Respond with only the translated text.',
+          model,
+          messages: [
+            {
+              role: 'system',
+              content: 'You are a professional translator. Respond with only the translated text.',
+            },
+            {
+              role: 'user',
+              content: `${buildSegmentInstruction(direction, batch.length, styleSuffix)}\n\n${batch
+                .map((segment, i) => `[[${i + 1}]] ${segment}`)
+                .join('\n')}`,
+            },
+          ],
+          stream: true,
+          temperature,
+          max_tokens: maxTokens,
         },
-        {
-          role: 'user',
-          content: `${buildSegmentInstruction(direction, batch.length, styleSuffix)}\n\n${batch
-            .map((segment, i) => `[[${i + 1}]] ${segment}`)
-            .join('\n')}`,
-        },
-      ],
-      stream: true,
-      temperature,
-      max_tokens: maxTokens,
-    },
-    { signal: AbortSignal.timeout(SEGMENT_BATCH_TIMEOUT_MS) }
+        { signal }
+      ),
+    reqSignal,
+    { timeoutMs: SEGMENT_BATCH_TIMEOUT_MS, maxAttempts: 1 }
   );
 
   let raw = '';
   let truncated = false;
-  for await (const chunk of stream) {
-    if (chunk.choices[0]?.finish_reason === 'length') truncated = true;
-    const content = chunk.choices[0]?.delta?.content || '';
-    if (content) raw += content;
+  try {
+    for await (const chunk of stream) {
+      if (reqSignal?.aborted) break;
+      if (chunk.choices[0]?.finish_reason === 'length') truncated = true;
+      const content = chunk.choices[0]?.delta?.content || '';
+      if (content) raw += content;
+    }
+  } finally {
+    cleanup();
   }
   return { texts: parseBatchOutput(raw, batch.length), truncated };
 }
@@ -196,16 +213,18 @@ async function translateSegmentBatch(
  * remaining batches continue, so one bad batch never loses the whole document.
  */
 async function translateSegmentBatchWithRetry(
-  openai: OpenAI,
+  openai: ReturnType<typeof getOpenAIClient>,
   model: string,
   batch: string[],
   maxTokens: number,
   direction: string,
   styleSuffix: string,
-  temperature: number
+  temperature: number,
+  reqSignal?: AbortSignal
 ): Promise<{ texts: string[]; ok: boolean; truncated: boolean }> {
   let truncated = false;
   for (let attempt = 0; attempt < 2; attempt++) {
+    if (reqSignal?.aborted) break;
     try {
       const parsed = await translateSegmentBatch(
         openai,
@@ -214,11 +233,13 @@ async function translateSegmentBatchWithRetry(
         maxTokens,
         direction,
         styleSuffix,
-        temperature
+        temperature,
+        reqSignal
       );
       truncated = parsed.truncated;
       if (parsed.texts) return { texts: parsed.texts, ok: true, truncated };
     } catch (err) {
+      if (isAbortLikeError(err)) break;
       console.error('[translate/generic] segment batch failed', err);
     }
   }
@@ -348,32 +369,42 @@ export async function POST(req: NextRequest) {
     const model = process.env.AI_MODEL || 'deepseek-chat';
     const maxTokens = MAX_OUTPUT_TOKENS_GENERIC_BY_TIER[guard.identity.tier];
 
-    const openai = new OpenAI({
+    const openai = getOpenAIClient(
       apiKey,
-      baseURL: process.env.AI_API_BASE_URL || 'https://api.deepseek.com/v1',
-    });
+      process.env.AI_API_BASE_URL || 'https://api.deepseek.com/v1'
+    );
 
     if (!hasSegments) {
       const instruction = `${direction}${styleSuffix} Provide only the translation without any additional explanations, brackets, or quotes.`;
       const userInputPayload = text ?? '';
 
-      let stream;
+      let streamHandle: Awaited<
+        ReturnType<typeof createStreamWithRetry<AsyncIterable<any>>>
+      >;
       try {
-        stream = await openai.chat.completions.create({
-          model,
-          messages: [
-            { role: 'system', content: 'You are a professional translator. Respond with only the translated text.' },
-            { role: 'user', content: `${instruction}\n\n${userInputPayload}` },
-          ],
-          stream: true,
-          temperature,
-          max_tokens: maxTokens,
-        });
+        streamHandle = await createStreamWithRetry(
+          (signal) =>
+            openai.chat.completions.create(
+              {
+                model,
+                messages: [
+                  { role: 'system', content: 'You are a professional translator. Respond with only the translated text.' },
+                  { role: 'user', content: `${instruction}\n\n${userInputPayload}` },
+                ],
+                stream: true,
+                temperature,
+                max_tokens: maxTokens,
+              },
+              { signal }
+            ),
+          req.signal
+        );
       } catch (modelErr) {
         await releaseQuotaForFailure(guard.quota);
         throw modelErr;
       }
 
+      const { stream, cleanup } = streamHandle;
       const encoder = new TextEncoder();
       const readable = new ReadableStream<Uint8Array>({
         async start(controller) {
@@ -383,6 +414,7 @@ export async function POST(req: NextRequest) {
           try {
             let truncated = false;
             for await (const chunk of stream) {
+              if (req.signal.aborted) break;
               const choice = chunk.choices[0];
               if (choice?.finish_reason === 'length') truncated = true;
               const content = choice?.delta?.content || '';
@@ -391,12 +423,18 @@ export async function POST(req: NextRequest) {
                 controller.enqueue(encoder.encode(content));
               }
             }
-            if (truncated) controller.enqueue(encoder.encode(TRUNCATION_NOTICE));
+            if (truncated && !req.signal.aborted) {
+              controller.enqueue(encoder.encode(TRUNCATION_NOTICE));
+            }
           } catch (err) {
             failed = true;
             detail = err instanceof Error ? err.message.slice(0, 160) : 'stream_error';
+            if (outputChars === 0) {
+              await releaseQuotaForFailure(guard.quota);
+            }
             controller.error(err);
           } finally {
+            cleanup();
             logAiRequest({
               route: '/api/translate/generic',
               status: failed ? 'error' : 'done',
@@ -408,15 +446,16 @@ export async function POST(req: NextRequest) {
               ms: Date.now() - startedAt,
               ...(detail ? { detail } : {}),
             });
-            controller.close();
+            if (!failed) {
+              controller.close();
+            }
           }
         },
       });
 
       return new Response(readable, {
         headers: {
-          'Content-Type': 'text/plain; charset=utf-8',
-          'Cache-Control': 'no-cache',
+          ...STREAM_RESPONSE_HEADERS,
           ...guard.headers,
         },
       });
@@ -450,7 +489,8 @@ export async function POST(req: NextRequest) {
               maxTokens,
               direction,
               styleSuffix,
-              temperature
+              temperature,
+              req.signal
             );
             if (ok) anySucceeded = true;
             console.log(
@@ -502,12 +542,19 @@ export async function POST(req: NextRequest) {
 
     return new Response(readable, {
       headers: {
-        'Content-Type': 'text/plain; charset=utf-8',
-        'Cache-Control': 'no-cache',
+        ...STREAM_RESPONSE_HEADERS,
         ...guard.headers,
       },
     });
   } catch (err: any) {
+    if (isAbortLikeError(err) || req.signal.aborted) {
+      return new Response('Request aborted', { status: 499 });
+    }
+    if (isTransientAiError(err)) {
+      return new Response('Service is experiencing high demand. Please retry in a moment.', {
+        status: 503,
+      });
+    }
     return new Response(err?.message || 'Internal Server Error', { status: 500 });
   }
 }

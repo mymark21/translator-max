@@ -15,6 +15,7 @@ import {
   ClipboardPaste,
   Square,
   X,
+  Zap,
 } from 'lucide-react';
 import { performTranslation, performCustomTranslation } from '../utils/translationUtils';
 import { useAuth } from '../contexts/AuthContext';
@@ -35,6 +36,11 @@ import type { PdfLayout } from '../lib/pdfInput';
 import type { PageSize } from '../lib/pagePresets';
 import languagesData from '../data/languages.json';
 import { getLanguageCore } from '../lib/languageCore';
+import {
+  buildTranslationCacheKey,
+  getCachedTranslation,
+  setCachedTranslation,
+} from '../lib/translationCache';
 import { useSpeech } from './translator/useSpeech';
 
 const PdfTranslator = dynamic(() => import('./PdfTranslator'), { ssr: false });
@@ -112,7 +118,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   formatHint,
 }) => {
   const { user, isVerifiedUser, reloadUser, resendVerificationEmail, getIdToken } = useAuth();
-  const { isPro } = useSubscription();
+  const { isPro, openPricingModal } = useSubscription();
   const { t } = useTranslatorI18n();
   const { bonus: shareBonus } = useShare();
 
@@ -146,6 +152,11 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [ratingResetKey, setRatingResetKey] = useState(0);
+  const [translationLatency, setTranslationLatency] = useState<{
+    ms: number;
+    cached: boolean;
+  } | null>(null);
+  const [proNudgeDismissed, setProNudgeDismissed] = useState(false);
   const [checkingVerification, setCheckingVerification] = useState(false);
   const [verificationMessage, setVerificationMessage] = useState<string | null>(null);
   const [resendingEmail, setResendingEmail] = useState(false);
@@ -176,6 +187,20 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     const trimmed = deferredInputText.trim();
     return trimmed ? trimmed.split(/\s+/).length : 0;
   }, [deferredInputText]);
+  const targetWordCount = useMemo(() => {
+    const trimmed = translatedText.trim();
+    return trimmed ? trimmed.split(/\s+/).length : 0;
+  }, [translatedText]);
+
+  useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem('tm:pro_nudge_dismissed') === '1') {
+        setProNudgeDismissed(true);
+      }
+    } catch {
+      /* ignore storage errors */
+    }
+  }, []);
   const charCountLabel = useMemo(
     () => t('translationArea.charCount', { count: charCount, max: MAX_CHARS }),
     [t, charCount, MAX_CHARS]
@@ -377,6 +402,40 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const handleTranslate = async () => {
     if (isReadingFile) return;
     if (!inputText.trim()) return;
+
+    const cacheKey = buildTranslationCacheKey({
+      sourceCode: customRules ? 'custom' : translatorId || 'tool',
+      targetCode: targetLangCode || 'auto',
+      tone: customRules ? customRules.slice(0, 120) : 'default',
+      text: inputText,
+    });
+
+    const cached = getCachedTranslation(cacheKey);
+    if (cached) {
+      if (activeAbortRef.current) {
+        try {
+          activeAbortRef.current.abort();
+        } catch {
+          // ignore
+        }
+        activeAbortRef.current = null;
+      }
+      setIsTranslating(false);
+      setErrorKey(null);
+      setErrorMessage(null);
+      setTranslatedText(cached);
+      setTranslationLatency({ ms: 0, cached: true });
+      setRatingResetKey((current) => current + 1);
+      return;
+    }
+
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setErrorKey('offline');
+      setErrorMessage(
+        'You appear to be offline. Your text is saved locally — check your connection and tap Retry.'
+      );
+      return;
+    }
     
     if (!isPro && !canSubmit('translate', maxPerHour)) {
       const quotaKey = isVerifiedUser ? 'quotaSignedIn' : 'quotaGuest';
@@ -405,10 +464,12 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     const controller = new AbortController();
     activeAbortRef.current = controller;
 
+    const startMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
     setIsTranslating(true);
     scrolledToResult.current = false;
     setRatingResetKey((current) => current + 1);
     setTranslatedText('');
+    setTranslationLatency(null);
     setErrorKey(null);
     setErrorMessage(null);
 
@@ -522,6 +583,13 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
       if (result.translated.includes('Translation failed')) {
         setErrorKey(null);
         setErrorMessage(result.translated);
+      } else if (result.translated.trim()) {
+        const elapsed = Math.max(
+          100,
+          Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - startMs)
+        );
+        setTranslationLatency({ ms: elapsed, cached: false });
+        setCachedTranslation(cacheKey, result.translated);
       }
     } catch (error) {
       console.error('Translation error:', error);
@@ -573,12 +641,44 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     }
   }, [resendCooldown, resendingEmail, resendVerificationEmail]);
 
+  const copyToClipboard = (text: string) => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch {
+          /* ignore clipboard fallback errors */
+        }
+      });
+    }
+  };
+
   const handleCopy = () => {
     if (!translatedText) return;
-    navigator.clipboard.writeText(translatedText);
+    copyToClipboard(translatedText);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
+
+  const handleCopyRef = useRef<() => void>(() => {});
+  handleCopyRef.current = handleCopy;
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'c') {
+        e.preventDefault();
+        handleCopyRef.current();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const handleClearInput = () => {
     stopSpeaking();
@@ -586,6 +686,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     setFileMessage(null);
     setInputText('');
     setTranslatedText('');
+    setTranslationLatency(null);
     setInputFormat(null);
     setInputPageSize(null);
     setInputLayout(null);
@@ -867,7 +968,16 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                   )
                 ) : null}
               </div>
-              <div className="flex items-center gap-2 ml-auto text-xs">
+              <div className="flex items-center gap-2 ml-auto text-xs flex-wrap justify-end">
+                {!isPro && charCount >= 2100 && (
+                  <button
+                    type="button"
+                    onClick={() => openPricingModal()}
+                    className="pro-gold-chip inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold hover:brightness-95 transition"
+                  >
+                    Unlock 6,000 chars with Pro →
+                  </button>
+                )}
                 {inputText.length >= MAX_CHARS && (
                   <span className="text-red-500 font-medium">
                     {t('translationArea.charLimitReached')}
@@ -1046,9 +1156,21 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             ) : (
               errorMessage && (
                 <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md flex flex-col items-start">
-                  <div className="flex items-start">
-                    <AlertCircle size={20} className="text-red-500 mr-2 mt-0.5 flex-shrink-0" />
-                    <p className="text-red-700">{errorMessage}</p>
+                  <div className="flex items-start justify-between gap-3 w-full">
+                    <div className="flex items-start">
+                      <AlertCircle size={20} className="text-red-500 mr-2 mt-0.5 flex-shrink-0" />
+                      <p className="text-red-700">{errorMessage}</p>
+                    </div>
+                    {!isTranslating && errorKey !== 'quotaGuest' && errorKey !== 'quotaSignedIn' && (
+                      <button
+                        type="button"
+                        onClick={() => void handleTranslate()}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-100/70 transition-colors"
+                      >
+                        <RefreshCw size={12} />
+                        Retry
+                      </button>
+                    )}
                   </div>
 
                   {showLoginPrompt && (
@@ -1074,6 +1196,59 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                 emptyStateLabel={emptyStateLabel}
                 workingLabel={workingLabel}
               />
+              {translatedText && (
+                <div className="mx-3 mb-1.5 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70 text-[11px] text-slate-500">
+                  <span>
+                    {targetWordCount} {targetWordCount === 1 ? 'word' : 'words'} ·{' '}
+                    {translatedText.length.toLocaleString()} chars
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    {translationLatency?.cached ? (
+                      <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 rounded-full px-2 py-0.5">
+                        <Zap size={11} />
+                        Instant
+                      </span>
+                    ) : translationLatency ? (
+                      <span>Done in {(translationLatency.ms / 1000).toFixed(1)}s</span>
+                    ) : isTranslating ? (
+                      <span className="text-indigo-600 font-medium animate-pulse">
+                        Streaming…
+                      </span>
+                    ) : null}
+                  </span>
+                </div>
+              )}
+              {!isPro && translatedText && !isTranslating && !proNudgeDismissed && (
+                <div className="mx-3 mb-2 flex items-center justify-between gap-2 rounded-lg border border-gold-200 bg-gold-50/75 px-3 py-1.5 text-xs text-gold-900">
+                  <span className="truncate">
+                    Go 100% ad-free + 6,000 chars + 50 PDF pages/day — <strong>$3.99/mo</strong>
+                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => openPricingModal()}
+                      className="font-semibold text-gold-800 hover:underline whitespace-nowrap"
+                    >
+                      Upgrade →
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProNudgeDismissed(true);
+                        try {
+                          window.sessionStorage.setItem('tm:pro_nudge_dismissed', '1');
+                        } catch {
+                          /* ignore */
+                        }
+                      }}
+                      aria-label="Dismiss Pro tip"
+                      className="rounded p-0.5 text-gold-700/70 hover:bg-gold-100 hover:text-gold-900"
+                    >
+                      <X size={12} />
+                    </button>
+                  </div>
+                </div>
+              )}
               {/* The reward only means something to free tiers; Pro members
                   already have more than enough allowance. */}
               {translatedText && !isTranslating && !isPro && (

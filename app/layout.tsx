@@ -10,6 +10,7 @@ import { ShareProvider } from "@/components/share/ShareProvider";
 import LazyShareFab from "@/components/share/LazyShareFab";
 import LazyPricingModal from "../components/pricing/LazyPricingModal";
 import BackToTop from "../components/BackToTop";
+import OfflineBanner from "../components/OfflineBanner";
 import Script from "next/script";
 import { SITE_NAME, SITE_TWITTER, SITE_URL } from "@/lib/siteConfig";
 
@@ -148,6 +149,7 @@ export default function RootLayout({
               <AdSenseScript />
               <Navbar />
               <main className="flex-grow">
+                <OfflineBanner />
                 {children}
               </main>
               <Footer />
