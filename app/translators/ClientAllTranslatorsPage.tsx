@@ -2,13 +2,12 @@
 
 import React, { useState, useMemo } from 'react';
 import { Search } from 'lucide-react';
-import TranslatorCard from '../../components/TranslatorCard';
+import TranslatorCard, { type TranslatorCardSummary } from '../../components/TranslatorCard';
 import Pagination from '../../components/Pagination';
 import AlphabetFilter from '../../components/AlphabetFilter';
-import { Translator } from '../../types';
 
 interface ClientAllTranslatorsPageProps {
-  translators: Translator[];
+  translators: TranslatorCardSummary[];
 }
 
 const ITEMS_PER_PAGE = 9;
@@ -20,12 +19,13 @@ export default function ClientAllTranslatorsPage({ translators }: ClientAllTrans
 
   // Filter translators based on search term
   const filteredTranslators = useMemo(() => {
-    if (searchTerm.trim() === '') {
+    const query = searchTerm.trim().toLowerCase();
+    if (query === '') {
       return [];
     }
     return translators.filter(translator =>
-      translator.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      translator.description.toLowerCase().includes(searchTerm.toLowerCase())
+      translator.name.toLowerCase().includes(query) ||
+      (translator.shortDescription || '').toLowerCase().includes(query)
     );
   }, [translators, searchTerm]);
 

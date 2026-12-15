@@ -10,9 +10,7 @@ import AdSlot from '../../../components/ads/AdSlot';
 import { AD_CONFIG } from '../../../lib/adConfig';
 import { TranslatorI18nProvider } from '../../../components/translator/TranslatorI18nProvider';
 
-import uiLocales from '../../../data/ui-locales.json';
-
-const enMessages = (uiLocales as any)['en'] ?? {};
+import enMessages from '../../../data/ui-locale-en.json';
 
 interface TranslatorData {
   slug: string;

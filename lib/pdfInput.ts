@@ -34,21 +34,9 @@ export interface PdfExtractionResult {
   layout?: PdfLayout;
 }
 
-/**
- * Cheap, synchronous name/MIME check used to route a file to the PDF path
- * before any heavier work. Extension `.pdf` or `application/pdf` MIME types.
- */
-export function isPdfFile(file: File | undefined | null): boolean {
-  if (!file) {
-    return false;
-  }
-  const name = (file.name || '').toLowerCase();
-  if (name.endsWith('.pdf')) {
-    return true;
-  }
-  const mime = (file.type || '').toLowerCase();
-  return mime === 'application/pdf' || mime.startsWith('application/pdf');
-}
+import { isPdfFile } from './exportCore';
+
+export { isPdfFile };
 
 /**
  * True when a PDF is supported for extraction: right type AND within the size

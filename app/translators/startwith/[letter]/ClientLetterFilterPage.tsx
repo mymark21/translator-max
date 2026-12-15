@@ -1,33 +1,15 @@
-'use client';
-
 import React from 'react';
-import { Translator } from '../../../../types';
-import TranslatorCard from '../../../../components/TranslatorCard';
+import TranslatorCard, { type TranslatorCardSummary } from '../../../../components/TranslatorCard';
 import AlphabetFilter from '../../../../components/AlphabetFilter';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
 interface ClientLetterFilterPageProps {
   letter: string;
-  translators: Translator[];
+  translators: TranslatorCardSummary[];
 }
 
 export default function ClientLetterFilterPage({ letter, translators }: ClientLetterFilterPageProps) {
-  // 根据字母过滤翻译器
-  const filteredTranslators = React.useMemo(() => {
-    if (letter === 'special') {
-      // 非字母开头的翻译器（数字、符号等）
-      return translators.filter(translator => 
-        !/^[a-zA-Z]/.test(translator.name.charAt(0))
-      );
-    } else {
-      // 以指定字母开头的翻译器
-      return translators.filter(translator => 
-        translator.name.charAt(0).toLowerCase() === letter.toLowerCase()
-      );
-    }
-  }, [translators, letter]);
-
   const displayLetter = letter === 'special' ? '#' : letter.toUpperCase();
 
   return (
@@ -50,9 +32,9 @@ export default function ClientLetterFilterPage({ letter, translators }: ClientLe
           <AlphabetFilter activeLetter={letter} />
         </div>
         
-        {filteredTranslators.length > 0 ? (
+        {translators.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredTranslators.map((translator) => (
+            {translators.map((translator) => (
               <TranslatorCard key={translator.id} translator={translator} />
             ))}
           </div>

@@ -66,16 +66,45 @@ export default function AllLanguagesPage() {
     });
   }, [allLanguagePairs, selectedSourceLanguage, searchTerm]);
 
+  const uniqueLanguages = useMemo(
+    () => languages.languages.map((lang) => lang.name).sort(),
+    []
+  );
+
   // Filter source languages based on search
   const filteredSourceLanguages = useMemo(() => {
-    const uniqueLanguages = languages.languages.map(lang => lang.name).sort();
     if (!sourceSearchTerm) return uniqueLanguages;
     return uniqueLanguages.filter(lang => 
       lang.toLowerCase().includes(sourceSearchTerm.toLowerCase())
     );
-  }, [sourceSearchTerm]);
+  }, [sourceSearchTerm, uniqueLanguages]);
 
-  const uniqueLanguages = languages.languages.map(lang => lang.name).sort();
+  // Curated SEO links rendered on initial SSR/first paint (~150 links covering
+  // all popular pairs + bidirectional English hubs for every supported language)
+  // so mobile browsers avoid hydrating 4,160 hidden DOM nodes until expanded.
+  const curatedSeoPairs = useMemo(() => {
+    const seen = new Set<string>();
+    const result: LanguagePair[] = [];
+    const addPair = (source: string, target: string, isPopular: boolean) => {
+      if (source === target) return;
+      const key = `${source}::${target}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      result.push({ source, target, isPopular });
+    };
+    for (const p of popularLanguagePairs) {
+      addPair(p.source, p.target, true);
+    }
+    for (const lang of uniqueLanguages) {
+      if (lang !== 'English') {
+        const toIsPop = seen.has(`English::${lang}`);
+        const fromIsPop = seen.has(`${lang}::English`);
+        addPair('English', lang, toIsPop);
+        addPair(lang, 'English', fromIsPop);
+      }
+    }
+    return result;
+  }, [uniqueLanguages]);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -398,11 +427,8 @@ export default function AllLanguagesPage() {
               Click any link below to access instant, accurate translations between your chosen languages.
             </p>
 
-            {/* Collapsible Links Container */}
-            <div className={`relative transition-all duration-500 ease-in-out overflow-hidden ${
-              seoLinksExpanded ? 'max-h-none' : 'max-h-96'
-            }`}>
-              {/* Generate all language combinations organized by source language */}
+            {/* Collapsible Links Container: render curated SEO hubs initially, expand all 4,160 pairs on click */}
+            {seoLinksExpanded ? (
               <div className="space-y-8">
                 {uniqueLanguages.map((sourceLang) => {
                   const targetLanguages = uniqueLanguages.filter(lang => lang !== sourceLang);
@@ -439,12 +465,30 @@ export default function AllLanguagesPage() {
                   );
                 })}
               </div>
-              
-              {/* Fade overlay when collapsed */}
-              {!seoLinksExpanded && (
-                <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-16 bg-white [mask-image:linear-gradient(to_top,black,transparent)]"></div>
-              )}
-            </div>
+            ) : (
+              <div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                  {curatedSeoPairs.map((pair) => (
+                    <Link
+                      key={`${pair.source}-${pair.target}`}
+                      href={generateLanguagePairUrl(pair.source, pair.target)}
+                      className={`text-sm px-3 py-2 rounded-md transition-colors duration-200 block text-center ${
+                        pair.isPopular
+                          ? 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200 font-medium'
+                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      }`}
+                      title={`${pair.source} to ${pair.target} Online Translator - Free AI Translation Tool`}
+                    >
+                      {pair.source} to {pair.target} Online Translator
+                      {pair.isPopular && <span className="ml-1 text-xs">⭐</span>}
+                    </Link>
+                  ))}
+                </div>
+                <p className="mt-4 text-center text-xs text-gray-500">
+                  Showing {curatedSeoPairs.length} popular &amp; English hub combinations. Click &ldquo;Show Full Directory&rdquo; above to browse all {allLanguagePairs.length} pairs.
+                </p>
+              </div>
+            )}
 
             {/* SEO Footer Text */}
             <div className="mt-12 pt-8 border-t border-gray-200">

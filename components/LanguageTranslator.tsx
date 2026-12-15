@@ -38,17 +38,11 @@ import { useShare } from './share/ShareProvider';
 import { MAX_CHARS_BY_TIER } from '../lib/proPlan';
 import { track } from '../utils/analytics';
 import { TranslatorI18nProvider, useTranslatorI18n } from './translator/TranslatorI18nProvider';
-import uiLocales from '../data/ui-locales.json';
-import { isPdfFile } from '../lib/pdfInput';
+import uiLocaleEn from '../data/ui-locale-en.json';
+import { isPdfFile, orderExportFormats, type ExportFormat } from '../lib/exportCore';
 import type { PdfLayout } from '../lib/pdfInput';
 import type { PageSize } from '../lib/pagePresets';
-import {
-  orderExportFormats,
-  downloadTxt,
-  downloadMarkdown,
-} from '../lib/exportFormats';
-import type { ExportFormat } from '../lib/exportFormats';
-import { getLanguageMeta, isRtlLanguage, searchLanguages } from '../lib/languageMeta';
+import { getLanguageCore, isRtlLanguage, searchLanguages } from '../lib/languageCore';
 import {
   addHistoryEntry,
   clearHistory,
@@ -325,10 +319,10 @@ const SearchableDropdown: React.FC<{
             {selectedLanguage.name}
           </span>
           {selectedLanguage.code !== 'auto' &&
-            getLanguageMeta(selectedLanguage.code).nativeName.toLowerCase() !==
+            getLanguageCore(selectedLanguage.code).nativeName.toLowerCase() !==
               selectedLanguage.name.toLowerCase() && (
               <span className="hidden md:inline text-xs text-slate-400 truncate">
-                {getLanguageMeta(selectedLanguage.code).nativeName}
+                {getLanguageCore(selectedLanguage.code).nativeName}
               </span>
             )}
         </span>
@@ -369,7 +363,7 @@ const SearchableDropdown: React.FC<{
               selectableList.map((lang, idx) => {
                 const isSelected = selectedLanguage.code === lang.code;
                 const isHighlighted = idx === highlightedIdx;
-                const meta = lang.code === 'auto' ? null : getLanguageMeta(lang.code);
+                const meta = lang.code === 'auto' ? null : getLanguageCore(lang.code);
                 return (
                   <button
                     key={lang.code}
@@ -503,7 +497,7 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
   // Sample chips customized to the active source language (when set)
   const sampleChips = useMemo(() => {
     const srcMeta =
-      sourceLanguage.code !== 'auto' ? getLanguageMeta(sourceLanguage.code) : null;
+      sourceLanguage.code !== 'auto' ? getLanguageCore(sourceLanguage.code) : null;
     const chips: Array<{ label: string; text: string; tone?: TranslationTone }> = [];
     if (srcMeta && srcMeta.code !== 'en') {
       chips.push({
@@ -1169,10 +1163,13 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
   const handleDownload = async (fmt: ExportFormat) => {
     if (!translatedText) return;
     const base = (sourceFileName || 'translation').replace(/[/\\?%*:|"<>]/g, '-');
-    if (fmt === 'txt') {
-      downloadTxt(base, translatedText);
-    } else if (fmt === 'md') {
-      downloadMarkdown(base, translatedText);
+    if (fmt === 'txt' || fmt === 'md') {
+      const { downloadTxt, downloadMarkdown } = await import('../lib/exportFormats');
+      if (fmt === 'txt') {
+        downloadTxt(base, translatedText);
+      } else {
+        downloadMarkdown(base, translatedText);
+      }
     } else {
       if (isExporting) return;
       setIsExporting(true);
@@ -1259,8 +1256,8 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
   const sourceRtl = isRtlLanguage(sourceLanguage.code);
   const targetRtl = isRtlLanguage(targetLanguage.code);
   const sourceBcp47 =
-    sourceLanguage.code === 'auto' ? 'en-US' : getLanguageMeta(sourceLanguage.code).bcp47;
-  const targetBcp47 = getLanguageMeta(targetLanguage.code).bcp47;
+    sourceLanguage.code === 'auto' ? 'en-US' : getLanguageCore(sourceLanguage.code).bcp47;
+  const targetBcp47 = getLanguageCore(targetLanguage.code).bcp47;
 
   return (
     <>
@@ -1892,7 +1889,7 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
 
 const LanguageTranslator: React.FC<LanguageTranslatorProps> = (props) => {
   return (
-    <TranslatorI18nProvider locale="en" messages={uiLocales.en}>
+    <TranslatorI18nProvider locale="en" messages={uiLocaleEn}>
       <LanguageTranslatorInner {...props} />
     </TranslatorI18nProvider>
   );

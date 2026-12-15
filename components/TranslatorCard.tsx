@@ -3,8 +3,10 @@ import Link from 'next/link';
 import { Translator } from '../types';
 import { buildTranslatorUrl, DEFAULT_TRANSLATOR_LOCALE, TranslatorLocale } from '../lib/translatorLocalesCore';
 
+export type TranslatorCardSummary = Pick<Translator, 'id' | 'name' | 'shortDescription'>;
+
 interface TranslatorCardProps {
-  translator: Translator;
+  translator: TranslatorCardSummary;
   locale?: TranslatorLocale;
   ctaLabel?: string;
 }

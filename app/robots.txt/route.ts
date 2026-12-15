@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { SITE_URL } from '../../lib/siteConfig';
 
+export const dynamic = 'force-static';
+
 const DISALLOWED_PATHS = [
   '/api/',
   '/_next/',

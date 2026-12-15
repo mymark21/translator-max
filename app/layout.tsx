@@ -119,15 +119,15 @@ export default function RootLayout({
           id="umami-analytics"
           src="https://umami.translatormax.com/script.js"
           data-website-id="667e41cc-094b-4b3c-8dcb-456e32fcfc10"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
         {GA_ID && (
           <>
             <Script
               src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
-              strategy="afterInteractive"
+              strategy="lazyOnload"
             />
-            <Script id="ga-init" strategy="afterInteractive">
+            <Script id="ga-init" strategy="lazyOnload">
               {`
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}

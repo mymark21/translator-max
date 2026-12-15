@@ -1,0 +1,271 @@
+{
+  "common": {
+    "siteName": "Translator Max",
+    "backToHome": "Back to home"
+  },
+  "localeSwitcher": {
+    "label": "Interface language",
+    "hint": "Choose how this page is displayed"
+  },
+  "translatorPage": {
+    "entertainmentNotice": "This tool is designed for entertainment and creative exploration. It may not be linguistically accurate. For professional needs, consult certified translators.",
+    "aboutHeading": "About this Translator",
+    "otherHeading": "Other Translators You Might Like",
+    "moreLanguages": "More languages on this translator"
+  },
+  "translationArea": {
+    "labels": {
+      "from": "From",
+      "to": "To",
+      "input": "Enter text to translate",
+      "output": "Translation"
+    },
+    "placeholders": {
+      "input": "Type your text here...",
+      "output": "Translation will appear here...",
+      "search": "Search languages..."
+    },
+    "autoDetect": "Auto Detect",
+    "noResults": "No languages found",
+    "sameLanguageWarning": "Please select different languages for translation. Both source and target languages cannot be the same.",
+    "sameLanguageTitle": "Please select different languages",
+    "charCount": "{{count}}/{{max}} characters",
+    "charLimitReached": "Maximum limit reached",
+    "clearAll": "Clear all text",
+    "clearTooltip": "Clear all",
+    "copyTooltip": "Copy translation",
+    "copyIdle": "Copy text",
+    "copySuccess": "Copied!",
+    "buttons": {
+      "idle": "Click to Start Translate",
+      "disabled": "Select Different Languages",
+      "working": "Translating...",
+      "clear": "Clear"
+    },
+    "errors": {
+      "quotaSignedIn": "You have reached the limit. Please take a break and come back later.",
+      "quotaGuest": "You have reached the limit. Please take a break and come back later. Login to unlock more quota.",
+      "missingKey": "Translation failed: API key is missing. Please check your environment variables.",
+      "unexpected": "An unexpected error occurred. Please try again later."
+    },
+    "loginPrompt": "Sign in to get higher translation limits:",
+    "swapTitle": "Swap languages",
+    "swapTitleAuto": "Move target language to source and reset target",
+    "emptyState": "Translation will appear here...",
+    "targetLanguage": {
+      "label": "Target language",
+      "auto": "Auto (English by default)"
+    },
+    "guide": {
+      "scrollToResult": "Scroll down to check the translation result"
+    },
+    "upload": {
+      "button": "Upload file",
+      "tooltip": "Upload a .txt, .md or PDF file",
+      "reading": "Reading file…",
+      "truncated": "File is too long — using the first {{max}} characters.",
+      "partialPages": "Only the first {{done}} of {{total}} pages will be translated. The rest are shown as locked pages in the exported PDF.",
+      "pdfDailyLimit": "You've used today's {{limit}} PDF translations. Upgrade to Pro for 50 pages a day, or come back tomorrow.",
+      "errors": {
+        "unsupported": "Unsupported file type. Use .txt, .md or PDF.",
+        "oversized": "File is too large (max 10 MB).",
+        "encrypted": "This PDF is password-protected.",
+        "tooManyPages": "This PDF has more than 100 pages.",
+        "empty": "This file is empty.",
+        "noText": "No readable text found in this file. Scanned PDFs are not supported.",
+        "parseFailed": "Could not read this PDF. The file may be damaged or unsupported.",
+        "unreadable": "Could not read this file."
+      }
+    },
+    "output": {
+      "downloadAs": "Download as {{format}}",
+      "txtTooltip": "Download as plain text (.txt)",
+      "mdTooltip": "Download as Markdown (.md)",
+      "pdfTooltip": "Download as PDF",
+      "exportFailed": "Could not generate the PDF. Please try TXT or Markdown.",
+      "pdfUnsupportedLanguage": "This language can't be exported as PDF yet (it needs Arabic, Thai, Hindi or another complex script). Please use TXT or Markdown.",
+      "pdfOmittedChars": "{{count}} symbol(s) in this text aren't in the PDF font and were left out.",
+      "keepLayoutLabel": "Keep original layout",
+      "keepLayoutHint": "Keeps the original pages, images and design, and re-typesets the translated text in place.",
+      "layoutFallback": "Couldn't keep the original layout for this file, so a reflowed PDF was generated instead.",
+      "layoutWorking": "Rebuilding the PDF with the original layout…"
+    }
+  },
+  "proUpsell": {
+    "longText": {
+      "title": "Longer texts are a Pro feature",
+      "body": "The free plan translates up to 3,000 characters at a time. Pro doubles that to 6,000."
+    },
+    "hourly": {
+      "title": "You're out of free translations for this hour",
+      "body": "Free plans get a limited number of translations per hour. Pro has no hourly limit."
+    },
+    "proHourly": {
+      "title": "Daily limit reached",
+      "body": "You've used today's Pro fair-use allowance. It refills tomorrow."
+    },
+    "monthly": {
+      "title": "Monthly character allowance used",
+      "body": "Your Pro character allowance resets on the first of next month (UTC)."
+    },
+    "cta": "See Pro plans",
+    "dismiss": "Not now"
+  },
+  "quota": {
+    "remainingHour": "{{remaining}} / {{limit}} left this hour",
+    "monthlyChars": "{{used}} / {{limit}} characters this month",
+    "upgradeHint": "Free plan: 3,000 characters. Pro: 6,000."
+  },
+  "proCta": {
+    "inline": "Pro: 6,000-char translations · no hourly limit · no ads",
+    "upgrade": "Upgrade",
+    "sidebarTitle": "Translate more with Pro",
+    "sidebarBody": "6,000-character inputs, no hourly limits, and no ads."
+  },
+  "googleForm": {
+    "title": "Comment",
+    "open": "Click to Comment",
+    "close": "Hide Comment Form"
+  },
+  "translatorCard": {
+    "cta": "Try it out"
+  },
+  "localeUnavailable": "This language isn't ready yet for this translator. Showing English instead.",
+  "localeSwitcherMessage": "Language availability may vary by translator.",
+  "comment": {
+    "badge": "Join the discussion",
+    "title": "What do you think of this translator?",
+    "inputLabel": "Your comment",
+    "quickPlaceholder": "Tell us what you think about this translator, what you used it for, or the result that stood out to you...",
+    "guestPlaceholder": "Write what you think first, then sign in when you are ready to post it...",
+    "quickTagTitle": "Quick tags",
+    "quickTags": {
+      "useful": "Useful",
+      "accurate": "Accurate",
+      "funny": "Funny",
+      "needsImprovement": "Needs improvement"
+    },
+    "recentTitle": "Recent comments",
+    "recentSubtitle": "What other people thought about this translator.",
+    "emptyTitle": "No comments yet. Be the first to say what you think.",
+    "emptyDescription": "Tried this translator? Share whether it was fun, useful, accurate, or totally unexpected.",
+    "emptyHint1": "“This was actually pretty fun for character dialogue.”",
+    "emptyHint2": "“Cool idea, but the results felt too repetitive for me.”",
+    "emptyHint3": "“I’d actually recommend this one for funny social posts.”",
+    "guestLoginHint": "Draft your comment first. Sign in only when you are ready to share your take.",
+    "postButton": "Post Comment",
+    "posting": "Posting...",
+    "turnstilePrompt": "Please click the verification box first.",
+    "verifyToPost": "Verify Email to Post",
+    "success": "Your comment was submitted. Thanks for helping others decide.",
+    "errors": {
+      "turnstileChallenge": "Please complete the verification challenge.",
+      "rateLimited": "Your account has been rate limited. Please try again later.",
+      "userNotFound": "User not found. Please sign in again.",
+      "verificationRequired": "Email verification required. Please verify your email before posting a comment.",
+      "submitFailed": "Failed to submit your comment. Please try again.",
+      "turnstileFailed": "Verification failed. Please try again.",
+      "turnstileExpired": "Verification expired. Please complete it again.",
+      "turnstileRetry": "Verification didn't go through. Try again in a moment."
+    },
+    "verify": {
+      "statusLine": "Email verification required. Please verify {{email}} to join the discussion.",
+      "check": "Check Verification",
+      "checking": "Checking...",
+      "resend": "Resend",
+      "resendCountdown": "Resend ({{count}}s)",
+      "sending": "Sending...",
+      "verified": "Email verified — you can post your comment now.",
+      "stillUnverified": "Still unverified. Check your inbox and click the link.",
+      "sent": "Verification email sent. Check your inbox.",
+      "failed": "We couldn't send the email right now. Please try again shortly."
+    },
+    "status": {
+      "protected": "Protected",
+      "interactive": "Tap the box to verify",
+      "verifying": "Verifying…",
+      "verified": "Verified",
+      "expired": "Verification expired · Tap to verify",
+      "failed": "Verification failed · Tap to retry"
+    },
+    "charCount": "{{count}}/1000"
+  },
+  "fileWorkspace": {
+    "nav": {
+      "translate": "Translate",
+      "tools": "Tools",
+      "pricing": "Pricing",
+      "upgrade": "Upgrade",
+      "quotaPdf": "Free · {{limit}} pages / day",
+      "quotaPdfPro": "Pro · {{limit}} pages / day",
+      "quotaPdfMobile": "{{limit}} pages/day"
+    },
+    "footer": {
+      "retention": "Files are deleted within 1 hour",
+      "otherFormats": "Other formats:",
+      "mobileRetention": "Deleted within 1 hour"
+    },
+    "dropzone": {
+      "title": "Drop your PDF here",
+      "orClick": "or click to choose",
+      "limits": "PDF up to 10 MB · 50 pages. Encrypted PDFs are not supported.",
+      "privacy": "No account needed. Files are deleted within 1 hour.",
+      "autoDetectHint": "Pick your language now — we detect the source automatically.",
+      "samplePdf": "Try a sample PDF →"
+    },
+    "action": {
+      "translateTo": "Translate to",
+      "translate": "Translate",
+      "translatePages": "Translate {{count}} of {{total}} pages",
+      "translating": "Translating...",
+      "cancel": "Cancel",
+      "sourceHelper": "Uses today's {{limit}} free pages. Everything after page {{limit}} stays locked.",
+      "scanHelper": "Source language is detected while translating — scans have no text to read first.",
+      "sameLanguageWarning": "Source and target languages are both {{lang}}."
+    },
+    "source": {
+      "heading": "Source",
+      "previewPage": "Preview page {{page}}",
+      "textLayer": "text layer",
+      "scanLayer": "detected while translating",
+      "clearTooltip": "Remove file"
+    },
+    "result": {
+      "placeholder": "Your translated PDF will appear here",
+      "heading": "Result · {{target}}",
+      "layoutPreserved": "Layout preserved",
+      "layoutKept": "Layout kept",
+      "rebuiltLayout": "Rebuilt layout",
+      "translated": "Translated",
+      "original": "Original",
+      "copyText": "Copy text",
+      "copied": "Copied!",
+      "downloadPdf": "Download PDF",
+      "downloadTxt": "Download .txt",
+      "downloadMd": "Download .md",
+      "pageIndicator": "Page {{current}} of {{total}}",
+      "lockedPagesTitle": "{{count}} pages locked",
+      "lockedPagesSubtitle": "Free plan covers 10 pages a day",
+      "pageMissing": "1 page missing",
+      "pagesMissing": "{{count}} pages missing",
+      "noPagePreview": "Page preview isn't available for layout-preserved PDFs. Download the PDF to view the translation."
+    },
+    "progress": {
+      "translatingPage": "Translating page {{current}} of {{total}}",
+      "timeLeft": "About {{seconds}} seconds left. You can switch tabs — keep this one open.",
+      "realtimeHint": "Finished pages appear on the right as they complete."
+    },
+    "partialError": {
+      "title": "Page {{page}} could not be translated",
+      "description": "The other {{ready}} pages are ready. Retrying page {{page}} does not use another free translation.",
+      "retry": "Retry page {{page}}",
+      "downloadPartial": "Download {{ready}}-page PDF",
+      "helper": "Retrying only translates this page without using extra quota. If skipped, the output PDF will indicate page {{page}} is missing.",
+      "retryRefillNote": "Retrying only refills this page — it does not use another free page."
+    },
+    "scanNotice": {
+      "title": "This PDF has no text layer",
+      "body": "We'll translate it by rebuilding the pages as a new document. The result keeps the text but not the original page design, images or stamps."
+    }
+  }
+}

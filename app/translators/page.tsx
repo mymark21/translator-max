@@ -20,5 +20,10 @@ export const metadata: Metadata = {
 
 export default async function AllTranslatorsPage() {
   const translators = await listTranslatorsTemp();
-  return <ClientAllTranslatorsPage translators={translators} />;
+  const summaries = translators.map((t) => ({
+    id: t.id,
+    name: t.name,
+    shortDescription: t.shortDescription,
+  }));
+  return <ClientAllTranslatorsPage translators={summaries} />;
 }

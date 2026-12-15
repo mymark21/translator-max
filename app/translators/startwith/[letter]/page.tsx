@@ -91,11 +91,22 @@ export default async function LetterFilterPage({ params }: PageProps) {
   }
 
   const allTranslators = await listTranslatorsTemp();
+  const filteredTranslators = allTranslators
+    .filter((t) =>
+      letter === 'special'
+        ? !/^[a-zA-Z]/.test(t.name.charAt(0))
+        : t.name.charAt(0).toLowerCase() === letter
+    )
+    .map((t) => ({
+      id: t.id,
+      name: t.name,
+      shortDescription: t.shortDescription,
+    }));
 
   return (
     <ClientLetterFilterPage
       letter={letter}
-      translators={allTranslators}
+      translators={filteredTranslators}
     />
   );
 } 

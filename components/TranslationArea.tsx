@@ -30,17 +30,11 @@ import ShareButton from './share/ShareButton';
 import SharePrompt from './share/SharePrompt';
 import { useShare } from './share/ShareProvider';
 import { MAX_CHARS_BY_TIER } from '../lib/proPlan';
-import { isPdfFile } from '../lib/pdfInput';
+import { isPdfFile, orderExportFormats, type ExportFormat } from '../lib/exportCore';
 import type { PdfLayout } from '../lib/pdfInput';
 import type { PageSize } from '../lib/pagePresets';
-import {
-  orderExportFormats,
-  downloadTxt,
-  downloadMarkdown,
-} from '../lib/exportFormats';
-import type { ExportFormat } from '../lib/exportFormats';
 import languagesData from '../data/languages.json';
-import { getLanguageMeta } from '../lib/languageMeta';
+import { getLanguageCore } from '../lib/languageCore';
 import { useSpeech } from './translator/useSpeech';
 
 const PdfTranslator = dynamic(() => import('./PdfTranslator'), { ssr: false });
@@ -635,10 +629,13 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const exportBaseName = (sourceFileName || translatorName || 'translation').replace(/[/\\?%*:|"<>]/g, '-');
   const handleDownload = async (fmt: ExportFormat) => {
     if (!translatedText) return;
-    if (fmt === 'txt') {
-      downloadTxt(exportBaseName, translatedText);
-    } else if (fmt === 'md') {
-      downloadMarkdown(exportBaseName, translatedText);
+    if (fmt === 'txt' || fmt === 'md') {
+      const { downloadTxt, downloadMarkdown } = await import('../lib/exportFormats');
+      if (fmt === 'txt') {
+        downloadTxt(exportBaseName, translatedText);
+      } else {
+        downloadMarkdown(exportBaseName, translatedText);
+      }
     } else {
       if (isExporting) return;
       setIsExporting(true);
@@ -931,7 +928,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                     speak(
                       'area-target',
                       translatedText,
-                      targetLangCode !== 'auto' ? getLanguageMeta(targetLangCode).bcp47 : 'en-US'
+                      targetLangCode !== 'auto' ? getLanguageCore(targetLangCode).bcp47 : 'en-US'
                     )
                   }
                   className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${

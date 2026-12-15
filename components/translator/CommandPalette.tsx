@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, Languages, FileText, Sparkles, ArrowRight, X } from 'lucide-react';
-import { searchLanguages } from '../../lib/languageMeta';
+import { searchLanguages } from '../../lib/languageCore';
 import { generateLanguagePairUrl } from '../../utils/languageUtils';
 
 interface TranslatorIndexItem {

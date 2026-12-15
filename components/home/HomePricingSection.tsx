@@ -1,11 +1,8 @@
-'use client';
-
 import React from 'react';
 import Link from 'next/link';
-import { useSubscription } from '@/contexts/SubscriptionContext';
+import HomePricingCtaButton from './HomePricingCtaButton';
 
 export default function HomePricingSection() {
-  const { openPricingModal, isPro } = useSubscription();
 
   return (
     <section className="py-20 bg-slate-50 border-t border-slate-200/80" id="pricing-section">
@@ -127,13 +124,7 @@ export default function HomePricingSection() {
               </ul>
             </div>
             <div className="space-y-2.5">
-              <button
-                type="button"
-                onClick={openPricingModal}
-                className="pro-gold-cta w-full py-3.5 px-4 rounded-xl font-bold transition-all duration-200 hover:shadow-md active:scale-[0.99]"
-              >
-                {isPro ? 'Manage Pro Subscription' : 'Upgrade to Pro — $3.99/mo'}
-              </button>
+              <HomePricingCtaButton />
               <Link
                 href="/pricing"
                 className="block text-center text-xs font-semibold text-gold-700 hover:text-gold-900 py-1 transition-colors"

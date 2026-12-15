@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import AD_CONFIG, { AdSlotName } from "@/lib/adConfig";
 import { useSubscription } from "@/contexts/SubscriptionContext";
@@ -51,15 +51,70 @@ export default function AdSlot({
   const { isPro } = useSubscription();
   const slotId = resolveSlot(slot);
   const pushed = useRef(false);
+  const [mountAdIns, setMountAdIns] = useState(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const insRef = useRef<HTMLModElement | null>(null);
 
   const isPlaceholder = AD_CONFIG.ENABLE_MOCK || !slotId || slotId === "";
   const resolvedMinHeight = toCssSize(minHeight);
 
   useEffect(() => {
-    if (isPro || suppressed || isPlaceholder) return;
-    if (pushed.current) return;
-    pushed.current = true;
+    if (isPro || suppressed || isPlaceholder || mountAdIns) return;
+    const el = containerRef.current;
+    if (!el) return;
 
+    let io: IntersectionObserver | null = null;
+    let ro: ResizeObserver | null = null;
+
+    const cleanup = () => {
+      if (io) {
+        io.disconnect();
+        io = null;
+      }
+      if (ro) {
+        ro.disconnect();
+        ro = null;
+      }
+    };
+
+    const activateIfVisible = () => {
+      // Only mount <ins class="adsbygoogle"> once the slot has non-zero layout width,
+      // preventing hidden responsive slots from consuming another slot's push() in DOM order.
+      if (el.offsetWidth <= 0) return;
+      cleanup();
+      setMountAdIns(true);
+    };
+
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            activateIfVisible();
+          }
+        },
+        { rootMargin: "250px" }
+      );
+      io.observe(el);
+    } else {
+      activateIfVisible();
+    }
+
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(() => {
+        if (el.offsetWidth > 0 && (typeof IntersectionObserver === "undefined" || el.getBoundingClientRect().top < window.innerHeight + 250)) {
+          activateIfVisible();
+        }
+      });
+      ro.observe(el);
+    }
+
+    return cleanup;
+  }, [isPro, suppressed, isPlaceholder, mountAdIns]);
+
+  useEffect(() => {
+    if (!mountAdIns || isPro || suppressed || isPlaceholder || pushed.current) return;
+    if ((insRef.current?.offsetWidth ?? 0) <= 0) return;
+    pushed.current = true;
     try {
       window.adsbygoogle = window.adsbygoogle || [];
       window.adsbygoogle.push({});
@@ -68,7 +123,7 @@ export default function AdSlot({
         console.warn("[AdSlot] AdSense push skipped:", err);
       }
     }
-  }, [isPro, suppressed, isPlaceholder]);
+  }, [mountAdIns, isPro, suppressed, isPlaceholder]);
 
   // Pro users and explicitly-suppressed slots render nothing (zero DOM, zero placeholder).
   if (isPro || suppressed) {
@@ -77,6 +132,7 @@ export default function AdSlot({
 
   return (
     <div
+      ref={containerRef}
       className={className}
       style={{
         width: "100%",
@@ -133,8 +189,9 @@ export default function AdSlot({
             >
               AdSense Placement: {String(slot)}
             </div>
-          ) : (
+          ) : mountAdIns ? (
             <ins
+              ref={insRef}
               className="adsbygoogle"
               style={{
                 display: "block",
@@ -148,6 +205,8 @@ export default function AdSlot({
               data-ad-format={format}
               data-full-width-responsive={responsive ? "true" : "false"}
             />
+          ) : (
+            <div aria-hidden="true" style={{ width: "100%", minHeight: resolvedMinHeight }} />
           )}
         </div>
 
