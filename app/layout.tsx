@@ -7,7 +7,6 @@ import { AuthProvider } from "../contexts/AuthContext";
 import { SubscriptionProvider } from "../contexts/SubscriptionContext";
 import AdSenseScript from "@/components/ads/AdSenseScript";
 import { ShareProvider } from "@/components/share/ShareProvider";
-import LazyShareFab from "@/components/share/LazyShareFab";
 import LazyPricingModal from "../components/pricing/LazyPricingModal";
 import BackToTop from "../components/BackToTop";
 import OfflineBanner from "../components/OfflineBanner";
@@ -153,7 +152,6 @@ export default function RootLayout({
                 {children}
               </main>
               <Footer />
-              <LazyShareFab />
               <LazyPricingModal />
               <BackToTop />
             </ShareProvider>

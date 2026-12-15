@@ -7,7 +7,7 @@ import { ArrowLeft, Sparkles } from 'lucide-react';
 import { useAuth } from '../../../contexts/AuthContext';
 import TranslationArea from '../../../components/TranslationArea';
 import AdSlot from '../../../components/ads/AdSlot';
-import { AD_CONFIG } from '../../../lib/adConfig';
+import { AD_CONFIG, AD_SIZES } from '../../../lib/adConfig';
 import { TranslatorI18nProvider } from '../../../components/translator/TranslatorI18nProvider';
 
 import enMessages from '../../../data/ui-locale-en.json';
@@ -62,8 +62,7 @@ function MyTranslatorContent({
         <div className="mb-6">
           <AdSlot
             slot={AD_CONFIG.SLOTS.TRANSLATOR_BEFORE_TOOL}
-            format="horizontal"
-            minHeight={90}
+            sizes={AD_SIZES.LEADERBOARD}
             className="hidden lg:block w-full"
             suppressed={creatorIsPro}
           />
@@ -76,7 +75,7 @@ function MyTranslatorContent({
 
         <AdSlot
           slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL}
-          minHeight={100}
+          sizes={AD_SIZES.RECTANGLE}
           className="my-8 lg:hidden"
           suppressed={creatorIsPro}
         />

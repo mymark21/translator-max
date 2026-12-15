@@ -8,7 +8,7 @@ import MarkdownRenderer from '../../components/MarkdownRenderer';
 import LazyCommentSection from '../../components/LazyCommentSection';
 import AdSlot from '../../components/ads/AdSlot';
 import DesktopLeftAdRail from '../../components/ads/DesktopLeftAdRail';
-import { AD_CONFIG } from '../../lib/adConfig';
+import { AD_CONFIG, AD_SIZES } from '../../lib/adConfig';
 import { listTranslatorsTemp, getTranslatorByIdTemp } from '../../lib/translatorTempSource';
 import { TranslatorI18nProvider } from '../../components/translator/TranslatorI18nProvider';
 import TranslatorLocaleSwitcher from '../../components/translator/TranslatorLocaleSwitcher';
@@ -197,9 +197,7 @@ export async function renderTranslatorPage(translatorId: string, locale: Transla
 
               <AdSlot
                 slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL}
-                format="auto"
-                minHeight={100}
-                minHeightClassName="min-h-[250px] sm:min-h-[100px]"
+                sizes={AD_SIZES.BANNER}
                 className="mt-3 mb-5 sm:mt-4 sm:mb-6"
               />
 
@@ -222,8 +220,7 @@ export async function renderTranslatorPage(translatorId: string, locale: Transla
 
               <AdSlot
                 slot={AD_CONFIG.SLOTS.TRANSLATOR_IN_CONTENT}
-                format="auto"
-                minHeight={120}
+                sizes={AD_SIZES.BANNER}
                 className="mt-12"
               />
 
@@ -250,13 +247,11 @@ export async function renderTranslatorPage(translatorId: string, locale: Transla
               </section>
             </div>
 
-            <aside className="hidden xl:block w-full xl:w-[310px] shrink-0 xl:sticky xl:top-20">
+            <aside className="hidden xl:block w-full xl:w-[314px] shrink-0 xl:sticky xl:top-20">
               <ProSidebarCta />
               <AdSlot
                 slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR}
-                format="vertical"
-                minHeight={600}
-                responsive={false}
+                sizes={AD_SIZES.RECTANGLE}
               />
             </aside>
           </div>

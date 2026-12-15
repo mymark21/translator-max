@@ -117,7 +117,7 @@ test('TranslationArea avoids bloated min-h-[300px] on mobile empty output', () =
   assert.equal(source.includes('min-h-[300px]'), false);
 });
 
-test('post-tool slots enable auto format and mobile 250px -> sm 100px responsive height', () => {
+test('post-tool and in-content slots lock to exact 300x250 mobile / 728x90 desktop sizes', () => {
   const files = [
     'app/page.tsx',
     'app/lang/[slug]/ClientLanguagePairPage.tsx',
@@ -127,43 +127,87 @@ test('post-tool slots enable auto format and mobile 250px -> sm 100px responsive
   for (const rel of files) {
     const source = fs.readFileSync(path.join(repoRoot, rel), 'utf8');
     assert.ok(
-      source.includes('minHeightClassName="min-h-[250px] sm:min-h-[100px]"'),
-      `${rel} must configure mobile 250px -> sm 100px post-tool slot height`
+      source.includes('sizes={AD_SIZES.BANNER}'),
+      `${rel} must lock post-tool slot to exact banner sizes`
     );
-    assert.ok(
+    assert.equal(
       source.includes('format="auto"'),
-      `${rel} must use format="auto" for post-tool slot`
+      false,
+      `${rel} must not use format="auto" (it lets Google expand the slot into giant in-page units)`
+    );
+    assert.equal(
+      source.includes('min-h-[250px] sm:min-h-[100px]'),
+      false,
+      `${rel} must not rely on responsive min-height classes for post-tool slot`
+    );
+  }
+
+  const inContent = [
+    ['app/translator/page-helpers.tsx', 'TRANSLATOR_IN_CONTENT'],
+    ['app/lang/[slug]/ClientLanguagePairPage.tsx', 'LANG_IN_CONTENT'],
+    ['app/page.tsx', 'HOME_MID_CONTENT'],
+  ] as const;
+  for (const [rel, slot] of inContent) {
+    const source = fs.readFileSync(path.join(repoRoot, rel), 'utf8');
+    const idx = source.indexOf(slot);
+    assert.ok(idx > -1, `${rel} must keep ${slot}`);
+    assert.ok(
+      source.slice(idx, idx + 220).includes('sizes={AD_SIZES.BANNER}'),
+      `${rel} ${slot} must be locked to exact banner sizes`
     );
   }
 });
 
-test('wide-desktop dual 300x600 companion rails and tightened Active View rootMargin are configured', () => {
+test('AdSlot renders official exact-size CSS per breakpoint without full-width expansion', () => {
+  const adSlotSrc = fs.readFileSync(path.join(repoRoot, 'components/ads/AdSlot.tsx'), 'utf8');
+  assert.ok(adSlotSrc.includes('buildExactSizeCss'), 'AdSlot must build inline exact-size CSS');
+  assert.ok(adSlotSrc.includes('adsbygoogle_exact_'), 'AdSlot must use a unique exact-size class');
+  assert.ok(adSlotSrc.includes('@media (min-width:1024px)'), 'AdSlot must support the lg breakpoint override');
+  assert.ok(
+    adSlotSrc.includes('data-ad-format={exactClass ? undefined : format}'),
+    'exact-size units must omit data-ad-format'
+  );
+  assert.ok(
+    adSlotSrc.includes('data-full-width-responsive={exactClass ? undefined : responsive ? "true" : "false"}'),
+    'exact-size units must omit data-full-width-responsive'
+  );
+  assert.ok(adSlotSrc.includes('rootMargin: "80px"'));
+});
+
+test('desktop rails use a single 300x250 right sidebar and a 2xl-only left 300x600 rail', () => {
   const leftRail = fs.readFileSync(path.join(repoRoot, 'components/ads/DesktopLeftAdRail.tsx'), 'utf8');
   assert.ok(leftRail.includes('TRANSLATOR_DESKTOP_SIDEBAR_LEFT'));
   assert.ok(leftRail.includes('shouldHideAdContainer'));
-
-  const adSlotSrc = fs.readFileSync(path.join(repoRoot, 'components/ads/AdSlot.tsx'), 'utf8');
-  assert.ok(adSlotSrc.includes('rootMargin: "80px"'));
+  assert.ok(leftRail.includes('AD_SIZES.HALF_PAGE'), 'left rail must stay locked to 300x600');
+  assert.ok(leftRail.includes('w-[314px]'), 'left rail must leave room for the 300px creative inside the frame');
 
   const desktopPages = [
     'app/page.tsx',
     'app/translator/page-helpers.tsx',
     'app/lang/[slug]/ClientLanguagePairPage.tsx',
+    'app/translator/[id]/ClientTranslatorPage.tsx',
   ];
   for (const rel of desktopPages) {
     const src = fs.readFileSync(path.join(repoRoot, rel), 'utf8');
     assert.ok(src.includes('<DesktopLeftAdRail'), `${rel} must mount DesktopLeftAdRail`);
     assert.ok(src.includes('2xl:max-w-[1760px]'), `${rel} must widen container at 2xl for dual rails`);
-    assert.ok(src.includes('minHeight={600}'), `${rel} must use 300x600 desktop right sidebar`);
+    assert.ok(src.includes('sizes={AD_SIZES.RECTANGLE}'), `${rel} right sidebar must use 300x250 rectangle`);
+    assert.equal(src.includes('minHeight={600}'), false, `${rel} must not request a 600px right sidebar`);
+    assert.ok(src.includes('xl:w-[314px]'), `${rel} right sidebar must fit the 300px creative inside the frame`);
   }
 
   const homeSrc = fs.readFileSync(path.join(repoRoot, 'app/page.tsx'), 'utf8');
   assert.equal(homeSrc.includes('HOME_LOWER_CONTENT'), false, 'Low-viewability HOME_LOWER_CONTENT should be pruned');
 });
 
-test('3-layer viral share compensation avoids right ad rail overlap and zero-bloat direct intents', () => {
-  const fabSrc = fs.readFileSync(path.join(repoRoot, 'components/share/ShareFab.tsx'), 'utf8');
-  assert.ok(fabSrc.includes('min-[1920px]:flex'), 'ShareFab must wait for >=1920px so it never overlaps 2xl right 300x600 rail');
+test('floating ShareFab is retired while 3-layer share entry points remain', () => {
+  const layoutSrc = fs.readFileSync(path.join(repoRoot, 'app/layout.tsx'), 'utf8');
+  assert.equal(layoutSrc.includes('ShareFab'), false, 'Layout must not mount the floating ShareFab rail');
+  assert.equal(
+    fs.existsSync(path.join(repoRoot, 'components/share/ShareFab.tsx')),
+    false,
+    'Retired ShareFab component should be removed'
+  );
 
   const promptSrc = fs.readFileSync(path.join(repoRoot, 'components/share/SharePrompt.tsx'), 'utf8');
   assert.equal(promptSrc.includes('react-share'), false, 'SharePrompt must not pull react-share into initial bundle');

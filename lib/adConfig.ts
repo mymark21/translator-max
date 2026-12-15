@@ -1,3 +1,14 @@
+export interface AdDimensions {
+  width: number;
+  height: number;
+}
+
+export interface AdSizeSet {
+  base: AdDimensions;
+  md?: AdDimensions;
+  lg?: AdDimensions;
+}
+
 export const AD_CONFIG = {
   CLIENT_ID: "ca-pub-8051200444440795",
   /**
@@ -38,5 +49,31 @@ export const AD_CONFIG = {
 } as const;
 
 export type AdSlotName = keyof typeof AD_CONFIG.SLOTS;
+
+/**
+ * Exact ad unit sizes per viewport width (official AdSense responsive pattern:
+ * CSS sizes per breakpoint instead of data-ad-format="auto"). Keeping units on
+ * fixed standard sizes stops Google from expanding slots to full-bleed mobile
+ * squares or 1024px-wide banners that break the page layout.
+ */
+export const AD_SIZES = {
+  /** Mobile/tablet 300x250 medium rectangle, desktop (>=1024px) 728x90 leaderboard. */
+  BANNER: {
+    base: { width: 300, height: 250 },
+    lg: { width: 728, height: 90 },
+  },
+  /** 300x250 medium rectangle on every viewport. */
+  RECTANGLE: {
+    base: { width: 300, height: 250 },
+  },
+  /** 300x600 half page (wide-desktop left rail). */
+  HALF_PAGE: {
+    base: { width: 300, height: 600 },
+  },
+  /** 728x90 leaderboard for desktop-only placements. */
+  LEADERBOARD: {
+    base: { width: 728, height: 90 },
+  },
+} as const satisfies Record<string, AdSizeSet>;
 
 export default AD_CONFIG;

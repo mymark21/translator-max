@@ -19,7 +19,7 @@ import HomePricingSection from "@/components/home/HomePricingSection";
 import AdSlot from "@/components/ads/AdSlot";
 import DesktopLeftAdRail from "@/components/ads/DesktopLeftAdRail";
 import ProCompanionCard from "@/components/ads/ProCompanionCard";
-import { AD_CONFIG } from "@/lib/adConfig";
+import { AD_CONFIG, AD_SIZES } from "@/lib/adConfig";
 import { SITE_URL } from "@/lib/siteConfig";
 
 export const metadata: Metadata = {
@@ -62,21 +62,17 @@ export default function Home() {
               <LanguageTranslator />
               <AdSlot
                 slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL}
-                format="auto"
-                minHeight={100}
-                minHeightClassName="min-h-[250px] sm:min-h-[100px]"
+                sizes={AD_SIZES.BANNER}
                 className="mt-3 mb-5 sm:mt-4 sm:mb-6"
               />
             </div>
 
-            {/* Right column: sticky companion Pro CTA + 300x600 skyscraper on xl+ desktop (≥1280px) */}
-            <aside className="hidden xl:block w-full xl:w-[310px] shrink-0 xl:sticky xl:top-20">
+            {/* Right column: sticky companion Pro CTA + 300x250 rectangle on xl+ desktop (≥1280px) */}
+            <aside className="hidden xl:block w-full xl:w-[314px] shrink-0 xl:sticky xl:top-20">
               <ProCompanionCard placement="home_sidebar" />
               <AdSlot
                 slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR}
-                format="vertical"
-                minHeight={600}
-                responsive={false}
+                sizes={AD_SIZES.RECTANGLE}
               />
             </aside>
           </div>
@@ -87,7 +83,7 @@ export default function Home() {
         <PopularLanguagePairs />
         <ComparisonSection />
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <AdSlot slot={AD_CONFIG.SLOTS.HOME_MID_CONTENT} format="auto" minHeight={120} />
+          <AdSlot slot={AD_CONFIG.SLOTS.HOME_MID_CONTENT} sizes={AD_SIZES.BANNER} />
         </div>
         <AboutSection />
         <FeaturesSection />

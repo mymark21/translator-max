@@ -4,7 +4,7 @@ import AlphabetFilter from '../../../../components/AlphabetFilter';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import AdSlot from '../../../../components/ads/AdSlot';
-import { AD_CONFIG } from '../../../../lib/adConfig';
+import { AD_CONFIG, AD_SIZES } from '../../../../lib/adConfig';
 
 interface ClientLetterFilterPageProps {
   letter: string;
@@ -50,8 +50,7 @@ export default function ClientLetterFilterPage({ letter, translators }: ClientLe
 
         <AdSlot
           slot={AD_CONFIG.SLOTS.DIRECTORY_AFTER_LIST}
-          format="auto"
-          minHeight={100}
+          sizes={AD_SIZES.BANNER}
           className="mt-12 max-w-5xl mx-auto"
         />
       </div>

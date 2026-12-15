@@ -6,7 +6,7 @@ import LazyCommentSection from '../../../components/LazyCommentSection';
 import AdSlot from '../../../components/ads/AdSlot';
 import DesktopLeftAdRail from '../../../components/ads/DesktopLeftAdRail';
 import ProCompanionCard from '../../../components/ads/ProCompanionCard';
-import AD_CONFIG from '../../../lib/adConfig';
+import AD_CONFIG, { AD_SIZES } from '../../../lib/adConfig';
 import { type Language } from '../../../utils/languageUtils';
 import {
   getLanguageMeta,
@@ -96,19 +96,15 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
             />
             <AdSlot
               slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL}
-              format="auto"
-              minHeight={100}
-              minHeightClassName="min-h-[250px] sm:min-h-[100px]"
+              sizes={AD_SIZES.BANNER}
               className="mt-3 mb-5 sm:mt-4 sm:mb-6"
             />
           </div>
-          <aside className="hidden xl:block w-full xl:w-[310px] shrink-0 xl:sticky xl:top-20">
+          <aside className="hidden xl:block w-full xl:w-[314px] shrink-0 xl:sticky xl:top-20">
             <ProCompanionCard placement="lang_sidebar" />
             <AdSlot
               slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR}
-              format="vertical"
-              minHeight={600}
-              responsive={false}
+              sizes={AD_SIZES.RECTANGLE}
             />
           </aside>
         </div>
@@ -225,8 +221,7 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
 
         <AdSlot
           slot={AD_CONFIG.SLOTS.LANG_IN_CONTENT}
-          format="auto"
-          minHeight={120}
+          sizes={AD_SIZES.BANNER}
           className="mb-14 max-w-5xl mx-auto"
         />
 

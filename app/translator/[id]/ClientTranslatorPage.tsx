@@ -11,7 +11,7 @@ import TranslatorCard from '../../../components/TranslatorCard';
 import MarkdownRenderer from '../../../components/MarkdownRenderer';
 import AdSlot from "@/components/ads/AdSlot";
 import DesktopLeftAdRail from "@/components/ads/DesktopLeftAdRail";
-import { AD_CONFIG } from "@/lib/adConfig";
+import { AD_CONFIG, AD_SIZES } from "@/lib/adConfig";
 import ProductRecommendation from '../../../components/ProductRecommendation';
 import { Translator } from '../../../types';
 import { useTranslatorI18n } from '../../../components/translator/TranslatorI18nProvider';
@@ -159,9 +159,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
 
             <AdSlot
               slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL}
-              format="auto"
-              minHeight={100}
-              minHeightClassName="min-h-[250px] sm:min-h-[100px]"
+              sizes={AD_SIZES.BANNER}
               className="mt-3 mb-5 sm:mt-4 sm:mb-6"
             />
             
@@ -203,7 +201,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
             </section>
           </div>
 
-          <aside className="hidden xl:block w-full xl:w-[310px] shrink-0 xl:sticky xl:top-20">
+          <aside className="hidden xl:block w-full xl:w-[314px] shrink-0 xl:sticky xl:top-20">
             {!isPro && (
               <div className="mb-3 rounded-xl border border-gold-200 bg-gold-50/60 p-3.5">
                 <h3 className="text-sm font-semibold text-gold-900">
@@ -221,11 +219,9 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
                 </button>
               </div>
             )}
-            <AdSlot 
-              slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR} 
-              format="vertical" 
-              minHeight={600} 
-              responsive={false}
+            <AdSlot
+              slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR}
+              sizes={AD_SIZES.RECTANGLE}
             />
           </aside>
         </div>

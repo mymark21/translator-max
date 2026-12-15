@@ -6,7 +6,7 @@ import TranslatorCard, { type TranslatorCardSummary } from '../../components/Tra
 import Pagination from '../../components/Pagination';
 import AlphabetFilter from '../../components/AlphabetFilter';
 import AdSlot from '../../components/ads/AdSlot';
-import { AD_CONFIG } from '../../lib/adConfig';
+import { AD_CONFIG, AD_SIZES } from '../../lib/adConfig';
 
 interface ClientAllTranslatorsPageProps {
   translators: TranslatorCardSummary[];
@@ -147,8 +147,7 @@ export default function ClientAllTranslatorsPage({ translators }: ClientAllTrans
 
         <AdSlot
           slot={AD_CONFIG.SLOTS.DIRECTORY_AFTER_LIST}
-          format="auto"
-          minHeight={100}
+          sizes={AD_SIZES.BANNER}
           className="mt-12 max-w-5xl mx-auto"
         />
       </div>
