@@ -24,6 +24,15 @@ export const AD_CONFIG = {
     // Temporary: reuses the horizontal unit until a dedicated unit is created;
     // TODO: replace with its own mobile-top ad unit id for per-placement RPM.
     MOBILE_TOP: "6538807359",
+    // High-viewability below-the-fold in-content & directory placements mapped
+    // to live responsive AdSense units. TODO: split into dedicated unit IDs in
+    // the AdSense console for granular per-placement RPM tracking.
+    HOME_MID_CONTENT: "7092331965",
+    HOME_LOWER_CONTENT: "6538807359",
+    LANG_IN_CONTENT: "7092331965",
+    TRANSLATOR_IN_CONTENT: "6538807359",
+    FILE_AFTER_WORKSPACE: "6538807359",
+    DIRECTORY_AFTER_LIST: "7092331965",
   },
   ENABLE_MOCK: process.env.NODE_ENV === "development",
 } as const;

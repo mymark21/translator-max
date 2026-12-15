@@ -216,6 +216,13 @@ export async function renderTranslatorPage(translatorId: string, locale: Transla
                 </div>
               </section>
 
+              <AdSlot
+                slot={AD_CONFIG.SLOTS.TRANSLATOR_IN_CONTENT}
+                format="auto"
+                minHeight={120}
+                className="mt-12"
+              />
+
               <section className="mt-16">
                 <h2 className="text-2xl font-bold text-gray-900 mb-8">
                   {tServer(messages, 'translatorPage.otherHeading')}
@@ -243,8 +250,8 @@ export async function renderTranslatorPage(translatorId: string, locale: Transla
               <ProSidebarCta />
               <AdSlot
                 slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR}
-                format="vertical"
-                minHeight={600}
+                format="rectangle"
+                minHeight={250}
               />
             </aside>
           </div>

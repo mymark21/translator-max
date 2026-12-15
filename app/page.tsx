@@ -17,6 +17,7 @@ import AllTranslatorsPreview from "@/components/home/AllTranslatorsPreview";
 import PopularLanguagePairs from "@/components/home/PopularLanguagePairs";
 import HomePricingSection from "@/components/home/HomePricingSection";
 import AdSlot from "@/components/ads/AdSlot";
+import ProCompanionCard from "@/components/ads/ProCompanionCard";
 import { AD_CONFIG } from "@/lib/adConfig";
 import { SITE_URL } from "@/lib/siteConfig";
 
@@ -43,9 +44,9 @@ export default function Home() {
       {/* Language Translator Section */}
       <section id="language-translator" className="bg-white pt-4 sm:pt-5 pb-12 sm:pb-16 border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="lg:flex lg:items-start lg:gap-8">
+          <div className="xl:flex xl:items-start xl:gap-8">
             {/* Left column: F-shape primary interaction area (~75%) */}
-            <div className="w-full lg:flex-1 min-w-0">
+            <div className="w-full xl:flex-1 min-w-0">
               <div className="mb-3 sm:mb-4 text-center">
                 <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 mb-1 tracking-tight">
                   Free AI Translator — Fast, Natural &amp; Context-Aware
@@ -55,30 +56,23 @@ export default function Home() {
                 </p>
               </div>
               <LanguageTranslator />
-              {/*
-                Homepage comment section removed on 2026-11-18.
-                Other pages (translator/[id], lang/[slug]) still render it.
-                Restore by uncommenting this block and the import at the top.
-              <div className="mt-6 sm:mt-8">
-                <LazyCommentSection />
-              </div>
-              */}
-              <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={100} className="my-8 lg:hidden" />
-            </div>
-
-            {/*
-              Right column: sticky companion ad — temporarily removed on 2026-11-18.
-              Only this right-side placement is disabled; the mobile AdSlot above
-              (lg:hidden) and every other ad slot on the site are untouched.
-              Restore by uncommenting the <aside> block below.
-            <aside className="hidden lg:block w-full lg:w-[320px] shrink-0 lg:sticky lg:top-24">
               <AdSlot
                 slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL}
-                format="vertical"
-                minHeight={600}
+                format="horizontal"
+                minHeight={100}
+                className="my-6 sm:my-8"
+              />
+            </div>
+
+            {/* Right column: sticky companion Pro CTA + 300x250 rectangle on xl+ desktop (≥1280px) */}
+            <aside className="hidden xl:block w-full xl:w-[320px] shrink-0 xl:sticky xl:top-24">
+              <ProCompanionCard placement="home_sidebar" />
+              <AdSlot
+                slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR}
+                format="rectangle"
+                minHeight={250}
               />
             </aside>
-            */}
           </div>
         </div>
       </section>
@@ -86,6 +80,9 @@ export default function Home() {
         <AllTranslatorsPreview />
         <PopularLanguagePairs />
         <ComparisonSection />
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <AdSlot slot={AD_CONFIG.SLOTS.HOME_MID_CONTENT} format="auto" minHeight={120} />
+        </div>
         <AboutSection />
         <FeaturesSection />
         <TranslationTypesSection />
@@ -93,6 +90,9 @@ export default function Home() {
         <UseCasesSection />
         <FeaturedTranslatorsSection />
         <FAQSection />
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <AdSlot slot={AD_CONFIG.SLOTS.HOME_LOWER_CONTENT} format="auto" minHeight={120} />
+        </div>
         <BlogSection />
         <TechnicalFeaturesSection />
         <CTASection />

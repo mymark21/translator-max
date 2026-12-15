@@ -11,6 +11,7 @@ import React, {
 } from 'react';
 import { useAuth } from './AuthContext';
 import { track } from '../utils/analytics';
+import { AUTH_HINT_KEY, PRO_HINT_KEY } from '../lib/adGuard';
 
 interface SubscriptionContextType {
   /** Whether the currently signed-in user holds an active Translator Pro plan. */
@@ -51,7 +52,7 @@ const PAYMENT_SUCCESS_KEY = 'tm:payment-success';
 const SubscriptionContext = createContext<SubscriptionContextType | undefined>(undefined);
 
 export function SubscriptionProvider({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [isPro, setIsPro] = useState(false);
   const [loading, setLoading] = useState(false);
   const [resolved, setResolved] = useState(false);
@@ -60,13 +61,38 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   const [subscriptionSuccess, setSubscriptionSuccess] = useState(false);
   const checkoutTrackedRef = useRef(false);
 
+  // Optimistically shield returning Pro members immediately on mount while Firebase
+  // auth restores the session, preventing any transient ad slot / script load.
+  useEffect(() => {
+    try {
+      const hasProHint = window.localStorage.getItem(PRO_HINT_KEY) === '1';
+      const hasAuthHint = window.localStorage.getItem(AUTH_HINT_KEY) === '1';
+      if (hasProHint && hasAuthHint) {
+        setIsPro(true);
+      }
+    } catch {
+      /* ignore storage errors */
+    }
+  }, []);
+
   const openPricingModal = useCallback(() => setPricingModalOpen(true), []);
   const closePricingModal = useCallback(() => setPricingModalOpen(false), []);
   const clearSubscriptionSuccess = useCallback(() => setSubscriptionSuccess(false), []);
 
   const refreshSubscription = useCallback(async () => {
+    // Wait for Firebase session restoration before marking returning members resolved,
+    // avoiding a race where initial `user === null` falsely marks a Pro member as free.
+    if (authLoading) {
+      return;
+    }
+
     // Guests are never Pro.
     if (!user) {
+      try {
+        window.localStorage.removeItem(PRO_HINT_KEY);
+      } catch {
+        /* ignore storage errors */
+      }
       setIsPro(false);
       setStatusError(false);
       setLoading(false);
@@ -84,11 +110,20 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
         throw new Error(`Subscription status request failed (${res.status})`);
       }
       const data = (await res.json()) as { isPro?: boolean };
-      setIsPro(!!data.isPro);
+      const activePro = !!data.isPro;
+      setIsPro(activePro);
       setStatusError(false);
+      try {
+        if (activePro) {
+          window.localStorage.setItem(PRO_HINT_KEY, '1');
+        } else {
+          window.localStorage.removeItem(PRO_HINT_KEY);
+        }
+      } catch {
+        /* ignore storage errors */
+      }
     } catch (err) {
-      // Treat any failure as "not Pro" for feature gating, but flag it so ad
-      // code can stay dark instead of showing ads to a paying user.
+      // Fail-closed for ads: flag statusError so ads stay hidden if we cannot verify Pro state.
       if (process.env.NODE_ENV === 'development') {
         console.warn('[Subscription] Failed to fetch status:', err);
       }
@@ -98,7 +133,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       setLoading(false);
       setResolved(true);
     }
-  }, [user]);
+  }, [user, authLoading]);
 
   // Refresh whenever the signed-in user (or their reference) changes.
   useEffect(() => {

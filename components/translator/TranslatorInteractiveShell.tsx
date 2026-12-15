@@ -51,19 +51,19 @@ export default function TranslatorInteractiveShell({
   if (!hasHyper) {
     return (
       <>
-        <div className="mb-6 hidden xl:block">
-          <AdSlot
-            slot={AD_CONFIG.SLOTS.TRANSLATOR_BEFORE_TOOL}
-            format="horizontal"
-            minHeight={90}
-            className="w-full"
-          />
-        </div>
         <TranslationArea
           translatorId={translatorId}
           translatorName={translatorName}
           formatHint={formatHint}
         />
+        <div className="mt-6 hidden xl:block">
+          <AdSlot
+            slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL}
+            format="horizontal"
+            minHeight={100}
+            className="w-full"
+          />
+        </div>
       </>
     );
   }

@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { ArrowLeft, Search, Languages, ArrowRight, Globe, Star, ChevronDown, ChevronUp, Eye, EyeOff } from 'lucide-react';
 import languages from '../../data/languages.json';
 import { generateLanguagePairUrl, popularLanguagePairs } from '../../utils/languageUtils';
+import AdSlot from '../../components/ads/AdSlot';
+import { AD_CONFIG } from '../../lib/adConfig';
 
 interface LanguagePair {
   source: string;
@@ -373,6 +375,13 @@ export default function AllLanguagesPage() {
             </>
           )}
         </section>
+
+        <AdSlot
+          slot={AD_CONFIG.SLOTS.DIRECTORY_AFTER_LIST}
+          format="auto"
+          minHeight={100}
+          className="mt-10 max-w-5xl mx-auto"
+        />
 
         {/* Footer Info */}
         <div className="mt-16 bg-slate-50 rounded-lg p-8 text-center">

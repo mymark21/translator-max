@@ -4,6 +4,7 @@ import { Globe, Users, BookOpen, TrendingUp, ArrowRight, ChevronRight } from 'lu
 import LanguageTranslator from '../../../components/LanguageTranslator';
 import LazyCommentSection from '../../../components/LazyCommentSection';
 import AdSlot from '../../../components/ads/AdSlot';
+import ProCompanionCard from '../../../components/ads/ProCompanionCard';
 import AD_CONFIG from '../../../lib/adConfig';
 import { type Language } from '../../../utils/languageUtils';
 import {
@@ -91,13 +92,19 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
               defaultSource={source}
               defaultTarget={target}
             />
-            <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={100} className="my-8 xl:hidden" />
-          </div>
-          <aside className="hidden xl:block w-full xl:w-[320px] shrink-0 xl:sticky xl:top-24">
             <AdSlot
               slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL}
-              format="vertical"
-              minHeight={600}
+              format="horizontal"
+              minHeight={100}
+              className="my-6 sm:my-8"
+            />
+          </div>
+          <aside className="hidden xl:block w-full xl:w-[320px] shrink-0 xl:sticky xl:top-24">
+            <ProCompanionCard placement="lang_sidebar" />
+            <AdSlot
+              slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR}
+              format="rectangle"
+              minHeight={250}
             />
           </aside>
         </div>
@@ -211,6 +218,13 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
             </div>
           </div>
         </section>
+
+        <AdSlot
+          slot={AD_CONFIG.SLOTS.LANG_IN_CONTENT}
+          format="auto"
+          minHeight={120}
+          className="mb-14 max-w-5xl mx-auto"
+        />
 
         {/* Related Language Pairs */}
         <section className="mb-14">

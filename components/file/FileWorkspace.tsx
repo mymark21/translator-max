@@ -5,6 +5,8 @@ import Link from 'next/link';
 import QuotaChip from './QuotaChip';
 import { useSubscription } from '../../contexts/SubscriptionContext';
 import PricingModal from '../pricing/PricingModal';
+import AdSlot from '../ads/AdSlot';
+import { AD_CONFIG } from '../../lib/adConfig';
 
 export interface FileWorkspaceProps {
   format: 'pdf' | 'txt' | 'md';
@@ -150,6 +152,12 @@ export const FileWorkspace: React.FC<FileWorkspaceProps> = ({
           </div>
           {/* Equal-height safe space for mobile sticky bar when active */}
           {hasStickyBar && <div className="sm:hidden h-[54px] w-full shrink-0" aria-hidden="true" />}
+          <AdSlot
+            slot={AD_CONFIG.SLOTS.FILE_AFTER_WORKSPACE}
+            format="horizontal"
+            minHeight={100}
+            className="mt-6"
+          />
         </div>
         <PricingModal />
       </div>

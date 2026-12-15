@@ -5,6 +5,8 @@ import { Search } from 'lucide-react';
 import TranslatorCard, { type TranslatorCardSummary } from '../../components/TranslatorCard';
 import Pagination from '../../components/Pagination';
 import AlphabetFilter from '../../components/AlphabetFilter';
+import AdSlot from '../../components/ads/AdSlot';
+import { AD_CONFIG } from '../../lib/adConfig';
 
 interface ClientAllTranslatorsPageProps {
   translators: TranslatorCardSummary[];
@@ -156,6 +158,13 @@ export default function ClientAllTranslatorsPage({ translators }: ClientAllTrans
             )}
           </>
         )}
+
+        <AdSlot
+          slot={AD_CONFIG.SLOTS.DIRECTORY_AFTER_LIST}
+          format="auto"
+          minHeight={100}
+          className="mt-12 max-w-5xl mx-auto"
+        />
       </div>
     </div>
   );

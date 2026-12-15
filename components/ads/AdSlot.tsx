@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import AD_CONFIG, { AdSlotName } from "@/lib/adConfig";
+import { shouldHideAdContainer, shouldMountAdUnit } from "@/lib/adGuard";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 
 declare global {
@@ -48,7 +49,7 @@ export default function AdSlot({
   responsive = true,
   suppressed = false,
 }: AdSlotProps) {
-  const { isPro } = useSubscription();
+  const { isPro, resolved, statusError, openPricingModal } = useSubscription();
   const slotId = resolveSlot(slot);
   const pushed = useRef(false);
   const [mountAdIns, setMountAdIns] = useState(false);
@@ -56,10 +57,18 @@ export default function AdSlot({
   const insRef = useRef<HTMLModElement | null>(null);
 
   const isPlaceholder = AD_CONFIG.ENABLE_MOCK || !slotId || slotId === "";
+  const canMountUnit = shouldMountAdUnit({
+    isPro,
+    resolved,
+    statusError,
+    suppressed,
+    isPlaceholder,
+  });
+  const hideContainer = shouldHideAdContainer({ isPro, statusError, suppressed });
   const resolvedMinHeight = toCssSize(minHeight);
 
   useEffect(() => {
-    if (isPro || suppressed || isPlaceholder || mountAdIns) return;
+    if (!canMountUnit || mountAdIns) return;
     const el = containerRef.current;
     if (!el) return;
 
@@ -92,7 +101,7 @@ export default function AdSlot({
             activateIfVisible();
           }
         },
-        { rootMargin: "250px" }
+        { rootMargin: "400px" }
       );
       io.observe(el);
     } else {
@@ -101,7 +110,7 @@ export default function AdSlot({
 
     if (typeof ResizeObserver !== "undefined") {
       ro = new ResizeObserver(() => {
-        if (el.offsetWidth > 0 && (typeof IntersectionObserver === "undefined" || el.getBoundingClientRect().top < window.innerHeight + 250)) {
+        if (el.offsetWidth > 0 && (typeof IntersectionObserver === "undefined" || el.getBoundingClientRect().top < window.innerHeight + 400)) {
           activateIfVisible();
         }
       });
@@ -109,10 +118,10 @@ export default function AdSlot({
     }
 
     return cleanup;
-  }, [isPro, suppressed, isPlaceholder, mountAdIns]);
+  }, [canMountUnit, mountAdIns]);
 
   useEffect(() => {
-    if (!mountAdIns || isPro || suppressed || isPlaceholder || pushed.current) return;
+    if (!mountAdIns || !canMountUnit || pushed.current) return;
     if ((insRef.current?.offsetWidth ?? 0) <= 0) return;
     pushed.current = true;
     try {
@@ -123,16 +132,17 @@ export default function AdSlot({
         console.warn("[AdSlot] AdSense push skipped:", err);
       }
     }
-  }, [mountAdIns, isPro, suppressed, isPlaceholder]);
+  }, [mountAdIns, canMountUnit]);
 
-  // Pro users and explicitly-suppressed slots render nothing (zero DOM, zero placeholder).
-  if (isPro || suppressed) {
+  // Pro users, errored subscription checks, and explicitly-suppressed slots render nothing (zero DOM).
+  if (hideContainer) {
     return null;
   }
 
   return (
     <div
       ref={containerRef}
+      data-ad-placement={String(slot)}
       className={className}
       style={{
         width: "100%",
@@ -141,6 +151,9 @@ export default function AdSlot({
         ...style,
       }}
     >
+      <div className="text-[10px] uppercase tracking-wider text-slate-400 text-center mb-1 select-none">
+        Advertisement
+      </div>
       {/* Single bordered frame wraps both the ad area and the remove link, so the
           placeholder and the real <ins> share one visual treatment. */}
       <div
@@ -189,7 +202,7 @@ export default function AdSlot({
             >
               AdSense Placement: {String(slot)}
             </div>
-          ) : mountAdIns ? (
+          ) : canMountUnit && mountAdIns ? (
             <ins
               ref={insRef}
               className="adsbygoogle"
@@ -222,6 +235,10 @@ export default function AdSlot({
         >
           <Link
             href="/pricing"
+            onClick={(e) => {
+              e.preventDefault();
+              openPricingModal();
+            }}
             className="text-xs text-gray-500 hover:text-indigo-600 underline-offset-2 hover:underline whitespace-nowrap"
           >
             {REMOVE_ADS_LABEL} →
