@@ -116,6 +116,20 @@ export default function MarkdownRenderer({ content, className = "prose prose-lg 
           hr: ({ node, ...props }) => (
             <hr {...props} className="my-8 border-gray-300 border-t-2" />
           ),
+          img: ({ node, src, alt, ...props }) => {
+            if (typeof src !== 'string' || !src.trim() || src.includes('example.com/')) {
+              return null;
+            }
+            return (
+              <img
+                {...props}
+                src={src}
+                alt={alt || ''}
+                loading="lazy"
+                className="max-w-full h-auto rounded-lg my-4"
+              />
+            );
+          },
         }}
       >
         {content}

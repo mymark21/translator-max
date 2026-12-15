@@ -167,6 +167,13 @@ const LanguageOutputPane = memo(function LanguageOutputPane({
   );
 });
 
+function formatMobileLanguageName(name: string): string {
+  if (name === 'Chinese (Simplified)') return 'Chinese (SC)';
+  if (name === 'Chinese (Traditional)') return 'Chinese (TC)';
+  if (name === 'Myanmar (Burmese)') return 'Burmese';
+  return name;
+}
+
 const SearchableDropdown: React.FC<{
   label: string;
   selectedLanguage: Language;
@@ -304,17 +311,22 @@ const SearchableDropdown: React.FC<{
         onClick={handleOpen}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
-        className="w-full flex items-center justify-between px-3 py-2.5 border border-slate-200 rounded-xl bg-white hover:border-slate-300 hover:bg-slate-50/50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 text-left transition-all"
+        className="w-full flex items-center justify-between px-2.5 sm:px-3 py-2 sm:py-2.5 border border-slate-200 rounded-xl bg-white hover:border-slate-300 hover:bg-slate-50/50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 text-left transition-all"
       >
         <span className="flex items-center gap-2 min-w-0">
-          <span className="truncate font-semibold text-sm sm:text-base text-slate-800">
+          <span className="sm:hidden truncate font-semibold text-sm text-slate-800">
+            {formatMobileLanguageName(selectedLanguage.name)}
+          </span>
+          <span className="hidden sm:inline truncate font-semibold text-sm sm:text-base text-slate-800">
             {selectedLanguage.name}
           </span>
-          {selectedLanguage.code !== 'auto' && (
-            <span className="hidden md:inline text-xs text-slate-400 truncate">
-              {getLanguageMeta(selectedLanguage.code).nativeName}
-            </span>
-          )}
+          {selectedLanguage.code !== 'auto' &&
+            getLanguageMeta(selectedLanguage.code).nativeName.toLowerCase() !==
+              selectedLanguage.name.toLowerCase() && (
+              <span className="hidden md:inline text-xs text-slate-400 truncate">
+                {getLanguageMeta(selectedLanguage.code).nativeName}
+              </span>
+            )}
         </span>
         <ChevronDown
           size={16}
@@ -1284,8 +1296,8 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
         )}
 
         {/* Language Selection Header */}
-        <div className="p-3 sm:p-4 border-b border-slate-200/80 bg-slate-50/70 rounded-t-2xl">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2 sm:flex sm:flex-row sm:items-end sm:justify-between sm:gap-3">
+        <div className="p-2.5 sm:p-4 border-b border-slate-200/80 bg-slate-50/70 rounded-t-2xl">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-1.5 sm:flex sm:flex-row sm:items-end sm:justify-between sm:gap-3">
             <SearchableDropdown
               label="From"
               selectedLanguage={sourceLanguage}
@@ -1334,9 +1346,13 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
           </div>
 
           {/* Tone & Context Control Bar */}
-          <div className="mt-3 pt-2.5 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 flex-wrap" role="group" aria-label="Translation tone">
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 mr-1">
+          <div className="mt-2.5 sm:mt-3 pt-2 sm:pt-2.5 border-t border-slate-200/70 flex items-center justify-between gap-2">
+            <div
+              className="flex items-center gap-1.5 flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap min-w-0 flex-1 py-0.5"
+              role="group"
+              aria-label="Translation tone"
+            >
+              <span className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-slate-500 mr-1 shrink-0">
                 <Sparkles size={13} className="text-indigo-500" />
                 Tone:
               </span>
@@ -1348,7 +1364,7 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
                     type="button"
                     onClick={() => handleToneChange(opt.id)}
                     title={opt.hint}
-                    className={`rounded-full px-2.5 py-1 text-xs font-medium transition-all ${
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium transition-all ${
                       active
                         ? 'bg-indigo-600 text-white shadow-2xs'
                         : 'bg-white text-slate-600 border border-slate-200 hover:border-indigo-300 hover:text-indigo-700'
@@ -1362,7 +1378,7 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
               <button
                 type="button"
                 onClick={() => setShowContext((v) => !v)}
-                className={`rounded-full px-2.5 py-1 text-xs font-medium transition-all ${
+                className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium transition-all ${
                   showContext || contextHint.trim()
                     ? 'bg-amber-50 text-amber-800 border border-amber-300'
                     : 'bg-white text-slate-500 border border-dashed border-slate-300 hover:border-slate-400 hover:text-slate-700'
@@ -1372,15 +1388,16 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
               </button>
             </div>
 
-            <div className="flex items-center gap-2 ml-auto">
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setHistoryOpen(true)}
                 className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:border-indigo-300 hover:text-indigo-700 transition-colors"
                 title="View local translation history and saved phrases"
+                aria-label="Translation history"
               >
                 <History size={13} />
-                <span>History</span>
+                <span className="hidden sm:inline">History</span>
                 {historyEntries.length > 0 && (
                   <span className="rounded-full bg-slate-100 px-1.5 py-0.2 text-[10px] font-semibold text-slate-700">
                     {historyEntries.length}
@@ -1546,7 +1563,7 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
                   }
                 }}
                 aria-label="Source text to translate"
-                className="flex-1 w-full p-1 border-0 resize-none focus:outline-none text-base sm:text-lg leading-relaxed placeholder-slate-400 min-h-[130px] sm:min-h-[200px] lg:min-h-[210px] bg-transparent"
+                className="flex-1 w-full p-1 border-0 resize-none focus:outline-none text-base sm:text-lg leading-relaxed placeholder-slate-400 min-h-[115px] sm:min-h-[200px] lg:min-h-[210px] bg-transparent"
                 placeholder="Type, paste, or drop a .txt / .md / .pdf file here..."
               />
 

@@ -52,16 +52,11 @@ export default function AdSlot({
   const slotId = resolveSlot(slot);
   const pushed = useRef(false);
 
-  // Pro users and explicitly-suppressed slots render nothing (zero DOM, zero placeholder).
-  if (isPro || suppressed) {
-    return null;
-  }
-
   const isPlaceholder = AD_CONFIG.ENABLE_MOCK || !slotId || slotId === "";
   const resolvedMinHeight = toCssSize(minHeight);
 
   useEffect(() => {
-    if (isPlaceholder) return;
+    if (isPro || suppressed || isPlaceholder) return;
     if (pushed.current) return;
     pushed.current = true;
 
@@ -73,13 +68,20 @@ export default function AdSlot({
         console.warn("[AdSlot] AdSense push skipped:", err);
       }
     }
-  }, [isPlaceholder]);
+  }, [isPro, suppressed, isPlaceholder]);
+
+  // Pro users and explicitly-suppressed slots render nothing (zero DOM, zero placeholder).
+  if (isPro || suppressed) {
+    return null;
+  }
 
   return (
     <div
       className={className}
       style={{
         width: "100%",
+        maxWidth: "100%",
+        overflow: "hidden",
         ...style,
       }}
     >
@@ -88,19 +90,26 @@ export default function AdSlot({
       <div
         style={{
           width: "100%",
+          maxWidth: "100%",
+          overflow: "hidden",
           boxSizing: "border-box",
           padding: 6,
           border: "1px solid #e5e7eb",
           borderRadius: 8,
+          backgroundColor: "#ffffff",
         }}
       >
         <div
           style={{
             minHeight: resolvedMinHeight,
             width: "100%",
+            maxWidth: "100%",
+            overflow: "hidden",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            backgroundColor: "#f8fafc",
+            borderRadius: 6,
           }}
         >
           {isPlaceholder ? (
@@ -131,6 +140,8 @@ export default function AdSlot({
                 display: "block",
                 minHeight: resolvedMinHeight,
                 width: "100%",
+                maxWidth: "100%",
+                overflow: "hidden",
               }}
               data-ad-client={AD_CONFIG.CLIENT_ID}
               data-ad-slot={slotId}

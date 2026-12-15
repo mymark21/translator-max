@@ -9,7 +9,7 @@ export default function HomePricingSection() {
 
   return (
     <section className="py-20 bg-slate-50 border-t border-slate-200/80" id="pricing-section">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="page-container">
         <div className="text-center max-w-3xl mx-auto mb-14">
           <span className="inline-block px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-full mb-4">
             Transparent Pricing

@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Sparkles, Languages } from 'lucide-react';
 import TranslationArea from '../../../components/TranslationArea';
 import HyperTranslator from '../../../components/hyper/HyperTranslator';
 import hyperEnabledIds from '../../../data/hypertranslator_enabled.json';
@@ -43,6 +43,9 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
     : translator.id === 'ai-txt-translator' ? 'txt'
     : undefined;
 
+  const hasHyper = Boolean(hyperEnabledIds?.includes(translator.id));
+  const [activeMode, setActiveMode] = useState<'hyper' | 'standard'>('hyper');
+
   useEffect(() => {
     if (!isPro) {
       track('pro_cta_view', { placement: 'translator_sidebar' });
@@ -75,12 +78,12 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
 
   return (
     <div className="bg-gray-50 pb-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-12">
-        <div className="flex flex-col lg:flex-row gap-8 items-start">
-          <div className="w-full lg:flex-1 min-w-0 max-w-4xl">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-12">
+        <div className="flex flex-col xl:flex-row gap-8 items-start">
+          <div className="w-full xl:flex-1 min-w-0">
             <Link
               href="/"
-              className="inline-flex items-center text-sm text-slate-500 hover:text-slate-800 transition-colors mb-3"
+              className="inline-flex items-center text-sm text-slate-500 hover:text-slate-800 transition-colors mb-2.5"
             >
               <ArrowLeft size={16} className="mr-1.5" />
               {t('common.backToHome')}
@@ -95,30 +98,84 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
               </div>
             </div>
 
-            <p className="text-sm text-slate-600 leading-relaxed mb-6">{translator.shortDescription}</p>
+            <p className="text-sm text-slate-600 leading-relaxed mb-5">{translator.shortDescription}</p>
 
-            {/* Desktop only: on phones this in-flow unit can be filled with a
-                tall creative that pushes the translator far below the fold. */}
-            <div className="mb-6 hidden lg:block">
-              <AdSlot
-                slot={AD_CONFIG.SLOTS.TRANSLATOR_BEFORE_TOOL}
-                format="horizontal"
-                minHeight={90}
-                className="w-full"
-              />
-            </div>
-
-            {/* Conditionally insert HyperTranslator above the translation area */}
-            {hyperEnabledIds?.includes(translator.id) && (
-              <div className="mb-8">
-                <HyperTranslator locale={locale} />
+            {/* On non-Hyper pages keep the top desktop banner; on Hyper pages move it
+                below the tool so the primary interactive workspace sits above the fold. */}
+            {!hasHyper && (
+              <div className="mb-6 hidden xl:block">
+                <AdSlot
+                  slot={AD_CONFIG.SLOTS.TRANSLATOR_BEFORE_TOOL}
+                  format="horizontal"
+                  minHeight={90}
+                  className="w-full"
+                />
               </div>
             )}
-            <TranslationArea
-              translatorId={translator.id}
-              translatorName={translator.name}
-              formatHint={formatHint}
-            />
+
+            {hasHyper ? (
+              <div>
+                <div
+                  role="tablist"
+                  aria-label="Translator mode"
+                  className="mb-4 inline-flex rounded-xl border border-slate-200 bg-slate-100/80 p-1"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeMode === 'hyper'}
+                    onClick={() => setActiveMode('hyper')}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold transition-all ${
+                      activeMode === 'hyper'
+                        ? 'bg-white text-indigo-700 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Sparkles size={15} />
+                    <span>Hyper 100x Mode</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeMode === 'standard'}
+                    onClick={() => setActiveMode('standard')}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold transition-all ${
+                      activeMode === 'standard'
+                        ? 'bg-white text-indigo-700 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Languages size={15} />
+                    <span>Standard &amp; File Mode</span>
+                  </button>
+                </div>
+
+                {activeMode === 'hyper' ? (
+                  <HyperTranslator locale={locale} />
+                ) : (
+                  <TranslationArea
+                    translatorId={translator.id}
+                    translatorName={translator.name}
+                    formatHint={formatHint}
+                  />
+                )}
+
+                <div className="mt-6 hidden xl:block">
+                  <AdSlot
+                    slot={AD_CONFIG.SLOTS.TRANSLATOR_BEFORE_TOOL}
+                    format="horizontal"
+                    minHeight={90}
+                    className="w-full"
+                  />
+                </div>
+              </div>
+            ) : (
+              <TranslationArea
+                translatorId={translator.id}
+                translatorName={translator.name}
+                formatHint={formatHint}
+              />
+            )}
             
             {/* ProductRecommendation temporarily disabled to improve user experience 
                 and reduce advertising clutter. Can be manually re-enabled in the future if needed. */}
@@ -128,8 +185,8 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
               <CommentSection />
             </div>
 
-            <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL} minHeight={100} className="my-10 lg:hidden" />
-
+            <AdSlot slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL} minHeight={100} className="my-10 xl:hidden" />
+            
             <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 mt-6 text-sm text-yellow-800">
               <p>{t('translatorPage.entertainmentNotice')}</p>
             </div>
@@ -160,7 +217,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
             </section>
           </div>
 
-          <aside className="hidden lg:block w-full lg:w-[320px] shrink-0 lg:sticky lg:top-24">
+          <aside className="hidden xl:block w-full xl:w-[320px] shrink-0 xl:sticky xl:top-24">
             {!isPro && (
               <div className="mb-4 rounded-xl border border-gold-200 bg-gold-50/60 p-4">
                 <h3 className="text-sm font-semibold text-gold-900">

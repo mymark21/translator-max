@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function CTASection() {
   return (
     <section className="py-16 bg-slate-50 border-t border-slate-200/80">
-      <div className="max-w-5xl mx-auto px-4">
+      <div className="page-container">
         <div className="rounded-3xl bg-white border border-slate-200/80 p-10 sm:p-12 text-center shadow-sm">
           <h2 className="text-3xl font-bold text-slate-900 mb-6">Ready to create your own translator?</h2>
           <p className="text-xl mb-8 max-w-3xl mx-auto text-slate-600">

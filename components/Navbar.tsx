@@ -100,7 +100,7 @@ const Navbar: React.FC = () => {
       )}
       <nav className="bg-white/90 backdrop-blur-md text-slate-800 border-b border-slate-200/80 sticky top-0 z-40 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16">
+          <div className="flex justify-between items-center gap-4 xl:gap-6 h-16">
             <div className="flex items-center shrink-0">
               <Link href="/" className="flex items-center space-x-2 shrink-0">
                 <TranslatorMaxIcon size={28} className="text-blue-600 shrink-0" />
@@ -108,7 +108,7 @@ const Navbar: React.FC = () => {
               </Link>
             </div>
 
-            <div className="hidden lg:flex items-center space-x-5 xl:space-x-6 shrink-0">
+            <div className="hidden xl:flex items-center space-x-5 shrink-0">
               <Link href="/" className={navLinkClass('/')}>
                 Home
               </Link>
@@ -182,7 +182,7 @@ const Navbar: React.FC = () => {
               </Link>
             </div>
 
-            <div className="hidden lg:flex items-center ml-4 shrink-0 gap-3">
+            <div className="hidden xl:flex items-center ml-2 shrink-0 gap-3">
               {isPro ? (
                 <span
                   className="pro-gold-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold shadow-2xs"
@@ -204,7 +204,7 @@ const Navbar: React.FC = () => {
               {user ? <UserProfile /> : <LoginButton />}
             </div>
 
-            <div className="lg:hidden flex items-center gap-1.5">
+            <div className="xl:hidden flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setPaletteOpen(true)}
@@ -245,7 +245,7 @@ const Navbar: React.FC = () => {
 
         {/* Mobile menu */}
         {isMenuOpen && (
-          <div className="lg:hidden bg-white border-t border-slate-200/80 shadow-lg">
+          <div className="xl:hidden bg-white border-t border-slate-200/80 shadow-lg">
             <div className="px-3 pt-2 pb-3 space-y-1 sm:px-4">
               <Link
                 href="/"

@@ -24,7 +24,7 @@ import {
 } from '../../lib/share';
 
 const ICON_SIZE = 40;
-const PIN_MEDIA = 'https://translatormax.com/android-chrome-512x512.png';
+const PIN_MEDIA = 'https://www.translatormax.com/android-chrome-512x512.png';
 /** Hold this long before the rail starts following the pointer. */
 const HOLD_MS = 250;
 
@@ -148,7 +148,7 @@ export default function ShareFab() {
         transform: `translateY(calc(-50% + ${offset}px))`,
         touchAction: 'none',
       }}
-      className={`fixed right-0 top-[46%] z-40 flex select-none flex-col items-end gap-[2px] opacity-80 transition-opacity duration-200 hover:opacity-100 ${
+      className={`fixed right-0 top-[46%] z-40 hidden 2xl:flex select-none flex-col items-end gap-[2px] opacity-80 transition-opacity duration-200 hover:opacity-100 ${
         dragging ? 'cursor-grabbing' : 'cursor-grab'
       }`}
     >

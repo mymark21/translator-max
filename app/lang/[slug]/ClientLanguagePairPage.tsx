@@ -25,6 +25,13 @@ interface ClientLanguagePairPageProps {
   languagePair: LanguagePair;
 }
 
+function formatWithNative(name: string, nativeName: string): string {
+  if (!nativeName || nativeName.toLowerCase() === name.toLowerCase()) {
+    return name;
+  }
+  return `${name} (${nativeName})`;
+}
+
 export default function ClientLanguagePairPage({ languagePair }: ClientLanguagePairPageProps) {
   const { source, target } = languagePair;
   const sourceMeta = getLanguageMeta(source.code);
@@ -41,9 +48,9 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
   return (
     <div className="bg-gray-50 pb-16">
       {/* Header Section */}
-      <section className="bg-white py-6 lg:py-5 border-b border-slate-200/80">
+      <section className="bg-white py-4 sm:py-6 border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 flex-wrap">
+          <nav aria-label="Breadcrumb" className="mb-2 sm:mb-3 flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 flex-wrap">
             <Link href="/" className="hover:text-slate-800 transition-colors">
               Home
             </Link>
@@ -58,13 +65,13 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
           </nav>
 
           <div className="max-w-4xl">
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 mb-2 tracking-tight">
+            <h1 className="text-xl sm:text-3xl md:text-4xl font-bold text-slate-900 mb-1.5 sm:mb-2 tracking-tight">
               {source.name} to {target.name} AI Translator
             </h1>
-            <p className="text-base sm:text-lg text-slate-600 mb-4">
-              Instant AI translation from {source.name} ({sourceMeta.nativeName}) to {target.name} ({targetMeta.nativeName}) with 5 tone modes, context hints, voice playback, and document export.
+            <p className="text-xs sm:text-base md:text-lg text-slate-600 sm:mb-4">
+              Instant AI translation from {formatWithNative(source.name, sourceMeta.nativeName)} to {formatWithNative(target.name, targetMeta.nativeName)} with 5 tone modes, context hints, voice playback, and document export.
             </p>
-            <div className="flex flex-wrap gap-2.5 text-xs sm:text-sm">
+            <div className="hidden sm:flex flex-wrap gap-2.5 text-xs sm:text-sm">
               <div className="flex items-center bg-slate-100 text-slate-700 border border-slate-200/80 px-3 py-1 rounded-full">
                 <Globe size={15} className="mr-1.5 text-indigo-600" />
                 {sourceMeta.script} → {targetMeta.script}
@@ -78,17 +85,17 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {/* AI Translator Component */}
-        <div className="mb-14 flex flex-col lg:flex-row gap-8 items-start">
-          <div className="w-full lg:flex-1 min-w-0">
+        <div className="mb-14 flex flex-col xl:flex-row gap-8 items-start">
+          <div className="w-full xl:flex-1 min-w-0">
             <LanguageTranslator
               defaultSource={source}
               defaultTarget={target}
             />
-            <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={100} className="my-8 lg:hidden" />
+            <AdSlot slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL} minHeight={100} className="my-8 xl:hidden" />
           </div>
-          <aside className="hidden lg:block w-full lg:w-[320px] shrink-0 lg:sticky lg:top-24">
+          <aside className="hidden xl:block w-full xl:w-[320px] shrink-0 xl:sticky xl:top-24">
             <AdSlot
               slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL}
               format="vertical"
@@ -100,7 +107,7 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
         {/* Language Information Section */}
         <section className="mb-14">
           <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-8 text-center">
-            About {source.name} ({sourceMeta.nativeName}) &amp; {target.name} ({targetMeta.nativeName})
+            About {formatWithNative(source.name, sourceMeta.nativeName)} &amp; {formatWithNative(target.name, targetMeta.nativeName)}
           </h2>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -109,8 +116,10 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
               <h3 className="text-xl sm:text-2xl font-bold text-slate-900 mb-4 flex items-center">
                 <BookOpen className="mr-3 text-indigo-600 shrink-0" size={22} />
                 <span>
-                  {source.name}{' '}
-                  <span className="text-base font-normal text-slate-500">({sourceMeta.nativeName})</span>
+                  {source.name}
+                  {sourceMeta.nativeName.toLowerCase() !== source.name.toLowerCase() && (
+                    <span className="text-base font-normal text-slate-500"> ({sourceMeta.nativeName})</span>
+                  )}
                 </span>
               </h3>
               <div className="space-y-3 text-sm sm:text-base">
@@ -149,8 +158,10 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
               <h3 className="text-xl sm:text-2xl font-bold text-slate-900 mb-4 flex items-center">
                 <Users className="mr-3 text-blue-600 shrink-0" size={22} />
                 <span>
-                  {target.name}{' '}
-                  <span className="text-base font-normal text-slate-500">({targetMeta.nativeName})</span>
+                  {target.name}
+                  {targetMeta.nativeName.toLowerCase() !== target.name.toLowerCase() && (
+                    <span className="text-base font-normal text-slate-500"> ({targetMeta.nativeName})</span>
+                  )}
                 </span>
               </h3>
               <div className="space-y-3 text-sm sm:text-base">

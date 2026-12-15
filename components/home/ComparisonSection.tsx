@@ -93,8 +93,37 @@ export default function ComparisonSection() {
           </p>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 shadow-xs">
-          <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+        {/* Mobile card comparison (<md) so DeepL and Google Translate columns are never clipped */}
+        <div className="md:hidden space-y-3">
+          {ROWS.map((row) => (
+            <div
+              key={row.feature}
+              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs"
+            >
+              <div className="font-semibold text-sm text-slate-900 mb-3 pb-2 border-b border-slate-100">
+                {row.feature}
+              </div>
+              <div className="space-y-2 text-xs">
+                <div className="flex items-center justify-between gap-3 rounded-lg bg-indigo-50/70 px-3 py-2">
+                  <span className="font-bold text-indigo-700">Translator Max</span>
+                  <CellValue value={row.translatorMax} highlight />
+                </div>
+                <div className="flex items-center justify-between gap-3 px-3 py-1">
+                  <span className="font-medium text-slate-600">DeepL</span>
+                  <CellValue value={row.deepl} />
+                </div>
+                <div className="flex items-center justify-between gap-3 px-3 py-1">
+                  <span className="font-medium text-slate-600">Google Translate</span>
+                  <CellValue value={row.googleTranslate} />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop & tablet table comparison (md+) */}
+        <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200 shadow-xs">
+          <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50">
                 <th className="py-4 px-5 font-semibold text-slate-700">Capability</th>
