@@ -1,8 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Translator } from '../types';
-import geopattern from 'geopattern';
 import { buildTranslatorUrl, DEFAULT_TRANSLATOR_LOCALE, TranslatorLocale } from '../lib/translatorLocalesCore';
 
 interface TranslatorCardProps {
@@ -11,33 +9,49 @@ interface TranslatorCardProps {
   ctaLabel?: string;
 }
 
+const CARD_THEMES = [
+  { from: '#312e81', to: '#4f46e5', accent: 'rgba(199, 210, 254, 0.22)' }, // indigo
+  { from: '#1e3a8a', to: '#2563eb', accent: 'rgba(191, 219, 254, 0.22)' }, // blue
+  { from: '#4c1d95', to: '#7c3aed', accent: 'rgba(221, 214, 254, 0.22)' }, // violet
+  { from: '#134e4a', to: '#0d9488', accent: 'rgba(153, 246, 228, 0.20)' }, // teal
+  { from: '#064e3b', to: '#059669', accent: 'rgba(167, 243, 208, 0.20)' }, // emerald
+  { from: '#0f172a', to: '#334155', accent: 'rgba(203, 213, 225, 0.20)' }, // slate
+  { from: '#164e63', to: '#0284c7', accent: 'rgba(186, 230, 253, 0.22)' }, // cyan
+  { from: '#881337', to: '#e11d48', accent: 'rgba(254, 205, 211, 0.20)' }, // rose
+];
+
+function hashName(name: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < name.length; i++) {
+    h ^= name.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
 const TranslatorCard: React.FC<TranslatorCardProps> = ({ translator, locale, ctaLabel }) => {
-  // Generate geo pattern based on translator's name
-  const rawDataUrl = geopattern.generate(translator.name).toDataUrl();
-  const patternUrl = rawDataUrl.slice(5, -2); // Remove url('') wrapper
+  const hash = hashName(translator.name || translator.id);
+  const theme = CARD_THEMES[hash % CARD_THEMES.length];
+  const angle = 115 + (hash % 5) * 15;
   const targetLocale = locale || DEFAULT_TRANSLATOR_LOCALE;
   const href = buildTranslatorUrl(translator.id, targetLocale);
 
   return (
-    <div className="bg-white rounded-lg shadow-md overflow-hidden transform transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+    <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5">
       <Link href={href} className="block">
-        <div className="h-32 overflow-hidden relative cursor-pointer group">
-          <Image
-            src={patternUrl}
-            alt={`${translator.name} - Translator`}
-            fill
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          />
-          {/* Enhanced glass morphism overlay for entire image */}
-          <div className="absolute inset-0 bg-white bg-opacity-30 backdrop-blur-md border border-white border-opacity-40"></div>
-          <div className="absolute inset-0 flex items-center justify-center p-4">
-            <h3 className="text-2xl font-black text-white drop-shadow-2xl text-center">{translator.name}</h3>
-          </div>
+        <div
+          className="h-32 overflow-hidden relative cursor-pointer group flex items-center justify-center p-4"
+          style={{
+            backgroundImage: `radial-gradient(circle at 20% 25%, ${theme.accent} 0%, transparent 55%), radial-gradient(circle at 85% 80%, ${theme.accent} 0%, transparent 50%), linear-gradient(${angle}deg, ${theme.from} 0%, ${theme.to} 100%)`,
+          }}
+        >
+          <h3 className="text-xl sm:text-2xl font-black text-white drop-shadow-sm text-center line-clamp-2 leading-snug">
+            {translator.name}
+          </h3>
         </div>
       </Link>
       <div className="p-6">
-        <p className="text-gray-600 mb-4">{translator.shortDescription}</p>
+        <p className="text-gray-600 mb-4 line-clamp-3">{translator.shortDescription}</p>
         <Link
           href={href}
           className="inline-block bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition-colors duration-200"

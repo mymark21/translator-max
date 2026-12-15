@@ -12,6 +12,7 @@ import {
   buildTranslatorUrl,
   isFileTranslatorId,
 } from '../../../lib/translatorLocalesCore';
+import { listTranslatorsTemp } from '../../../lib/translatorTempSource';
 
 interface PageProps {
   params: Promise<{
@@ -51,11 +52,32 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return buildTranslatorMetadata(id, locale, path);
 }
 
-export function generateStaticParams() {
-  const localized = getLocalizedStaticParams();
-  return localized
-    .filter(({ id }) => !isFileTranslatorId(id))
-    .map(({ locale, id }) => ({ slug: [locale, id] }));
+export async function generateStaticParams() {
+  const [allTranslators, localized] = await Promise.all([
+    listTranslatorsTemp(),
+    Promise.resolve(getLocalizedStaticParams()),
+  ]);
+
+  const seen = new Set<string>();
+  const params: { slug: string[] }[] = [];
+
+  for (const item of allTranslators) {
+    if (!item?.id || isFileTranslatorId(item.id)) continue;
+    const key = `en:${item.id}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    params.push({ slug: [item.id] });
+  }
+
+  for (const { locale, id } of localized) {
+    if (isFileTranslatorId(id)) continue;
+    const key = `${locale}:${id}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    params.push({ slug: [locale, id] });
+  }
+
+  return params;
 }
 
 export default async function TranslatorRoute({ params }: PageProps) {

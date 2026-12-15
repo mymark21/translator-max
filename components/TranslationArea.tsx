@@ -1,6 +1,7 @@
 'use client';
 
 import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   Loader2,
   AlertCircle,
@@ -23,27 +24,27 @@ import { track } from '../utils/analytics';
 import LoginButton from '../components/auth/LoginButton';
 import { useTranslatorI18n } from './translator/TranslatorI18nProvider';
 import TranslatorRating from './TranslatorRating';
-import ProUpsellModal, { ProWallVariant } from './pro/ProUpsellModal';
+import type { ProWallVariant } from './pro/ProUpsellModal';
 import QuotaBadge from './pro/QuotaBadge';
 import ShareButton from './share/ShareButton';
 import SharePrompt from './share/SharePrompt';
 import { useShare } from './share/ShareProvider';
 import { MAX_CHARS_BY_TIER } from '../lib/proPlan';
-import { isSupportedFile, extractTextFromFile } from '../lib/fileInput';
 import { isPdfFile } from '../lib/pdfInput';
-import PdfTranslator from './PdfTranslator';
 import type { PdfLayout } from '../lib/pdfInput';
 import type { PageSize } from '../lib/pagePresets';
 import {
   orderExportFormats,
   downloadTxt,
   downloadMarkdown,
-  exportPdf,
 } from '../lib/exportFormats';
 import type { ExportFormat } from '../lib/exportFormats';
 import languagesData from '../data/languages.json';
 import { getLanguageMeta } from '../lib/languageMeta';
 import { useSpeech } from './translator/useSpeech';
+
+const PdfTranslator = dynamic(() => import('./PdfTranslator'), { ssr: false });
+const ProUpsellModal = dynamic(() => import('./pro/ProUpsellModal'), { ssr: false });
 
 interface TranslationAreaProps {
   translatorId?: string;
@@ -306,6 +307,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
         : 'txt';
 
       let text = '';
+      const { isSupportedFile, extractTextFromFile } = await import('../lib/fileInput');
       if (isSupportedFile(f)) {
         text = await extractTextFromFile(f);
       } else {
@@ -641,6 +643,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
       if (isExporting) return;
       setIsExporting(true);
       try {
+        const { exportPdf } = await import('../lib/exportFormats');
         const result = await exportPdf(exportBaseName, translatedText, {
           pageSize: inputPageSize ?? undefined,
           layout: inputLayout ?? undefined,
@@ -1123,13 +1126,15 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
         </div>
       </div>
       {/* Pro Upsell Modal */}
-      <ProUpsellModal
-        open={upsellOpen}
-        variant={upsellVariant}
-        onClose={() => setUpsellOpen(false)}
-        resetAt={quotaResetAt}
-        monthlyLimit={monthlyLimit}
-      />
+      {upsellOpen ? (
+        <ProUpsellModal
+          open={upsellOpen}
+          variant={upsellVariant}
+          onClose={() => setUpsellOpen(false)}
+          resetAt={quotaResetAt}
+          monthlyLimit={monthlyLimit}
+        />
+      ) : null}
     </div>
   );
 };

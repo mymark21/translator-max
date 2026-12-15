@@ -1,6 +1,7 @@
 'use client';
 
 import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   Loader2,
   AlertCircle,
@@ -29,7 +30,7 @@ import { canSubmit, recordSubmit, getRemaining } from '../utils/rateLimit';
 import LoginButton from '../components/auth/LoginButton';
 import languages from '../data/languages.json';
 import TranslatorRating from './TranslatorRating';
-import ProUpsellModal, { ProWallVariant } from './pro/ProUpsellModal';
+import type { ProWallVariant } from './pro/ProUpsellModal';
 import QuotaBadge from './pro/QuotaBadge';
 import ShareButton from './share/ShareButton';
 import SharePrompt from './share/SharePrompt';
@@ -38,7 +39,6 @@ import { MAX_CHARS_BY_TIER } from '../lib/proPlan';
 import { track } from '../utils/analytics';
 import { TranslatorI18nProvider, useTranslatorI18n } from './translator/TranslatorI18nProvider';
 import uiLocales from '../data/ui-locales.json';
-import { isSupportedFile, extractTextFromFile } from '../lib/fileInput';
 import { isPdfFile } from '../lib/pdfInput';
 import type { PdfLayout } from '../lib/pdfInput';
 import type { PageSize } from '../lib/pagePresets';
@@ -46,10 +46,8 @@ import {
   orderExportFormats,
   downloadTxt,
   downloadMarkdown,
-  exportPdf,
 } from '../lib/exportFormats';
 import type { ExportFormat } from '../lib/exportFormats';
-import PdfTranslator from './PdfTranslator';
 import { getLanguageMeta, isRtlLanguage, searchLanguages } from '../lib/languageMeta';
 import {
   addHistoryEntry,
@@ -60,7 +58,13 @@ import {
   type HistoryEntry,
 } from '../lib/translationHistory';
 import { useSpeech } from './translator/useSpeech';
-import TranslationHistoryDrawer from './translator/TranslationHistoryDrawer';
+
+const PdfTranslator = dynamic(() => import('./PdfTranslator'), { ssr: false });
+const ProUpsellModal = dynamic(() => import('./pro/ProUpsellModal'), { ssr: false });
+const TranslationHistoryDrawer = dynamic(
+  () => import('./translator/TranslationHistoryDrawer'),
+  { ssr: false }
+);
 
 const fileErrorKey: Record<string, string> = {
   oversized_pdf: 'translationArea.upload.errors.oversized',
@@ -757,6 +761,7 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
         lowerName.endsWith('.md') || lowerName.endsWith('.markdown') ? 'md' : 'txt';
 
       let text = '';
+      const { isSupportedFile, extractTextFromFile } = await import('../lib/fileInput');
       if (isSupportedFile(f)) {
         text = await extractTextFromFile(f);
       } else {
@@ -1172,6 +1177,7 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
       if (isExporting) return;
       setIsExporting(true);
       try {
+        const { exportPdf } = await import('../lib/exportFormats');
         const result = await exportPdf(base, translatedText, {
           pageSize: inputPageSize ?? undefined,
           layout: inputLayout ?? undefined,
@@ -1858,24 +1864,28 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
           </div>
         </div>
 
-        <ProUpsellModal
-          open={upsellOpen}
-          variant={upsellVariant}
-          onClose={() => setUpsellOpen(false)}
-          resetAt={quotaResetAt}
-          monthlyLimit={monthlyLimit}
-        />
+        {upsellOpen ? (
+          <ProUpsellModal
+            open={upsellOpen}
+            variant={upsellVariant}
+            onClose={() => setUpsellOpen(false)}
+            resetAt={quotaResetAt}
+            monthlyLimit={monthlyLimit}
+          />
+        ) : null}
       </div>
 
-      <TranslationHistoryDrawer
-        open={historyOpen}
-        entries={historyEntries}
-        onClose={() => setHistoryOpen(false)}
-        onRestore={handleRestoreHistory}
-        onToggleFavorite={(id) => setHistoryEntries(toggleFavorite(id))}
-        onDelete={(id) => setHistoryEntries(deleteHistoryEntry(id))}
-        onClearNonFavorites={() => setHistoryEntries(clearHistory(true))}
-      />
+      {historyOpen ? (
+        <TranslationHistoryDrawer
+          open={historyOpen}
+          entries={historyEntries}
+          onClose={() => setHistoryOpen(false)}
+          onRestore={handleRestoreHistory}
+          onToggleFavorite={(id) => setHistoryEntries(toggleFavorite(id))}
+          onDelete={(id) => setHistoryEntries(deleteHistoryEntry(id))}
+          onClearNonFavorites={() => setHistoryEntries(clearHistory(true))}
+        />
+      ) : null}
     </>
   );
 };

@@ -23,6 +23,13 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --font-roboto-mono: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+/* Skip layout/paint for off-screen landing sections on low-end Android devices */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
 }
 
 @layer base {

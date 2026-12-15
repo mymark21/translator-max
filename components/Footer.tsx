@@ -1,5 +1,3 @@
-'use client';
-
 import React from 'react';
 import Link from 'next/link';
 
@@ -157,7 +155,16 @@ const Footer: React.FC = () => {
           */}
           <p>{`Copyright © ${COPYRIGHT_YEAR} Translator Max`}</p>
           <div className="mt-4">
-            <a href="https://www.dmca.com/Protection/Status.aspx?ID=91c5c181-a9e7-4baf-b2a9-edba5bda7c14" title="DMCA.com Protection Status" className="dmca-badge" suppressHydrationWarning> <img src="https://images.dmca.com/Badges/dmca_protected_sml_120l.png?ID=91c5c181-a9e7-4baf-b2a9-edba5bda7c14" alt="DMCA.com Protection Status" /></a>
+            <a href="https://www.dmca.com/Protection/Status.aspx?ID=91c5c181-a9e7-4baf-b2a9-edba5bda7c14" title="DMCA.com Protection Status" className="dmca-badge inline-block">
+              <img
+                src="https://images.dmca.com/Badges/dmca_protected_sml_120l.png?ID=91c5c181-a9e7-4baf-b2a9-edba5bda7c14"
+                alt="DMCA.com Protection Status"
+                width={121}
+                height={24}
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
           </div>
         </div>
       </div>

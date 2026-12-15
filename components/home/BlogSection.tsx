@@ -16,8 +16,12 @@ export default function BlogSection() {
             <div className="md:flex">
               <div className="md:w-1/3">
                 <img 
-                  src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&h=400&fit=crop" 
+                  src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=640&h=320&fit=crop&auto=format&q=70" 
                   alt="AI Translation Tools"
+                  width={640}
+                  height={320}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-48 md:h-full object-cover"
                 />
               </div>
@@ -54,8 +58,12 @@ export default function BlogSection() {
             <div className="md:flex">
               <div className="md:w-1/3">
                 <img 
-                  src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=800&h=400&fit=crop" 
+                  src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=640&h=320&fit=crop&auto=format&q=70" 
                   alt="Common Translation Mistakes"
+                  width={640}
+                  height={320}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-48 md:h-full object-cover"
                 />
               </div>
@@ -92,8 +100,12 @@ export default function BlogSection() {
             <div className="md:flex">
               <div className="md:w-1/3">
                 <img 
-                  src="https://images.unsplash.com/photo-1455390582262-044cdead277a?w=800&h=400&fit=crop" 
+                  src="https://images.unsplash.com/photo-1455390582262-044cdead277a?w=640&h=320&fit=crop&auto=format&q=70" 
                   alt="Future of Translation Technology"
+                  width={640}
+                  height={320}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-48 md:h-full object-cover"
                 />
               </div>

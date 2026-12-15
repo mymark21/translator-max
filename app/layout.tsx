@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Roboto_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -7,24 +7,17 @@ import { AuthProvider } from "../contexts/AuthContext";
 import { SubscriptionProvider } from "../contexts/SubscriptionContext";
 import AdSenseScript from "@/components/ads/AdSenseScript";
 import { ShareProvider } from "@/components/share/ShareProvider";
-import ShareFab from "@/components/share/ShareFab";
-import PricingModal from "../components/pricing/PricingModal";
+import LazyShareFab from "@/components/share/LazyShareFab";
+import LazyPricingModal from "../components/pricing/LazyPricingModal";
 import BackToTop from "../components/BackToTop";
 import Script from "next/script";
 import { SITE_NAME, SITE_TWITTER, SITE_URL } from "@/lib/siteConfig";
 
 const inter = Inter({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   display: "swap",
   variable: "--font-inter",
   fallback: ["system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "Noto Sans", "sans-serif"],
-});
-
-const robotoMono = Roboto_Mono({
-  subsets: ["latin", "latin-ext"],
-  display: "swap",
-  variable: "--font-roboto-mono",
-  fallback: ["SFMono-Regular", "Menlo", "Monaco", "Consolas", "Liberation Mono", "Courier New", "monospace"],
 });
 
 export const metadata: Metadata = {
@@ -146,11 +139,9 @@ export default function RootLayout({
             </Script>
           </>
         )}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="icon" type="image/x-icon" href={`${SITE_URL}/favicon.ico`} />
       </head>
-      <body className={`${inter.variable} ${robotoMono.variable} antialiased flex flex-col min-h-screen font-sans bg-slate-50 text-slate-900`}>
+      <body className={`${inter.variable} antialiased flex flex-col min-h-screen font-sans bg-slate-50 text-slate-900`}>
         <AuthProvider>
           <SubscriptionProvider>
             <ShareProvider>
@@ -160,8 +151,8 @@ export default function RootLayout({
                 {children}
               </main>
               <Footer />
-              <ShareFab />
-              <PricingModal />
+              <LazyShareFab />
+              <LazyPricingModal />
               <BackToTop />
             </ShareProvider>
           </SubscriptionProvider>

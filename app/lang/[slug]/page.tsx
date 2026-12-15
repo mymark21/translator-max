@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import ClientLanguagePairPage from './ClientLanguagePairPage';
@@ -125,9 +127,29 @@ export default async function LanguagePairPage({ params }: { params: Promise<{ s
   );
 }
 
-// Generate static params for popular language pairs for better performance
+// Generate static params for popular + GSC-indexed language pairs for extreme SSG
 export async function generateStaticParams() {
-  return popularLanguagePairs.map((pair) => ({
-    slug: generateLanguagePairUrl(pair.source, pair.target).replace('/lang/', ''),
-  }));
+  const slugs = new Set<string>(
+    popularLanguagePairs.map((pair) =>
+      generateLanguagePairUrl(pair.source, pair.target).replace('/lang/', '')
+    )
+  );
+
+  try {
+    const sitemapPath = path.join(process.cwd(), 'public', 'lang-sitemap.xml');
+    if (fs.existsSync(sitemapPath)) {
+      const xml = fs.readFileSync(sitemapPath, 'utf8');
+      const matches = xml.matchAll(/\/lang\/([a-z0-9-]+-to-[a-z0-9-]+-translator)(?=<)/gi);
+      for (const m of matches) {
+        const candidate = m[1];
+        if (candidate && parseLanguageSlug(candidate)) {
+          slugs.add(candidate);
+        }
+      }
+    }
+  } catch {
+    // Fallback to popularLanguagePairs
+  }
+
+  return Array.from(slugs).map((slug) => ({ slug }));
 }

@@ -65,7 +65,13 @@ const nextConfig = {
   },
   serverExternalPackages: ['subset-font'],
   reactStrictMode: true,
+  compress: true,
+  poweredByHeader: false,
+  experimental: {
+    optimizePackageImports: ['lucide-react'],
+  },
   images: {
+    formats: ['image/avif', 'image/webp'],
     remotePatterns: [
       {
         protocol: 'https',
@@ -85,6 +91,37 @@ const nextConfig = {
     // dev start) and inlined into both server and client bundles, so the
     // footer year is plain text instead of a runtime expression.
     NEXT_PUBLIC_BUILD_YEAR: String(new Date().getFullYear()),
+  },
+  async headers() {
+    return [
+      {
+        source: '/:path*.svg',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
+        source: '/:file(favicon\\.ico|apple-touch-icon\\.png|android-chrome-.*\\.png|og-.*\\.png)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
+        source: '/translators.index.json',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=3600, stale-while-revalidate=86400',
+          },
+        ],
+      },
+    ];
   },
   async redirects() {
     return loadRedirects();

@@ -82,19 +82,21 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <AllTranslatorsPreview />
-      <PopularLanguagePairs />
-      <ComparisonSection />
-      <AboutSection />
-      <FeaturesSection />
-      <TranslationTypesSection />
-      <HomePricingSection />
-      <UseCasesSection />
-      <FeaturedTranslatorsSection />
-      <FAQSection />
-      <BlogSection />
-      <TechnicalFeaturesSection />
-      <CTASection />
+      <div className="cv-auto">
+        <AllTranslatorsPreview />
+        <PopularLanguagePairs />
+        <ComparisonSection />
+        <AboutSection />
+        <FeaturesSection />
+        <TranslationTypesSection />
+        <HomePricingSection />
+        <UseCasesSection />
+        <FeaturedTranslatorsSection />
+        <FAQSection />
+        <BlogSection />
+        <TechnicalFeaturesSection />
+        <CTASection />
+      </div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X, Sparkles, Crown, ChevronDown, Search } from 'lucide-react';
@@ -11,7 +12,8 @@ import UserProfile from './auth/UserProfile';
 import EmailVerificationBanner from './auth/EmailVerificationBanner';
 import SubscriptionSuccessBanner from './pricing/SubscriptionSuccessBanner';
 import TranslatorMaxIcon from './TranslatorMaxIcon';
-import CommandPalette from './translator/CommandPalette';
+
+const CommandPalette = dynamic(() => import('./translator/CommandPalette'), { ssr: false });
 
 const Navbar: React.FC = () => {
   const pathname = usePathname();
@@ -98,7 +100,7 @@ const Navbar: React.FC = () => {
         */
         null
       )}
-      <nav className="bg-white/90 backdrop-blur-md text-slate-800 border-b border-slate-200/80 sticky top-0 z-40 transition-colors">
+      <nav className="bg-white/95 md:bg-white/90 md:backdrop-blur-md text-slate-800 border-b border-slate-200/80 sticky top-0 z-40 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center gap-4 xl:gap-6 h-16">
             <div className="flex items-center shrink-0">
@@ -345,7 +347,9 @@ const Navbar: React.FC = () => {
           </div>
         )}
       </nav>
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      {paletteOpen ? (
+        <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      ) : null}
     </>
   );
 };

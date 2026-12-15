@@ -75,6 +75,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+export function generateStaticParams() {
+  const letters = 'abcdefghijklmnopqrstuvwxyz'.split('');
+  return [...letters, 'special'].map((letter) => ({ letter }));
+}
+
 export default async function LetterFilterPage({ params }: PageProps) {
   const { letter: rawLetter } = await params;
   const letter = rawLetter.toLowerCase();

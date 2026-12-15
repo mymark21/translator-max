@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSubscription } from '../../contexts/SubscriptionContext';
@@ -18,7 +19,8 @@ import {
   recordShareToday,
   sharesLeftToday,
 } from '../../lib/shareBonus';
-import ShareSheet from './ShareSheet';
+
+const ShareSheet = dynamic(() => import('./ShareSheet'), { ssr: false });
 
 interface ShareContextValue {
   /** Total share credits available in the current hour. */
@@ -145,16 +147,18 @@ export function ShareProvider({ children }: { children: React.ReactNode }) {
   return (
     <ShareContext.Provider value={value}>
       {children}
-      <ShareSheet
-        open={open}
-        context={context ?? shareContext}
-        url={shareUrl}
-        defaultTemplate={defaultTemplate}
-        bonus={bonus}
-        sharesLeft={sharesLeft}
-        onClose={closeShare}
-        onShared={grantShare}
-      />
+      {open ? (
+        <ShareSheet
+          open={open}
+          context={context ?? shareContext}
+          url={shareUrl}
+          defaultTemplate={defaultTemplate}
+          bonus={bonus}
+          sharesLeft={sharesLeft}
+          onClose={closeShare}
+          onShared={grantShare}
+        />
+      ) : null}
     </ShareContext.Provider>
   );
 }
