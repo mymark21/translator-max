@@ -18,6 +18,15 @@ import { getClientIp, logAiRequest } from '../../../lib/requestMeta';
 
 export const runtime = 'nodejs';
 
+const STYLE_MODE_INSTRUCTIONS: Record<string, string> = {
+  authentic:
+    'Style preference: prioritize maximum historical/linguistic authenticity, distinctive idioms, and traditional phrasing.',
+  playful:
+    'Style preference: make the phrasing lively, expressive, and creative while staying faithful to the meaning.',
+  concise:
+    'Style preference: keep the translation crisp, natural, and concise.',
+};
+
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json().catch(() => ({}))) as {
@@ -26,6 +35,7 @@ export async function POST(req: NextRequest) {
       translatorId?: string;
       idToken?: string;
       targetLang?: string;
+      styleMode?: string;
       pdfPages?: unknown;
       fileHash?: unknown;
       batchStart?: unknown;
@@ -33,7 +43,7 @@ export async function POST(req: NextRequest) {
       kind?: unknown;
       files?: unknown;
     };
-    const { text, segments, translatorId, idToken, targetLang, pdfPages } = body;
+    const { text, segments, translatorId, idToken, targetLang, styleMode, pdfPages } = body;
     const clientIp = getClientIp(req);
 
     // Layout-preserving PDF export sends the document as numbered segments so
@@ -183,6 +193,16 @@ export async function POST(req: NextRequest) {
       process.env.AI_API_BASE_URL || 'https://api.deepseek.com/v1'
     );
 
+    const normalizedStyleMode =
+      typeof styleMode === 'string' ? styleMode.trim().toLowerCase() : '';
+    const styleInstruction =
+      normalizedStyleMode && normalizedStyleMode !== 'standard'
+        ? STYLE_MODE_INSTRUCTIONS[normalizedStyleMode]
+        : undefined;
+    const systemPrompt = styleInstruction
+      ? `You are a helpful assistant. ${styleInstruction}`
+      : 'You are a helpful assistant.';
+
     let streamHandle: Awaited<
       ReturnType<typeof createStreamWithRetry<AsyncIterable<any>>>
     >;
@@ -193,7 +213,7 @@ export async function POST(req: NextRequest) {
             {
               model: process.env.AI_MODEL || 'deepseek-chat',
               messages: [
-                { role: 'system', content: 'You are a helpful assistant.' },
+                { role: 'system', content: systemPrompt },
                 { role: 'user', content: combinedUserInput },
               ],
               stream: true,

@@ -1,12 +1,14 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import Link from 'next/link';
 import { Search } from 'lucide-react';
 import TranslatorCard, { type TranslatorCardSummary } from '../../components/TranslatorCard';
 import Pagination from '../../components/Pagination';
 import AlphabetFilter from '../../components/AlphabetFilter';
 import AdSlot from '../../components/ads/AdSlot';
 import { AD_CONFIG, AD_SIZES } from '../../lib/adConfig';
+import { PUBLIC_CATEGORY_IDS, TRANSLATOR_CATEGORIES } from '../../lib/translatorExperience';
 
 interface ClientAllTranslatorsPageProps {
   translators: TranslatorCardSummary[];
@@ -83,8 +85,29 @@ export default function ClientAllTranslatorsPage({ translators }: ClientAllTrans
             />
           </div>
           
+          {/* Browse by Topic */}
+          <nav aria-label="Browse by Topic" className="mt-7">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
+              Browse by Topic
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              {PUBLIC_CATEGORY_IDS.map((catId) => {
+                const cat = TRANSLATOR_CATEGORIES[catId];
+                return (
+                  <Link
+                    key={cat.id}
+                    href={`/translators/category/${cat.slug}`}
+                    className="inline-flex items-center rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs sm:text-sm font-medium text-slate-700 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 transition-colors"
+                  >
+                    {cat.label}
+                  </Link>
+                );
+              })}
+            </div>
+          </nav>
+
           {/* Alphabet Filter */}
-          <div className="mt-8">
+          <div className="mt-6">
             <AlphabetFilter />
           </div>
         </div>

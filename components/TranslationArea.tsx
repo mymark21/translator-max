@@ -2,10 +2,16 @@
 
 import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import {
   Loader2,
   AlertCircle,
   AlertTriangle,
+  ArrowLeftRight,
+  ArrowRight,
+  Check,
+  Copy,
+  Image as ImageIcon,
   RefreshCw,
   Send,
   Upload,
@@ -43,9 +49,12 @@ import {
   setCachedTranslation,
 } from '../lib/translationCache';
 import { useSpeech } from './translator/useSpeech';
+import { getTranslatorExperience, type StyleModeOption } from '../lib/translatorExperience';
+import { buildTranslatorUrl } from '../lib/translatorLocalesCore';
 
 const PdfTranslator = dynamic(() => import('./PdfTranslator'), { ssr: false });
 const ProUpsellModal = dynamic(() => import('./pro/ProUpsellModal'), { ssr: false });
+const QuoteCardModal = dynamic(() => import('./translator/QuoteCardModal'), { ssr: false });
 
 interface TranslationAreaProps {
   translatorId?: string;
@@ -79,7 +88,7 @@ const TranslationOutput = memo(function TranslationOutput({
     return (
       <div className="flex-1 flex justify-center items-center">
         <div className="flex items-center space-x-3">
-          <Loader2 size={24} className="animate-spin text-blue-600" />
+          <Loader2 size={24} className="animate-spin text-indigo-600" />
           <span className="text-gray-600">{workingLabel}</span>
         </div>
       </div>
@@ -112,6 +121,10 @@ const fileErrorKey: Record<string, string> = {
   pdf_parse_failed: 'translationArea.upload.errors.parseFailed',
 };
 
+function getNowMs(): number {
+  return typeof performance !== 'undefined' ? performance.now() : Date.now();
+}
+
 const TranslationArea: React.FC<TranslationAreaProps> = ({
   translatorId,
   customRules,
@@ -120,8 +133,16 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
 }) => {
   const { user, isVerifiedUser, reloadUser, resendVerificationEmail, getIdToken } = useAuth();
   const { isPro, openPricingModal } = useSubscription();
-  const { t } = useTranslatorI18n();
+  const { t, locale } = useTranslatorI18n();
   const { bonus: shareBonus, openShare } = useShare();
+
+  const experience = useMemo(
+    () =>
+      !formatHint && !customRules && translatorId
+        ? getTranslatorExperience(translatorId, translatorName || translatorId)
+        : null,
+    [formatHint, customRules, translatorId, translatorName]
+  );
 
   const TIER = isPro ? 'pro' : isVerifiedUser ? 'verified' : 'guest';
   const MAX_CHARS = MAX_CHARS_BY_TIER[TIER];
@@ -149,6 +170,25 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   const outputRef = useRef<HTMLDivElement>(null);
   const scrolledToResult = useRef(false);
   const [isTranslating, setIsTranslating] = useState(false);
+  const [styleModeState, setStyleModeState] = useState<{
+    translatorId?: string;
+    mode: StyleModeOption['id'];
+  }>({ translatorId, mode: 'standard' });
+  const rawStyleMode: StyleModeOption['id'] =
+    styleModeState.translatorId === translatorId ? styleModeState.mode : 'standard';
+  const styleMode: StyleModeOption['id'] =
+    experience && !experience.styleModes.some((m) => m.id === rawStyleMode)
+      ? experience.styleModes[0]?.id ?? 'standard'
+      : rawStyleMode;
+  const setStyleMode = useCallback(
+    (mode: StyleModeOption['id']) => {
+      setStyleModeState({ translatorId, mode });
+    },
+    [translatorId]
+  );
+  const [quoteCardOpen, setQuoteCardOpen] = useState(false);
+  const runCountRef = useRef(0);
+  const [runCount, setRunCount] = useState(0);
   const [copied, setCopied] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorKey, setErrorKey] = useState<string | null>(null);
@@ -373,7 +413,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     track('pro_cta_click', { placement: 'quota_badge' });
     setUpsellVariant(isPro ? 'proHourly' : 'hourly');
     setUpsellOpen(true);
-  }, [isPro]);
+  }, [isPro, setUpsellVariant, setUpsellOpen]);
 
   const handleStopTranslation = useCallback(() => {
     if (activeAbortRef.current) {
@@ -400,34 +440,45 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     }
   };
 
-  const handleTranslate = async () => {
+  const runTranslation = async (
+    overrideText?: string,
+    opts?: { styleMode?: StyleModeOption['id']; bypassCache?: boolean }
+  ) => {
     if (isReadingFile) return;
-    if (!inputText.trim()) return;
+    const textToTranslate = overrideText ?? inputText;
+    if (!textToTranslate.trim()) return;
+
+    const activeStyleMode = opts?.styleMode ?? styleMode;
+    const bypassCache = opts?.bypassCache ?? false;
 
     const cacheKey = buildTranslationCacheKey({
       sourceCode: customRules ? 'custom' : translatorId || 'tool',
       targetCode: targetLangCode || 'auto',
-      tone: customRules ? customRules.slice(0, 120) : 'default',
-      text: inputText,
+      tone: customRules ? customRules.slice(0, 120) : activeStyleMode,
+      text: textToTranslate,
     });
 
-    const cached = getCachedTranslation(cacheKey);
-    if (cached) {
-      if (activeAbortRef.current) {
-        try {
-          activeAbortRef.current.abort();
-        } catch {
-          // ignore
+    if (!bypassCache) {
+      const cached = getCachedTranslation(cacheKey);
+      if (cached) {
+        if (activeAbortRef.current) {
+          try {
+            activeAbortRef.current.abort();
+          } catch {
+            // ignore
+          }
+          activeAbortRef.current = null;
         }
-        activeAbortRef.current = null;
+        runCountRef.current += 1;
+        setRunCount(runCountRef.current);
+        setIsTranslating(false);
+        setErrorKey(null);
+        setErrorMessage(null);
+        setTranslatedText(cached);
+        setTranslationLatency({ ms: 0, cached: true });
+        setRatingResetKey((current) => current + 1);
+        return;
       }
-      setIsTranslating(false);
-      setErrorKey(null);
-      setErrorMessage(null);
-      setTranslatedText(cached);
-      setTranslationLatency({ ms: 0, cached: true });
-      setRatingResetKey((current) => current + 1);
-      return;
     }
 
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -437,7 +488,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
       );
       return;
     }
-    
+
     if (!isPro && !canSubmit('translate', maxPerHour)) {
       const quotaKey = isVerifiedUser ? 'quotaSignedIn' : 'quotaGuest';
       setErrorKey(quotaKey);
@@ -465,7 +516,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     const controller = new AbortController();
     activeAbortRef.current = controller;
 
-    const startMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const startMs = getNowMs();
     setIsTranslating(true);
     scrolledToResult.current = false;
     setRatingResetKey((current) => current + 1);
@@ -479,7 +530,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
       let result;
       if (customRules) {
         result = await performCustomTranslation(
-          inputText,
+          textToTranslate,
           customRules,
           (chunk) => {
             setTranslatedText((prev) => prev + chunk);
@@ -489,23 +540,31 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
         );
       } else if (targetLangCode !== 'auto') {
         result = await performTranslation(
-          inputText,
+          textToTranslate,
           translatorId!,
           (chunk) => {
             setTranslatedText((prev) => prev + chunk);
           },
           idToken,
-          { targetLang: targetLanguageName, autoDetect: false, signal: controller.signal }
+          {
+            targetLang: targetLanguageName,
+            autoDetect: false,
+            signal: controller.signal,
+            styleMode: activeStyleMode,
+          }
         );
       } else {
         result = await performTranslation(
-          inputText,
+          textToTranslate,
           translatorId!,
           (chunk) => {
             setTranslatedText((prev) => prev + chunk);
           },
           idToken,
-          { signal: controller.signal }
+          {
+            signal: controller.signal,
+            styleMode: activeStyleMode,
+          }
         );
       }
 
@@ -575,7 +634,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           translator_id: translatorId,
-          input_text: inputText,
+          input_text: textToTranslate,
           output_text: result.translated,
           email: user?.email || null,
         }),
@@ -585,10 +644,9 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
         setErrorKey(null);
         setErrorMessage(result.translated);
       } else if (result.translated.trim()) {
-        const elapsed = Math.max(
-          100,
-          Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - startMs)
-        );
+        const elapsed = Math.max(100, Math.round(getNowMs() - startMs));
+        runCountRef.current += 1;
+        setRunCount(runCountRef.current);
         setTranslationLatency({ ms: elapsed, cached: false });
         setCachedTranslation(cacheKey, result.translated);
       }
@@ -603,6 +661,54 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
       }
     }
   };
+
+  const handleTranslate = () => runTranslation();
+
+  const handleStyleModeChange = (nextMode: StyleModeOption['id']) => {
+    if (nextMode === styleMode) return;
+    setStyleMode(nextMode);
+    if (inputText.trim() && translatedText.trim() && !isTranslating) {
+      void runTranslation(inputText, { styleMode: nextMode });
+    }
+  };
+
+  const handleTryPill = (phraseText: string) => {
+    if (!phraseText.trim()) return;
+    const clipped = phraseText.slice(0, MAX_CHARS);
+    setInputFormat(null);
+    setInputPageSize(null);
+    setInputLayout(null);
+    setPdfFile(null);
+    setFileMessage(null);
+    setSourceFileName(null);
+    setErrorKey(null);
+    setErrorMessage(null);
+    setInputText(clipped);
+    void runTranslation(clipped, { styleMode });
+  };
+
+  const tryPhraseHandlerRef = useRef<(text: string) => void>(() => {});
+  useEffect(() => {
+    tryPhraseHandlerRef.current = (phraseText: string) => {
+      const el = document.getElementById('translator');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      handleTryPill(phraseText);
+    };
+  });
+
+  useEffect(() => {
+    const onTryPhrase = (event: Event) => {
+      const customEvent = event as CustomEvent<{ text?: string }>;
+      const phrase = customEvent.detail?.text;
+      if (typeof phrase === 'string' && phrase.trim()) {
+        tryPhraseHandlerRef.current(phrase);
+      }
+    };
+    window.addEventListener('tm:try-phrase', onTryPhrase);
+    return () => window.removeEventListener('tm:try-phrase', onTryPhrase);
+  }, []);
 
   // Tick down the resend cooldown once per second while it is active.
   useEffect(() => {
@@ -669,7 +775,9 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   };
 
   const handleCopyRef = useRef<() => void>(() => {});
-  handleCopyRef.current = handleCopy;
+  useEffect(() => {
+    handleCopyRef.current = handleCopy;
+  });
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'c') {
@@ -775,29 +883,16 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
       ? '.txt,text/plain'
       : '.txt,.md,.pdf,text/plain,text/markdown,application/pdf';
 
-  // SVG Icons
-  const ClearIcon = () => (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 6h18" />
-      <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-      <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-      <line x1="10" y1="11" x2="10" y2="17" />
-      <line x1="14" y1="11" x2="14" y2="17" />
-    </svg>
-  );
+  const effectiveTtsLang: string | null = formatHint
+    ? targetLangCode !== 'auto'
+      ? getLanguageCore(targetLangCode).bcp47
+      : 'en-US'
+    : experience
+    ? experience.ttsBcp47
+    : null;
 
-  const CopyIcon = () => (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-    </svg>
-  );
-
-  const CheckIcon = () => (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="20,6 9,17 4,12" />
-    </svg>
-  );
+  const showProNudge =
+    !isPro && !proNudgeDismissed && (runCount >= 2 || inputText.length >= 600);
 
   const shareContext = translatorName || undefined;
   const showLoginPrompt = !user && errorKey === 'quotaGuest';
@@ -840,11 +935,65 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
       }}
     >
       {isDraggingFile && (
-        <div className="absolute inset-0 z-40 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-500 bg-blue-50/95 backdrop-blur-xs pointer-events-none">
-          <Upload size={32} className="text-blue-600 mb-2" />
-          <p className="text-base font-semibold text-blue-950">
+        <div className="absolute inset-0 z-40 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-indigo-500 bg-indigo-50/95 backdrop-blur-xs pointer-events-none">
+          <Upload size={32} className="text-indigo-600 mb-2" />
+          <p className="text-base font-semibold text-indigo-950">
             Drop .txt, .md, or .pdf to translate
           </p>
+        </div>
+      )}
+
+      {/* Direction & Flavor Header Bar */}
+      {experience && (
+        <div className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 sm:px-4 py-2.5 border-b border-slate-200/80 bg-slate-50/70 rounded-t-2xl">
+          <div className="flex items-center gap-2 flex-wrap min-w-0">
+            <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-800">
+              <span className="truncate max-w-[140px] sm:max-w-none">{experience.sourceLabel}</span>
+              <ArrowRight size={14} className="text-indigo-500 shrink-0" aria-hidden="true" />
+              <span className="text-indigo-700 truncate max-w-[160px] sm:max-w-none">
+                {experience.targetLabel}
+              </span>
+            </div>
+            {experience.reverseSlug && (
+              <Link
+                href={buildTranslatorUrl(experience.reverseSlug, locale)}
+                title="Swap direction"
+                aria-label="Swap translation direction"
+                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-medium text-slate-600 hover:border-indigo-300 hover:text-indigo-700 transition-colors"
+              >
+                <ArrowLeftRight size={12} aria-hidden="true" />
+                <span>Reverse</span>
+              </Link>
+            )}
+          </div>
+
+          {experience.styleModes.length > 1 && (
+            <div
+              role="group"
+              aria-label="Translation flavor"
+              className="flex items-center gap-1.5 flex-wrap"
+            >
+              {experience.styleModes.map((mode) => {
+                const active = styleMode === mode.id;
+                return (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    onClick={() => handleStyleModeChange(mode.id)}
+                    title={mode.hint}
+                    aria-pressed={active}
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium transition-all ${
+                      active
+                        ? 'bg-indigo-600 text-white shadow-2xs'
+                        : 'bg-white text-slate-600 border border-slate-200 hover:border-indigo-300 hover:text-indigo-700'
+                    }`}
+                  >
+                    {mode.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
@@ -854,13 +1003,15 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
         <div className="flex-1 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-200/80 relative">
           <div className="flex items-center justify-between p-3 sm:px-4 lg:py-2.5 border-b border-slate-100 gap-2">
             <div className="flex items-center gap-3 min-w-0">
-              <span className="text-sm sm:text-base font-medium text-slate-700 truncate">{t('translationArea.labels.input')}</span>
+              <span className="text-sm sm:text-base font-medium text-slate-700 truncate">
+                {experience ? experience.sourceLabel : t('translationArea.labels.input')}
+              </span>
               {formatHint && (
                 <select
                   value={targetLangCode}
                   onChange={(e) => setTargetLangCode(e.target.value)}
                   aria-label={t('translationArea.targetLanguage.label')}
-                  className="text-sm border border-slate-200 rounded-lg px-2 py-1 bg-white text-slate-700"
+                  className="text-sm border border-slate-200 rounded-lg px-2 py-1 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400"
                 >
                   <option value="auto">{t('translationArea.targetLanguage.auto')}</option>
                   {languagesData.languages.map((l) => (
@@ -939,9 +1090,25 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                   void handleTranslate();
                 }
               }}
-              className="flex-1 w-full p-1 border-0 resize-none focus:outline-none text-base sm:text-lg leading-relaxed placeholder-slate-400 min-h-[140px] sm:min-h-[220px] lg:min-h-[210px] bg-transparent"
+              className="flex-1 w-full p-1 border-0 resize-none focus:outline-none focus:ring-0 text-base sm:text-lg leading-relaxed placeholder-slate-400 min-h-[140px] sm:min-h-[220px] lg:min-h-[210px] bg-transparent"
               placeholder={t('translationArea.placeholders.input')}
             />
+            {!inputText && experience && experience.tryPills.length > 0 && (
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                <span className="text-xs font-medium text-slate-400 mr-0.5">Try:</span>
+                {experience.tryPills.map((pill) => (
+                  <button
+                    key={pill.label}
+                    type="button"
+                    onClick={() => handleTryPill(pill.text)}
+                    title={pill.text}
+                    className="inline-flex items-center rounded-full border border-indigo-200/80 bg-indigo-50/70 px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100 hover:border-indigo-300 transition-colors"
+                  >
+                    {pill.label}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="flex flex-wrap justify-between items-center gap-2 mt-3 pt-2 border-t border-slate-100">
               <div className="flex items-center gap-3 flex-wrap">
                 {user ? (
@@ -1014,7 +1181,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                 type="button"
                 onClick={handleTranslate}
                 disabled={isReadingFile || !inputText.trim()}
-                className="w-full justify-center px-8 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-colors duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center space-x-2 text-base font-semibold shadow-sm"
+                className="w-full justify-center px-8 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 active:bg-indigo-800 transition-colors duration-200 disabled:bg-indigo-300 disabled:cursor-not-allowed flex items-center space-x-2 text-base font-semibold shadow-sm"
               >
                 <span>{t('translationArea.buttons.idle')}</span>
               </button>
@@ -1029,19 +1196,15 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
             translatedText || isTranslating ? 'min-h-[220px] lg:min-h-0' : 'min-h-[130px] lg:min-h-0'
           }`}
         >
-          <div className="flex items-center justify-between p-3 sm:px-4 lg:py-2.5 border-b border-slate-200/70">
-            <span className="text-sm sm:text-base font-medium text-slate-700">{t('translationArea.labels.output')}</span>
+          <div className="flex items-center justify-between p-3 sm:px-4 lg:py-2.5 border-b border-slate-200/70 gap-2">
+            <span className="text-sm sm:text-base font-medium text-slate-700 truncate">
+              {experience ? experience.targetLabel : t('translationArea.labels.output')}
+            </span>
             <div className="flex items-center gap-1 flex-wrap justify-end">
-              {ttsSupported && translatedText && (
+              {ttsSupported && translatedText && effectiveTtsLang !== null && (
                 <button
                   type="button"
-                  onClick={() =>
-                    speak(
-                      'area-target',
-                      translatedText,
-                      targetLangCode !== 'auto' ? getLanguageCore(targetLangCode).bcp47 : 'en-US'
-                    )
-                  }
+                  onClick={() => speak('area-target', translatedText, effectiveTtsLang)}
                   className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
                     speakingId === 'area-target'
                       ? 'bg-indigo-50 text-indigo-700'
@@ -1052,6 +1215,30 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                 >
                   {speakingId === 'area-target' ? <VolumeX size={14} /> : <Volume2 size={14} />}
                 </button>
+              )}
+              {translatedText && !isTranslating && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => void runTranslation(inputText, { styleMode, bypassCache: true })}
+                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-white hover:text-indigo-600"
+                    title="Regenerate translation"
+                    aria-label="Regenerate translation"
+                  >
+                    <RefreshCw size={14} />
+                    <span>Regenerate</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setQuoteCardOpen(true)}
+                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-white hover:text-indigo-600"
+                    title="Create shareable quote card"
+                    aria-label="Create shareable quote card"
+                  >
+                    <ImageIcon size={14} />
+                    <span>Card</span>
+                  </button>
+                </>
               )}
               {translatedText &&
                 orderExportFormats(inputFormat ?? formatHint).map((fmt) => {
@@ -1097,7 +1284,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                 className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm text-gray-500 transition-colors hover:bg-white hover:text-gray-800 disabled:opacity-40 disabled:cursor-not-allowed"
                 title={t('translationArea.copyTooltip')}
               >
-                {copied ? <CheckIcon /> : <CopyIcon />}
+                {copied ? <Check size={15} className="text-emerald-600" /> : <Copy size={15} />}
                 <span>{copied ? t('translationArea.copySuccess') : t('translationArea.copyIdle')}</span>
               </button>
             </div>
@@ -1127,7 +1314,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                         type="button"
                         onClick={handleCheckVerification}
                         disabled={checkingVerification}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         <RefreshCw
                           size={14}
@@ -1155,7 +1342,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                         href="/profile"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs font-medium text-blue-600 underline-offset-2 transition-colors hover:text-blue-700 hover:underline"
+                        className="text-xs font-medium text-indigo-600 underline-offset-2 transition-colors hover:text-indigo-700 hover:underline"
                       >
                         Or open Profile ↗
                       </a>
@@ -1234,43 +1421,42 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                   </span>
                 </div>
               )}
-              {!isPro && translatedText && !isTranslating && !proNudgeDismissed && (
-                <div className="mx-3 mb-2 flex items-center justify-between gap-2 rounded-lg border border-gold-200 bg-gold-50/75 px-3 py-1.5 text-xs text-gold-900">
-                  <span className="truncate">
-                    Go 100% ad-free + 6,000 chars + 50 PDF pages/day — <strong>$3.99/mo</strong>
-                  </span>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => openPricingModal()}
-                      className="font-semibold text-gold-800 hover:underline whitespace-nowrap"
-                    >
-                      Upgrade →
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setProNudgeDismissed(true);
-                        try {
-                          window.sessionStorage.setItem('tm:pro_nudge_dismissed', '1');
-                        } catch {
-                          /* ignore */
-                        }
-                      }}
-                      aria-label="Dismiss Pro tip"
-                      className="rounded p-0.5 text-gold-700/70 hover:bg-gold-100 hover:text-gold-900"
-                    >
-                      <X size={12} />
-                    </button>
-                  </div>
-                </div>
-              )}
-              {/* The reward only means something to free tiers; Pro members
-                  already have more than enough allowance. */}
               {translatedText && !isTranslating && (
-                <div className="px-4 pb-2">
-                  <SharePrompt context={shareContext} />
-                </div>
+                showProNudge ? (
+                  <div className="mx-3 mb-2 flex items-center justify-between gap-2 rounded-lg border border-gold-200 bg-gold-50/75 px-3 py-1.5 text-xs text-gold-900">
+                    <span className="truncate">
+                      Go 100% ad-free + 6,000 chars + 50 PDF pages/day — <strong>$3.99/mo</strong>
+                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => openPricingModal()}
+                        className="font-semibold text-gold-800 hover:underline whitespace-nowrap"
+                      >
+                        Upgrade →
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProNudgeDismissed(true);
+                          try {
+                            window.sessionStorage.setItem('tm:pro_nudge_dismissed', '1');
+                          } catch {
+                            /* ignore */
+                          }
+                        }}
+                        aria-label="Dismiss Pro tip"
+                        className="rounded p-0.5 text-gold-700/70 hover:bg-gold-100 hover:text-gold-900"
+                      >
+                        <X size={12} />
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="px-4 pb-2">
+                    <SharePrompt context={shareContext} />
+                  </div>
+                )
               )}
             </div>
 
@@ -1279,16 +1465,16 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
       </div>
 
       {/* Rating bar — outside the translation card, below the workspace */}
-      {translatedText && (
+      {translatedText && !isTranslating && (
         <div className="px-4 pb-4">
           <TranslatorRating translatorId={translatorId} resetKey={ratingResetKey} onTryAnother={handleTryAnother} />
         </div>
       )}
 
       {/* Desktop Action Bar */}
-      <div className="px-4 py-3 border-t border-slate-200/80 bg-slate-50/70 rounded-b-2xl hidden lg:flex items-center justify-between gap-4">
+      <div className="px-4 py-3 border-t border-slate-200/80 bg-slate-50/70 rounded-b-2xl hidden lg:grid lg:grid-cols-3 items-center gap-4">
         <span className="text-xs text-slate-400">Tip: press ⌘/Ctrl + Enter to translate</span>
-        <div className="flex justify-end">
+        <div className="flex justify-center">
           {isTranslating ? (
             <button
               type="button"
@@ -1303,15 +1489,16 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
               type="button"
               onClick={handleTranslate}
               disabled={isReadingFile || !inputText.trim()}
-              className="px-10 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-all duration-200 disabled:bg-blue-400 disabled:cursor-not-allowed flex items-center space-x-2.5 font-medium text-base shadow-sm hover:shadow"
+              className="px-10 py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 active:bg-indigo-800 transition-all duration-200 disabled:bg-indigo-300 disabled:cursor-not-allowed flex items-center space-x-2.5 font-medium text-base shadow-sm hover:shadow"
             >
               <span>{t('translationArea.buttons.idle')}</span>
-              <kbd className="rounded bg-blue-500/50 px-1.5 py-0.5 text-[10px] font-mono text-blue-50">
+              <kbd className="rounded bg-indigo-500/50 px-1.5 py-0.5 text-[10px] font-mono text-indigo-50">
                 ⌘↵
               </kbd>
             </button>
           )}
         </div>
+        <div />
       </div>
       {/* Pro Upsell Modal */}
       {upsellOpen ? (
@@ -1321,6 +1508,21 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
           onClose={() => setUpsellOpen(false)}
           resetAt={quotaResetAt}
           monthlyLimit={monthlyLimit}
+        />
+      ) : null}
+      {/* Visual Quote Card Modal */}
+      {quoteCardOpen ? (
+        <QuoteCardModal
+          open={quoteCardOpen}
+          onClose={() => setQuoteCardOpen(false)}
+          translatorName={translatorName || 'Translator Max'}
+          sourceLabel={experience?.sourceLabel ?? 'Original'}
+          targetLabel={
+            experience?.targetLabel ??
+            (targetLangCode !== 'auto' && selectedLang ? selectedLang.name : 'Translation')
+          }
+          sourceText={inputText}
+          translatedText={translatedText}
         />
       ) : null}
     </div>

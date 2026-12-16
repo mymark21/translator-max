@@ -38,7 +38,7 @@
       "copyIdle": "Copy text",
       "copySuccess": "Copied!",
       "buttons": {
-        "idle": "Click to Start Translate",
+        "idle": "Translate",
         "disabled": "Select Different Languages",
         "working": "Translating...",
         "clear": "Clear"

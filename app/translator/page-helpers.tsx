@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeftRight, ChevronRight } from 'lucide-react';
 import TranslatorJsonLd from '../../components/seo/TranslatorJsonLd';
 import TranslatorCard from '../../components/TranslatorCard';
 import MarkdownRenderer from '../../components/MarkdownRenderer';
@@ -12,9 +12,15 @@ import { listTranslatorsTemp, getTranslatorByIdTemp } from '../../lib/translator
 import { TranslatorI18nProvider } from '../../components/translator/TranslatorI18nProvider';
 import TranslatorLocaleSwitcher from '../../components/translator/TranslatorLocaleSwitcher';
 import TranslatorInteractiveShell from '../../components/translator/TranslatorInteractiveShell';
+import PopularPhrasesSection from '../../components/translator/PopularPhrasesSection';
 import ProSidebarCta from '../../components/translator/ProSidebarCta';
 import { getMessageFromDictionary, getTranslatorMessages } from '../../lib/translatorI18n';
 import { getLocalizedTranslator } from '../../lib/translatorContent';
+import {
+  classifyTranslator,
+  getTranslatorExperience,
+  type TranslatorExperienceProfile,
+} from '../../lib/translatorExperience';
 import hyperEnabledIds from '../../data/hypertranslator_enabled.json';
 import {
   buildTranslatorUrl,
@@ -75,28 +81,81 @@ function stableHash(str: string): number {
 function selectRelatedTranslators(
   current: Translator,
   all: Translator[],
-  limit = 6
+  limit = 6,
+  reverseSlug?: string
 ): Translator[] {
+  const currentCategory = classifyTranslator(
+    current.id,
+    current.name,
+    current.shortDescription
+  );
   const targetTokens = tokenizeTranslator(current);
 
+  const reverseCandidate = reverseSlug
+    ? all.find((t) => t.id === reverseSlug && t.id !== current.id)
+    : undefined;
+
   const scored = all
-    .filter((t) => t.id !== current.id)
+    .filter((t) => t.id !== current.id && t.id !== reverseCandidate?.id)
     .map((candidate) => {
       const candTokens = tokenizeTranslator(candidate);
       let overlap = 0;
       for (const tok of candTokens) {
         if (targetTokens.has(tok)) overlap += 1;
       }
+      const candCategory = classifyTranslator(
+        candidate.id,
+        candidate.name,
+        candidate.shortDescription
+      );
+      const sameCategoryBoost =
+        currentCategory !== 'general' && candCategory === currentCategory ? 3 : 0;
+      const score = overlap + sameCategoryBoost;
       const tieBreaker = stableHash(`${current.id}:${candidate.id}`);
-      return { candidate, overlap, tieBreaker };
+      return { candidate, score, overlap, tieBreaker };
     });
 
   scored.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
     if (b.overlap !== a.overlap) return b.overlap - a.overlap;
     return a.tieBreaker - b.tieBreaker;
   });
 
-  return scored.slice(0, limit).map((s) => s.candidate);
+  const rest = scored.slice(0, reverseCandidate ? limit - 1 : limit).map((s) => s.candidate);
+  return reverseCandidate ? [reverseCandidate, ...rest] : rest;
+}
+
+const CTR_TUNED_SEO_OVERRIDE_IDS = new Set([
+  'arabic-numbers-translator',
+  'bicol-to-tagalog-translator',
+  'hokkien-translator',
+]);
+
+function resolveTranslatorSeo(
+  localizedTranslator: Translator,
+  experience: TranslatorExperienceProfile,
+  locale: TranslatorLocale
+): { title: string; description: string } {
+  if (
+    locale === 'en' &&
+    experience.seoOverride &&
+    (!localizedTranslator.seoTitle || CTR_TUNED_SEO_OVERRIDE_IDS.has(localizedTranslator.id))
+  ) {
+    return {
+      title: experience.seoOverride.title,
+      description: experience.seoOverride.description,
+    };
+  }
+
+  const seoTitle = localizedTranslator.seoTitle;
+  const title = seoTitle
+    ? seoTitle.includes('|') || seoTitle.includes('—')
+      ? seoTitle
+      : `${seoTitle} | Free & AI-Powered`
+    : `${localizedTranslator.name} | Free & AI-Powered`;
+  const description = localizedTranslator.seoDescription || localizedTranslator.shortDescription;
+
+  return { title, description };
 }
 
 const localeMap: Record<TranslatorLocale, string> = {
@@ -131,8 +190,29 @@ export async function renderTranslatorPage(translatorId: string, locale: Transla
   const { translator: localizedTranslator } = getLocalizedTranslator(translator, locale);
   const messages = await getTranslatorMessages(locale);
 
+  const experience = getTranslatorExperience(
+    localizedTranslator.id,
+    localizedTranslator.name,
+    localizedTranslator.shortDescription
+  );
+  const { title: resolvedSeoTitle } = resolveTranslatorSeo(
+    localizedTranslator,
+    experience,
+    locale
+  );
+  const path = buildTranslatorUrl(translatorId, locale);
+  const ogImage = `${SITE_URL}/api/og/translator?id=${encodeURIComponent(translatorId)}&locale=${locale}`;
+
   const allTranslators = await listTranslatorsTemp();
-  const otherTranslators = selectRelatedTranslators(translator, allTranslators, 6);
+  const reverseTranslator = experience.reverseSlug
+    ? allTranslators.find((t) => t.id === experience.reverseSlug && t.id !== localizedTranslator.id)
+    : undefined;
+  const otherTranslators = selectRelatedTranslators(
+    translator,
+    allTranslators,
+    6,
+    experience.reverseSlug
+  );
 
   const availableLocales = getTranslatorLocales(translatorId);
   const otherEnabledInLocaleIds = otherTranslators
@@ -155,19 +235,56 @@ export async function renderTranslatorPage(translatorId: string, locale: Transla
       <TranslatorJsonLd
         translator={localizedTranslator}
         locale={locale}
-        path={buildTranslatorUrl(translatorId, locale)}
+        path={path}
+        category={experience.category}
+        ogImageUrl={ogImage}
+        samplePairs={experience.samplePairs}
       />
       <div className="bg-gray-50 pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-12">
           <div className="flex flex-col xl:flex-row gap-6 items-start">
             <div className="w-full xl:flex-1 min-w-0">
-              <Link
-                href="/"
-                className="inline-flex items-center text-sm text-slate-500 hover:text-slate-800 transition-colors mb-2.5"
-              >
-                <ArrowLeft size={16} className="mr-1.5" />
-                {tServer(messages, 'common.backToHome')}
-              </Link>
+              <nav aria-label="Breadcrumb" className="mb-3">
+                <ol className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-slate-500">
+                  <li>
+                    <Link href="/" className="hover:text-slate-900 transition-colors">
+                      Home
+                    </Link>
+                  </li>
+                  <li aria-hidden="true">
+                    <ChevronRight size={14} className="text-slate-400" />
+                  </li>
+                  <li>
+                    <Link href="/translators" className="hover:text-slate-900 transition-colors">
+                      All Translators
+                    </Link>
+                  </li>
+                  {experience.category.id !== 'general' && (
+                    <>
+                      <li aria-hidden="true">
+                        <ChevronRight size={14} className="text-slate-400" />
+                      </li>
+                      <li>
+                        <Link
+                          href={`/translators/category/${experience.category.slug}`}
+                          className="hover:text-slate-900 transition-colors"
+                        >
+                          {experience.category.shortLabel}
+                        </Link>
+                      </li>
+                    </>
+                  )}
+                  <li aria-hidden="true">
+                    <ChevronRight size={14} className="text-slate-400" />
+                  </li>
+                  <li
+                    aria-current="page"
+                    className="font-medium text-slate-800 truncate max-w-[180px] sm:max-w-xs md:max-w-md"
+                  >
+                    {localizedTranslator.name}
+                  </li>
+                </ol>
+              </nav>
 
               <div className="flex items-start justify-between gap-4 mb-1.5">
                 <h1 className="text-2xl md:text-3xl font-bold text-slate-900 min-w-0 flex-1 break-words tracking-tight">
@@ -181,14 +298,41 @@ export async function renderTranslatorPage(translatorId: string, locale: Transla
                 </div>
               </div>
 
-              <p className="text-sm text-slate-600 leading-relaxed mb-5">
+              <p className="text-sm text-slate-600 leading-relaxed mb-3">
                 {localizedTranslator.shortDescription}
               </p>
+
+              {(experience.category.id !== 'general' || reverseTranslator) && (
+                <div className="flex flex-wrap items-center gap-2 mb-5">
+                  {experience.category.id !== 'general' && (
+                    <Link
+                      href={`/translators/category/${experience.category.slug}`}
+                      className="inline-flex items-center rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-colors"
+                    >
+                      {experience.category.label}
+                    </Link>
+                  )}
+                  {reverseTranslator && (
+                    <Link
+                      href={buildTranslatorUrl(
+                        reverseTranslator.id,
+                        isLocaleEnabledForTranslator(reverseTranslator.id, locale)
+                          ? locale
+                          : DEFAULT_TRANSLATOR_LOCALE
+                      )}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/70 px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100 transition-colors"
+                    >
+                      <ArrowLeftRight size={12} />
+                      <span>{reverseTranslator.name}</span>
+                    </Link>
+                  )}
+                </div>
+              )}
 
               <TranslatorInteractiveShell
                 translatorId={localizedTranslator.id}
                 translatorName={localizedTranslator.name}
-                seoTitle={localizedTranslator.seoTitle}
+                seoTitle={resolvedSeoTitle}
                 hasHyper={hasHyper}
                 formatHint={formatHint}
               />
@@ -199,15 +343,14 @@ export async function renderTranslatorPage(translatorId: string, locale: Transla
                 className="mt-5 mb-2 sm:mt-6 sm:mb-2"
               />
 
-              <div className="mt-6 sm:mt-8">
-                <LazyCommentSection />
-              </div>
+              <PopularPhrasesSection
+                translatorName={localizedTranslator.name}
+                sourceLabel={experience.sourceLabel}
+                targetLabel={experience.targetLabel}
+                samplePairs={experience.samplePairs}
+              />
 
-              <div className="bg-yellow-50 border border-yellow-200 rounded-md p-4 mt-6 text-sm text-yellow-800">
-                <p>{tServer(messages, 'translatorPage.entertainmentNotice')}</p>
-              </div>
-
-              <section className="mt-16 sm:mt-20">
+              <section className="mt-10 sm:mt-12">
                 <div className="max-w-4xl mx-auto">
                   <h2 className="text-xl font-medium text-gray-600 mb-6 tracking-wide">
                     {tServer(messages, 'translatorPage.aboutHeading')}
@@ -216,16 +359,32 @@ export async function renderTranslatorPage(translatorId: string, locale: Transla
                 </div>
               </section>
 
+              {experience.isEntertainment && (
+                <div className="bg-slate-100/80 border border-slate-200 rounded-xl p-3.5 mt-6 text-xs text-slate-600">
+                  <p>{tServer(messages, 'translatorPage.entertainmentNotice')}</p>
+                </div>
+              )}
+
               <AdSlot
                 slot={AD_CONFIG.SLOTS.TRANSLATOR_IN_CONTENT}
                 sizes={AD_SIZES.BANNER}
-                className="mt-12"
+                className="mt-10"
               />
 
               <section className="mt-16">
-                <h2 className="text-2xl font-bold text-gray-900 mb-8">
-                  {tServer(messages, 'translatorPage.otherHeading')}
-                </h2>
+                <div className="flex flex-wrap items-baseline justify-between gap-3 mb-8">
+                  <h2 className="text-2xl font-bold text-gray-900">
+                    {tServer(messages, 'translatorPage.otherHeading')}
+                  </h2>
+                  {experience.category.id !== 'general' && (
+                    <Link
+                      href={`/translators/category/${experience.category.slug}`}
+                      className="text-sm font-semibold text-indigo-600 hover:text-indigo-700 transition-colors"
+                    >
+                      Browse all {experience.category.shortLabel} →
+                    </Link>
+                  )}
+                </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                   {otherTranslators.map((item) => {
@@ -243,6 +402,10 @@ export async function renderTranslatorPage(translatorId: string, locale: Transla
                   })}
                 </div>
               </section>
+
+              <div className="mt-12">
+                <LazyCommentSection />
+              </div>
             </div>
 
             <aside className="hidden xl:block w-full xl:w-[314px] shrink-0 xl:sticky xl:top-20">
@@ -289,15 +452,15 @@ export async function buildTranslatorMetadata(
 
   const { translator: localizedTranslator } = getLocalizedTranslator(translator, locale);
 
-  const seoTitle = localizedTranslator.seoTitle;
-  const title = seoTitle
-    ? seoTitle.includes('|')
-      ? seoTitle
-      : `${seoTitle} | Free & AI-Powered`
-    : `${localizedTranslator.name} | Free & AI-Powered`;
-  const description = localizedTranslator.seoDescription || localizedTranslator.shortDescription;
+  const experience = getTranslatorExperience(
+    localizedTranslator.id,
+    localizedTranslator.name,
+    localizedTranslator.shortDescription
+  );
+  const { title, description } = resolveTranslatorSeo(localizedTranslator, experience, locale);
   const url = `${SITE_URL}${path}`;
   const canonical = `${SITE_URL}${path}`;
+  const ogImage = `${SITE_URL}/api/og/translator?id=${encodeURIComponent(translatorId)}&locale=${locale}`;
 
   return {
     title,
@@ -309,11 +472,13 @@ export async function buildTranslatorMetadata(
       type: 'website',
       siteName: SITE_NAME,
       locale: localeMap[locale],
+      images: [{ url: ogImage, width: 1200, height: 630, alt: localizedTranslator.name }],
     },
     twitter: {
       title,
       description,
       card: 'summary_large_image',
+      images: [ogImage],
     },
     alternates: {
       canonical,

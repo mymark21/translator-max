@@ -35,7 +35,7 @@ export default function TranslatorInteractiveShell({
 
   useEffect(() => {
     document.title = seoTitle
-      ? (seoTitle.includes('|') ? seoTitle : `${seoTitle} | Free & AI-Powered`)
+      ? (seoTitle.includes('|') || seoTitle.includes('—') ? seoTitle : `${seoTitle} | Free & AI-Powered`)
       : `${translatorName} | ${t('common.siteName')}`;
     const lang = locale === 'zh-tw' ? 'zh-TW' : locale;
     document.documentElement.lang = lang;

@@ -15436,6 +15436,36 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.translatormax.com/translators/category/converter</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.translatormax.com/translators/category/creative</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.translatormax.com/translators/category/dialect</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.translatormax.com/translators/category/fictional</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.translatormax.com/translators/category/historical</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.translatormax.com/translators/category/slang</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://www.translatormax.com/translators/startwith/a</loc>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>

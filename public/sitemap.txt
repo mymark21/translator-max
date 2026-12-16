@@ -1421,6 +1421,12 @@ https://www.translatormax.com/translator/zh-tw/undertale-gaster-translator
 https://www.translatormax.com/translator/zh-tw/zomi-translator
 https://www.translatormax.com/translator/zomi-translator
 https://www.translatormax.com/translators
+https://www.translatormax.com/translators/category/converter
+https://www.translatormax.com/translators/category/creative
+https://www.translatormax.com/translators/category/dialect
+https://www.translatormax.com/translators/category/fictional
+https://www.translatormax.com/translators/category/historical
+https://www.translatormax.com/translators/category/slang
 https://www.translatormax.com/translators/startwith/a
 https://www.translatormax.com/translators/startwith/b
 https://www.translatormax.com/translators/startwith/c

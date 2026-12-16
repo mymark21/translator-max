@@ -127,7 +127,7 @@ export const performTranslation = async (
   translatorId: string,
   onStream: (chunk: string) => void,
   idToken?: string | null,
-  opts?: { targetLang?: string; autoDetect?: boolean; signal?: AbortSignal }
+  opts?: { targetLang?: string; autoDetect?: boolean; signal?: AbortSignal; styleMode?: string }
 ): Promise<TranslationResult> => {
   if (!text.trim()) {
     return { original: text, translated: '' };
@@ -142,6 +142,9 @@ export const performTranslation = async (
     }
     if (opts?.autoDetect !== undefined) {
       bodyPayload.autoDetect = opts.autoDetect;
+    }
+    if (opts?.styleMode && opts.styleMode !== 'standard') {
+      bodyPayload.styleMode = opts.styleMode;
     }
 
     const res = await fetch('/api/translate', {

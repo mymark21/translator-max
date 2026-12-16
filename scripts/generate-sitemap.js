@@ -394,6 +394,13 @@ function scanDynamicRoutes() {
     routes.push('/translators/startwith/special');
     
     console.log(`✅ 扫描到 ${letters.length + 1} 个字母过滤页面`);
+
+    // 生成特色翻译器专题分类聚合页路由
+    const translatorCategories = ['historical', 'fictional', 'dialect', 'slang', 'converter', 'creative'];
+    translatorCategories.forEach(category => {
+      routes.push(`/translators/category/${category}`);
+    });
+    console.log(`✅ 扫描到 ${translatorCategories.length} 个翻译器专题聚合页面`);
     
   } catch (error) {
     console.error('❌ 扫描动态路由时出错:', error.message);
