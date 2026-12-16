@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import languagesData from '../data/languages.json';
 import { SITE_URL, canonicalUrl } from '../lib/siteConfig';
 import {
@@ -114,4 +116,20 @@ test('llms.txt route exposes structured GEO discovery index', async () => {
   assert.match(body, /^# Translator Max/);
   assert.match(body, /https:\/\/www\.translatormax\.com\/file\/ai-pdf-translator/);
   assert.match(body, /https:\/\/www\.translatormax\.com\/lang\/english-to-chinese-translator/);
+});
+
+test('site uses unified Navbar and Footer across /file routes without duplicate header/modal/main landmarks', () => {
+  const repoRoot = process.cwd();
+  const navbarSrc = fs.readFileSync(path.join(repoRoot, 'components/Navbar.tsx'), 'utf8');
+  assert.equal(
+    /if\s*\(\s*pathname\?\.startsWith\(['"]\/file['"]\)\s*\)/.test(navbarSrc),
+    false,
+    'Navbar must not hide itself on /file routes'
+  );
+
+  const fileWsSrc = fs.readFileSync(path.join(repoRoot, 'components/file/FileWorkspace.tsx'), 'utf8');
+  assert.equal(fileWsSrc.includes('<header'), false, 'FileWorkspace must not render a duplicate header');
+  assert.equal(fileWsSrc.includes('<footer'), false, 'FileWorkspace must not render a nested footer');
+  assert.equal(fileWsSrc.includes('<main'), false, 'FileWorkspace must not render a nested main landmark');
+  assert.equal(fileWsSrc.includes('<PricingModal'), false, 'FileWorkspace must rely on global LazyPricingModal');
 });

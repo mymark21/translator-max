@@ -147,7 +147,7 @@ export default function RootLayout({
             <ShareProvider>
               <AdSenseScript />
               <Navbar />
-              <main className="flex-grow">
+              <main className="flex-grow min-w-0 w-full">
                 <OfflineBanner />
                 {children}
               </main>

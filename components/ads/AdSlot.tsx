@@ -180,6 +180,8 @@ export default function AdSlot({
         style={{
           width: exactClass ? "fit-content" : "100%",
           maxWidth: "100%",
+          minWidth: 0,
+          overflow: "hidden",
           margin: exactClass ? "0 auto" : undefined,
         }}
       >
@@ -247,7 +249,7 @@ export default function AdSlot({
                 }
                 style={
                   exactClass
-                    ? { display: "block" }
+                    ? { display: "block", maxWidth: "100%", overflow: "hidden" }
                     : {
                         display: "block",
                         minHeight: minHeightStyle,

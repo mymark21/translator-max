@@ -65,11 +65,6 @@ const Navbar: React.FC = () => {
     };
   }, [isFilesMenuOpen]);
 
-  // /file routes use FileWorkspace's dedicated brand header
-  if (pathname?.startsWith('/file')) {
-    return null;
-  }
-
   const navLinkClass = (href: string) => {
     const active = href === '/' ? pathname === '/' : pathname?.startsWith(href);
     return `font-medium text-sm transition-colors whitespace-nowrap ${
@@ -125,7 +120,11 @@ const Navbar: React.FC = () => {
                   onClick={() => setIsFilesMenuOpen((prev) => !prev)}
                   aria-haspopup="menu"
                   aria-expanded={isFilesMenuOpen}
-                  className="flex items-center gap-1 text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap"
+                  className={`flex items-center gap-1 font-medium text-sm transition-colors whitespace-nowrap ${
+                    pathname?.startsWith('/file')
+                      ? 'text-indigo-600 font-semibold'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
                 >
                   AI File Translators
                   <ChevronDown size={14} />

@@ -2,9 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 import QuotaChip from './QuotaChip';
-import { useSubscription } from '../../contexts/SubscriptionContext';
-import PricingModal from '../pricing/PricingModal';
 import AdSlot from '../ads/AdSlot';
 import { AD_CONFIG, AD_SIZES } from '../../lib/adConfig';
 
@@ -32,7 +31,6 @@ export const FileWorkspace: React.FC<FileWorkspaceProps> = ({
   children,
 }) => {
   const [hasStickyBar, setHasStickyBar] = React.useState(false);
-  const { openPricingModal } = useSubscription();
 
   const otherFormatLinks = (() => {
     switch (format) {
@@ -41,14 +39,14 @@ export const FileWorkspace: React.FC<FileWorkspaceProps> = ({
           <>
             <Link
               href="/file/ai-txt-translator"
-              className="text-[#5c6472] hover:text-[#1d2129] border-b border-dashed border-[#cdd3dd] transition-colors"
+              className="text-slate-600 hover:text-slate-900 border-b border-dashed border-slate-300 transition-colors"
             >
               TXT
             </Link>
             {' · '}
             <Link
               href="/file/ai-markdown-translator"
-              className="text-[#5c6472] hover:text-[#1d2129] border-b border-dashed border-[#cdd3dd] transition-colors"
+              className="text-slate-600 hover:text-slate-900 border-b border-dashed border-slate-300 transition-colors"
             >
               Markdown
             </Link>
@@ -59,14 +57,14 @@ export const FileWorkspace: React.FC<FileWorkspaceProps> = ({
           <>
             <Link
               href="/file/ai-markdown-translator"
-              className="text-[#5c6472] hover:text-[#1d2129] border-b border-dashed border-[#cdd3dd] transition-colors"
+              className="text-slate-600 hover:text-slate-900 border-b border-dashed border-slate-300 transition-colors"
             >
               Markdown
             </Link>
             {' · '}
             <Link
               href="/file/ai-pdf-translator"
-              className="text-[#5c6472] hover:text-[#1d2129] border-b border-dashed border-[#cdd3dd] transition-colors"
+              className="text-slate-600 hover:text-slate-900 border-b border-dashed border-slate-300 transition-colors"
             >
               PDF
             </Link>
@@ -77,14 +75,14 @@ export const FileWorkspace: React.FC<FileWorkspaceProps> = ({
           <>
             <Link
               href="/file/ai-txt-translator"
-              className="text-[#5c6472] hover:text-[#1d2129] border-b border-dashed border-[#cdd3dd] transition-colors"
+              className="text-slate-600 hover:text-slate-900 border-b border-dashed border-slate-300 transition-colors"
             >
               TXT
             </Link>
             {' · '}
             <Link
               href="/file/ai-pdf-translator"
-              className="text-[#5c6472] hover:text-[#1d2129] border-b border-dashed border-[#cdd3dd] transition-colors"
+              className="text-slate-600 hover:text-slate-900 border-b border-dashed border-slate-300 transition-colors"
             >
               PDF
             </Link>
@@ -95,70 +93,50 @@ export const FileWorkspace: React.FC<FileWorkspaceProps> = ({
 
   return (
     <FileWorkspaceContext.Provider value={{ hasStickyBar, setHasStickyBar }}>
-      <div className={`min-h-screen bg-[#eef0f4] py-6 sm:py-8 px-3 sm:px-6 font-sans text-[#1d2129] ${hasStickyBar ? 'pb-20 sm:pb-8' : ''}`}>
-        <div className="max-w-[1240px] mx-auto">
-          <div className="bg-white border border-[#cdd3dd] rounded-xl overflow-hidden shadow-xs">
-            {/* Top Nav Row */}
-            <header className="flex items-center gap-4 sm:gap-5 px-4 py-3 border-b border-[#e4e7ed]">
-              <Link href="/" className="flex items-center gap-2 font-bold tracking-tight text-[#1d2129] text-sm shrink-0">
-                <span className="w-[18px] h-[18px] rounded-[5px] bg-[#2f6bff] shrink-0" />
-                <span>TranslatorMax</span>
-              </Link>
+      <div className={`bg-gray-50 pt-5 sm:pt-7 pb-12 sm:pb-16 ${hasStickyBar ? 'pb-24 sm:pb-16' : ''}`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Link
+            href="/"
+            className="inline-flex items-center text-sm text-slate-500 hover:text-slate-800 transition-colors mb-2.5"
+          >
+            <ArrowLeft size={16} className="mr-1.5" />
+            Back to Home
+          </Link>
 
-              <nav className="hidden md:flex items-center gap-4 text-[12.5px] text-[#5c6472]">
-                <Link href="/" className="hover:text-[#1d2129] transition-colors">
-                  Translate
-                </Link>
-                <Link href="/translators" className="hover:text-[#1d2129] transition-colors">
-                  Tools
-                </Link>
-                <Link href="/pricing" className="hover:text-[#1d2129] transition-colors">
-                  Pricing
-                </Link>
-              </nav>
-
-              <div className="flex-1" />
-
-              <div className="flex items-center gap-2">
-                <QuotaChip format={format} />
-                <button
-                  type="button"
-                  onClick={openPricingModal}
-                  className="hidden sm:inline-flex items-center justify-center px-2.5 py-1 text-[11.5px] font-semibold text-white bg-[#2f6bff] rounded-full hover:bg-[#2558d4] transition-colors shadow-2xs"
-                >
-                  Upgrade
-                </button>
-              </div>
-            </header>
-
-            {/* Page Identity Header */}
-            <div className="px-4 sm:px-5 pt-4 pb-2">
-              <h1 className="text-base sm:text-[17px] font-bold text-[#1d2129] tracking-tight">{title}</h1>
-              <p className="text-xs text-[#98a0ae] mt-1 max-w-2xl">{description}</p>
+          <div className="flex flex-wrap items-start justify-between gap-3 mb-4 sm:mb-5">
+            <div className="min-w-0 flex-1">
+              <h1 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">{title}</h1>
+              <p className="text-sm text-slate-600 leading-relaxed mt-1 max-w-3xl">{description}</p>
             </div>
+            <div className="shrink-0 pt-0.5">
+              <QuotaChip format={format} />
+            </div>
+          </div>
 
-            {/* Main Content (Cols) */}
-            <main className="border-t border-[#e4e7ed]">{children}</main>
+          <div className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-sm">
+            {/* Workspace Columns */}
+            <div>{children}</div>
 
-            {/* Footer */}
-            <footer className="flex items-center gap-3 px-4 py-2.5 border-t border-[#e4e7ed] bg-[#fbfbfc] text-[11.5px] text-[#98a0ae]">
+            {/* Workspace Status Bar */}
+            <div className="flex items-center gap-3 px-4 py-2.5 border-t border-slate-200/80 bg-slate-50/70 text-xs text-slate-500">
               <span>Files are deleted within 1 hour</span>
               <div className="flex-1" />
               <span>
                 <span className="hidden sm:inline">Other formats: </span>
                 {otherFormatLinks}
               </span>
-            </footer>
+            </div>
           </div>
+
           {/* Equal-height safe space for mobile sticky bar when active */}
           {hasStickyBar && <div className="sm:hidden h-[54px] w-full shrink-0" aria-hidden="true" />}
+
           <AdSlot
             slot={AD_CONFIG.SLOTS.FILE_AFTER_WORKSPACE}
             sizes={AD_SIZES.BANNER}
             className="mt-6"
           />
         </div>
-        <PricingModal />
       </div>
     </FileWorkspaceContext.Provider>
   );
