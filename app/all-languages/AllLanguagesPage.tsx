@@ -6,7 +6,7 @@ import { ArrowLeft, Search, Languages, ArrowRight, Globe, Star, ChevronDown, Che
 import languages from '../../data/languages.json';
 import { generateLanguagePairUrl, popularLanguagePairs } from '../../utils/languageUtils';
 import AdSlot from '../../components/ads/AdSlot';
-import { AD_CONFIG } from '../../lib/adConfig';
+import { AD_CONFIG, AD_SIZES } from '../../lib/adConfig';
 
 interface LanguagePair {
   source: string;
@@ -378,8 +378,7 @@ export default function AllLanguagesPage() {
 
         <AdSlot
           slot={AD_CONFIG.SLOTS.DIRECTORY_AFTER_LIST}
-          format="auto"
-          minHeight={100}
+          sizes={AD_SIZES.BANNER}
           className="mt-10 max-w-5xl mx-auto"
         />
 

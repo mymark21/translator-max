@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import AD_CONFIG, { AdSlotName } from "@/lib/adConfig";
+import AD_CONFIG, { AdDimensions, AdSizeSet, AdSlotName } from "@/lib/adConfig";
 import { shouldHideAdContainer, shouldMountAdUnit } from "@/lib/adGuard";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 
@@ -20,6 +20,13 @@ export interface AdSlotProps {
   minHeight?: number | string;
   minHeightClassName?: string;
   responsive?: boolean;
+  /**
+   * Lock the unit to exact standard sizes per viewport width. When provided,
+   * AdSlot renders inline CSS media-query sizing and omits `data-ad-format` /
+   * `data-full-width-responsive` (Google's official exact-size pattern), so the
+   * ad can never expand into a giant square or full-width banner.
+   */
+  sizes?: AdSizeSet;
   /**
    * Force the slot to be skipped regardless of subscription state. Used by
    * Creator Privilege to strip ads off a Pro creator's custom translators.
@@ -41,6 +48,14 @@ function toCssSize(value: number | string): string {
   return typeof value === "number" ? `${value}px` : value;
 }
 
+function buildExactSizeCss(className: string, sizes: AdSizeSet): string {
+  const dims = (size: AdDimensions) => `width:${size.width}px;height:${size.height}px;`;
+  let css = `.${className}{${dims(sizes.base)}}`;
+  if (sizes.md) css += `@media (min-width:768px){.${className}{${dims(sizes.md)}}}`;
+  if (sizes.lg) css += `@media (min-width:1024px){.${className}{${dims(sizes.lg)}}}`;
+  return css;
+}
+
 export default function AdSlot({
   slot,
   className = "",
@@ -49,6 +64,7 @@ export default function AdSlot({
   minHeight = DEFAULT_MIN_HEIGHT,
   minHeightClassName,
   responsive = true,
+  sizes,
   suppressed = false,
 }: AdSlotProps) {
   const { isPro, resolved, statusError, openPricingModal } = useSubscription();
@@ -57,6 +73,10 @@ export default function AdSlot({
   const [mountAdIns, setMountAdIns] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const insRef = useRef<HTMLModElement | null>(null);
+  const reactId = useId();
+  const exactClass = sizes
+    ? `adsbygoogle_exact_${reactId.replace(/[^a-zA-Z0-9]/g, "")}`
+    : null;
 
   const isPlaceholder = AD_CONFIG.ENABLE_MOCK || !slotId || slotId === "";
   const canMountUnit = shouldMountAdUnit({
@@ -68,7 +88,8 @@ export default function AdSlot({
   });
   const hideContainer = shouldHideAdContainer({ isPro, statusError, suppressed });
   const resolvedMinHeight = toCssSize(minHeight);
-  const minHeightStyle = minHeightClassName ? undefined : resolvedMinHeight;
+  const minHeightStyle = sizes || minHeightClassName ? undefined : resolvedMinHeight;
+  const exactSizeCss = sizes && exactClass ? buildExactSizeCss(exactClass, sizes) : null;
 
   useEffect(() => {
     if (!canMountUnit || mountAdIns) return;
@@ -154,100 +175,122 @@ export default function AdSlot({
         ...style,
       }}
     >
-      <div className="text-[10px] uppercase tracking-wider text-slate-400 text-center mb-1 select-none">
-        Advertisement
-      </div>
-      {/* Single bordered frame wraps both the ad area and the remove link, so the
-          placeholder and the real <ins> share one visual treatment. */}
+      {exactSizeCss && <style>{exactSizeCss}</style>}
       <div
         style={{
-          width: "100%",
+          width: exactClass ? "fit-content" : "100%",
           maxWidth: "100%",
-          overflow: "hidden",
-          boxSizing: "border-box",
-          padding: 6,
-          border: "1px solid #e5e7eb",
-          borderRadius: 8,
-          backgroundColor: "#ffffff",
+          margin: exactClass ? "0 auto" : undefined,
         }}
       >
+        <div className="text-[10px] uppercase tracking-wider text-slate-400 text-center mb-1 select-none">
+          Advertisement
+        </div>
+        {/* Single crisp frame wraps the ad unit and the separate remove link,
+            avoiding nested double borders while keeping exact-size slots tightly fitted. */}
         <div
-          className={minHeightClassName}
           style={{
-            minHeight: minHeightStyle,
-            width: "100%",
+            width: exactClass ? "fit-content" : "100%",
             maxWidth: "100%",
             overflow: "hidden",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            boxSizing: "border-box",
+            padding: 6,
+            border: "1px solid #e5e7eb",
+            borderRadius: 8,
             backgroundColor: "#f8fafc",
-            borderRadius: 6,
           }}
         >
-          {isPlaceholder ? (
-            <div
-              aria-hidden="true"
-              className={minHeightClassName}
-              style={{
-                width: "100%",
-                minHeight: minHeightStyle,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                border: "1px dashed #cbd5e1",
-                borderRadius: 8,
-                background: "#f8fafc",
-                color: "#94a3b8",
-                fontSize: 13,
-                letterSpacing: 0.2,
-                textAlign: "center",
-                padding: "12px 16px",
-              }}
-            >
-              AdSense Placement: {String(slot)}
-            </div>
-          ) : canMountUnit && mountAdIns ? (
-            <ins
-              ref={insRef}
-              className={minHeightClassName ? `adsbygoogle ${minHeightClassName}` : "adsbygoogle"}
-              style={{
-                display: "block",
-                minHeight: minHeightStyle,
-                width: "100%",
-                maxWidth: "100%",
-                overflow: "hidden",
-              }}
-              data-ad-client={AD_CONFIG.CLIENT_ID}
-              data-ad-slot={slotId}
-              data-ad-format={format}
-              data-full-width-responsive={responsive ? "true" : "false"}
-            />
-          ) : (
-            <div aria-hidden="true" className={minHeightClassName} style={{ width: "100%", minHeight: minHeightStyle }} />
-          )}
-        </div>
-
-        {/* AdSense policy: the link sits on its own row below the ad, never
-            overlapping the <ins> and never styled as part of the ad itself. */}
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "flex-end",
-            marginTop: 6,
-            paddingRight: 2,
-          }}
-        >
-          <Link
-            href="/pricing"
-            onClick={(e) => {
-              e.preventDefault();
-              openPricingModal();
+          <div
+            className={exactClass ? undefined : minHeightClassName}
+            style={{
+              minHeight: exactClass ? undefined : minHeightStyle,
+              width: exactClass ? "fit-content" : "100%",
+              maxWidth: "100%",
+              overflow: "hidden",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
             }}
-            className="text-xs text-gray-500 hover:text-indigo-600 underline-offset-2 hover:underline whitespace-nowrap"
           >
-            {REMOVE_ADS_LABEL} →
-          </Link>
+            {isPlaceholder ? (
+              <div
+                aria-hidden="true"
+                className={exactClass ?? minHeightClassName}
+                style={{
+                  width: exactClass ? undefined : "100%",
+                  minHeight: exactClass ? undefined : minHeightStyle,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  border: "1px dashed #cbd5e1",
+                  borderRadius: 6,
+                  background: "#ffffff",
+                  color: "#94a3b8",
+                  fontSize: 12,
+                  letterSpacing: 0.2,
+                  textAlign: "center",
+                  padding: "8px 12px",
+                  boxSizing: "border-box",
+                }}
+              >
+                AdSense: {String(slot)}
+              </div>
+            ) : canMountUnit && mountAdIns ? (
+              <ins
+                ref={insRef}
+                className={
+                  exactClass
+                    ? `adsbygoogle ${exactClass}`
+                    : minHeightClassName
+                      ? `adsbygoogle ${minHeightClassName}`
+                      : "adsbygoogle"
+                }
+                style={
+                  exactClass
+                    ? { display: "block" }
+                    : {
+                        display: "block",
+                        minHeight: minHeightStyle,
+                        width: "100%",
+                        maxWidth: "100%",
+                        overflow: "hidden",
+                      }
+                }
+                data-ad-client={AD_CONFIG.CLIENT_ID}
+                data-ad-slot={slotId}
+                data-ad-format={exactClass ? undefined : format}
+                data-full-width-responsive={exactClass ? undefined : responsive ? "true" : "false"}
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                className={exactClass ?? minHeightClassName}
+                style={exactClass ? undefined : { width: "100%", minHeight: minHeightStyle }}
+              />
+            )}
+          </div>
+
+          {/* AdSense policy: the link sits on its own row below the ad, never
+              overlapping the <ins> and never styled as part of the ad itself. */}
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "flex-end",
+              marginTop: 6,
+              paddingRight: 2,
+            }}
+          >
+            <Link
+              href="/pricing"
+              onClick={(e) => {
+                e.preventDefault();
+                openPricingModal();
+              }}
+              className="text-xs text-gray-500 hover:text-indigo-600 underline-offset-2 hover:underline whitespace-nowrap"
+            >
+              {REMOVE_ADS_LABEL} →
+            </Link>
+          </div>
         </div>
       </div>
     </div>

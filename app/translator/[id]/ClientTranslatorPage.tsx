@@ -10,8 +10,7 @@ import hyperEnabledIds from '../../../data/hypertranslator_enabled.json';
 import TranslatorCard from '../../../components/TranslatorCard';
 import MarkdownRenderer from '../../../components/MarkdownRenderer';
 import AdSlot from "@/components/ads/AdSlot";
-import DesktopLeftAdRail from "@/components/ads/DesktopLeftAdRail";
-import { AD_CONFIG } from "@/lib/adConfig";
+import { AD_CONFIG, AD_SIZES } from "@/lib/adConfig";
 import ProductRecommendation from '../../../components/ProductRecommendation';
 import { Translator } from '../../../types';
 import { useTranslatorI18n } from '../../../components/translator/TranslatorI18nProvider';
@@ -79,9 +78,8 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
 
   return (
     <div className="bg-gray-50 pb-16">
-      <div className="max-w-7xl 2xl:max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-12">
         <div className="flex flex-col xl:flex-row gap-6 items-start">
-          <DesktopLeftAdRail />
           <div className="w-full xl:flex-1 min-w-0">
             <Link
               href="/"
@@ -159,10 +157,8 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
 
             <AdSlot
               slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL}
-              format="auto"
-              minHeight={100}
-              minHeightClassName="min-h-[250px] sm:min-h-[100px]"
-              className="mt-3 mb-5 sm:mt-4 sm:mb-6"
+              sizes={AD_SIZES.BANNER}
+              className="mt-5 mb-2 sm:mt-6 sm:mb-2"
             />
             
             {/* ProductRecommendation temporarily disabled to improve user experience 
@@ -203,7 +199,7 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
             </section>
           </div>
 
-          <aside className="hidden xl:block w-full xl:w-[310px] shrink-0 xl:sticky xl:top-20">
+          <aside className="hidden xl:block w-full xl:w-[314px] shrink-0 xl:sticky xl:top-20">
             {!isPro && (
               <div className="mb-3 rounded-xl border border-gold-200 bg-gold-50/60 p-3.5">
                 <h3 className="text-sm font-semibold text-gold-900">
@@ -221,11 +217,9 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
                 </button>
               </div>
             )}
-            <AdSlot 
-              slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR} 
-              format="vertical" 
-              minHeight={600} 
-              responsive={false}
+            <AdSlot
+              slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR}
+              sizes={AD_SIZES.RECTANGLE}
             />
           </aside>
         </div>

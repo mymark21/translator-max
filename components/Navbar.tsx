@@ -104,15 +104,15 @@ const Navbar: React.FC = () => {
       )}
       <nav className="bg-white/95 md:bg-white/90 md:backdrop-blur-md text-slate-800 border-b border-slate-200/80 sticky top-0 z-40 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center gap-4 xl:gap-6 h-16">
+          <div className="flex justify-between items-center gap-3 h-16">
             <div className="flex items-center shrink-0">
               <Link href="/" className="flex items-center space-x-2 shrink-0">
-                <TranslatorMaxIcon size={28} className="text-blue-600 shrink-0" />
-                <span className="text-xl font-bold tracking-tight text-slate-900 whitespace-nowrap">Translator Max</span>
+                <TranslatorMaxIcon size={26} className="text-blue-600 shrink-0" />
+                <span className="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap">Translator Max</span>
               </Link>
             </div>
 
-            <div className="hidden xl:flex items-center space-x-5 shrink-0">
+            <div className="hidden xl:flex items-center space-x-3.5 shrink-0">
               <Link href="/" className={navLinkClass('/')}>
                 Home
               </Link>
@@ -171,11 +171,11 @@ const Navbar: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setPaletteOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-600 hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-700 transition-colors whitespace-nowrap"
                 title="Quick search languages & translators (⌘K)"
+                aria-label="Quick search languages and translators"
               >
                 <Search size={13} />
-                <span>Search</span>
                 <kbd className="rounded bg-white px-1 py-0.5 text-[10px] font-mono text-slate-400 border border-slate-200">⌘K</kbd>
               </button>
               <Link href="/blog" className={navLinkClass('/blog')}>
@@ -186,14 +186,14 @@ const Navbar: React.FC = () => {
               </Link>
             </div>
 
-            <div className="hidden xl:flex items-center ml-2 shrink-0 gap-3">
+            <div className="hidden xl:flex items-center shrink-0 gap-2">
               <button
                 type="button"
                 onClick={() => openShare({})}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/80 px-3 text-sm font-medium text-indigo-700 transition-all hover:border-indigo-300 hover:bg-indigo-100 active:scale-[0.98]"
+                className="inline-flex h-9 items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50/80 px-2.5 text-xs font-medium text-indigo-700 transition-all hover:border-indigo-300 hover:bg-indigo-100 active:scale-[0.98] whitespace-nowrap"
                 title="Share Translator Max"
               >
-                <Share2 size={15} />
+                <Share2 size={14} />
                 <span>Share</span>
                 {!isPro && sharesLeft > 0 && (
                   <span className="rounded-full bg-indigo-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
@@ -213,9 +213,9 @@ const Navbar: React.FC = () => {
                 <button
                   type="button"
                   onClick={openPricingModal}
-                  className="inline-flex h-9 items-center gap-2 rounded-xl border border-gold-300/80 bg-gradient-to-r from-gold-50 to-gold-100 px-4 text-sm font-medium text-gold-800 shadow-sm transition-all hover:border-gold-400 hover:from-gold-100 hover:to-gold-200 hover:shadow active:scale-[0.98]"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-gold-300/80 bg-gradient-to-r from-gold-50 to-gold-100 px-3 text-xs font-semibold text-gold-800 shadow-sm transition-all hover:border-gold-400 hover:from-gold-100 hover:to-gold-200 hover:shadow active:scale-[0.98] whitespace-nowrap"
                 >
-                  <Sparkles size={16} className="text-gold-600" />
+                  <Sparkles size={14} className="text-gold-600" />
                   <span>Go Pro</span>
                 </button>
               )}

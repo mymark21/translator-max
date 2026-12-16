@@ -4,9 +4,8 @@ import { Globe, Users, BookOpen, TrendingUp, ArrowRight, ChevronRight } from 'lu
 import LanguageTranslator from '../../../components/LanguageTranslator';
 import LazyCommentSection from '../../../components/LazyCommentSection';
 import AdSlot from '../../../components/ads/AdSlot';
-import DesktopLeftAdRail from '../../../components/ads/DesktopLeftAdRail';
 import ProCompanionCard from '../../../components/ads/ProCompanionCard';
-import AD_CONFIG from '../../../lib/adConfig';
+import AD_CONFIG, { AD_SIZES } from '../../../lib/adConfig';
 import { type Language } from '../../../utils/languageUtils';
 import {
   getLanguageMeta,
@@ -47,68 +46,56 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
 
   return (
     <div className="bg-gray-50 pb-16">
-      {/* Header Section */}
-      <section className="bg-white py-4 sm:py-6 border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav aria-label="Breadcrumb" className="mb-2 sm:mb-3 flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 flex-wrap">
-            <Link href="/" className="hover:text-slate-800 transition-colors">
-              Home
-            </Link>
-            <ChevronRight size={14} className="text-slate-400" />
-            <Link href="/all-languages" className="hover:text-slate-800 transition-colors">
-              All Languages
-            </Link>
-            <ChevronRight size={14} className="text-slate-400" />
-            <span className="font-medium text-slate-800">
-              {source.name} to {target.name}
-            </span>
-          </nav>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-8">
+        {/* AI Translator Workspace + Companion Sidebar */}
+        <div className="mb-14 flex flex-col xl:flex-row gap-6 items-start">
+          <div className="w-full xl:flex-1 min-w-0">
+            <nav aria-label="Breadcrumb" className="mb-2 flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 flex-wrap">
+              <Link href="/" className="hover:text-slate-800 transition-colors">
+                Home
+              </Link>
+              <ChevronRight size={14} className="text-slate-400" />
+              <Link href="/all-languages" className="hover:text-slate-800 transition-colors">
+                All Languages
+              </Link>
+              <ChevronRight size={14} className="text-slate-400" />
+              <span className="font-medium text-slate-800">
+                {source.name} to {target.name}
+              </span>
+            </nav>
 
-          <div className="max-w-4xl">
-            <h1 className="text-xl sm:text-3xl md:text-4xl font-bold text-slate-900 mb-1.5 sm:mb-2 tracking-tight">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 mb-1.5 tracking-tight">
               {source.name} to {target.name} AI Translator
             </h1>
-            <p className="text-xs sm:text-base md:text-lg text-slate-600 sm:mb-4">
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3">
               Instant AI translation from {formatWithNative(source.name, sourceMeta.nativeName)} to {formatWithNative(target.name, targetMeta.nativeName)} with 5 tone modes, context hints, voice playback, and document export.
             </p>
-            <div className="hidden sm:flex flex-wrap gap-2.5 text-xs sm:text-sm">
-              <div className="flex items-center bg-slate-100 text-slate-700 border border-slate-200/80 px-3 py-1 rounded-full">
-                <Globe size={15} className="mr-1.5 text-indigo-600" />
+            <div className="hidden sm:flex flex-wrap gap-2 text-xs mb-4">
+              <div className="flex items-center bg-white text-slate-700 border border-slate-200/80 px-2.5 py-1 rounded-full">
+                <Globe size={14} className="mr-1.5 text-indigo-600" />
                 {sourceMeta.script} → {targetMeta.script}
               </div>
-              <div className="flex items-center bg-slate-100 text-slate-700 border border-slate-200/80 px-3 py-1 rounded-full">
-                <TrendingUp size={15} className="mr-1.5 text-indigo-600" />
+              <div className="flex items-center bg-white text-slate-700 border border-slate-200/80 px-2.5 py-1 rounded-full">
+                <TrendingUp size={14} className="mr-1.5 text-indigo-600" />
                 5 AI Tones · PDF/MD/TXT Ready
               </div>
             </div>
-          </div>
-        </div>
-      </section>
 
-      <div className="max-w-7xl 2xl:max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        {/* AI Translator Component */}
-        <div className="mb-14 flex flex-col xl:flex-row gap-6 items-start">
-          <DesktopLeftAdRail />
-          <div className="w-full xl:flex-1 min-w-0">
             <LanguageTranslator
               defaultSource={source}
               defaultTarget={target}
             />
             <AdSlot
               slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL}
-              format="auto"
-              minHeight={100}
-              minHeightClassName="min-h-[250px] sm:min-h-[100px]"
-              className="mt-3 mb-5 sm:mt-4 sm:mb-6"
+              sizes={AD_SIZES.BANNER}
+              className="mt-5 mb-2 sm:mt-6 sm:mb-2"
             />
           </div>
-          <aside className="hidden xl:block w-full xl:w-[310px] shrink-0 xl:sticky xl:top-20">
+          <aside className="hidden xl:block w-full xl:w-[314px] shrink-0 xl:sticky xl:top-20">
             <ProCompanionCard placement="lang_sidebar" />
             <AdSlot
               slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR}
-              format="vertical"
-              minHeight={600}
-              responsive={false}
+              sizes={AD_SIZES.RECTANGLE}
             />
           </aside>
         </div>
@@ -225,8 +212,7 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
 
         <AdSlot
           slot={AD_CONFIG.SLOTS.LANG_IN_CONTENT}
-          format="auto"
-          minHeight={120}
+          sizes={AD_SIZES.BANNER}
           className="mb-14 max-w-5xl mx-auto"
         />
 

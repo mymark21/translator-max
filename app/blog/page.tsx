@@ -3,7 +3,7 @@ import { getAllPosts } from '@/lib/blog';
 import BlogList from '@/components/blog/BlogList';
 import CategoryFilter from '@/components/blog/CategoryFilter';
 import AdSlot from '@/components/ads/AdSlot';
-import { AD_CONFIG } from '@/lib/adConfig';
+import { AD_CONFIG, AD_SIZES } from '@/lib/adConfig';
 import { SITE_URL } from '@/lib/siteConfig';
 
 export const metadata: Metadata = {
@@ -34,8 +34,7 @@ export default async function BlogPage() {
 
       <AdSlot
         slot={AD_CONFIG.SLOTS.DIRECTORY_AFTER_LIST}
-        format="auto"
-        minHeight={100}
+        sizes={AD_SIZES.BANNER}
         className="mt-12 max-w-5xl mx-auto"
       />
     </div>
