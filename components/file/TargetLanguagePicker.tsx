@@ -86,7 +86,7 @@ export const TargetLanguagePicker: React.FC<TargetLanguagePickerProps> = ({
       </button>
 
       {isOpen && (
-        <div className="absolute top-full left-0 mt-1 w-60 bg-white border border-[#cdd3dd] rounded-lg shadow-lg z-50 py-1.5 text-left animate-in fade-in zoom-in-95 duration-100">
+        <div className="absolute top-full left-0 mt-1 w-[min(240px,calc(100vw-2rem))] sm:w-60 bg-white border border-[#cdd3dd] rounded-lg shadow-lg z-50 py-1.5 text-left animate-in fade-in zoom-in-95 duration-100">
           <div className="px-2 pb-1.5 border-b border-[#e4e7ed]">
             <div className="flex items-center gap-1.5 px-2 py-1 bg-[#f4f5f8] rounded-md text-xs text-[#5c6472]">
               <Search size={13} className="text-[#98a0ae]" />

@@ -192,6 +192,7 @@ const SearchableDropdown: React.FC<{
   includeAutoDetect?: boolean;
   fallbackSourceLanguage: Language;
   quickPills: Language[];
+  align?: 'left' | 'right';
 }> = ({
   label,
   selectedLanguage,
@@ -205,6 +206,7 @@ const SearchableDropdown: React.FC<{
   includeAutoDetect = false,
   fallbackSourceLanguage,
   quickPills,
+  align = 'left',
 }) => {
   const [highlightedIdx, setHighlightedIdx] = useState(0);
 
@@ -342,7 +344,11 @@ const SearchableDropdown: React.FC<{
       </button>
 
       {isOpen && (
-        <div className="absolute z-50 w-full min-w-[240px] mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl max-h-72 overflow-hidden flex flex-col">
+        <div
+          className={`absolute z-50 mt-1.5 w-[min(280px,calc(100vw-2rem))] sm:w-full sm:min-w-[240px] bg-white border border-slate-200 rounded-xl shadow-xl max-h-72 overflow-hidden flex flex-col ${
+            align === 'right' ? 'right-0 sm:left-0 sm:right-auto' : 'left-0'
+          }`}
+        >
           <div className="p-2 border-b border-slate-100 sticky top-0 bg-white">
             <div className="relative">
               <Search
@@ -1586,6 +1592,7 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
               includeAutoDetect={false}
               fallbackSourceLanguage={fallbackSourceLanguage}
               quickPills={recentTargets}
+              align="right"
             />
           </div>
 
