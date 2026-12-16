@@ -23,6 +23,7 @@ import {
   X,
   Zap,
   Share2,
+  ChevronDown,
 } from 'lucide-react';
 import { performTranslation, performCustomTranslation } from '../utils/translationUtils';
 import { useAuth } from '../contexts/AuthContext';
@@ -168,6 +169,9 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
   // land off-screen. Pull it into view once per run, the first time text
   // arrives (the rest streams in place).
   const outputRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const exportMenuRef = useRef<HTMLDivElement>(null);
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const scrolledToResult = useRef(false);
   const [isTranslating, setIsTranslating] = useState(false);
   const [styleModeState, setStyleModeState] = useState<{
@@ -436,7 +440,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
         setErrorMessage(null);
       }
     } catch {
-      document.getElementById('inputText')?.focus();
+      textareaRef.current?.focus();
     }
   };
 
@@ -789,9 +793,30 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  useEffect(() => {
+    if (!exportMenuOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(event.target as Node)) {
+        setExportMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setExportMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [exportMenuOpen]);
+
   const handleClearInput = () => {
     stopSpeaking();
     handleStopTranslation();
+    setExportMenuOpen(false);
     setFileMessage(null);
     setInputText('');
     setTranslatedText('');
@@ -809,9 +834,11 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
     } catch (e) {
       // ignore
     }
+    textareaRef.current?.focus();
   };
 
   const handleTryAnother = () => {
+    setExportMenuOpen(false);
     setFileMessage(null);
     setInputText('');
     setTranslatedText('');
@@ -1044,17 +1071,6 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                 <Upload size={14} />
                 <span>{isReadingFile ? t('translationArea.upload.reading') : t('translationArea.upload.button')}</span>
               </button>
-              {inputText && (
-                <button
-                  type="button"
-                  onClick={handleClearInput}
-                  aria-label={t('translationArea.clearAll')}
-                  title={t('translationArea.clearTooltip')}
-                  className="inline-flex items-center justify-center rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors"
-                >
-                  <X size={15} />
-                </button>
-              )}
             </div>
             <input
               ref={fileInputRef}
@@ -1081,6 +1097,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
 
           <div className="flex-1 p-3 sm:p-4 flex flex-col relative">
             <textarea
+              ref={textareaRef}
               id="inputText"
               value={inputText}
               onChange={handleInputChange}
@@ -1109,8 +1126,42 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                 ))}
               </div>
             )}
-            <div className="flex flex-wrap justify-between items-center gap-2 mt-3 pt-2 border-t border-slate-100">
-              <div className="flex items-center gap-3 flex-wrap">
+            <div className="mt-3 pt-3 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                {inputText && (
+                  <button
+                    type="button"
+                    onClick={handleClearInput}
+                    aria-label={t('translationArea.clearAll')}
+                    title={t('translationArea.clearTooltip')}
+                    className="hidden lg:inline-flex items-center gap-1 h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 hover:border-red-200 hover:bg-red-50 hover:text-red-600 transition-colors"
+                  >
+                    <X size={14} />
+                    <span>Clear</span>
+                  </button>
+                )}
+                <div
+                  className={`text-xs ${
+                    inputText.length >= MAX_CHARS ? 'text-red-500 font-medium' : 'text-slate-500'
+                  }`}
+                >
+                  {wordCount > 0 ? `${wordCount} words · ` : ''}
+                  {charCountLabel}
+                  {inputText.length >= MAX_CHARS && (
+                    <span className="ml-1.5 text-red-500 font-medium">
+                      {t('translationArea.charLimitReached')}
+                    </span>
+                  )}
+                </div>
+                {!isPro && charCount >= 2100 && (
+                  <button
+                    type="button"
+                    onClick={() => openPricingModal()}
+                    className="pro-gold-chip inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold hover:brightness-95 transition"
+                  >
+                    Unlock 6,000 chars with Pro →
+                  </button>
+                )}
                 {user ? (
                   isPro ? (
                     monthlyUsed !== undefined && monthlyLimit !== undefined ? (
@@ -1122,43 +1173,39 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                       </span>
                     ) : null
                   ) : (
-                    <>
-                      <QuotaBadge
-                        remaining={hourlyRemaining}
-                        limit={maxPerHour}
-                        isPro={false}
-                        onClick={handleBadgeClick}
-                      />
-                      <span className="text-xs text-slate-500">
-                        {t('quota.upgradeHint')}
-                      </span>
-                    </>
+                    <QuotaBadge
+                      remaining={hourlyRemaining}
+                      limit={maxPerHour}
+                      isPro={false}
+                      onClick={handleBadgeClick}
+                    />
                   )
                 ) : null}
               </div>
-              <div className="flex items-center gap-2 ml-auto text-xs flex-wrap justify-end">
-                {!isPro && charCount >= 2100 && (
+
+              <div className="hidden lg:flex items-center shrink-0">
+                {isTranslating ? (
                   <button
                     type="button"
-                    onClick={() => openPricingModal()}
-                    className="pro-gold-chip inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold hover:brightness-95 transition"
+                    onClick={handleStopTranslation}
+                    className="h-9 bg-slate-800 hover:bg-slate-900 text-white rounded-xl px-4 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors"
                   >
-                    Unlock 6,000 chars with Pro →
+                    <Square size={14} className="fill-current" />
+                    <span>Stop</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleTranslate}
+                    disabled={isReadingFile || !inputText.trim()}
+                    className="h-9 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:bg-indigo-300 disabled:cursor-not-allowed text-white rounded-xl px-5 text-sm font-semibold shadow-xs inline-flex items-center gap-2 transition-all"
+                  >
+                    <span>{t('translationArea.buttons.idle')}</span>
+                    <kbd className="rounded bg-indigo-500/50 px-1.5 py-0.5 text-[10px] font-mono text-indigo-50">
+                      ⌘↵
+                    </kbd>
                   </button>
                 )}
-                {inputText.length >= MAX_CHARS && (
-                  <span className="text-red-500 font-medium">
-                    {t('translationArea.charLimitReached')}
-                  </span>
-                )}
-                <div
-                  className={
-                    inputText.length >= MAX_CHARS ? 'text-red-500 font-medium' : 'text-slate-500'
-                  }
-                >
-                  {wordCount > 0 ? `${wordCount} words · ` : ''}
-                  {charCountLabel}
-                </div>
               </div>
             </div>
           </div>
@@ -1166,12 +1213,24 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
 
         {/* Mobile Action Bar (between input and output) */}
         <div className="p-3 border-b border-slate-200 bg-slate-50 lg:hidden">
-          <div className="flex justify-center">
+          <div className="flex items-center gap-2">
+            {inputText && !isTranslating && (
+              <button
+                type="button"
+                onClick={handleClearInput}
+                aria-label={t('translationArea.clearAll')}
+                title={t('translationArea.clearTooltip')}
+                className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-3 rounded-xl border border-slate-200 bg-white text-slate-600 hover:border-red-200 hover:bg-red-50 hover:text-red-600 text-sm font-medium transition-colors"
+              >
+                <X size={15} />
+                <span>Clear</span>
+              </button>
+            )}
             {isTranslating ? (
               <button
                 type="button"
                 onClick={handleStopTranslation}
-                className="w-full justify-center px-8 py-3 bg-slate-800 text-white rounded-xl hover:bg-slate-900 transition-colors flex items-center space-x-2 text-base font-semibold shadow-sm"
+                className="flex-1 justify-center px-6 py-3 bg-slate-800 text-white rounded-xl hover:bg-slate-900 transition-colors flex items-center gap-2 text-base font-semibold shadow-sm"
               >
                 <Square size={16} className="fill-current" />
                 <span>Stop</span>
@@ -1181,7 +1240,7 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                 type="button"
                 onClick={handleTranslate}
                 disabled={isReadingFile || !inputText.trim()}
-                className="w-full justify-center px-8 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 active:bg-indigo-800 transition-colors duration-200 disabled:bg-indigo-300 disabled:cursor-not-allowed flex items-center space-x-2 text-base font-semibold shadow-sm"
+                className="flex-1 justify-center px-6 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 active:bg-indigo-800 transition-colors duration-200 disabled:bg-indigo-300 disabled:cursor-not-allowed flex items-center gap-2 text-base font-semibold shadow-sm"
               >
                 <span>{t('translationArea.buttons.idle')}</span>
               </button>
@@ -1240,58 +1299,22 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
                   </button>
                 </>
               )}
-              {translatedText &&
-                orderExportFormats(inputFormat ?? formatHint).map((fmt) => {
-                  const isPdf = fmt === 'pdf';
-                  const title = isPdf
-                    ? t('translationArea.output.pdfTooltip')
-                    : fmt === 'md'
-                    ? t('translationArea.output.mdTooltip')
-                    : t('translationArea.output.txtTooltip');
-                  const label = fmt === 'txt' ? 'TXT' : fmt === 'md' ? 'MD' : 'PDF';
-                  return (
-                    <button
-                      key={fmt}
-                      type="button"
-                      onClick={() => void handleDownload(fmt)}
-                      disabled={isPdf && isExporting}
-                      className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-gray-500 transition-colors hover:bg-white hover:text-gray-800 disabled:opacity-40 disabled:cursor-not-allowed"
-                      title={title}
-                      aria-label={t('translationArea.output.downloadAs', { format: label })}
-                    >
-                      <Download size={14} />
-                      <span>{label}</span>
-                    </button>
-                  );
-                })}
-              {/* Copy lives in the header: a floating button collided with the
-                  share rail and the result text on phones. */}
               {translatedText && (
                 <button
                   type="button"
                   onClick={() => openShare({ context: shareContext })}
-                  className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50/80 px-2 py-1 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-100"
+                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:border-indigo-200 hover:text-indigo-700"
                   title="Share this translator"
                 >
                   <Share2 size={13} />
                   <span>Share</span>
                 </button>
               )}
-              <button
-                type="button"
-                onClick={handleCopy}
-                disabled={!translatedText}
-                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm text-gray-500 transition-colors hover:bg-white hover:text-gray-800 disabled:opacity-40 disabled:cursor-not-allowed"
-                title={t('translationArea.copyTooltip')}
-              >
-                {copied ? <Check size={15} className="text-emerald-600" /> : <Copy size={15} />}
-                <span>{copied ? t('translationArea.copySuccess') : t('translationArea.copyIdle')}</span>
-              </button>
             </div>
           </div>
 
           <div
-            className={`flex-1 p-4 lg:p-3 relative ${
+            className={`flex-1 p-3 sm:p-4 flex flex-col relative ${
               translatedText || isTranslating ? 'min-h-[200px] lg:min-h-0' : 'min-h-[110px] lg:min-h-0'
             }`}
           >
@@ -1392,114 +1415,169 @@ const TranslationArea: React.FC<TranslationAreaProps> = ({
               )
             )}
 
-            <div className="h-full flex flex-col justify-between">
+            <div className="flex-1 flex flex-col min-h-0">
               <TranslationOutput
                 isTranslating={isTranslating}
                 translatedText={translatedText}
                 emptyStateLabel={emptyStateLabel}
                 workingLabel={workingLabel}
               />
-              {translatedText && (
-                <div className="mx-3 mb-1.5 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70 text-[11px] text-slate-500">
-                  <span>
-                    {targetWordCount} {targetWordCount === 1 ? 'word' : 'words'} ·{' '}
-                    {translatedText.length.toLocaleString()} chars
-                  </span>
-                  <span className="inline-flex items-center gap-1">
+            </div>
+
+            {/* Output Bottom Bar */}
+            <div className="mt-3 pt-3 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 min-w-0">
+                {(translatedText || isTranslating) && (
+                  <>
+                    {translatedText && (
+                      <span>
+                        {targetWordCount} {targetWordCount === 1 ? 'word' : 'words'} ·{' '}
+                        {translatedText.length.toLocaleString()} chars
+                      </span>
+                    )}
                     {translationLatency?.cached ? (
-                      <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 rounded-full px-2 py-0.5">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 rounded-full px-2 py-0.5">
                         <Zap size={11} />
                         Instant
                       </span>
                     ) : translationLatency ? (
-                      <span>Done in {(translationLatency.ms / 1000).toFixed(1)}s</span>
+                      <span className="text-[11px] text-slate-500">
+                        Done in {(translationLatency.ms / 1000).toFixed(1)}s
+                      </span>
                     ) : isTranslating ? (
-                      <span className="text-indigo-600 font-medium animate-pulse">
+                      <span className="text-[11px] text-indigo-600 font-medium animate-pulse">
                         Streaming…
                       </span>
                     ) : null}
-                  </span>
-                </div>
-              )}
-              {translatedText && !isTranslating && (
-                showProNudge ? (
-                  <div className="mx-3 mb-2 flex items-center justify-between gap-2 rounded-lg border border-gold-200 bg-gold-50/75 px-3 py-1.5 text-xs text-gold-900">
-                    <span className="truncate">
-                      Go 100% ad-free + 6,000 chars + 50 PDF pages/day — <strong>$3.99/mo</strong>
-                    </span>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => openPricingModal()}
-                        className="font-semibold text-gold-800 hover:underline whitespace-nowrap"
-                      >
-                        Upgrade →
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setProNudgeDismissed(true);
-                          try {
-                            window.sessionStorage.setItem('tm:pro_nudge_dismissed', '1');
-                          } catch {
-                            /* ignore */
-                          }
-                        }}
-                        aria-label="Dismiss Pro tip"
-                        className="rounded p-0.5 text-gold-700/70 hover:bg-gold-100 hover:text-gold-900"
-                      >
-                        <X size={12} />
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="px-4 pb-2">
-                    <SharePrompt context={shareContext} />
-                  </div>
-                )
-              )}
-            </div>
+                  </>
+                )}
+              </div>
 
+              <div className="flex items-center gap-2 ml-auto">
+                {translatedText && (
+                  <div ref={exportMenuRef} className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setExportMenuOpen((prev) => !prev)}
+                      aria-haspopup="menu"
+                      aria-expanded={exportMenuOpen}
+                      className="h-9 inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-colors"
+                    >
+                      <Download size={14} />
+                      <span>Export</span>
+                      <ChevronDown size={13} />
+                    </button>
+                    {exportMenuOpen && (
+                      <div
+                        role="menu"
+                        className="absolute right-0 bottom-full mb-1.5 z-40 w-44 rounded-xl border border-slate-200 bg-white py-1 shadow-lg"
+                      >
+                        {orderExportFormats(inputFormat ?? formatHint).map((fmt) => {
+                          const isPdf = fmt === 'pdf';
+                          const label =
+                            fmt === 'txt'
+                              ? 'TXT — Plain text'
+                              : fmt === 'md'
+                              ? 'MD — Markdown'
+                              : 'PDF — Document';
+                          const title = isPdf
+                            ? t('translationArea.output.pdfTooltip')
+                            : fmt === 'md'
+                            ? t('translationArea.output.mdTooltip')
+                            : t('translationArea.output.txtTooltip');
+                          return (
+                            <button
+                              key={fmt}
+                              type="button"
+                              role="menuitem"
+                              disabled={isPdf && isExporting}
+                              title={title}
+                              aria-label={t('translationArea.output.downloadAs', {
+                                format: fmt.toUpperCase(),
+                              })}
+                              onClick={() => {
+                                setExportMenuOpen(false);
+                                void handleDownload(fmt);
+                              }}
+                              className="w-full px-3 py-1.5 text-left text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                            >
+                              {label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  disabled={!translatedText}
+                  title={t('translationArea.copyTooltip')}
+                  className={
+                    !translatedText
+                      ? 'h-9 bg-slate-200/80 text-slate-400 cursor-not-allowed rounded-xl px-4 text-sm font-medium inline-flex items-center gap-1.5'
+                      : copied
+                      ? 'h-9 bg-emerald-600 text-white shadow-xs rounded-xl px-4 text-sm font-semibold inline-flex items-center gap-1.5'
+                      : 'h-9 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white shadow-xs rounded-xl px-4 text-sm font-semibold inline-flex items-center gap-1.5 transition-all'
+                  }
+                >
+                  {copied ? <Check size={15} /> : <Copy size={15} />}
+                  <span>{copied ? t('translationArea.copySuccess') : t('translationArea.copyIdle')}</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Rating bar — outside the translation card, below the workspace */}
+      {/* Post-translation Rating + Single Growth Nudge Strip */}
       {translatedText && !isTranslating && (
-        <div className="px-4 pb-4">
-          <TranslatorRating translatorId={translatorId} resetKey={ratingResetKey} onTryAnother={handleTryAnother} />
+        <div className="px-3.5 sm:px-4 py-3 border-t border-slate-200/80 bg-slate-50/70 rounded-b-2xl flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <TranslatorRating
+            translatorId={translatorId}
+            resetKey={ratingResetKey}
+            onTryAnother={handleTryAnother}
+            className="shrink-0"
+          />
+          <div className="min-w-0 lg:max-w-xl lg:ml-auto">
+            {showProNudge ? (
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-gold-200 bg-gold-50/75 px-3 py-1.5 text-xs text-gold-900">
+                <span className="truncate">
+                  Go 100% ad-free + 6,000 chars + 50 PDF pages/day — <strong>$3.99/mo</strong>
+                </span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => openPricingModal()}
+                    className="font-semibold text-gold-800 hover:underline whitespace-nowrap"
+                  >
+                    Upgrade →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProNudgeDismissed(true);
+                      try {
+                        window.sessionStorage.setItem('tm:pro_nudge_dismissed', '1');
+                      } catch {
+                        /* ignore */
+                      }
+                    }}
+                    aria-label="Dismiss Pro tip"
+                    className="rounded p-0.5 text-gold-700/70 hover:bg-gold-100 hover:text-gold-900"
+                  >
+                    <X size={12} />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <SharePrompt context={shareContext} />
+            )}
+          </div>
         </div>
       )}
-
-      {/* Desktop Action Bar */}
-      <div className="px-4 py-3 border-t border-slate-200/80 bg-slate-50/70 rounded-b-2xl hidden lg:grid lg:grid-cols-3 items-center gap-4">
-        <span className="text-xs text-slate-400">Tip: press ⌘/Ctrl + Enter to translate</span>
-        <div className="flex justify-center">
-          {isTranslating ? (
-            <button
-              type="button"
-              onClick={handleStopTranslation}
-              className="px-8 py-2.5 bg-slate-800 text-white rounded-xl hover:bg-slate-900 transition-colors flex items-center space-x-2 font-medium text-base shadow-sm"
-            >
-              <Square size={16} className="fill-current" />
-              <span>Stop Generating</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={handleTranslate}
-              disabled={isReadingFile || !inputText.trim()}
-              className="px-10 py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 active:bg-indigo-800 transition-all duration-200 disabled:bg-indigo-300 disabled:cursor-not-allowed flex items-center space-x-2.5 font-medium text-base shadow-sm hover:shadow"
-            >
-              <span>{t('translationArea.buttons.idle')}</span>
-              <kbd className="rounded bg-indigo-500/50 px-1.5 py-0.5 text-[10px] font-mono text-indigo-50">
-                ⌘↵
-              </kbd>
-            </button>
-          )}
-        </div>
-        <div />
-      </div>
       {/* Pro Upsell Modal */}
       {upsellOpen ? (
         <ProUpsellModal
