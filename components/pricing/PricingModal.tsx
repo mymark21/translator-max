@@ -93,7 +93,7 @@ export default function PricingModal() {
   const benefits = [
     {
       icon: FileText,
-      iconBg: 'bg-blue-50 text-blue-600 border border-blue-200/60',
+      iconBg: 'bg-indigo-50 text-indigo-600 border border-indigo-200/60',
       title: '2× Longer Translations (6,000 Chars)',
       desc: 'Translate 6,000 characters in one pass — double the free 3,000 limit. Full articles and contracts without splitting.',
     },
@@ -191,7 +191,7 @@ export default function PricingModal() {
                 </span>
               </div>
             </div>
-            <span className="inline-flex items-center rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-700 shadow-xs border border-slate-200/70">
+            <span className="inline-flex items-center rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-700 shadow-sm border border-slate-200/70">
               Cancel anytime
             </span>
           </div>

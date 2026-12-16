@@ -117,7 +117,7 @@ export default function TranslationHistoryDrawer({
                 onClick={() => setTab('recent')}
                 className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
                   tab === 'recent'
-                    ? 'bg-white text-slate-900 shadow-xs'
+                    ? 'bg-white text-slate-900 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -128,7 +128,7 @@ export default function TranslationHistoryDrawer({
                 onClick={() => setTab('saved')}
                 className={`inline-flex items-center gap-1 rounded-md px-3 py-1 text-xs font-medium transition-colors ${
                   tab === 'saved'
-                    ? 'bg-white text-slate-900 shadow-xs'
+                    ? 'bg-white text-slate-900 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >

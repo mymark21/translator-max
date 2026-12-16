@@ -20,8 +20,8 @@ export default function CategoryFilter({ categories }: CategoryFilterProps) {
           href="/blog"
           className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
             isAllActive
-              ? 'bg-blue-600 text-white'
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              ? 'bg-indigo-600 text-white'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
           }`}
         >
           All Posts
@@ -37,8 +37,8 @@ export default function CategoryFilter({ categories }: CategoryFilterProps) {
               href={`/blog/category/${categorySlug}`}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                 isActive
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
               {category}

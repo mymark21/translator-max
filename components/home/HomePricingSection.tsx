@@ -41,7 +41,7 @@ export default function HomePricingSection() {
                   <svg className="w-5 h-5 text-emerald-500 mr-2.5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                   </svg>
-                  <span>Instant translation across 60+ global languages</span>
+                  <span>Instant translation across 65+ global languages</span>
                 </li>
                 <li className="flex items-start">
                   <svg className="w-5 h-5 text-emerald-500 mr-2.5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -64,7 +64,7 @@ export default function HomePricingSection() {
               </ul>
             </div>
             <a
-              href="#language-translator"
+              href="#translator"
               className="w-full text-center py-3 px-4 rounded-xl border border-slate-300 font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 transition-colors duration-200"
             >
               Use Free Translator

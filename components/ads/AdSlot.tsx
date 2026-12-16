@@ -37,7 +37,7 @@ export interface AdSlotProps {
 const DEFAULT_MIN_HEIGHT = 250;
 
 // English-only by design (kept out of the locale files on purpose).
-const REMOVE_ADS_LABEL = "Remove this ad forever";
+const REMOVE_ADS_LABEL = "Ad-free with Pro";
 
 function resolveSlot(slot: AdSlotName | string): string {
   const slots = AD_CONFIG.SLOTS as Record<string, string>;
@@ -186,20 +186,18 @@ export default function AdSlot({
         }}
       >
         <div className="text-[10px] uppercase tracking-wider text-slate-400 text-center mb-1 select-none">
-          Advertisement
+          Sponsored
         </div>
-        {/* Single crisp frame wraps the ad unit and the separate remove link,
+        {/* Single subtle frame wraps the ad unit and the separate remove link,
             avoiding nested double borders while keeping exact-size slots tightly fitted. */}
         <div
+          className="rounded-xl border border-slate-200/60 bg-slate-50/50"
           style={{
             width: exactClass ? "fit-content" : "100%",
             maxWidth: "100%",
             overflow: "hidden",
             boxSizing: "border-box",
             padding: 6,
-            border: "1px solid #e5e7eb",
-            borderRadius: 8,
-            backgroundColor: "#f8fafc",
           }}
         >
           <div
@@ -288,9 +286,9 @@ export default function AdSlot({
                 e.preventDefault();
                 openPricingModal();
               }}
-              className="text-xs text-gray-500 hover:text-indigo-600 underline-offset-2 hover:underline whitespace-nowrap"
+              className="text-[10px] text-slate-400 hover:text-indigo-600 transition-colors underline-offset-2 hover:underline whitespace-nowrap"
             >
-              {REMOVE_ADS_LABEL} →
+              {REMOVE_ADS_LABEL}
             </Link>
           </div>
         </div>

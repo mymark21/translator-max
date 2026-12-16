@@ -111,7 +111,7 @@ export default function SharePrompt({ context, className = '' }: SharePromptProp
 
   return (
     <div
-      className={`rounded-xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-blue-50/80 to-sky-50/80 px-3 py-2.5 shadow-2xs ${className}`}
+      className={`rounded-xl border border-indigo-200/90 bg-gradient-to-r from-indigo-50/90 via-indigo-50/80 to-sky-50/80 px-3 py-2.5 shadow-sm ${className}`}
     >
       <div className="flex items-center gap-2">
         <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white">

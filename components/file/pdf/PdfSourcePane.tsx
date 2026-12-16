@@ -74,7 +74,7 @@ export const PdfSourcePane: React.FC<PdfSourcePaneProps> = ({
   return (
     <div className={`flex flex-col gap-2.5 p-3.5 sm:p-4 border-b lg:border-b-0 lg:border-r border-[#e4e7ed] bg-white ${className}`}>
       {/* File Card */}
-      <div className="flex items-center gap-2.5 border border-[#e4e7ed] rounded-[9px] p-2 sm:p-2.5 bg-white shadow-2xs">
+      <div className="flex items-center gap-2.5 border border-[#e4e7ed] rounded-[9px] p-2 sm:p-2.5 bg-white shadow-sm">
         <div className="w-[30px] h-[36px] border border-[#cdd3dd] rounded-[4px] grid place-items-center text-[8px] font-bold text-[#98a0ae] bg-[#f7f8fa] shrink-0">
           PDF
         </div>
@@ -174,7 +174,7 @@ export const PdfSourcePane: React.FC<PdfSourcePaneProps> = ({
             <button
               type="button"
               onClick={onTranslate}
-              className="inline-flex items-center justify-center px-4 py-2 bg-[#2f6bff] text-white rounded-lg text-xs font-semibold hover:bg-[#2558d4] transition-colors shadow-2xs whitespace-nowrap"
+              className="inline-flex items-center justify-center px-4 py-2 bg-[#2f6bff] text-white rounded-lg text-xs font-semibold hover:bg-[#2558d4] transition-colors shadow-sm whitespace-nowrap"
             >
               {translateButtonText}
             </button>

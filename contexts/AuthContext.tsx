@@ -69,7 +69,11 @@ interface LoadedFirebaseAuth {
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Start as resolved (`loading: false`) so guest visitors — the vast majority
+  // of traffic — never see the Sign in button flash disabled/dimmed on first
+  // paint. The mount effect only flips to `true` when a returning session hint
+  // or an auth-critical route means Firebase must restore state first.
+  const [loading, setLoading] = useState(false);
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
   const [authDialogMounted, setAuthDialogMounted] = useState(false);
   const [profileRevision, setProfileRevision] = useState(0);
@@ -127,6 +131,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               });
             }
           } else if (mountedRef.current) {
+            // Firebase unavailable: clear any stale hint so downstream Pro/ad
+            // gating can resolve instead of waiting forever.
+            try {
+              window.localStorage.removeItem(AUTH_HINT_KEY);
+            } catch {
+              // ignore storage errors
+            }
             setLoading(false);
           }
           return { auth, fbAuth };
@@ -155,6 +166,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       path.startsWith('/profile') || path.startsWith('/create') || path.startsWith('/claim');
 
     if (hasHint || isAuthCriticalRoute) {
+      setLoading(true);
       void ensureFirebaseAuth();
       return;
     }

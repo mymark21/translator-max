@@ -53,7 +53,7 @@ const TranslatorCard: React.FC<TranslatorCardProps> = ({ translator, locale, cta
         </div>
       </Link>
       <div className="p-6">
-        <p className="text-gray-600 mb-4 line-clamp-3">{translator.shortDescription}</p>
+        <p className="text-slate-600 mb-4 line-clamp-3">{translator.shortDescription}</p>
         <Link
           href={href}
           className="inline-block bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition-colors duration-200"

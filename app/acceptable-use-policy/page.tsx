@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function AcceptableUsePolicyPage() {
   return (
-    <div className="bg-gray-50 min-h-screen py-16">
+    <div className="bg-slate-50 min-h-screen py-16">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link
           href="/"

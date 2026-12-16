@@ -15,7 +15,7 @@ const DEVELOPER_EMAIL = 'tangchijin@gmail.com';
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="bg-gray-50 min-h-screen py-16">
+    <div className="bg-slate-50 min-h-screen py-16">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
@@ -26,13 +26,13 @@ export default function PrivacyPolicyPage() {
         </Link>
 
         <div className="bg-white rounded-lg shadow-md p-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-6">Privacy Policy</h1>
+          <h1 className="text-3xl font-bold text-slate-900 mb-6">Privacy Policy</h1>
 
           <div className="prose max-w-none">
-            <p className="text-gray-600 mb-2">
+            <p className="text-slate-600 mb-2">
               <strong>Last updated:</strong> {LAST_UPDATED}
             </p>
-            <p className="text-gray-600 mb-8">
+            <p className="text-slate-600 mb-8">
               This Privacy Policy explains how Translator Max collects, uses, shares, stores and
               protects information when you visit{' '}
               <a href="https://www.translatormax.com" className="text-indigo-600 hover:text-indigo-800">
@@ -43,8 +43,8 @@ export default function PrivacyPolicyPage() {
             </p>
 
             <section className="mb-8">
-              <h2 className="text-2xl font-semibold text-gray-800 mb-4">1. Who We Are</h2>
-              <p className="text-gray-700 mb-4">
+              <h2 className="text-2xl font-semibold text-slate-800 mb-4">1. Who We Are</h2>
+              <p className="text-slate-700 mb-4">
                 Translator Max (&ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;) is an
                 independently operated website that provides AI-assisted translation between more
                 than 60 languages, together with related text-transformation tools. For the purposes
@@ -52,7 +52,7 @@ export default function PrivacyPolicyPage() {
                 California Consumer Privacy Act (&ldquo;CCPA&rdquo;), we act as the data controller
                 for the personal information described in this policy.
               </p>
-              <p className="text-gray-700 mb-4">
+              <p className="text-slate-700 mb-4">
                 You can reach us at any time using the contact details in Section 12. The Service is
                 intended for a general audience and is not directed to children under 13 years of
                 age.
@@ -60,15 +60,15 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="mb-8">
-              <h2 className="text-2xl font-semibold text-gray-800 mb-4">
+              <h2 className="text-2xl font-semibold text-slate-800 mb-4">
                 2. Information We Collect
               </h2>
-              <p className="text-gray-700 mb-4">
+              <p className="text-slate-700 mb-4">
                 We collect only the information we need to run the Service. The categories are:
               </p>
 
-              <h3 className="text-lg font-semibold text-gray-800 mb-2">2.1 Information you give us</h3>
-              <ul className="list-disc pl-6 text-gray-700 mb-4">
+              <h3 className="text-lg font-semibold text-slate-800 mb-2">2.1 Information you give us</h3>
+              <ul className="list-disc pl-6 text-slate-700 mb-4">
                 <li>
                   <strong>Account information.</strong> If you create an account or sign in, we
                   receive your email address, a display name if you provide one, the sign-in method
@@ -99,10 +99,10 @@ export default function PrivacyPolicyPage() {
                 </li>
               </ul>
 
-              <h3 className="text-lg font-semibold text-gray-800 mb-2">
+              <h3 className="text-lg font-semibold text-slate-800 mb-2">
                 2.2 Information collected automatically
               </h3>
-              <ul className="list-disc pl-6 text-gray-700 mb-4">
+              <ul className="list-disc pl-6 text-slate-700 mb-4">
                 <li>
                   <strong>Usage data.</strong> Pages and language pairs you view, features you use,
                   referral URLs, session duration, and interactions such as clicks and scroll depth.
@@ -119,10 +119,10 @@ export default function PrivacyPolicyPage() {
                 </li>
               </ul>
 
-              <h3 className="text-lg font-semibold text-gray-800 mb-2">
+              <h3 className="text-lg font-semibold text-slate-800 mb-2">
                 2.3 Information we do not collect
               </h3>
-              <p className="text-gray-700 mb-4">
+              <p className="text-slate-700 mb-4">
                 We do not collect government identifiers, biometric data, precise GPS location,
                 health data, or the contents of your device. We do not ask for or store your Google
                 password. We do not sell personal information, and we do not use the text you
@@ -131,11 +131,11 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="mb-8">
-              <h2 className="text-2xl font-semibold text-gray-800 mb-4">
+              <h2 className="text-2xl font-semibold text-slate-800 mb-4">
                 3. How We Use Your Information
               </h2>
-              <p className="text-gray-700 mb-4">We use the information described above to:</p>
-              <ul className="list-disc pl-6 text-gray-700 mb-4">
+              <p className="text-slate-700 mb-4">We use the information described above to:</p>
+              <ul className="list-disc pl-6 text-slate-700 mb-4">
                 <li>Provide the Service, including producing translations and generated outputs;</li>
                 <li>
                   Create and maintain your account, verify your email address, and keep you signed
@@ -161,7 +161,7 @@ export default function PrivacyPolicyPage() {
                   Comply with legal obligations and enforce our Terms &amp; Conditions.
                 </li>
               </ul>
-              <p className="text-gray-700 mb-4">
+              <p className="text-slate-700 mb-4">
                 Where the GDPR applies, we rely on the following legal bases: performance of a
                 contract (providing the Service you request), our legitimate interests (securing and
                 improving the Service, and funding it through advertising), your consent (where
@@ -171,14 +171,14 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="mb-8">
-              <h2 className="text-2xl font-semibold text-gray-800 mb-4">
+              <h2 className="text-2xl font-semibold text-slate-800 mb-4">
                 4. Cookies, Advertising and Analytics
               </h2>
-              <p className="text-gray-700 mb-4">
+              <p className="text-slate-700 mb-4">
                 We and our partners use cookies, local storage and similar technologies. Cookies are
                 small text files placed on your device. The categories we use are:
               </p>
-              <ul className="list-disc pl-6 text-gray-700 mb-4">
+              <ul className="list-disc pl-6 text-slate-700 mb-4">
                 <li>
                   <strong>Strictly necessary.</strong> Required for the Site and the Service to
                   function, for example keeping you signed in (session tokens are stored in your
@@ -201,7 +201,7 @@ export default function PrivacyPolicyPage() {
                   the Internet.
                 </li>
               </ul>
-              <p className="text-gray-700 mb-4">
+              <p className="text-slate-700 mb-4">
                 You can control or delete cookies through your browser settings, and you can opt out
                 of personalised advertising by visiting{' '}
                 <a
@@ -228,64 +228,64 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="mb-8">
-              <h2 className="text-2xl font-semibold text-gray-800 mb-4">
+              <h2 className="text-2xl font-semibold text-slate-800 mb-4">
                 5. How We Share Information
               </h2>
-              <p className="text-gray-700 mb-4">
+              <p className="text-slate-700 mb-4">
                 We do not sell your personal information. We share it only with service providers
                 that process it on our behalf or as described below:
               </p>
               <div className="overflow-x-auto mb-4">
-                <table className="min-w-full text-sm text-gray-700 border border-gray-200">
-                  <thead className="bg-gray-50">
+                <table className="min-w-full text-sm text-slate-700 border border-slate-200">
+                  <thead className="bg-slate-50">
                     <tr>
-                      <th className="text-left px-3 py-2 border-b border-gray-200">Provider</th>
-                      <th className="text-left px-3 py-2 border-b border-gray-200">Purpose</th>
-                      <th className="text-left px-3 py-2 border-b border-gray-200">Data involved</th>
+                      <th className="text-left px-3 py-2 border-b border-slate-200">Provider</th>
+                      <th className="text-left px-3 py-2 border-b border-slate-200">Purpose</th>
+                      <th className="text-left px-3 py-2 border-b border-slate-200">Data involved</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <td className="px-3 py-2 border-b border-gray-200">Google (Firebase Authentication)</td>
-                      <td className="px-3 py-2 border-b border-gray-200">Account creation and sign-in</td>
-                      <td className="px-3 py-2 border-b border-gray-200">Email, display name, user ID, sign-in provider</td>
+                      <td className="px-3 py-2 border-b border-slate-200">Google (Firebase Authentication)</td>
+                      <td className="px-3 py-2 border-b border-slate-200">Account creation and sign-in</td>
+                      <td className="px-3 py-2 border-b border-slate-200">Email, display name, user ID, sign-in provider</td>
                     </tr>
                     <tr>
-                      <td className="px-3 py-2 border-b border-gray-200">Google (Analytics 4, AdSense)</td>
-                      <td className="px-3 py-2 border-b border-gray-200">Analytics and advertising</td>
-                      <td className="px-3 py-2 border-b border-gray-200">Cookie identifiers, IP address, device data, page views</td>
+                      <td className="px-3 py-2 border-b border-slate-200">Google (Analytics 4, AdSense)</td>
+                      <td className="px-3 py-2 border-b border-slate-200">Analytics and advertising</td>
+                      <td className="px-3 py-2 border-b border-slate-200">Cookie identifiers, IP address, device data, page views</td>
                     </tr>
                     <tr>
-                      <td className="px-3 py-2 border-b border-gray-200">DeepSeek</td>
-                      <td className="px-3 py-2 border-b border-gray-200">AI model inference for translations</td>
-                      <td className="px-3 py-2 border-b border-gray-200">The text you submit, source and target language</td>
+                      <td className="px-3 py-2 border-b border-slate-200">DeepSeek</td>
+                      <td className="px-3 py-2 border-b border-slate-200">AI model inference for translations</td>
+                      <td className="px-3 py-2 border-b border-slate-200">The text you submit, source and target language</td>
                     </tr>
                     <tr>
-                      <td className="px-3 py-2 border-b border-gray-200">Cloudflare</td>
-                      <td className="px-3 py-2 border-b border-gray-200">CDN, security, bot protection, database hosting</td>
-                      <td className="px-3 py-2 border-b border-gray-200">IP address, request metadata, comments and feature requests</td>
+                      <td className="px-3 py-2 border-b border-slate-200">Cloudflare</td>
+                      <td className="px-3 py-2 border-b border-slate-200">CDN, security, bot protection, database hosting</td>
+                      <td className="px-3 py-2 border-b border-slate-200">IP address, request metadata, comments and feature requests</td>
                     </tr>
                     <tr>
-                      <td className="px-3 py-2 border-b border-gray-200">Creem</td>
-                      <td className="px-3 py-2 border-b border-gray-200">Payment processing and subscription management</td>
-                      <td className="px-3 py-2 border-b border-gray-200">Email, payment details, transaction data</td>
+                      <td className="px-3 py-2 border-b border-slate-200">Creem</td>
+                      <td className="px-3 py-2 border-b border-slate-200">Payment processing and subscription management</td>
+                      <td className="px-3 py-2 border-b border-slate-200">Email, payment details, transaction data</td>
                     </tr>
                     <tr>
-                      <td className="px-3 py-2 border-b border-gray-200">Umami (self-hosted)</td>
-                      <td className="px-3 py-2 border-b border-gray-200">Cookieless aggregate analytics</td>
-                      <td className="px-3 py-2 border-b border-gray-200">Page URL, referrer, truncated device data</td>
+                      <td className="px-3 py-2 border-b border-slate-200">Umami (self-hosted)</td>
+                      <td className="px-3 py-2 border-b border-slate-200">Cookieless aggregate analytics</td>
+                      <td className="px-3 py-2 border-b border-slate-200">Page URL, referrer, truncated device data</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
-              <p className="text-gray-700 mb-4">
+              <p className="text-slate-700 mb-4">
                 We may also disclose information when required by law, to respond to lawful requests
                 from public authorities, to protect our rights or the safety of users, or as part of
                 a merger, acquisition or sale of assets, in which case we will notify affected users.
                 Comments and feature requests you choose to publish are visible to other visitors;
                 please do not include sensitive information in them.
               </p>
-              <p className="text-gray-700 mb-4">
+              <p className="text-slate-700 mb-4">
                 Third-party providers, including Google, may process data under their own privacy
                 policies. You can review them at{' '}
                 <a
@@ -301,12 +301,12 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="mb-8">
-              <h2 className="text-2xl font-semibold text-gray-800 mb-4">6. Data Retention</h2>
-              <p className="text-gray-700 mb-4">
+              <h2 className="text-2xl font-semibold text-slate-800 mb-4">6. Data Retention</h2>
+              <p className="text-slate-700 mb-4">
                 We keep personal information only for as long as it is needed for the purpose it was
                 collected for:
               </p>
-              <ul className="list-disc pl-6 text-gray-700 mb-4">
+              <ul className="list-disc pl-6 text-slate-700 mb-4">
                 <li>
                   <strong>Translation text:</strong> processed in memory to produce the response and
                   not stored in our database. It may exist transiently in provider logs for a short
@@ -333,10 +333,10 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="mb-8">
-              <h2 className="text-2xl font-semibold text-gray-800 mb-4">
+              <h2 className="text-2xl font-semibold text-slate-800 mb-4">
                 7. How We Protect Your Information
               </h2>
-              <p className="text-gray-700 mb-4">
+              <p className="text-slate-700 mb-4">
                 All traffic to the Site is encrypted in transit using TLS. Data at rest is stored in
                 our providers&rsquo; encrypted systems, and access to production systems is limited to
                 the operators who need it, protected by individual credentials and, where available,
@@ -345,7 +345,7 @@ export default function PrivacyPolicyPage() {
                 as salted hashes by our authentication provider. Submission forms are protected by
                 bot-detection challenges to prevent spam and abuse.
               </p>
-              <p className="text-gray-700 mb-4">
+              <p className="text-slate-700 mb-4">
                 No method of transmission or storage is completely secure. If we become aware of a
                 breach that affects your personal data, we will notify affected users and the
                 relevant authorities without undue delay, as required by applicable law.
@@ -353,13 +353,13 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="mb-8">
-              <h2 className="text-2xl font-semibold text-gray-800 mb-4">
+              <h2 className="text-2xl font-semibold text-slate-800 mb-4">
                 8. Your Privacy Rights
               </h2>
-              <p className="text-gray-700 mb-4">
+              <p className="text-slate-700 mb-4">
                 Depending on where you live, you may have some or all of the following rights:
               </p>
-              <ul className="list-disc pl-6 text-gray-700 mb-4">
+              <ul className="list-disc pl-6 text-slate-700 mb-4">
                 <li>
                   <strong>Access and portability:</strong> obtain a copy of the personal information
                   we hold about you in a portable format;
@@ -386,7 +386,7 @@ export default function PrivacyPolicyPage() {
                   triggers an opt-out right without offering the controls described in Section 4.
                 </li>
               </ul>
-              <p className="text-gray-700 mb-4">
+              <p className="text-slate-700 mb-4">
                 To exercise any of these rights, email us at {CONTACT_EMAIL}. We will respond within
                 the timeframe required by applicable law, normally 30 days, and may ask you to verify
                 your identity before acting. You also have the right to lodge a complaint with your
@@ -396,10 +396,10 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="mb-8">
-              <h2 className="text-2xl font-semibold text-gray-800 mb-4">
+              <h2 className="text-2xl font-semibold text-slate-800 mb-4">
                 9. Children&rsquo;s Privacy
               </h2>
-              <p className="text-gray-700 mb-4">
+              <p className="text-slate-700 mb-4">
                 The Service is not directed to children under 13 years of age, and we do not knowingly
                 collect personal information from children under 13 (or under the minimum age of
                 digital consent in your jurisdiction). If you believe a child has provided us with
@@ -409,10 +409,10 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="mb-8">
-              <h2 className="text-2xl font-semibold text-gray-800 mb-4">
+              <h2 className="text-2xl font-semibold text-slate-800 mb-4">
                 10. International Data Transfers
               </h2>
-              <p className="text-gray-700 mb-4">
+              <p className="text-slate-700 mb-4">
                 We operate globally and use service providers located in the United States and other
                 countries. Your information may therefore be processed in a country other than your
                 own, where data-protection laws may differ. Where we transfer personal data out of
@@ -424,10 +424,10 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="mb-8">
-              <h2 className="text-2xl font-semibold text-gray-800 mb-4">
+              <h2 className="text-2xl font-semibold text-slate-800 mb-4">
                 11. Changes to This Policy
               </h2>
-              <p className="text-gray-700 mb-4">
+              <p className="text-slate-700 mb-4">
                 We may update this Privacy Policy to reflect changes in the Service or in applicable
                 law. The &ldquo;Last updated&rdquo; date at the top of this page shows when the
                 current version took effect. If we make material changes that affect your rights, we
@@ -438,12 +438,12 @@ export default function PrivacyPolicyPage() {
             </section>
 
             <section className="mb-8">
-              <h2 className="text-2xl font-semibold text-gray-800 mb-4">12. Contact Us</h2>
-              <p className="text-gray-700 mb-4">
+              <h2 className="text-2xl font-semibold text-slate-800 mb-4">12. Contact Us</h2>
+              <p className="text-slate-700 mb-4">
                 If you have any questions about this Privacy Policy, or want to exercise any of the
                 rights described above, please contact us at:
               </p>
-              <ul className="list-none pl-0 text-gray-700 mb-4">
+              <ul className="list-none pl-0 text-slate-700 mb-4">
                 <li>
                   <strong>Email:</strong>{' '}
                   <a href={`mailto:${CONTACT_EMAIL}`} className="text-indigo-600 hover:text-indigo-800">
@@ -463,7 +463,7 @@ export default function PrivacyPolicyPage() {
                   </a>
                 </li>
               </ul>
-              <p className="text-gray-700 mb-4">
+              <p className="text-slate-700 mb-4">
                 We aim to answer every privacy request within 30 days. See also our{' '}
                 <Link href="/terms" className="text-indigo-600 hover:text-indigo-800">
                   Terms &amp; Conditions

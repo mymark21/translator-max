@@ -40,7 +40,7 @@ export const HOME_FAQS: FaqItem[] = [
 
 export default function FAQSection() {
   return (
-    <section className="py-16 bg-gray-50">
+    <section className="py-16 bg-slate-50 border-t border-slate-200/80">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-10">
           <h2 className="text-3xl font-bold text-slate-900 mb-3">
@@ -56,7 +56,7 @@ export default function FAQSection() {
             <details
               key={item.question}
               open={idx === 0}
-              className="group rounded-xl border border-slate-200 bg-white p-5 shadow-2xs transition-colors open:border-indigo-200"
+              className="group rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-colors open:border-indigo-200"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base sm:text-lg font-semibold text-slate-900">
                 <span>{item.question}</span>

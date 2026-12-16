@@ -10,6 +10,7 @@ import { ShareProvider } from "@/components/share/ShareProvider";
 import LazyPricingModal from "../components/pricing/LazyPricingModal";
 import BackToTop from "../components/BackToTop";
 import OfflineBanner from "../components/OfflineBanner";
+import RouteProgressBar from "../components/RouteProgressBar";
 import Script from "next/script";
 import { SITE_NAME, SITE_TWITTER, SITE_URL } from "@/lib/siteConfig";
 
@@ -142,6 +143,7 @@ export default function RootLayout({
         <link rel="icon" type="image/x-icon" href={`${SITE_URL}/favicon.ico`} />
       </head>
       <body className={`${inter.variable} antialiased flex flex-col min-h-screen font-sans bg-slate-50 text-slate-900`}>
+        <RouteProgressBar />
         <AuthProvider>
           <SubscriptionProvider>
             <ShareProvider>

@@ -15,7 +15,7 @@ export default function ClientLetterFilterPage({ letter, translators }: ClientLe
   const displayLetter = letter === 'special' ? '#' : letter.toUpperCase();
 
   return (
-    <div className="bg-gray-50 py-16">
+    <div className="bg-slate-50 py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link 
           href="/translators" 
@@ -26,7 +26,7 @@ export default function ClientLetterFilterPage({ letter, translators }: ClientLe
         </Link>
 
         <div className="text-center mb-12">
-          <h1 className="text-3xl font-bold text-gray-900 mb-4">
+          <h1 className="text-3xl font-bold text-slate-900 mb-4">
             Translators Starting With {displayLetter}
           </h1>
           
@@ -42,7 +42,7 @@ export default function ClientLetterFilterPage({ letter, translators }: ClientLe
           </div>
         ) : (
           <div className="text-center py-12">
-            <p className="text-gray-600">
+            <p className="text-slate-600">
               No translators found starting with {displayLetter}.
             </p>
           </div>

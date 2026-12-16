@@ -29,10 +29,10 @@ export default function ProductRecommendation({ className = '' }: ProductRecomme
           <div className="text-xs font-medium text-yellow-300 mb-1">
             ⭐ Editor's Pick
           </div>
-          <div className="text-xs text-gray-300 mb-1">
+          <div className="text-xs text-slate-300 mb-1">
             Available on Amazon
           </div>
-          <div className="text-xs text-blue-200 mb-2">
+          <div className="text-xs text-indigo-200 mb-2">
             Fastest AI translator in your pocket!
           </div>
           <div className="text-sm font-bold text-white bg-orange-600 px-3 py-1.5 rounded-md">
@@ -83,10 +83,10 @@ export default function ProductRecommendation({ className = '' }: ProductRecomme
             <div className="text-sm font-medium text-yellow-300 mb-1">
               ⭐ Editor's Pick
             </div>
-            <div className="text-xs text-gray-300 mb-1">
+            <div className="text-xs text-slate-300 mb-1">
               Available on Amazon
             </div>
-            <div className="text-xs text-blue-200 mb-3">
+            <div className="text-xs text-indigo-200 mb-3">
               Fastest AI translator in your pocket!
             </div>
             <a 

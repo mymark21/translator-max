@@ -481,7 +481,7 @@ export default function QuoteCardModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="quote-card-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -530,7 +530,7 @@ export default function QuoteCardModal({
                     }}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                       active
-                        ? 'bg-indigo-600 text-white shadow-2xs'
+                        ? 'bg-indigo-600 text-white shadow-sm'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -570,7 +570,7 @@ export default function QuoteCardModal({
           <button
             type="button"
             onClick={handleDownloadPng}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-indigo-700 active:bg-indigo-800 shadow-xs transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-indigo-700 active:bg-indigo-800 shadow-sm transition-colors"
           >
             <Download size={15} />
             <span>Download PNG</span>

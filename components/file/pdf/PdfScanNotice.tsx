@@ -22,7 +22,7 @@ export const PdfScanNotice: React.FC<PdfScanNoticeProps> = ({
   return (
     <div className={`flex flex-col gap-2.5 p-4 sm:p-5 ${className}`}>
       {/* Amber Banner */}
-      <div className="border border-[#eccb92] bg-[#fdf6e9] rounded-[9px] p-3 sm:p-3.5 flex gap-2.5 items-start shadow-2xs">
+      <div className="border border-[#eccb92] bg-[#fdf6e9] rounded-[9px] p-3 sm:p-3.5 flex gap-2.5 items-start shadow-sm">
         <AlertTriangle size={18} className="text-[#b45309] shrink-0 mt-0.5" />
         <div className="min-w-0 flex-1">
           <div className="font-bold text-xs sm:text-[12.5px] text-[#b45309]">
@@ -46,7 +46,7 @@ export const PdfScanNotice: React.FC<PdfScanNoticeProps> = ({
           type="button"
           onClick={onTranslate}
           disabled={isTranslating}
-          className="inline-flex items-center justify-center px-4 py-2 bg-[#2f6bff] text-white rounded-lg text-xs font-semibold hover:bg-[#2558d4] disabled:opacity-50 transition-colors shadow-2xs"
+          className="inline-flex items-center justify-center px-4 py-2 bg-[#2f6bff] text-white rounded-lg text-xs font-semibold hover:bg-[#2558d4] disabled:opacity-50 transition-colors shadow-sm"
         >
           {isTranslating ? 'Translating...' : 'Translate'}
         </button>

@@ -117,7 +117,7 @@ export default function SearchPage() {
   }, [searchTerm]);
 
   return (
-    <div className="bg-gray-50 py-14 min-h-screen">
+    <div className="bg-slate-50 py-14 min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-10">
           <h1 className="text-3xl font-bold text-slate-900 mb-3">Find Your Perfect Translator</h1>
@@ -134,7 +134,7 @@ export default function SearchPage() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search languages, dialects, or styles (e.g. Japanese, Legal, 100 times)..."
-              className="w-full pl-11 pr-4 py-3.5 border border-slate-200 rounded-xl bg-white shadow-xs focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 focus:outline-none"
+              className="w-full pl-11 pr-4 py-3.5 border border-slate-200 rounded-xl bg-white shadow-sm focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 focus:outline-none"
             />
           </div>
         </div>
@@ -152,7 +152,7 @@ export default function SearchPage() {
                   <Link
                     key={pair.href}
                     href={pair.href}
-                    className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-2xs hover:border-indigo-300 hover:shadow-md transition-all group"
+                    className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-indigo-300 hover:shadow-md transition-all group"
                   >
                     <div className="min-w-0 pr-3">
                       <div className="font-semibold text-slate-900 group-hover:text-indigo-600 truncate">

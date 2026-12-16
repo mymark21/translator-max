@@ -87,8 +87,22 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       return;
     }
 
-    // Guests are never Pro.
+    // Guests are never Pro — but AuthProvider now initializes `loading` to false
+    // and flips it to true right after mount when a returning session hint is
+    // present. If the hint is still there and auth hasn't restored yet, wait
+    // instead of wiping PRO_HINT_KEY / declaring this visitor a resolved guest,
+    // otherwise a Pro member could briefly load ads on first paint.
     if (!user) {
+      let hasAuthHint = false;
+      try {
+        hasAuthHint = window.localStorage.getItem(AUTH_HINT_KEY) === '1';
+      } catch {
+        hasAuthHint = false;
+      }
+      if (hasAuthHint) {
+        return;
+      }
+
       try {
         window.localStorage.removeItem(PRO_HINT_KEY);
       } catch {

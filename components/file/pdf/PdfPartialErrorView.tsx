@@ -31,7 +31,7 @@ export const PdfPartialErrorView: React.FC<PdfPartialErrorViewProps> = ({
   return (
     <div className={`flex flex-col gap-2.5 p-4 sm:p-5 ${className}`}>
       {/* Error Card */}
-      <div className="border border-[#f0c6c6] bg-[#fdf4f4] rounded-[9px] p-3.5 shadow-2xs">
+      <div className="border border-[#f0c6c6] bg-[#fdf4f4] rounded-[9px] p-3.5 shadow-sm">
         <div className="font-bold text-[12.5px] text-[#9a2c2c]">
           Page {failedPage} could not be translated
         </div>
@@ -42,7 +42,7 @@ export const PdfPartialErrorView: React.FC<PdfPartialErrorViewProps> = ({
           <button
             type="button"
             onClick={() => onRetryPage(failedPage)}
-            className="inline-flex items-center justify-center border border-[#cdd3dd] bg-white rounded-lg px-3 py-1.5 text-xs font-semibold text-[#1d2129] hover:bg-slate-50 transition-colors shadow-2xs"
+            className="inline-flex items-center justify-center border border-[#cdd3dd] bg-white rounded-lg px-3 py-1.5 text-xs font-semibold text-[#1d2129] hover:bg-slate-50 transition-colors shadow-sm"
           >
             Retry page {failedPage}
           </button>

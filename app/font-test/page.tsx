@@ -49,9 +49,9 @@ export default function FontTestPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-16">
+    <div className="min-h-screen bg-slate-50 py-16">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-8">字体测试页面</h1>
+        <h1 className="text-3xl font-bold text-slate-900 mb-8">字体测试页面</h1>
         
         {/* 字体状态 */}
         <div className="bg-white rounded-lg shadow-md p-6 mb-8">
@@ -85,7 +85,7 @@ export default function FontTestPage() {
               </p>
               <div className="font-inter">
                 <h3 className="text-lg font-bold">标题示例</h3>
-                <p className="text-gray-600">这是一段正文内容，用来测试字体的可读性和美观度。</p>
+                <p className="text-slate-600">这是一段正文内容，用来测试字体的可读性和美观度。</p>
               </div>
             </div>
           </div>
@@ -94,17 +94,17 @@ export default function FontTestPage() {
           <div className="bg-white rounded-lg shadow-md p-6">
             <h2 className="text-xl font-semibold mb-4">Roboto Mono 字体预览</h2>
             <div className="space-y-4">
-              <code className="font-roboto-mono block p-3 bg-gray-100 rounded text-sm">
+              <code className="font-roboto-mono block p-3 bg-slate-100 rounded text-sm">
                 const greeting = "Hello, World!";
               </code>
-              <code className="font-roboto-mono block p-3 bg-gray-100 rounded text-sm">
+              <code className="font-roboto-mono block p-3 bg-slate-100 rounded text-sm">
                 function calculateSum(a, b) {'{'}
                 <br />
                 &nbsp;&nbsp;return a + b;
                 <br />
                 {'}'}
               </code>
-              <pre className="font-roboto-mono text-xs bg-gray-900 text-green-400 p-4 rounded overflow-x-auto">
+              <pre className="font-roboto-mono text-xs bg-slate-900 text-green-400 p-4 rounded overflow-x-auto">
 {`npm install @next/font
 yarn add @next/font
 pnpm add @next/font`}
@@ -125,7 +125,7 @@ pnpm add @next/font`}
             </div>
             <div>
               <h3 className="font-semibold mb-2">等宽兜底字体</h3>
-              <code className="font-mono-fallback block p-3 bg-gray-100 rounded text-sm">
+              <code className="font-mono-fallback block p-3 bg-slate-100 rounded text-sm">
                 console.log("这是等宽兜底字体");
               </code>
             </div>
@@ -140,7 +140,7 @@ pnpm add @next/font`}
             <p className="text-base">
               这是一段中文测试内容，用来验证中文字体的显示效果。包含了常用的汉字、标点符号，以及一些特殊字符：""''。
             </p>
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-slate-600">
               通过合理的字体栈配置，我们确保在不同操作系统和浏览器中都能获得最佳的中文显示效果。
             </p>
           </div>

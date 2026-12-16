@@ -93,8 +93,8 @@ export const FileWorkspace: React.FC<FileWorkspaceProps> = ({
 
   return (
     <FileWorkspaceContext.Provider value={{ hasStickyBar, setHasStickyBar }}>
-      <div className={`bg-gray-50 pt-5 sm:pt-7 pb-12 sm:pb-16 ${hasStickyBar ? 'pb-24 sm:pb-16' : ''}`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className={`bg-slate-50 pt-5 sm:pt-7 pb-12 sm:pb-16 ${hasStickyBar ? 'pb-24 sm:pb-16' : ''}`}>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
             className="inline-flex items-center text-sm text-slate-500 hover:text-slate-800 transition-colors mb-2.5"
@@ -103,7 +103,7 @@ export const FileWorkspace: React.FC<FileWorkspaceProps> = ({
             Back to Home
           </Link>
 
-          <div className="flex flex-wrap items-start justify-between gap-3 mb-4 sm:mb-5">
+          <div className="flex flex-wrap items-start justify-between gap-3 mb-3 sm:mb-4">
             <div className="min-w-0 flex-1">
               <h1 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">{title}</h1>
               <p className="text-sm text-slate-600 leading-relaxed mt-1 max-w-3xl">{description}</p>
@@ -112,6 +112,12 @@ export const FileWorkspace: React.FC<FileWorkspaceProps> = ({
               <QuotaChip format={format} />
             </div>
           </div>
+
+          <AdSlot
+            slot={AD_CONFIG.SLOTS.TRANSLATOR_BEFORE_TOOL}
+            sizes={AD_SIZES.TOP_STRIP}
+            className="mb-5 sm:mb-6"
+          />
 
           <div className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-sm">
             {/* Workspace Columns */}
@@ -130,12 +136,6 @@ export const FileWorkspace: React.FC<FileWorkspaceProps> = ({
 
           {/* Equal-height safe space for mobile sticky bar when active */}
           {hasStickyBar && <div className="sm:hidden h-[54px] w-full shrink-0" aria-hidden="true" />}
-
-          <AdSlot
-            slot={AD_CONFIG.SLOTS.FILE_AFTER_WORKSPACE}
-            sizes={AD_SIZES.BANNER}
-            className="mt-6"
-          />
         </div>
       </div>
     </FileWorkspaceContext.Provider>

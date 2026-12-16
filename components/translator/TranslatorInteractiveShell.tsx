@@ -9,8 +9,29 @@ import { useTranslatorI18n } from './TranslatorI18nProvider';
 const HyperTranslator = dynamic(() => import('../hyper/HyperTranslator'), {
   ssr: false,
   loading: () => (
-    <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-      Loading HyperTranslator...
+    <div
+      className="grid min-h-[340px] gap-4 lg:grid-cols-2"
+      aria-busy="true"
+      aria-live="polite"
+    >
+      <span className="sr-only">Loading translator…</span>
+      {[0, 1].map((i) => (
+        <div
+          key={i}
+          className="animate-pulse rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm"
+        >
+          <div className="mb-4 flex items-center justify-between">
+            <div className="h-5 w-24 rounded-md bg-slate-200/80" />
+            <div className="h-5 w-16 rounded-full bg-slate-200/60" />
+          </div>
+          <div className="space-y-3">
+            <div className="h-3.5 w-full rounded bg-slate-200/70" />
+            <div className="h-3.5 w-11/12 rounded bg-slate-200/60" />
+            <div className="h-3.5 w-4/5 rounded bg-slate-200/60" />
+            <div className="h-3.5 w-2/3 rounded bg-slate-200/50" />
+          </div>
+        </div>
+      ))}
     </div>
   ),
 });
@@ -70,7 +91,7 @@ export default function TranslatorInteractiveShell({
           onClick={() => setActiveMode('hyper')}
           className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold transition-all ${
             activeMode === 'hyper'
-              ? 'bg-white text-indigo-700 shadow-xs'
+              ? 'bg-white text-indigo-700 shadow-sm'
               : 'text-slate-600 hover:text-slate-900'
           }`}
         >
@@ -84,7 +105,7 @@ export default function TranslatorInteractiveShell({
           onClick={() => setActiveMode('standard')}
           className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold transition-all ${
             activeMode === 'standard'
-              ? 'bg-white text-indigo-700 shadow-xs'
+              ? 'bg-white text-indigo-700 shadow-sm'
               : 'text-slate-600 hover:text-slate-900'
           }`}
         >

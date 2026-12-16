@@ -77,7 +77,7 @@ export const TargetLanguagePicker: React.FC<TargetLanguagePickerProps> = ({
         type="button"
         disabled={disabled}
         onClick={() => setIsOpen((prev) => !prev)}
-        className="inline-flex items-center gap-1.5 border border-[#cdd3dd] rounded-lg px-2.5 py-1.5 bg-white text-[12.5px] font-semibold text-[#1d2129] hover:border-[#2f6bff] transition-colors focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed shadow-2xs"
+        className="inline-flex items-center gap-1.5 border border-[#cdd3dd] rounded-lg px-2.5 py-1.5 bg-white text-[12.5px] font-semibold text-[#1d2129] hover:border-[#2f6bff] transition-colors focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed shadow-sm"
         aria-haspopup="listbox"
         aria-expanded={isOpen}
       >

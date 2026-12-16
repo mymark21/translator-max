@@ -98,7 +98,7 @@ export default function ComparisonSection() {
           {ROWS.map((row) => (
             <div
               key={row.feature}
-              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs"
+              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
             >
               <div className="font-semibold text-sm text-slate-900 mb-3 pb-2 border-b border-slate-100">
                 {row.feature}
@@ -122,7 +122,7 @@ export default function ComparisonSection() {
         </div>
 
         {/* Desktop & tablet table comparison (md+) */}
-        <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200 shadow-xs">
+        <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50">

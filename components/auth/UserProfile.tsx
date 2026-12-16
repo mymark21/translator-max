@@ -114,7 +114,7 @@ const UserProfile: React.FC = () => {
           />
         ) : (
           <span
-            className={`${box} ${text} flex items-center justify-center rounded-full bg-blue-600 font-semibold text-white`}
+            className={`${box} ${text} flex items-center justify-center rounded-full bg-indigo-600 font-semibold text-white`}
           >
             {initial}
           </span>
@@ -176,7 +176,7 @@ const UserProfile: React.FC = () => {
                 type="button"
                 onClick={handleCheckStatus}
                 disabled={checking}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-3 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <RefreshCw
                   size={14}
@@ -190,7 +190,7 @@ const UserProfile: React.FC = () => {
                 type="button"
                 onClick={handleResend}
                 disabled={resendCooldown > 0 || resending}
-                className="mt-2 flex w-full items-center justify-center gap-2 rounded-md border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-2 flex w-full items-center justify-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Send size={14} aria-hidden="true" />
                 {resending
@@ -214,14 +214,14 @@ const UserProfile: React.FC = () => {
                   {checkMessage}
                 </p>
               ) : null}
-              {resendMessage ? <p className="mt-2 text-xs text-gray-500">{resendMessage}</p> : null}
+              {resendMessage ? <p className="mt-2 text-xs text-slate-500">{resendMessage}</p> : null}
             </div>
           )}
 
           <Link
             href="/profile"
             onClick={() => setIsOpen(false)}
-            className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+            className="flex items-center w-full px-4 py-2 text-sm text-slate-700 hover:bg-slate-100"
           >
             <User size={16} className="mr-2" />
             My Profile
@@ -229,7 +229,7 @@ const UserProfile: React.FC = () => {
           <button
             type="button"
             onClick={logout}
-            className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+            className="flex items-center w-full px-4 py-2 text-sm text-slate-700 hover:bg-slate-100"
           >
             <LogOut size={16} className="mr-2" />
             Sign out

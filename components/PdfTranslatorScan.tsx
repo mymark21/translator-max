@@ -402,7 +402,7 @@ export const ScanModeNotice: React.FC = () => (
 
 /** "Page i / N" while the scanned pages are read. */
 export const ScanProgressText: React.FC<{ progress: ScanProgress }> = ({ progress }) => (
-  <span className="text-gray-600">
+  <span className="text-slate-600">
     Page {Math.min(progress.current, progress.total)} / {progress.total}
   </span>
 );

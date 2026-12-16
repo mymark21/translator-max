@@ -63,25 +63,25 @@ export default function ClientAllTranslatorsPage({ translators }: ClientAllTrans
   const showSearchResults = searchTerm.trim() !== '';
 
   return (
-    <div className="bg-gray-50 py-16">
+    <div className="bg-slate-50 py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h1 className="text-3xl font-bold text-gray-900 mb-4">All Translators</h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
+          <h1 className="text-3xl font-bold text-slate-900 mb-4">All Translators</h1>
+          <p className="text-xl text-slate-600 max-w-3xl mx-auto mb-8">
             Explore our full collection of translation tools for every language and purpose
           </p>
 
           {/* Search Bar */}
           <div className="max-w-2xl mx-auto relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Search size={20} className="text-gray-400" />
+              <Search size={20} className="text-slate-400" />
             </div>
             <input
               type="text"
               value={searchTerm}
               onChange={handleSearchChange}
               placeholder="Search translators by name or description..."
-              className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
             />
           </div>
           
@@ -135,7 +135,7 @@ export default function ClientAllTranslatorsPage({ translators }: ClientAllTrans
             {/* Search Results Header */}
             {searchTerm.trim() !== '' && (
               <div className="text-center mb-6">
-                <p className="text-gray-600">
+                <p className="text-slate-600">
                   {filteredTranslators.length} {filteredTranslators.length === 1 ? 'result' : 'results'} 
                   {searchTerm && ` for "${searchTerm}"`}
                 </p>
@@ -152,15 +152,15 @@ export default function ClientAllTranslatorsPage({ translators }: ClientAllTrans
                 </div>
               ) : (
                 <div className="text-center py-12">
-                  <h2 className="text-2xl font-bold text-gray-900 mb-4">No results found for "{searchTerm}"</h2>
-                  <p className="text-gray-600">
+                  <h2 className="text-2xl font-bold text-slate-900 mb-4">No results found for "{searchTerm}"</h2>
+                  <p className="text-slate-600">
                     Try a different search term or browse our collection of translators.
                   </p>
                 </div>
               )
             ) : (
               <div className="text-center py-12">
-                <p className="text-gray-600">
+                <p className="text-slate-600">
                   Start typing to search for translators...
                 </p>
               </div>

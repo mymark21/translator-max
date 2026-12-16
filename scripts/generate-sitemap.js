@@ -423,8 +423,13 @@ function scanAppDirectory() {
         const stat = fs.statSync(itemPath);
         
         if (stat.isDirectory()) {
-          // 跳过特殊目录
-          if (item.startsWith('[') || item === 'api' || item === 'globals.css') {
+          // 跳过特殊目录及内部 noindex 巡检页
+          if (
+            item.startsWith('[') ||
+            item === 'api' ||
+            item === 'globals.css' ||
+            (basePath === '/test' && item === 'ui-kit')
+          ) {
             return;
           }
           

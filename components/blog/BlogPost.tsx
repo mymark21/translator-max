@@ -22,7 +22,7 @@ export default function BlogPost({ post }: BlogPostProps) {
       <header className="mb-8">
         <h1 className="text-3xl md:text-4xl font-bold mb-4">{post.title}</h1>
         
-        <div className="flex flex-wrap items-center gap-4 text-gray-600 mb-4">
+        <div className="flex flex-wrap items-center gap-4 text-slate-600 mb-4">
           <time dateTime={post.date} className="text-sm">
             {new Date(post.date).toLocaleDateString('en-US', {
               year: 'numeric',
@@ -31,7 +31,7 @@ export default function BlogPost({ post }: BlogPostProps) {
             })}
           </time>
           
-          <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
+          <span className="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm">
             {post.category}
           </span>
         </div>
@@ -39,7 +39,7 @@ export default function BlogPost({ post }: BlogPostProps) {
         {post.tags && post.tags.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {post.tags.map((tag) => (
-              <span key={tag} className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-sm">
+              <span key={tag} className="px-2 py-1 bg-slate-100 text-slate-700 rounded text-sm">
                 #{tag}
               </span>
             ))}

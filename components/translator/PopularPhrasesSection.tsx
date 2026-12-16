@@ -36,7 +36,7 @@ export default function PopularPhrasesSection({
   return (
     <section
       aria-labelledby="popular-phrases-heading"
-      className="mt-8 bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden"
+      className="mt-8 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden"
     >
       <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="popular-phrases-heading" className="text-lg sm:text-xl font-bold text-slate-900">

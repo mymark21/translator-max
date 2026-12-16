@@ -19,7 +19,7 @@ export default function ProCompanionCard({ placement }: ProCompanionCardProps) {
   };
 
   return (
-    <div className="mb-3 rounded-xl border border-gold-200 bg-gold-50/70 p-3.5 shadow-2xs">
+    <div className="mb-3 rounded-xl border border-gold-200 bg-gold-50/70 p-3.5 shadow-sm">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-gold-900">Go Ad-Free with Pro</h3>
         <span className="rounded-md bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-gold-800 border border-gold-200">

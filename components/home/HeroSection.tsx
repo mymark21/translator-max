@@ -9,13 +9,13 @@ export default function HeroSection() {
             Free AI Translator - Instant & Accurate Translation
           </h1>
           <p className="text-xl mb-8 text-slate-600">
-            Experience the power of our advanced AI translator with instant, accurate translations across 60+ languages. 
+            Experience the power of our advanced AI translator with instant, accurate translations across 65+ languages. 
             Auto-detect source languages and get reliable results in seconds.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
             <Link
               href="/translators"
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl shadow-sm transition-colors duration-200"
+              className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl shadow-sm transition-colors duration-200"
             >
               Explore Translators
             </Link>

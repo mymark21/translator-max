@@ -12,8 +12,8 @@ interface BreadcrumbProps {
 
 export default function Breadcrumb({ items }: BreadcrumbProps) {
   return (
-    <nav className="flex items-center space-x-2 text-sm text-gray-600 mb-6">
-      <Link href="/" className="hover:text-blue-600 transition-colors">
+    <nav className="flex items-center space-x-2 text-sm text-slate-600 mb-6">
+      <Link href="/" className="hover:text-indigo-600 transition-colors">
         Home
       </Link>
       
@@ -22,11 +22,11 @@ export default function Breadcrumb({ items }: BreadcrumbProps) {
           <ChevronRight className="w-4 h-4" />
           
           {item.href ? (
-            <Link href={item.href} className="hover:text-blue-600 transition-colors">
+            <Link href={item.href} className="hover:text-indigo-600 transition-colors">
               {item.label}
             </Link>
           ) : (
-            <span className="text-gray-900 font-medium">{item.label}</span>
+            <span className="text-slate-900 font-medium">{item.label}</span>
           )}
         </div>
       ))}

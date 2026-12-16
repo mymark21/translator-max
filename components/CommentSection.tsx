@@ -433,8 +433,8 @@ const CommentSection: React.FC = () => {
         );
       case 'verifying':
         return (
-          <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 text-xs font-medium text-gray-500">
-            <Loader2 size={12} className="animate-spin text-gray-400" aria-hidden="true" />
+          <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-500">
+            <Loader2 size={12} className="animate-spin text-slate-400" aria-hidden="true" />
             {t('comment.status.verifying')}
           </span>
         );
@@ -464,8 +464,8 @@ const CommentSection: React.FC = () => {
       case 'loading':
       default:
         return (
-          <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 text-xs font-medium text-gray-500">
-            <span className="h-1.5 w-1.5 rounded-full bg-gray-400" aria-hidden="true" />
+          <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-500">
+            <span className="h-1.5 w-1.5 rounded-full bg-slate-400" aria-hidden="true" />
             {t('comment.status.protected')}
           </span>
         );
@@ -479,7 +479,7 @@ const CommentSection: React.FC = () => {
     >
       {/* Compact header: a single refined line */}
       <div className="border-b border-indigo-100 bg-white px-5 py-3 sm:px-6">
-        <h2 className="text-lg font-bold tracking-tight text-gray-900">{t('comment.heading')}</h2>
+        <h2 className="text-lg font-bold tracking-tight text-slate-900">{t('comment.heading')}</h2>
       </div>
 
       <div className="space-y-5 px-5 py-4 sm:px-6">
@@ -496,14 +496,14 @@ const CommentSection: React.FC = () => {
                   if (e.target.value.length > 0) setComposerEngaged(true);
                 }}
                 maxLength={1000}
-                className="min-h-[80px] w-full resize-none rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 shadow-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
+                className="min-h-[80px] w-full resize-none rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 shadow-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
                 placeholder={t('comment.inputPlaceholder')}
                 required
               />
 
               {/* Character counter under the textarea */}
               <div className="mt-1 flex items-center justify-end">
-                <span className="text-xs text-gray-400">
+                <span className="text-xs text-slate-400">
                   {t('comment.charCount', { count: comment.length })}
                 </span>
               </div>
@@ -600,7 +600,7 @@ const CommentSection: React.FC = () => {
                     disabled={isSubmitting || !comment.trim()}
                     className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition sm:w-auto ${
                       isSubmitting || !comment.trim()
-                        ? 'cursor-not-allowed bg-gray-200 text-gray-400'
+                        ? 'cursor-not-allowed bg-slate-200 text-slate-400'
                         : 'bg-indigo-600 text-white hover:bg-indigo-700'
                     }`}
                   >
@@ -633,11 +633,11 @@ const CommentSection: React.FC = () => {
                   if (e.target.value.length > 0) setComposerEngaged(true);
                 }}
                 maxLength={1000}
-                className="min-h-[80px] w-full resize-none rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-800 shadow-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
+                className="min-h-[80px] w-full resize-none rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 shadow-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
                 placeholder={t('comment.guestPlaceholder')}
               />
               <div className="mt-1 flex items-center justify-end">
-                <span className="text-xs text-gray-400">
+                <span className="text-xs text-slate-400">
                   {t('comment.charCount', { count: comment.length })}
                 </span>
               </div>
@@ -659,13 +659,13 @@ const CommentSection: React.FC = () => {
             {visibleComments.map((c, i) => (
               <article
                 key={i}
-                className="flex flex-col gap-1 rounded-xl border border-gray-200 bg-gray-50/70 px-3.5 py-2.5"
+                className="flex flex-col gap-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-xs font-semibold text-gray-800">{maskUsername(c.email.split('@')[0])}</span>
-                  <span className="text-[11px] text-gray-400">{new Date(c.created_at).toLocaleDateString()}</span>
+                  <span className="text-xs font-semibold text-slate-800">{maskUsername(c.email.split('@')[0])}</span>
+                  <span className="text-[11px] text-slate-400">{new Date(c.created_at).toLocaleDateString()}</span>
                 </div>
-                <p className="whitespace-pre-wrap break-words text-sm leading-6 text-gray-700">{c.content}</p>
+                <p className="whitespace-pre-wrap break-words text-sm leading-6 text-slate-700">{c.content}</p>
               </article>
             ))}
 
@@ -682,7 +682,7 @@ const CommentSection: React.FC = () => {
             )}
           </div>
         ) : (
-          <p className="rounded-xl border border-dashed border-indigo-200 bg-indigo-50/40 px-4 py-3 text-sm text-gray-600">
+          <p className="rounded-xl border border-dashed border-indigo-200 bg-indigo-50/40 px-4 py-3 text-sm text-slate-600">
             {t('comment.empty')}
           </p>
         )}

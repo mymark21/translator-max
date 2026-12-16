@@ -23,7 +23,8 @@
     "comments:list": "node scripts/comments-db.js list",
     "comments:approve": "node scripts/comments-db.js approve",
     "comments:reject": "node scripts/comments-db.js reject",
-    "comments:approve-all": "node scripts/comments-db.js approve-all"
+    "comments:approve-all": "node scripts/comments-db.js approve-all",
+    "lint:ui": "node scripts/lint-ui.js"
   },
   "dependencies": {
     "@creem_io/nextjs": "^0.6.4",

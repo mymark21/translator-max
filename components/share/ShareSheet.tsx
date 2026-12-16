@@ -143,7 +143,7 @@ export default function ShareSheet({
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>
             <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
-              <Share2 size={18} className="text-blue-600" />
+              <Share2 size={18} className="text-indigo-600" />
               {isPro
                 ? 'Share Translator Max'
                 : `Share & get ${SHARE_BONUS_PER_SHARE} more translations`}
@@ -173,7 +173,7 @@ export default function ShareSheet({
           value={template}
           onChange={(event) => handleEdit(event.target.value)}
           rows={3}
-          className="mt-1 w-full resize-none rounded-lg border border-slate-200 p-2.5 text-sm text-slate-800 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100"
+          className="mt-1 w-full resize-none rounded-lg border border-slate-200 p-2.5 text-sm text-slate-800 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
         />
 
         <div className="mt-3 flex flex-wrap items-center gap-2.5">

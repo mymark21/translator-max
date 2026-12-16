@@ -355,8 +355,8 @@ function HyperTranslatorInner() {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-lg border border-gray-200 p-6">
-      <h3 className="text-xl font-bold text-gray-900 mb-6">{t('hyperTranslator.title')}</h3>
+    <div className="bg-white rounded-lg shadow-lg border border-slate-200 p-6">
+      <h3 className="text-xl font-bold text-slate-900 mb-6">{t('hyperTranslator.title')}</h3>
       
       {/* Warning for guests and unverified users after 3+ uses */}
       {!isVerifiedUser && hyperClickCount >= HYPER_DAILY_LIMIT && (
@@ -410,28 +410,28 @@ function HyperTranslatorInner() {
       
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <div>
-          <h4 className="text-lg font-medium text-gray-700 mb-3">{t('hyperTranslator.fields.original')}</h4>
+          <h4 className="text-lg font-medium text-slate-700 mb-3">{t('hyperTranslator.fields.original')}</h4>
           <textarea
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
             placeholder={t('hyperTranslator.placeholders.input')}
-            className="w-full h-64 p-4 border-2 border-gray-300 rounded-lg resize-none focus:outline-none focus:border-blue-500 transition-colors"
+            className="w-full h-64 p-4 border-2 border-slate-300 rounded-lg resize-none focus:outline-none focus:border-indigo-500 transition-colors"
           />
         </div>
         
         <div>
-          <h4 className="text-lg font-medium text-gray-700 mb-3">{t('hyperTranslator.fields.result')}</h4>
+          <h4 className="text-lg font-medium text-slate-700 mb-3">{t('hyperTranslator.fields.result')}</h4>
           <div className="relative">
             <textarea
               value={outputText}
               readOnly
               placeholder={t('hyperTranslator.placeholders.output')}
-              className="w-full h-64 p-4 border-2 border-gray-300 rounded-lg resize-none bg-gray-50"
+              className="w-full h-64 p-4 border-2 border-slate-300 rounded-lg resize-none bg-slate-50"
             />
             <button
               onClick={copyResult}
               disabled={!outputText}
-              className="absolute bottom-3 right-3 p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="absolute bottom-3 right-3 p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               title={t('hyperTranslator.buttons.copyTitle')}
             >
               {copied ? (
@@ -454,12 +454,12 @@ function HyperTranslatorInner() {
             <button
               onClick={startTranslation}
               disabled={isTranslating || (!isVerifiedUser && hyperClickCount >= HYPER_DAILY_LIMIT)}
-              className="px-8 py-3 bg-blue-500 text-white font-semibold rounded-lg hover:bg-blue-600 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+              className="px-8 py-3 bg-indigo-500 text-white font-semibold rounded-lg hover:bg-indigo-600 transition-colors disabled:bg-slate-400 disabled:cursor-not-allowed"
             >
             {isTranslating ? t('hyperTranslator.buttons.working') : t('hyperTranslator.buttons.start')}
           </button>
           {!isVerifiedUser && hyperClickCount >= HYPER_DAILY_LIMIT && (
-            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-1 bg-gray-800 text-white text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap pointer-events-none">
+            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-1 bg-slate-800 text-white text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap pointer-events-none">
               {t('hyperTranslator.withheldTooltip')}
               <div className="absolute top-full left-1/2 transform -translate-x-1/2 -mt-1">
                 <div className="border-4 border-transparent border-t-gray-800"></div>
@@ -471,23 +471,23 @@ function HyperTranslatorInner() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">{t('hyperTranslator.fields.steps')}</label>
+          <label className="block text-sm font-medium text-slate-700 mb-2">{t('hyperTranslator.fields.steps')}</label>
           <input
             type="number"
             value={translateTimes}
             onChange={(e) => setTranslateTimes(parseInt(e.target.value) || 1)}
             min="1"
             max="20"
-            className="w-full p-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+            className="w-full p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500"
           />
         </div>
         
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">{t('hyperTranslator.fields.language')}</label>
+          <label className="block text-sm font-medium text-slate-700 mb-2">{t('hyperTranslator.fields.language')}</label>
           <select
             value={endLang}
             onChange={(e) => setEndLang(e.target.value)}
-            className="w-full p-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+            className="w-full p-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500"
           >
             <option value="en">English</option>
             <option value="zh-cn">Chinese (Simplified)</option>
@@ -532,24 +532,24 @@ function HyperTranslatorInner() {
 
       {showProgress && (
         <div className="mb-6">
-          <div className="w-full h-8 bg-gray-200 rounded-lg overflow-hidden mb-3">
+          <div className="w-full h-8 bg-slate-200 rounded-lg overflow-hidden mb-3">
             <div 
-              className="h-full bg-blue-600 flex items-center justify-center text-white font-semibold transition-all duration-300"
+              className="h-full bg-indigo-600 flex items-center justify-center text-white font-semibold transition-all duration-300"
               style={{ width: `${progress}%` }}
             >
               {Math.round(progress)}%
             </div>
           </div>
-          <div className="text-center text-gray-600 text-sm">{statusText}</div>
+          <div className="text-center text-slate-600 text-sm">{statusText}</div>
         </div>
       )}
 
       {logs.length > 0 && (
-        <div className="max-h-48 overflow-y-auto bg-gray-50 border border-gray-200 rounded-lg p-4">
+        <div className="max-h-48 overflow-y-auto bg-slate-50 border border-slate-200 rounded-lg p-4">
           {logs.map((log, index) => (
             <div
               key={index}
-              className={`p-2 mb-1 text-sm border-l-3 ${log.isError ? 'border-red-500 bg-red-50 text-red-700' : 'border-blue-500 bg-white'}`}
+              className={`p-2 mb-1 text-sm border-l-3 ${log.isError ? 'border-red-500 bg-red-50 text-red-700' : 'border-indigo-500 bg-white'}`}
               style={{ borderLeftWidth: '3px' }}
             >
               {log.message}
@@ -558,9 +558,9 @@ function HyperTranslatorInner() {
         </div>
       )}
 
-      <div className="mt-6 p-4 bg-blue-50 rounded-lg">
-        <h4 className="font-semibold text-gray-900 mb-3">{t('hyperTranslator.info.overviewTitle')}</h4>
-        <div className="text-sm text-gray-700 space-y-2">
+      <div className="mt-6 p-4 bg-indigo-50 rounded-lg">
+        <h4 className="font-semibold text-slate-900 mb-3">{t('hyperTranslator.info.overviewTitle')}</h4>
+        <div className="text-sm text-slate-700 space-y-2">
           {overviewItems.map((item, index) => (
             <p key={`${item.title}-${index}`}>
               <strong>{item.title}</strong> {item.body}
@@ -570,8 +570,8 @@ function HyperTranslatorInner() {
       </div>
       
       <div className="mt-6 p-4 bg-slate-50 border border-slate-200 rounded-lg">
-        <h4 className="font-semibold text-gray-900 mb-3">{t('hyperTranslator.info.nextTitle')}</h4>
-        <div className="text-sm text-gray-700 space-y-2">
+        <h4 className="font-semibold text-slate-900 mb-3">{t('hyperTranslator.info.nextTitle')}</h4>
+        <div className="text-sm text-slate-700 space-y-2">
           {nextItems.map((item, index) => (
             <p key={`${item.title}-${index}`}>
               <strong>{item.title}</strong> {item.body}
@@ -610,7 +610,7 @@ const HyperTranslator: React.FC<HyperTranslatorProps> = ({ locale }) => {
   }
 
   if (!messages) {
-    return <div className="text-gray-500">Loading…</div>;
+    return <div className="text-slate-500">Loading…</div>;
   }
 
   return (

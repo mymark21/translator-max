@@ -25,7 +25,7 @@ export const PdfProgressView: React.FC<PdfProgressViewProps> = ({
   return (
     <div className={`flex flex-col gap-2.5 p-4 sm:p-5 ${className}`}>
       {/* Progress Box */}
-      <div className="border border-[#e4e7ed] rounded-[9px] p-3.5 bg-white shadow-2xs">
+      <div className="border border-[#e4e7ed] rounded-[9px] p-3.5 bg-white shadow-sm">
         <div className="flex items-center gap-2 text-[12.5px] font-semibold text-[#1d2129]">
           <span>
             Translating page {currentPage} of {totalPages}
@@ -72,7 +72,7 @@ export const PdfProgressView: React.FC<PdfProgressViewProps> = ({
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex items-center justify-center border border-[#cdd3dd] bg-white rounded-lg px-3 py-1.5 text-xs font-semibold text-[#1d2129] hover:bg-slate-50 transition-colors shadow-2xs"
+          className="inline-flex items-center justify-center border border-[#cdd3dd] bg-white rounded-lg px-3 py-1.5 text-xs font-semibold text-[#1d2129] hover:bg-slate-50 transition-colors shadow-sm"
         >
           Cancel
         </button>

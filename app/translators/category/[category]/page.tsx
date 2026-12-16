@@ -113,7 +113,7 @@ export default async function CategoryHubPage({ params }: CategoryPageProps) {
           __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c'),
         }}
       />
-      <div className="bg-gray-50 py-10 sm:py-14">
+      <div className="bg-slate-50 py-10 sm:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumb" className="mb-6">
             <ol className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-slate-500">
@@ -165,7 +165,7 @@ export default async function CategoryHubPage({ params }: CategoryPageProps) {
                     aria-current={isActive ? 'page' : undefined}
                     className={`inline-flex items-center rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors ${
                       isActive
-                        ? 'bg-indigo-600 text-white shadow-xs'
+                        ? 'bg-indigo-600 text-white shadow-sm'
                         : 'bg-white border border-slate-200 text-slate-700 hover:border-indigo-300 hover:text-indigo-700'
                     }`}
                   >

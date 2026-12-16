@@ -58,8 +58,8 @@ export default function Pagination({ currentPage, totalPages, onPageChange }: Pa
         className={`
           flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors
           ${currentPage === 1
-            ? 'text-gray-400 cursor-not-allowed'
-            : 'text-gray-700 hover:text-indigo-600 hover:bg-indigo-50'
+            ? 'text-slate-400 cursor-not-allowed'
+            : 'text-slate-700 hover:text-indigo-600 hover:bg-indigo-50'
           }
         `}
       >
@@ -72,7 +72,7 @@ export default function Pagination({ currentPage, totalPages, onPageChange }: Pa
         {pageNumbers.map((page, index) => (
           <React.Fragment key={index}>
             {page === '...' ? (
-              <span className="px-3 py-2 text-gray-500">...</span>
+              <span className="px-3 py-2 text-slate-500">...</span>
             ) : (
               <button
                 onClick={() => onPageChange(page as number)}
@@ -80,7 +80,7 @@ export default function Pagination({ currentPage, totalPages, onPageChange }: Pa
                   px-3 py-2 text-sm font-medium rounded-lg transition-colors
                   ${currentPage === page
                     ? 'bg-indigo-600 text-white'
-                    : 'text-gray-700 hover:text-indigo-600 hover:bg-indigo-50'
+                    : 'text-slate-700 hover:text-indigo-600 hover:bg-indigo-50'
                   }
                 `}
               >
@@ -98,8 +98,8 @@ export default function Pagination({ currentPage, totalPages, onPageChange }: Pa
         className={`
           flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors
           ${currentPage === totalPages
-            ? 'text-gray-400 cursor-not-allowed'
-            : 'text-gray-700 hover:text-indigo-600 hover:bg-indigo-50'
+            ? 'text-slate-400 cursor-not-allowed'
+            : 'text-slate-700 hover:text-indigo-600 hover:bg-indigo-50'
           }
         `}
       >

@@ -198,7 +198,7 @@ export default function FeatureRequestsPage() {
   };
   
   return (
-    <div className="bg-gray-50 min-h-screen py-16">
+    <div className="bg-slate-50 min-h-screen py-16">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link 
           href="/" 
@@ -209,10 +209,10 @@ export default function FeatureRequestsPage() {
         </Link>
 
         <div className="bg-white rounded-lg shadow-md p-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-6">Feature Requests</h1>
+          <h1 className="text-3xl font-bold text-slate-900 mb-6">Feature Requests</h1>
           
           <div className="prose max-w-none mb-8">
-            <p className="text-gray-700">
+            <p className="text-slate-700">
               Have an idea for a new feature? We'd love to hear it! Your feedback helps us make Translator Max better for everyone.
             </p>
           </div>
@@ -233,7 +233,7 @@ export default function FeatureRequestsPage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
-                <label htmlFor="name" className="block text-gray-700 font-medium mb-2">
+                <label htmlFor="name" className="block text-slate-700 font-medium mb-2">
                   Your Name:
                 </label>
                 <input
@@ -242,13 +242,13 @@ export default function FeatureRequestsPage() {
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
-                  className={`w-full p-3 border ${errors.name ? 'border-red-500' : 'border-gray-300'} rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500`}
+                  className={`w-full p-3 border ${errors.name ? 'border-red-500' : 'border-slate-300'} rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500`}
                 />
                 {errors.name && <p className="mt-1 text-red-500 text-sm">{errors.name}</p>}
               </div>
               
               <div>
-                <label htmlFor="email" className="block text-gray-700 font-medium mb-2">
+                <label htmlFor="email" className="block text-slate-700 font-medium mb-2">
                   Your Email:
                 </label>
                 <input
@@ -257,13 +257,13 @@ export default function FeatureRequestsPage() {
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  className={`w-full p-3 border ${errors.email ? 'border-red-500' : 'border-gray-300'} rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500`}
+                  className={`w-full p-3 border ${errors.email ? 'border-red-500' : 'border-slate-300'} rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500`}
                 />
                 {errors.email && <p className="mt-1 text-red-500 text-sm">{errors.email}</p>}
               </div>
               
               <div>
-                <label htmlFor="featureRequest" className="block text-gray-700 font-medium mb-2">
+                <label htmlFor="featureRequest" className="block text-slate-700 font-medium mb-2">
                   Feature Request:
                 </label>
                 <textarea
@@ -271,14 +271,14 @@ export default function FeatureRequestsPage() {
                   name="featureRequest"
                   value={formData.featureRequest}
                   onChange={handleChange}
-                  className={`w-full p-3 border ${errors.featureRequest ? 'border-red-500' : 'border-gray-300'} rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 min-h-32`}
+                  className={`w-full p-3 border ${errors.featureRequest ? 'border-red-500' : 'border-slate-300'} rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 min-h-32`}
                   placeholder="Describe the feature you'd like to see..."
                 />
                 {errors.featureRequest && <p className="mt-1 text-red-500 text-sm">{errors.featureRequest}</p>}
               </div>
               
               <div>
-                <label htmlFor="useCase" className="block text-gray-700 font-medium mb-2">
+                <label htmlFor="useCase" className="block text-slate-700 font-medium mb-2">
                   Use Case (Optional):
                 </label>
                 <textarea
@@ -286,7 +286,7 @@ export default function FeatureRequestsPage() {
                   name="useCase"
                   value={formData.useCase}
                   onChange={handleChange}
-                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 min-h-24"
+                  className="w-full p-3 border border-slate-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 min-h-24"
                   placeholder="How would you use this feature? Why is it important to you?"
                 />
               </div>
@@ -294,7 +294,7 @@ export default function FeatureRequestsPage() {
               <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                 <div className="space-y-1.5">
                   {!turnstileToken && (
-                    <p className="text-sm text-gray-500">Please click the verification box first.</p>
+                    <p className="text-sm text-slate-500">Please click the verification box first.</p>
                   )}
                   <TurnstileWidget
                     onReady={(handle) => {

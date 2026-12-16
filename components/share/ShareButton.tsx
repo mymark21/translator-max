@@ -27,7 +27,7 @@ export default function ShareButton({ context, variant = 'icon', className = '' 
         onClick={() => openShare({ context })}
         aria-label={`Share and get ${SHARE_BONUS_PER_SHARE} more translations`}
         title={`Share and get ${SHARE_BONUS_PER_SHARE} more translations`}
-        className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-blue-600 ${className}`}
+        className={`inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-indigo-600 ${className}`}
       >
         <Share2 size={16} />
       </button>
@@ -39,7 +39,7 @@ export default function ShareButton({ context, variant = 'icon', className = '' 
       <button
         type="button"
         onClick={() => openShare({ context })}
-        className={`inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-blue-700 ${className}`}
+        className={`inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-indigo-700 ${className}`}
       >
         <Share2 size={14} />
         Share for {SHARE_BONUS_PER_SHARE} more

@@ -21,7 +21,7 @@ export default function AlphabetFilter({ activeLetter }: AlphabetFilterProps) {
             w-8 h-8 flex items-center justify-center rounded-full
             ${activeLetter === letter 
               ? 'bg-indigo-600 text-white' 
-              : 'bg-gray-100 text-gray-700 hover:bg-indigo-100 hover:text-indigo-700'}
+              : 'bg-slate-100 text-slate-700 hover:bg-indigo-100 hover:text-indigo-700'}
             transition-colors duration-200
           `}
         >
@@ -34,7 +34,7 @@ export default function AlphabetFilter({ activeLetter }: AlphabetFilterProps) {
           px-3 h-8 flex items-center justify-center rounded-full
           ${activeLetter === 'special' 
             ? 'bg-indigo-600 text-white' 
-            : 'bg-gray-100 text-gray-700 hover:bg-indigo-100 hover:text-indigo-700'}
+            : 'bg-slate-100 text-slate-700 hover:bg-indigo-100 hover:text-indigo-700'}
           transition-colors duration-200
         `}
       >

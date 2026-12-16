@@ -134,7 +134,7 @@ export default function CreatePage() {
   const isLoading = stage === 'publishing';
 
   return (
-    <div className="relative bg-gray-50 py-16">
+    <div className="relative bg-slate-50 py-16">
       {/* Loading overlay */}
       {stage === 'generating' && (
         <div className="absolute inset-0 bg-white/50 z-10 flex flex-col items-center justify-center">
@@ -144,8 +144,8 @@ export default function CreatePage() {
       )}
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h1 className="text-3xl font-bold text-gray-900 mb-4">Create Your Own Translator</h1>
-          <p className="text-lg text-gray-600">
+          <h1 className="text-3xl font-bold text-slate-900 mb-4">Create Your Own Translator</h1>
+          <p className="text-lg text-slate-600">
             Describe your idea — AI will turn it into a fully detailed translator.
           </p>
         </div>
@@ -156,8 +156,8 @@ export default function CreatePage() {
               <div className="bg-indigo-100 p-4 rounded-full mb-4">
                 <LogIn size={32} className="text-indigo-600" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-800 mb-4">Login Required</h2>
-              <p className="text-gray-600 mb-6 max-w-md">You need to be logged in to create a translator.</p>
+              <h2 className="text-2xl font-bold text-slate-800 mb-4">Login Required</h2>
+              <p className="text-slate-600 mb-6 max-w-md">You need to be logged in to create a translator.</p>
               <LoginButton />
             </div>
           </div>
@@ -166,14 +166,14 @@ export default function CreatePage() {
             <form onSubmit={handleGenerate}>
               {/* Name field - dimmed after generation */}
               <div className={`mb-6 transition-opacity duration-300 ${isGenerated ? 'opacity-40 pointer-events-none' : ''}`}>
-                <label htmlFor="name" className="block text-gray-700 font-medium mb-2">Translator Name:</label>
+                <label htmlFor="name" className="block text-slate-700 font-medium mb-2">Translator Name:</label>
                 <input
                   type="text"
                   id="name"
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
-                  className={`w-full p-3 border ${errors.name ? 'border-red-500' : 'border-gray-300'} rounded-md focus:ring-2 focus:ring-indigo-500`}
+                  className={`w-full p-3 border ${errors.name ? 'border-red-500' : 'border-slate-300'} rounded-md focus:ring-2 focus:ring-indigo-500`}
                   placeholder="e.g., Pirate Speak Translator"
                 />
                 {errors.name && <p className="mt-1 text-red-500 text-sm">{errors.name}</p>}
@@ -181,22 +181,22 @@ export default function CreatePage() {
 
               {/* Description field - dimmed after generation */}
               <div className={`mb-6 transition-opacity duration-300 ${isGenerated ? 'opacity-40 pointer-events-none' : ''}`}>
-                <label htmlFor="description" className="block text-gray-700 font-medium mb-2">
-                  Description: <span className="text-gray-400 font-normal">(optional)</span>
+                <label htmlFor="description" className="block text-slate-700 font-medium mb-2">
+                  Description: <span className="text-slate-400 font-normal">(optional)</span>
                 </label>
                 <textarea
                   id="description"
                   name="description"
                   value={formData.description}
                   onChange={handleChange}
-                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 min-h-24"
+                  className="w-full p-3 border border-slate-300 rounded-md focus:ring-2 focus:ring-indigo-500 min-h-24"
                   placeholder="Briefly describe what your translator does..."
                 />
               </div>
 
               {/* Rules field - always active */}
               <div className="mb-6">
-                <label htmlFor="rules" className="block text-gray-700 font-medium mb-2">
+                <label htmlFor="rules" className="block text-slate-700 font-medium mb-2">
                   Translation Rules:
                   {isGenerated && <span className="ml-2 text-green-600 text-sm font-normal">✓ AI enhanced</span>}
                 </label>
@@ -205,7 +205,7 @@ export default function CreatePage() {
                   name="rules"
                   value={formData.rules}
                   onChange={handleChange}
-                  className={`w-full p-3 border ${errors.rules ? 'border-red-500' : isGenerated ? 'border-green-400 ring-2 ring-green-100' : 'border-gray-300'} rounded-md focus:ring-2 focus:ring-indigo-500 min-h-48`}
+                  className={`w-full p-3 border ${errors.rules ? 'border-red-500' : isGenerated ? 'border-green-400 ring-2 ring-green-100' : 'border-slate-300'} rounded-md focus:ring-2 focus:ring-indigo-500 min-h-48`}
                   placeholder="Explain how your translator works..."
                 />
                 {errors.rules && <p className="mt-1 text-red-500 text-sm">{errors.rules}</p>}
@@ -243,7 +243,7 @@ export default function CreatePage() {
                     type="button"
                     onClick={() => setStage('form')}
                     disabled={isLoading}
-                    className="flex-1 border border-gray-300 text-gray-700 px-6 py-3 rounded-md hover:bg-gray-50 transition-colors font-medium disabled:opacity-40"
+                    className="flex-1 border border-slate-300 text-slate-700 px-6 py-3 rounded-md hover:bg-slate-50 transition-colors font-medium disabled:opacity-40"
                   >
                     Edit Again
                   </button>

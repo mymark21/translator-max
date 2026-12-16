@@ -11,7 +11,7 @@ export default function ClientHyperTranslatorTest() {
   return (
     <div>
       <div className="flex items-center gap-3 mb-6">
-        <label htmlFor="locale" className="text-sm text-gray-700">Locale:</label>
+        <label htmlFor="locale" className="text-sm text-slate-700">Locale:</label>
         <select
           id="locale"
           value={locale}
@@ -22,7 +22,7 @@ export default function ClientHyperTranslatorTest() {
             <option key={loc} value={loc}>{loc}</option>
           ))}
         </select>
-        <span className="text-xs text-gray-500">Switch to preview messages</span>
+        <span className="text-xs text-slate-500">Switch to preview messages</span>
       </div>
       <HyperTranslator locale={locale as any} />
     </div>

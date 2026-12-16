@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { ArrowLeft, Sparkles } from 'lucide-react';
 import { useAuth } from '../../../contexts/AuthContext';
 import TranslationArea from '../../../components/TranslationArea';
-import AdSlot from '../../../components/ads/AdSlot';
+import ToolPageLayout from '../../../components/layout/ToolPageLayout';
 import { AD_CONFIG, AD_SIZES } from '../../../lib/adConfig';
 import { TranslatorI18nProvider } from '../../../components/translator/TranslatorI18nProvider';
 
@@ -29,9 +29,11 @@ function MyTranslatorContent({
   creatorIsPro: boolean;
 }) {
   return (
-    <div className="bg-gray-50 pb-16">
-      <section className="bg-white py-8 border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <ToolPageLayout
+      className="bg-slate-50"
+      headerAlign="left"
+      header={
+        <>
           <Link href="/profile" className="inline-flex items-center text-slate-500 hover:text-slate-800 mb-2 transition-colors">
             <ArrowLeft size={16} className="mr-2" />
             My Translators
@@ -41,7 +43,7 @@ function MyTranslatorContent({
               <h1 className="text-2xl md:text-3xl font-bold text-slate-900">{translator.title}</h1>
               {creatorIsPro && (
                 <span
-                  className="pro-gold-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold shadow-2xs"
+                  className="pro-gold-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm"
                   title="This translator is hosted by a Pro creator — ads are 100% removed for all visitors."
                 >
                   <Sparkles size={13} className="text-gold-600" />
@@ -53,34 +55,19 @@ function MyTranslatorContent({
               <p className="text-sm text-slate-600 mb-2">{translator.description}</p>
             )}
           </div>
-        </div>
-      </section>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Creator Privilege: ads are stripped on the creator's own custom
-            translators when that creator holds Translator Pro. */}
-        <div className="mb-6">
-          <AdSlot
-            slot={AD_CONFIG.SLOTS.TRANSLATOR_BEFORE_TOOL}
-            sizes={AD_SIZES.LEADERBOARD}
-            className="hidden lg:block w-full"
-            suppressed={creatorIsPro}
-          />
-        </div>
-
-        <TranslationArea
-          translatorId={translator.slug}
-          customRules={translator.rules}
-        />
-
-        <AdSlot
-          slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL}
-          sizes={AD_SIZES.RECTANGLE}
-          className="my-8 lg:hidden"
-          suppressed={creatorIsPro}
-        />
-      </div>
-    </div>
+        </>
+      }
+      beforeToolAd={{
+        slot: AD_CONFIG.SLOTS.TRANSLATOR_BEFORE_TOOL,
+        sizes: AD_SIZES.TOP_STRIP,
+        suppressed: creatorIsPro,
+      }}
+    >
+      <TranslationArea
+        translatorId={translator.slug}
+        customRules={translator.rules}
+      />
+    </ToolPageLayout>
   );
 }
 
@@ -145,7 +132,7 @@ export default function MyTranslatorPage() {
   if (!user) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center">
-        <p className="text-gray-500 text-lg">Please sign in to access this translator.</p>
+        <p className="text-slate-500 text-lg">Please sign in to access this translator.</p>
         <Link href="/" className="mt-4 inline-block text-indigo-600 hover:underline">Go Home</Link>
       </div>
     );
@@ -154,7 +141,7 @@ export default function MyTranslatorPage() {
   if (translator.email !== user.email) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center">
-        <p className="text-gray-500 text-lg">You don't have access to this translator.</p>
+        <p className="text-slate-500 text-lg">You don't have access to this translator.</p>
         <Link href="/profile" className="mt-4 inline-block text-indigo-600 hover:underline">Back to Profile</Link>
       </div>
     );

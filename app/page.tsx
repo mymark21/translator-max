@@ -3,21 +3,15 @@ import LanguageTranslator from "@/components/LanguageTranslator";
 import HomeJsonLd from "@/components/seo/HomeJsonLd";
 // Homepage comment section disabled on 2026-11-18; other pages still use it.
 // import LazyCommentSection from "@/components/LazyCommentSection";
-import AboutSection from "@/components/home/AboutSection";
-import FeaturesSection from "@/components/home/FeaturesSection";
-import TranslationTypesSection from "@/components/home/TranslationTypesSection";
-import UseCasesSection from "@/components/home/UseCasesSection";
-import FeaturedTranslatorsSection from "@/components/home/FeaturedTranslatorsSection";
 import ComparisonSection from "@/components/home/ComparisonSection";
 import FAQSection from "@/components/home/FAQSection";
 import BlogSection from "@/components/home/BlogSection";
-import TechnicalFeaturesSection from "@/components/home/TechnicalFeaturesSection";
 import CTASection from "@/components/home/CTASection";
 import AllTranslatorsPreview from "@/components/home/AllTranslatorsPreview";
 import PopularLanguagePairs from "@/components/home/PopularLanguagePairs";
 import HomePricingSection from "@/components/home/HomePricingSection";
 import AdSlot from "@/components/ads/AdSlot";
-import ProCompanionCard from "@/components/ads/ProCompanionCard";
+import ToolPageLayout from "@/components/layout/ToolPageLayout";
 import { AD_CONFIG, AD_SIZES } from "@/lib/adConfig";
 import { SITE_URL } from "@/lib/siteConfig";
 
@@ -39,59 +33,38 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <div className="bg-gray-50">
+    <div className="bg-slate-50">
       <HomeJsonLd />
-      {/* Language Translator Section */}
-      <section id="language-translator" className="bg-white pt-4 sm:pt-5 pb-10 sm:pb-14 border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="xl:flex xl:items-start xl:gap-6">
-            {/* Primary interaction workspace */}
-            <div className="w-full xl:flex-1 min-w-0">
-              <div className="mb-3 sm:mb-4 text-center">
-                <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 mb-1 tracking-tight">
-                  Free AI Translator — Fast, Natural &amp; Context-Aware
-                </h1>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-3xl mx-auto">
-                  65+ languages with instant streaming, 5 AI tones, voice playback, and layout-preserving PDF, Markdown &amp; TXT file translation.
-                </p>
-              </div>
-              <LanguageTranslator />
-              <AdSlot
-                slot={AD_CONFIG.SLOTS.HOME_AFTER_TOOL}
-                sizes={AD_SIZES.BANNER}
-                className="mt-5 mb-2 sm:mt-6 sm:mb-2"
-              />
+      <ToolPageLayout
+        headerAlign="center"
+        header={
+          <>
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 mb-2 tracking-tight">
+              Free AI Translator — Fast, Natural &amp; Context-Aware
+            </h1>
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto">
+              65+ languages with instant streaming, 5 AI tones, voice playback, and layout-preserving PDF, Markdown &amp; TXT file translation.
+            </p>
+          </>
+        }
+        beforeToolAd={{ slot: AD_CONFIG.SLOTS.TRANSLATOR_BEFORE_TOOL, sizes: AD_SIZES.TOP_STRIP }}
+        belowFold={
+          <div className="cv-auto bg-slate-50">
+            <AllTranslatorsPreview />
+            <PopularLanguagePairs />
+            <ComparisonSection />
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex justify-center">
+              <AdSlot slot={AD_CONFIG.SLOTS.HOME_MID_CONTENT} sizes={AD_SIZES.BANNER} />
             </div>
-
-            {/* Right column: sticky companion Pro CTA + 300x250 rectangle on xl+ desktop (≥1280px) */}
-            <aside className="hidden xl:block w-full xl:w-[314px] shrink-0 xl:sticky xl:top-20">
-              <ProCompanionCard placement="home_sidebar" />
-              <AdSlot
-                slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR}
-                sizes={AD_SIZES.RECTANGLE}
-              />
-            </aside>
+            <HomePricingSection />
+            <FAQSection />
+            <BlogSection />
+            <CTASection />
           </div>
-        </div>
-      </section>
-      <div className="cv-auto">
-        <AllTranslatorsPreview />
-        <PopularLanguagePairs />
-        <ComparisonSection />
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <AdSlot slot={AD_CONFIG.SLOTS.HOME_MID_CONTENT} sizes={AD_SIZES.BANNER} />
-        </div>
-        <AboutSection />
-        <FeaturesSection />
-        <TranslationTypesSection />
-        <HomePricingSection />
-        <UseCasesSection />
-        <FeaturedTranslatorsSection />
-        <FAQSection />
-        <BlogSection />
-        <TechnicalFeaturesSection />
-        <CTASection />
-      </div>
+        }
+      >
+        <LanguageTranslator />
+      </ToolPageLayout>
     </div>
   );
 }

@@ -12,8 +12,8 @@ import { listTranslatorsTemp, getTranslatorByIdTemp } from '../../lib/translator
 import { TranslatorI18nProvider } from '../../components/translator/TranslatorI18nProvider';
 import TranslatorLocaleSwitcher from '../../components/translator/TranslatorLocaleSwitcher';
 import TranslatorInteractiveShell from '../../components/translator/TranslatorInteractiveShell';
+import ToolPageLayout from '../../components/layout/ToolPageLayout';
 import PopularPhrasesSection from '../../components/translator/PopularPhrasesSection';
-import ProSidebarCta from '../../components/translator/ProSidebarCta';
 import { getMessageFromDictionary, getTranslatorMessages } from '../../lib/translatorI18n';
 import { getLocalizedTranslator } from '../../lib/translatorContent';
 import {
@@ -230,6 +230,163 @@ export async function renderTranslatorPage(translatorId: string, locale: Transla
 
   const hasHyper = Boolean(hyperEnabledIds?.includes(localizedTranslator.id));
 
+  const header = (
+    <>
+      <nav aria-label="Breadcrumb" className="mb-3">
+        <ol className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-slate-500">
+          <li>
+            <Link href="/" className="hover:text-slate-900 transition-colors">
+              Home
+            </Link>
+          </li>
+          <li aria-hidden="true">
+            <ChevronRight size={14} className="text-slate-400" />
+          </li>
+          <li>
+            <Link href="/translators" className="hover:text-slate-900 transition-colors">
+              All Translators
+            </Link>
+          </li>
+          {experience.category.id !== 'general' && (
+            <>
+              <li aria-hidden="true">
+                <ChevronRight size={14} className="text-slate-400" />
+              </li>
+              <li>
+                <Link
+                  href={`/translators/category/${experience.category.slug}`}
+                  className="hover:text-slate-900 transition-colors"
+                >
+                  {experience.category.shortLabel}
+                </Link>
+              </li>
+            </>
+          )}
+          <li aria-hidden="true">
+            <ChevronRight size={14} className="text-slate-400" />
+          </li>
+          <li
+            aria-current="page"
+            className="font-medium text-slate-800 truncate max-w-[180px] sm:max-w-xs md:max-w-md"
+          >
+            {localizedTranslator.name}
+          </li>
+        </ol>
+      </nav>
+
+      <div className="flex items-start justify-between gap-4 mb-1.5">
+        <h1 className="text-2xl md:text-3xl font-bold text-slate-900 min-w-0 flex-1 break-words tracking-tight">
+          {localizedTranslator.name}
+        </h1>
+        <div className="shrink-0 pt-0.5 sm:pt-1">
+          <TranslatorLocaleSwitcher
+            translatorId={localizedTranslator.id}
+            availableLocales={availableLocales}
+          />
+        </div>
+      </div>
+
+      <p className="text-sm text-slate-600 leading-relaxed mb-3">
+        {localizedTranslator.shortDescription}
+      </p>
+
+      {(experience.category.id !== 'general' || reverseTranslator) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {experience.category.id !== 'general' && (
+            <Link
+              href={`/translators/category/${experience.category.slug}`}
+              className="inline-flex items-center rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-colors"
+            >
+              {experience.category.label}
+            </Link>
+          )}
+          {reverseTranslator && (
+            <Link
+              href={buildTranslatorUrl(
+                reverseTranslator.id,
+                isLocaleEnabledForTranslator(reverseTranslator.id, locale)
+                  ? locale
+                  : DEFAULT_TRANSLATOR_LOCALE
+              )}
+              className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/70 px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100 transition-colors"
+            >
+              <ArrowLeftRight size={12} />
+              <span>{reverseTranslator.name}</span>
+            </Link>
+          )}
+        </div>
+      )}
+    </>
+  );
+
+  const belowFold = (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <PopularPhrasesSection
+        translatorName={localizedTranslator.name}
+        sourceLabel={experience.sourceLabel}
+        targetLabel={experience.targetLabel}
+        samplePairs={experience.samplePairs}
+      />
+
+      <section className="mt-10 sm:mt-12">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-xl font-medium text-slate-600 mb-6 tracking-wide">
+            {tServer(messages, 'translatorPage.aboutHeading')}
+          </h2>
+          <MarkdownRenderer content={localizedTranslator.description} />
+        </div>
+      </section>
+
+      {experience.isEntertainment && (
+        <div className="bg-slate-100/80 border border-slate-200 rounded-xl p-3.5 mt-6 text-xs text-slate-600">
+          <p>{tServer(messages, 'translatorPage.entertainmentNotice')}</p>
+        </div>
+      )}
+
+      <AdSlot
+        slot={AD_CONFIG.SLOTS.TRANSLATOR_IN_CONTENT}
+        sizes={AD_SIZES.BANNER}
+        className="mt-10"
+      />
+
+      <section className="mt-16">
+        <div className="flex flex-wrap items-baseline justify-between gap-3 mb-8">
+          <h2 className="text-2xl font-bold text-slate-900">
+            {tServer(messages, 'translatorPage.otherHeading')}
+          </h2>
+          {experience.category.id !== 'general' && (
+            <Link
+              href={`/translators/category/${experience.category.slug}`}
+              className="text-sm font-semibold text-indigo-600 hover:text-indigo-700 transition-colors"
+            >
+              Browse all {experience.category.shortLabel} →
+            </Link>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {otherTranslators.map((item) => {
+            const targetLocale = otherEnabledInLocaleIds.includes(item.id)
+              ? locale
+              : DEFAULT_TRANSLATOR_LOCALE;
+            return (
+              <TranslatorCard
+                key={item.id}
+                translator={item}
+                locale={targetLocale}
+                ctaLabel={tServer(messages, 'translatorCard.cta')}
+              />
+            );
+          })}
+        </div>
+      </section>
+
+      <div className="mt-12">
+        <LazyCommentSection />
+      </div>
+    </div>
+  );
+
   return (
     <TranslatorI18nProvider locale={locale} messages={messages}>
       <TranslatorJsonLd
@@ -240,184 +397,23 @@ export async function renderTranslatorPage(translatorId: string, locale: Transla
         ogImageUrl={ogImage}
         samplePairs={experience.samplePairs}
       />
-      <div className="bg-gray-50 pb-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-12">
-          <div className="flex flex-col xl:flex-row gap-6 items-start">
-            <div className="w-full xl:flex-1 min-w-0">
-              <nav aria-label="Breadcrumb" className="mb-3">
-                <ol className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-slate-500">
-                  <li>
-                    <Link href="/" className="hover:text-slate-900 transition-colors">
-                      Home
-                    </Link>
-                  </li>
-                  <li aria-hidden="true">
-                    <ChevronRight size={14} className="text-slate-400" />
-                  </li>
-                  <li>
-                    <Link href="/translators" className="hover:text-slate-900 transition-colors">
-                      All Translators
-                    </Link>
-                  </li>
-                  {experience.category.id !== 'general' && (
-                    <>
-                      <li aria-hidden="true">
-                        <ChevronRight size={14} className="text-slate-400" />
-                      </li>
-                      <li>
-                        <Link
-                          href={`/translators/category/${experience.category.slug}`}
-                          className="hover:text-slate-900 transition-colors"
-                        >
-                          {experience.category.shortLabel}
-                        </Link>
-                      </li>
-                    </>
-                  )}
-                  <li aria-hidden="true">
-                    <ChevronRight size={14} className="text-slate-400" />
-                  </li>
-                  <li
-                    aria-current="page"
-                    className="font-medium text-slate-800 truncate max-w-[180px] sm:max-w-xs md:max-w-md"
-                  >
-                    {localizedTranslator.name}
-                  </li>
-                </ol>
-              </nav>
-
-              <div className="flex items-start justify-between gap-4 mb-1.5">
-                <h1 className="text-2xl md:text-3xl font-bold text-slate-900 min-w-0 flex-1 break-words tracking-tight">
-                  {localizedTranslator.name}
-                </h1>
-                <div className="shrink-0 pt-0.5 sm:pt-1">
-                  <TranslatorLocaleSwitcher
-                    translatorId={localizedTranslator.id}
-                    availableLocales={availableLocales}
-                  />
-                </div>
-              </div>
-
-              <p className="text-sm text-slate-600 leading-relaxed mb-3">
-                {localizedTranslator.shortDescription}
-              </p>
-
-              {(experience.category.id !== 'general' || reverseTranslator) && (
-                <div className="flex flex-wrap items-center gap-2 mb-5">
-                  {experience.category.id !== 'general' && (
-                    <Link
-                      href={`/translators/category/${experience.category.slug}`}
-                      className="inline-flex items-center rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-colors"
-                    >
-                      {experience.category.label}
-                    </Link>
-                  )}
-                  {reverseTranslator && (
-                    <Link
-                      href={buildTranslatorUrl(
-                        reverseTranslator.id,
-                        isLocaleEnabledForTranslator(reverseTranslator.id, locale)
-                          ? locale
-                          : DEFAULT_TRANSLATOR_LOCALE
-                      )}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/70 px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100 transition-colors"
-                    >
-                      <ArrowLeftRight size={12} />
-                      <span>{reverseTranslator.name}</span>
-                    </Link>
-                  )}
-                </div>
-              )}
-
-              <TranslatorInteractiveShell
-                translatorId={localizedTranslator.id}
-                translatorName={localizedTranslator.name}
-                seoTitle={resolvedSeoTitle}
-                hasHyper={hasHyper}
-                formatHint={formatHint}
-              />
-
-              <AdSlot
-                slot={AD_CONFIG.SLOTS.TRANSLATOR_AFTER_TOOL}
-                sizes={AD_SIZES.BANNER}
-                className="mt-5 mb-2 sm:mt-6 sm:mb-2"
-              />
-
-              <PopularPhrasesSection
-                translatorName={localizedTranslator.name}
-                sourceLabel={experience.sourceLabel}
-                targetLabel={experience.targetLabel}
-                samplePairs={experience.samplePairs}
-              />
-
-              <section className="mt-10 sm:mt-12">
-                <div className="max-w-4xl mx-auto">
-                  <h2 className="text-xl font-medium text-gray-600 mb-6 tracking-wide">
-                    {tServer(messages, 'translatorPage.aboutHeading')}
-                  </h2>
-                  <MarkdownRenderer content={localizedTranslator.description} />
-                </div>
-              </section>
-
-              {experience.isEntertainment && (
-                <div className="bg-slate-100/80 border border-slate-200 rounded-xl p-3.5 mt-6 text-xs text-slate-600">
-                  <p>{tServer(messages, 'translatorPage.entertainmentNotice')}</p>
-                </div>
-              )}
-
-              <AdSlot
-                slot={AD_CONFIG.SLOTS.TRANSLATOR_IN_CONTENT}
-                sizes={AD_SIZES.BANNER}
-                className="mt-10"
-              />
-
-              <section className="mt-16">
-                <div className="flex flex-wrap items-baseline justify-between gap-3 mb-8">
-                  <h2 className="text-2xl font-bold text-gray-900">
-                    {tServer(messages, 'translatorPage.otherHeading')}
-                  </h2>
-                  {experience.category.id !== 'general' && (
-                    <Link
-                      href={`/translators/category/${experience.category.slug}`}
-                      className="text-sm font-semibold text-indigo-600 hover:text-indigo-700 transition-colors"
-                    >
-                      Browse all {experience.category.shortLabel} →
-                    </Link>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  {otherTranslators.map((item) => {
-                    const targetLocale = otherEnabledInLocaleIds.includes(item.id)
-                      ? locale
-                      : DEFAULT_TRANSLATOR_LOCALE;
-                    return (
-                      <TranslatorCard
-                        key={item.id}
-                        translator={item}
-                        locale={targetLocale}
-                        ctaLabel={tServer(messages, 'translatorCard.cta')}
-                      />
-                    );
-                  })}
-                </div>
-              </section>
-
-              <div className="mt-12">
-                <LazyCommentSection />
-              </div>
-            </div>
-
-            <aside className="hidden xl:block w-full xl:w-[314px] shrink-0 xl:sticky xl:top-20">
-              <ProSidebarCta />
-              <AdSlot
-                slot={AD_CONFIG.SLOTS.TRANSLATOR_DESKTOP_SIDEBAR}
-                sizes={AD_SIZES.RECTANGLE}
-              />
-            </aside>
-          </div>
-        </div>
-      </div>
+      <ToolPageLayout
+        headerAlign="left"
+        header={header}
+        beforeToolAd={{
+          slot: AD_CONFIG.SLOTS.TRANSLATOR_BEFORE_TOOL,
+          sizes: AD_SIZES.TOP_STRIP,
+        }}
+        belowFold={belowFold}
+      >
+        <TranslatorInteractiveShell
+          translatorId={localizedTranslator.id}
+          translatorName={localizedTranslator.name}
+          seoTitle={resolvedSeoTitle}
+          hasHyper={hasHyper}
+          formatHint={formatHint}
+        />
+      </ToolPageLayout>
     </TranslatorI18nProvider>
   );
 }

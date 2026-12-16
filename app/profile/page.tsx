@@ -143,7 +143,7 @@ export default function ProfilePage() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-xl font-semibold">{user.displayName || 'User'}</h2>
-                <p className="text-gray-600">{user.email}</p>
+                <p className="text-slate-600">{user.email}</p>
               </div>
               {isVerifiedUser ? (
                 <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-sm font-medium text-green-700">
@@ -276,13 +276,13 @@ export default function ProfilePage() {
 
           {/* Published Translators */}
           <div>
-            <h2 className="text-xl font-bold text-gray-800 mb-4">Published Translator History</h2>
+            <h2 className="text-xl font-bold text-slate-800 mb-4">Published Translator History</h2>
             {loadingTranslators ? (
               <div className="flex justify-center py-8">
                 <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-indigo-600"></div>
               </div>
             ) : translators.length === 0 ? (
-              <div className="bg-white shadow-md rounded-lg p-6 text-center text-gray-500">
+              <div className="bg-white shadow-md rounded-lg p-6 text-center text-slate-500">
                 <p className="mb-4">You haven't created any translators yet.</p>
                 <a
                   href="/create"
@@ -296,9 +296,9 @@ export default function ProfilePage() {
                 {translators.map((t) => (
                   <a key={t.slug} href={`/my-translator/${t.slug}`} className="block bg-white shadow-md rounded-lg p-5 hover:shadow-lg transition-shadow">
                     <div className="flex items-start justify-between mb-2">
-                      <h3 className="text-lg font-semibold text-gray-800">{t.title}</h3>
+                      <h3 className="text-lg font-semibold text-slate-800">{t.title}</h3>
                       <div className="flex items-center gap-3 ml-4 shrink-0">
-                        <span className="text-xs text-gray-400">{new Date(t.created_at).toLocaleDateString()}</span>
+                        <span className="text-xs text-slate-400">{new Date(t.created_at).toLocaleDateString()}</span>
                         <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center">
                           <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
@@ -306,7 +306,7 @@ export default function ProfilePage() {
                         </div>
                       </div>
                     </div>
-                    <p className="text-gray-600 text-sm">{t.description}</p>
+                    <p className="text-slate-600 text-sm">{t.description}</p>
                   </a>
                 ))}
               </div>
@@ -316,7 +316,7 @@ export default function ProfilePage() {
       ) : (
         <div className="bg-white shadow-md rounded-lg p-6 text-center">
           <h2 className="text-xl font-semibold mb-4">You are not logged in</h2>
-          <p className="text-gray-600 mb-6">
+          <p className="text-slate-600 mb-6">
             Sign in to access your profile and saved translators.
           </p>
           <div className="flex justify-center">

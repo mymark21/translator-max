@@ -56,6 +56,16 @@ export type AdSlotName = keyof typeof AD_CONFIG.SLOTS;
  * full-bleed banners that break the page layout or collide across devices.
  */
 export const AD_SIZES = {
+  /**
+   * Compact single-strip banner placed between page description and translator
+   * workspace: 320x50 on mobile/tablet (<1024px) to keep the workspace above
+   * the fold and comply with Better Ads Standards, 728x90 standard leaderboard
+   * on desktop (>=1024px).
+   */
+  TOP_STRIP: {
+    base: { width: 320, height: 50 },
+    lg: { width: 728, height: 90 },
+  },
   /** Mobile/tablet 300x250 medium rectangle, desktop (>=1024px) 728x90 leaderboard. */
   BANNER: {
     base: { width: 300, height: 250 },

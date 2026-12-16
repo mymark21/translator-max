@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function TestPage() {
   return (
-    <div className="bg-gray-50 min-h-screen pb-16">
+    <div className="bg-slate-50 min-h-screen pb-16">
       <section className="bg-white py-8 border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Link 
@@ -46,8 +46,8 @@ export default function TestPage() {
         
         <section className="mt-12">
           <div className="max-w-4xl mx-auto">
-            <h2 className="text-xl font-medium text-gray-600 mb-6 tracking-wide">About this Component</h2>
-            <div className="prose max-w-none text-gray-700">
+            <h2 className="text-xl font-medium text-slate-600 mb-6 tracking-wide">About this Component</h2>
+            <div className="prose max-w-none text-slate-700">
               <p>
                 The Language Translator component provides a clean, professional interface for translating 
                 text between real languages. Key features include:

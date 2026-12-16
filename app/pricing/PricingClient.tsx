@@ -69,7 +69,7 @@ export default function PricingClient() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Hero Title */}
         <div className="text-center max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200/80 px-3 py-1 text-xs font-semibold text-indigo-700 mb-4 shadow-2xs">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200/80 px-3 py-1 text-xs font-semibold text-indigo-700 mb-4 shadow-sm">
             <Sparkles size={13} className="text-indigo-600" />
             Simple, Transparent Pricing
           </div>
@@ -84,7 +84,7 @@ export default function PricingClient() {
         {/* Pricing Cards Grid */}
         <div className="mt-12 sm:mt-16 grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl mx-auto items-stretch">
           {/* Free Tier */}
-          <div className="flex flex-col rounded-2xl bg-white border border-slate-200/80 p-8 shadow-xs transition-all hover:shadow-md">
+          <div className="flex flex-col rounded-2xl bg-white border border-slate-200/80 p-8 shadow-sm transition-all hover:shadow-md">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-lg font-bold text-slate-900">Free</h3>
@@ -140,7 +140,7 @@ export default function PricingClient() {
             <div className="mt-8 pt-4 border-t border-slate-100">
               <Link
                 href="/"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 hover:border-slate-400 shadow-2xs"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 hover:border-slate-400 shadow-sm"
               >
                 Start Translating Free
               </Link>
@@ -245,7 +245,7 @@ export default function PricingClient() {
 
             <div className="mt-8 pt-4 border-t border-slate-100">
               {isPro ? (
-                <div className="pro-gold-chip w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold shadow-2xs">
+                <div className="pro-gold-chip w-full inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold shadow-sm">
                   <Check size={16} />
                   <span>You Are an Active Pro Member</span>
                 </div>
@@ -305,7 +305,7 @@ export default function PricingClient() {
         </div>
 
         {/* Creator Privilege Spotlight Feature Banner */}
-        <div className="mt-16 max-w-5xl mx-auto rounded-2xl border border-gold-200 bg-gradient-to-r from-gold-50/80 via-white to-gold-100/70 p-8 shadow-xs">
+        <div className="mt-16 max-w-5xl mx-auto rounded-2xl border border-gold-200 bg-gradient-to-r from-gold-50/80 via-white to-gold-100/70 p-8 shadow-sm">
           <div className="flex flex-col md:flex-row items-center gap-6">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-gold-300 to-gold-500 text-gold-900 shadow-md shadow-gold-500/25">
               <Crown size={28} />
@@ -324,7 +324,7 @@ export default function PricingClient() {
             <div className="shrink-0">
               <Link
                 href="/create"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-2xs hover:bg-slate-50 transition"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 transition"
               >
                 <span>Create a Translator</span>
                 <ArrowRight size={14} />
@@ -350,7 +350,7 @@ export default function PricingClient() {
               return (
                 <div
                   key={idx}
-                  className="rounded-xl border border-slate-200/80 bg-white overflow-hidden shadow-2xs transition-colors"
+                  className="rounded-xl border border-slate-200/80 bg-white overflow-hidden shadow-sm transition-colors"
                 >
                   <button
                     type="button"

@@ -116,7 +116,7 @@ export const PdfResultPane: React.FC<PdfResultPaneProps> = ({
       {/* Desktop Controls Row */}
       <div className="hidden sm:flex items-center gap-3">
         {/* Segmented Control */}
-        <div className="inline-flex border border-[#cdd3dd] rounded-lg overflow-hidden bg-white shadow-2xs">
+        <div className="inline-flex border border-[#cdd3dd] rounded-lg overflow-hidden bg-white shadow-sm">
           <button
             type="button"
             onClick={() => onViewModeChange('translated')}
@@ -160,7 +160,7 @@ export const PdfResultPane: React.FC<PdfResultPaneProps> = ({
         <div className="flex-1" />
 
         {/* Split download button */}
-        <div className="relative inline-flex rounded-lg overflow-hidden border border-[#2f6bff] bg-[#2f6bff] shadow-2xs" ref={dropdownRef}>
+        <div className="relative inline-flex rounded-lg overflow-hidden border border-[#2f6bff] bg-[#2f6bff] shadow-sm" ref={dropdownRef}>
           <button
             type="button"
             disabled={isExporting}
@@ -298,7 +298,7 @@ export const PdfResultPane: React.FC<PdfResultPaneProps> = ({
 
       {/* Mobile Sticky Bar (390px) */}
       <div className="sm:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-[#e4e7ed] p-3 flex items-center gap-2 shadow-[0_-2px_10px_rgba(20,30,50,.08)] z-30">
-        <div className="inline-flex border border-[#cdd3dd] rounded-lg overflow-hidden bg-white shadow-2xs">
+        <div className="inline-flex border border-[#cdd3dd] rounded-lg overflow-hidden bg-white shadow-sm">
           <button
             type="button"
             onClick={() => onViewModeChange('translated')}
@@ -321,7 +321,7 @@ export const PdfResultPane: React.FC<PdfResultPaneProps> = ({
 
         <div className="flex-1" />
 
-        <div className="relative inline-flex rounded-lg border border-[#2f6bff] bg-[#2f6bff] shadow-2xs">
+        <div className="relative inline-flex rounded-lg border border-[#2f6bff] bg-[#2f6bff] shadow-sm">
           <button
             type="button"
             disabled={isExporting}

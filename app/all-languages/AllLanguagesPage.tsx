@@ -122,7 +122,7 @@ export default function AllLanguagesPage() {
   }, []);
 
   return (
-    <div className="bg-gray-50 min-h-screen pb-16">
+    <div className="bg-slate-50 min-h-screen pb-16">
       {/* Header Section */}
       <section className="bg-white py-8 border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -163,7 +163,7 @@ export default function AllLanguagesPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Popular Language Pairs Section - Always Visible */}
         <section className="mb-12">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+          <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center">
             <Star className="mr-3 text-yellow-500" size={24} />
             Popular AI Translator Pairs
           </h2>
@@ -176,11 +176,11 @@ export default function AllLanguagesPage() {
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                    <div className="w-10 h-10 bg-indigo-600 rounded-full flex items-center justify-center">
                       <Languages size={18} className="text-white" />
                     </div>
                     <div>
-                      <div className="font-medium text-gray-900 group-hover:text-indigo-600">
+                      <div className="font-medium text-slate-900 group-hover:text-indigo-600">
                         {pair.source} to {pair.target}
                       </div>
                       <div className="text-sm text-indigo-600 font-medium">
@@ -201,43 +201,43 @@ export default function AllLanguagesPage() {
         {/* Custom Language Selection Section */}
         <div className="bg-white rounded-lg shadow-lg p-6 mb-8">
           <div className="mb-6">
-            <h2 className="text-xl font-bold text-gray-900 mb-2 flex items-center">
+            <h2 className="text-xl font-bold text-slate-900 mb-2 flex items-center">
               <Search className="mr-3 text-indigo-600" size={20} />
               Find Specific Language Pairs
             </h2>
-            <p className="text-gray-600 text-sm">
+            <p className="text-slate-600 text-sm">
               Currently showing translations from <strong>{selectedSourceLanguage}</strong>. Change the source language below to explore other options.
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Source Language Selector */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-slate-700 mb-2">
                 Change Source Language
               </label>
               <div className="relative" ref={sourceDropdownRef}>
                 <button
                   onClick={() => setSourceDropdownOpen(!sourceDropdownOpen)}
-                  className="w-full px-4 py-3 text-left border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white flex items-center justify-between"
+                  className="w-full px-4 py-3 text-left border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white flex items-center justify-between"
                 >
-                  <span className="text-gray-900">
+                  <span className="text-slate-900">
                     {selectedSourceLanguage}
                   </span>
                   <ChevronDown size={16} className={`transform transition-transform ${sourceDropdownOpen ? 'rotate-180' : ''}`} />
                 </button>
 
                 {sourceDropdownOpen && (
-                  <div className="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-hidden">
+                  <div className="absolute z-50 w-full mt-1 bg-white border border-slate-300 rounded-lg shadow-lg max-h-60 overflow-hidden">
                     {/* Search Input for Source Languages */}
-                    <div className="p-3 border-b border-gray-200">
+                    <div className="p-3 border-b border-slate-200">
                       <div className="relative">
-                        <Search size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                        <Search size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
                         <input
                           type="text"
                           placeholder="Search source languages..."
                           value={sourceSearchTerm}
                           onChange={(e) => setSourceSearchTerm(e.target.value)}
-                          className="w-full pl-10 pr-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+                          className="w-full pl-10 pr-3 py-2 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
                           onClick={(e) => e.stopPropagation()}
                         />
                       </div>
@@ -253,10 +253,10 @@ export default function AllLanguagesPage() {
                           setSourceSearchTerm('');
                           setSearchTerm('');
                         }}
-                        className="w-full px-4 py-2 text-left hover:bg-blue-50 flex items-center text-sm border-b border-gray-100"
+                        className="w-full px-4 py-2 text-left hover:bg-indigo-50 flex items-center text-sm border-b border-slate-100"
                       >
-                        <Languages size={16} className="mr-3 text-blue-500" />
-                        <span className="font-medium text-blue-600">Reset to English (Default)</span>
+                        <Languages size={16} className="mr-3 text-indigo-500" />
+                        <span className="font-medium text-indigo-600">Reset to English (Default)</span>
                       </button>
 
                       {filteredSourceLanguages.map((lang) => (
@@ -270,12 +270,12 @@ export default function AllLanguagesPage() {
                           className="w-full px-4 py-2 text-left hover:bg-indigo-50 flex items-center text-sm"
                         >
                           <Languages size={16} className="mr-3 text-indigo-500" />
-                          <span className="font-medium text-gray-900">{lang}</span>
+                          <span className="font-medium text-slate-900">{lang}</span>
                         </button>
                       ))}
                       
                       {filteredSourceLanguages.length === 0 && (
-                        <div className="px-4 py-2 text-gray-500 text-sm">
+                        <div className="px-4 py-2 text-slate-500 text-sm">
                           No languages found
                         </div>
                       )}
@@ -287,17 +287,17 @@ export default function AllLanguagesPage() {
 
             {/* Target Language Search */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-slate-700 mb-2">
                 Search Target Languages
               </label>
               <div className="relative">
-                <Search size={20} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                <Search size={20} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
                   placeholder={`Search languages to translate from ${selectedSourceLanguage}...`}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                 />
               </div>
             </div>
@@ -305,7 +305,7 @@ export default function AllLanguagesPage() {
 
           {/* Results Count */}
           {selectedSourceLanguage && (
-            <div className="mt-4 text-sm text-gray-600">
+            <div className="mt-4 text-sm text-slate-600">
               From <strong>{selectedSourceLanguage}</strong> to {currentLanguagePairs.length} target language{currentLanguagePairs.length !== 1 ? 's' : ''}
               {searchTerm && ` matching "${searchTerm}"`}
             </div>
@@ -317,18 +317,18 @@ export default function AllLanguagesPage() {
         <section>
           {selectedSourceLanguage && (
             <>
-              <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+              <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center">
                 <Languages className="mr-3 text-indigo-600" size={24} />
                 From {selectedSourceLanguage} to Other Languages
-                <span className="ml-3 text-sm font-normal text-gray-500">
+                <span className="ml-3 text-sm font-normal text-slate-500">
                   ({currentLanguagePairs.length} options)
                 </span>
               </h2>
 
               {currentLanguagePairs.length === 0 ? (
                 <div className="bg-white rounded-lg p-8 text-center">
-                  <div className="text-gray-500 mb-4">
-                    <Search size={48} className="mx-auto mb-4 text-gray-300" />
+                  <div className="text-slate-500 mb-4">
+                    <Search size={48} className="mx-auto mb-4 text-slate-300" />
                     <p className="text-lg font-medium">No target languages found</p>
                     <p className="text-sm">Try adjusting your search term or select a different source language</p>
                   </div>
@@ -343,7 +343,7 @@ export default function AllLanguagesPage() {
                         className={`p-4 rounded-lg transition-all duration-200 border group ${
                           pair.isPopular 
                             ? 'bg-slate-50 border-indigo-200 hover:border-indigo-300' 
-                            : 'bg-gray-50 border-gray-200 hover:border-gray-300 hover:bg-gray-100'
+                            : 'bg-slate-50 border-slate-200 hover:border-slate-300 hover:bg-slate-100'
                         }`}
                       >
                         <div className="flex items-center justify-between">
@@ -352,14 +352,14 @@ export default function AllLanguagesPage() {
                               <Star size={14} className="text-yellow-500 flex-shrink-0" />
                             )}
                             <span className={`text-sm font-medium ${
-                              pair.isPopular ? 'text-indigo-700' : 'text-gray-700'
+                              pair.isPopular ? 'text-indigo-700' : 'text-slate-700'
                             } group-hover:text-indigo-600`}>
                               {pair.target}
                             </span>
                           </div>
                           <ArrowRight 
                             size={14} 
-                            className="text-gray-400 group-hover:text-indigo-600 transform group-hover:translate-x-1 transition-all duration-200" 
+                            className="text-slate-400 group-hover:text-indigo-600 transform group-hover:translate-x-1 transition-all duration-200" 
                           />
                         </div>
                         {pair.isPopular && (
@@ -384,21 +384,21 @@ export default function AllLanguagesPage() {
 
         {/* Footer Info */}
         <div className="mt-16 bg-slate-50 rounded-lg p-8 text-center">
-          <h3 className="text-xl font-bold text-gray-900 mb-4">
+          <h3 className="text-xl font-bold text-slate-900 mb-4">
             Why Choose Our AI Translator?
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
             <div>
               <div className="font-semibold text-indigo-600 mb-2">Instant Translation</div>
-              <p className="text-gray-600">Get accurate translations in seconds with our advanced AI technology</p>
+              <p className="text-slate-600">Get accurate translations in seconds with our advanced AI technology</p>
             </div>
             <div>
-              <div className="font-semibold text-blue-600 mb-2">60+ Languages</div>
-              <p className="text-gray-600">Comprehensive language support for global communication</p>
+              <div className="font-semibold text-indigo-600 mb-2">60+ Languages</div>
+              <p className="text-slate-600">Comprehensive language support for global communication</p>
             </div>
             <div>
               <div className="font-semibold text-indigo-600 mb-2">Free & Reliable</div>
-              <p className="text-gray-600">Professional-quality translations at no cost, available 24/7</p>
+              <p className="text-slate-600">Professional-quality translations at no cost, available 24/7</p>
             </div>
           </div>
         </div>
@@ -407,7 +407,7 @@ export default function AllLanguagesPage() {
         <section className="mt-16">
           <div className="bg-white rounded-lg shadow-sm p-8">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-gray-900">
+              <h2 className="text-2xl font-bold text-slate-900">
                 Complete AI Translator Directory - All Language Combinations
               </h2>
               <button
@@ -430,7 +430,7 @@ export default function AllLanguagesPage() {
               </button>
             </div>
             
-            <p className="text-gray-600 text-center mb-8 max-w-4xl mx-auto">
+            <p className="text-slate-600 text-center mb-8 max-w-4xl mx-auto">
               Explore our comprehensive collection of AI translator tools for every language pair. 
               Click any link below to access instant, accurate translations between your chosen languages.
             </p>
@@ -442,8 +442,8 @@ export default function AllLanguagesPage() {
                   const targetLanguages = uniqueLanguages.filter(lang => lang !== sourceLang);
                   
                   return (
-                    <div key={sourceLang} className="border-b border-gray-100 last:border-b-0 pb-6 last:pb-0">
-                      <h3 className="text-lg font-semibold text-gray-900 mb-4 bg-gray-50 px-4 py-2 rounded-lg">
+                    <div key={sourceLang} className="border-b border-slate-100 last:border-b-0 pb-6 last:pb-0">
+                      <h3 className="text-lg font-semibold text-slate-900 mb-4 bg-slate-50 px-4 py-2 rounded-lg">
                         {sourceLang} AI Translator - Translate from {sourceLang} to:
                       </h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
@@ -459,7 +459,7 @@ export default function AllLanguagesPage() {
                               className={`text-sm px-3 py-2 rounded-md transition-colors duration-200 block text-center ${
                                 isPopular 
                                   ? 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200 font-medium' 
-                                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                               }`}
                               title={`${sourceLang} to ${targetLang} Online Translator - Free AI Translation Tool`}
                             >
@@ -483,7 +483,7 @@ export default function AllLanguagesPage() {
                       className={`text-sm px-3 py-2 rounded-md transition-colors duration-200 block text-center ${
                         pair.isPopular
                           ? 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200 font-medium'
-                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                       }`}
                       title={`${pair.source} to ${pair.target} Online Translator - Free AI Translation Tool`}
                     >
@@ -492,15 +492,15 @@ export default function AllLanguagesPage() {
                     </Link>
                   ))}
                 </div>
-                <p className="mt-4 text-center text-xs text-gray-500">
+                <p className="mt-4 text-center text-xs text-slate-500">
                   Showing {curatedSeoPairs.length} popular &amp; English hub combinations. Click &ldquo;Show Full Directory&rdquo; above to browse all {allLanguagePairs.length} pairs.
                 </p>
               </div>
             )}
 
             {/* SEO Footer Text */}
-            <div className="mt-12 pt-8 border-t border-gray-200">
-              <div className="text-center text-sm text-gray-600 space-y-2">
+            <div className="mt-12 pt-8 border-t border-slate-200">
+              <div className="text-center text-sm text-slate-600 space-y-2">
                 <p>
                   <strong>Free AI Translator</strong> - Supporting {uniqueLanguages.length} languages with over {allLanguagePairs.length} translation combinations. 
                   Our advanced AI translator provides instant, accurate translations for all your multilingual communication needs.

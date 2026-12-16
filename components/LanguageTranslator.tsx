@@ -27,6 +27,7 @@ import {
   CheckCircle2,
   Zap,
   Share2,
+  MoreHorizontal,
 } from 'lucide-react';
 import {
   buildTranslationCacheKey,
@@ -42,8 +43,12 @@ import TranslatorRating from './TranslatorRating';
 import type { ProWallVariant } from './pro/ProUpsellModal';
 import QuotaBadge from './pro/QuotaBadge';
 import ShareButton from './share/ShareButton';
-import SharePrompt from './share/SharePrompt';
 import { useShare } from './share/ShareProvider';
+import { Button } from './ui/Button';
+import { IconButton } from './ui/IconButton';
+import { DropdownMenu, MenuItem } from './ui/DropdownMenu';
+import { NoticeBanner } from './ui/NoticeBanner';
+import { TranslatorShell } from './workspace/TranslatorShell';
 import { MAX_CHARS_BY_TIER } from '../lib/proPlan';
 import { track } from '../utils/analytics';
 import { TranslatorI18nProvider, useTranslatorI18n } from './translator/TranslatorI18nProvider';
@@ -117,7 +122,6 @@ interface LanguageOutputPaneProps {
   isTranslating: boolean;
   translatedText: string;
   isRtl: boolean;
-  shareContext: string;
 }
 
 /**
@@ -129,7 +133,6 @@ const LanguageOutputPane = memo(function LanguageOutputPane({
   isTranslating,
   translatedText,
   isRtl,
-  shareContext,
 }: LanguageOutputPaneProps) {
   if (isTranslating && !translatedText) {
     return (
@@ -144,21 +147,14 @@ const LanguageOutputPane = memo(function LanguageOutputPane({
 
   if (translatedText) {
     return (
-      <>
-        <div className="flex-1 overflow-y-auto p-3 sm:p-4">
-          <p
-            dir={isRtl ? 'rtl' : 'ltr'}
-            className="text-base sm:text-lg leading-relaxed whitespace-pre-wrap text-slate-900"
-          >
-            {translatedText}
-          </p>
-        </div>
-        {!isTranslating && (
-          <div className="px-3 sm:px-4 pb-2">
-            <SharePrompt context={shareContext} />
-          </div>
-        )}
-      </>
+      <div className="flex-1 min-w-0">
+        <p
+          dir={isRtl ? 'rtl' : 'ltr'}
+          className="text-base sm:text-lg leading-relaxed whitespace-pre-wrap break-words text-slate-900"
+        >
+          {translatedText}
+        </p>
+      </div>
     );
   }
 
@@ -302,7 +298,7 @@ const SearchableDropdown: React.FC<{
                 onClick={() => onLanguageSelect(pill)}
                 className={`rounded-md px-2 py-0.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   active
-                    ? 'bg-indigo-600 text-white shadow-2xs'
+                    ? 'bg-indigo-600 text-white shadow-sm'
                     : 'text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
                 }`}
               >
@@ -470,6 +466,7 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
     targetLabel: string;
   } | null>(null);
   const [proNudgeDismissed, setProNudgeDismissed] = useState(false);
+  const [sessionTranslations, setSessionTranslations] = useState(0);
 
   // History & favorites
   const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>([]);
@@ -609,6 +606,10 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
       if (savedAuto === 'false') setAutoTranslate(false);
       if (sessionStorage.getItem('tm:pro_nudge_dismissed') === '1') {
         setProNudgeDismissed(true);
+      }
+      const savedSessionCount = parseInt(sessionStorage.getItem('tm:session_translations') || '0', 10);
+      if (!isNaN(savedSessionCount) && savedSessionCount > 0) {
+        setSessionTranslations(savedSessionCount);
       }
     } catch {
       // ignore
@@ -883,6 +884,18 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
     setIsTranslating(false);
   }, []);
 
+  const bumpSessionTranslations = useCallback(() => {
+    setSessionTranslations((prev) => {
+      const next = prev + 1;
+      try {
+        window.sessionStorage.setItem('tm:session_translations', String(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
   const handleTranslate = useCallback(
     async (overrideTone?: TranslationTone, overrideText?: string) => {
       if (isReadingFile) return;
@@ -942,6 +955,7 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
         });
         setHistoryEntries(saved.entries);
         setCurrentHistoryId(saved.entry.id);
+        bumpSessionTranslations();
         return;
       }
 
@@ -1131,6 +1145,7 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
           });
           setHistoryEntries(saved.entries);
           setCurrentHistoryId(saved.entry.id);
+          bumpSessionTranslations();
         }
 
         // 异步写入翻译日志，不阻塞用户操作
@@ -1172,6 +1187,7 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
       getIdToken,
       sourceLanguage,
       targetLanguage,
+      bumpSessionTranslations,
     ]
   );
 
@@ -1506,764 +1522,727 @@ const LanguageTranslatorInner: React.FC<LanguageTranslatorProps> = ({
     sourceLanguage.code === 'auto' ? 'en-US' : getLanguageCore(sourceLanguage.code).bcp47;
   const targetBcp47 = getLanguageCore(targetLanguage.code).bcp47;
 
-  return (
-    <>
-      <div
-        id="translator"
-        className="relative bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-visible"
-        onDragEnter={(e) => {
-          e.preventDefault();
-          dragDepthRef.current += 1;
-          setIsDraggingFile(true);
-        }}
-        onDragOver={(e) => {
-          e.preventDefault();
-        }}
-        onDragLeave={(e) => {
-          e.preventDefault();
-          dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
-          if (dragDepthRef.current === 0) setIsDraggingFile(false);
-        }}
-        onDrop={(e) => {
-          e.preventDefault();
-          dragDepthRef.current = 0;
-          setIsDraggingFile(false);
-          const f = e.dataTransfer.files?.[0];
-          if (f) void handleFile(f);
-        }}
-      >
-        {/* Drag-and-Drop Overlay */}
-        {isDraggingFile && (
-          <div className="absolute inset-0 z-40 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-indigo-500 bg-indigo-50/95 backdrop-blur-xs pointer-events-none">
-            <Upload size={32} className="text-indigo-600 mb-2" />
-            <p className="text-base font-semibold text-indigo-950">
-              Drop .txt, .md, or .pdf to translate
-            </p>
-            <p className="text-xs text-indigo-700 mt-1">
-              Layout-preserving PDF export included
-            </p>
-          </div>
-        )}
+  const showProHint =
+    !isPro &&
+    !proNudgeDismissed &&
+    (inputText.length >= 2000 || sessionTranslations >= 3);
 
-        {/* Language Selection Header */}
-        <div className="p-2.5 sm:p-4 border-b border-slate-200/80 bg-slate-50/70 rounded-t-2xl">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-1.5 sm:flex sm:flex-row sm:items-end sm:justify-between sm:gap-3">
-            <SearchableDropdown
-              label="From"
-              selectedLanguage={sourceLanguage}
-              onLanguageSelect={handleSelectSource}
-              isOpen={sourceDropdownOpen}
-              setIsOpen={setSourceDropdownOpen}
-              searchTerm={sourceSearchTerm}
-              setSearchTerm={setSourceSearchTerm}
-              dropdownRef={sourceDropdownRef}
-              searchInputRef={sourceSearchInputRef}
-              includeAutoDetect={true}
-              fallbackSourceLanguage={fallbackSourceLanguage}
-              quickPills={recentSources}
-            />
+  const handleDismissProNudge = () => {
+    setProNudgeDismissed(true);
+    try {
+      window.sessionStorage.setItem('tm:pro_nudge_dismissed', '1');
+    } catch {
+      /* ignore */
+    }
+  };
 
-            <div className="flex items-center justify-center pb-1">
-              <button
-                type="button"
-                onClick={handleLanguageSwap}
-                aria-label="Swap source and target languages"
-                className="p-2.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl border border-transparent hover:border-indigo-100 transition-colors duration-150"
-                title={
-                  sourceLanguage.code === 'auto'
-                    ? 'Move target language to source (⌘⇧S)'
-                    : 'Swap languages (⌘⇧S)'
-                }
-              >
-                <ArrowLeftRight size={18} />
-              </button>
-            </div>
+  const headerBar = (
+    <div className="p-3 sm:p-4">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-1.5 sm:flex sm:flex-row sm:items-end sm:justify-between sm:gap-3">
+        <SearchableDropdown
+          label="From"
+          selectedLanguage={sourceLanguage}
+          onLanguageSelect={handleSelectSource}
+          isOpen={sourceDropdownOpen}
+          setIsOpen={setSourceDropdownOpen}
+          searchTerm={sourceSearchTerm}
+          setSearchTerm={setSourceSearchTerm}
+          dropdownRef={sourceDropdownRef}
+          searchInputRef={sourceSearchInputRef}
+          includeAutoDetect={true}
+          fallbackSourceLanguage={fallbackSourceLanguage}
+          quickPills={recentSources}
+        />
 
-            <SearchableDropdown
-              label="To"
-              selectedLanguage={targetLanguage}
-              onLanguageSelect={handleSelectTarget}
-              isOpen={targetDropdownOpen}
-              setIsOpen={setTargetDropdownOpen}
-              searchTerm={targetSearchTerm}
-              setSearchTerm={setTargetSearchTerm}
-              dropdownRef={targetDropdownRef}
-              searchInputRef={targetSearchInputRef}
-              includeAutoDetect={false}
-              fallbackSourceLanguage={fallbackSourceLanguage}
-              quickPills={recentTargets}
-              align="right"
-            />
-          </div>
-
-          {/* Tone & Context Control Bar */}
-          <div className="mt-2.5 sm:mt-3 pt-2 sm:pt-2.5 border-t border-slate-200/70 flex items-center justify-between gap-2">
-            <div
-              className="flex items-center gap-1.5 flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap min-w-0 flex-1 py-0.5"
-              role="group"
-              aria-label="Translation tone"
-            >
-              <span className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-slate-500 mr-1 shrink-0">
-                <Sparkles size={13} className="text-indigo-500" />
-                Tone:
-              </span>
-              {TONE_OPTIONS.map((opt) => {
-                const active = tone === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => handleToneChange(opt.id)}
-                    title={opt.hint}
-                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium transition-all ${
-                      active
-                        ? 'bg-indigo-600 text-white shadow-2xs'
-                        : 'bg-white text-slate-600 border border-slate-200 hover:border-indigo-300 hover:text-indigo-700'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-
-              <button
-                type="button"
-                onClick={() => setShowContext((v) => !v)}
-                className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium transition-all ${
-                  showContext || contextHint.trim()
-                    ? 'bg-amber-50 text-amber-800 border border-amber-300'
-                    : 'bg-white text-slate-500 border border-dashed border-slate-300 hover:border-slate-400 hover:text-slate-700'
-                }`}
-              >
-                {contextHint.trim() ? '+ Context (active)' : '+ Context'}
-              </button>
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setHistoryOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:border-indigo-300 hover:text-indigo-700 transition-colors"
-                title="View local translation history and saved phrases"
-                aria-label="Translation history"
-              >
-                <History size={13} />
-                <span className="hidden sm:inline">History</span>
-                {historyEntries.length > 0 && (
-                  <span className="rounded-full bg-slate-100 px-1.5 py-0.2 text-[10px] font-semibold text-slate-700">
-                    {historyEntries.length}
-                  </span>
-                )}
-              </button>
-            </div>
-          </div>
-
-          {showContext && (
-            <div className="mt-2 flex items-center gap-2">
-              <input
-                type="text"
-                value={contextHint}
-                maxLength={200}
-                onChange={(e) => setContextHint(e.target.value)}
-                placeholder="Optional context to disambiguate meaning (e.g., SaaS checkout button, formal client apology)..."
-                className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              />
-              {contextHint && (
-                <button
-                  type="button"
-                  onClick={() => setContextHint('')}
-                  aria-label="Clear context hint"
-                  className="rounded-md p-1 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
-                >
-                  <X size={14} />
-                </button>
-              )}
-            </div>
-          )}
-
-          {isSameLanguage && (
-            <div className="mx-auto max-w-2xl mt-3 p-2.5 bg-amber-50 border border-amber-200 rounded-lg">
-              <div className="flex items-center">
-                <AlertCircle size={16} className="text-amber-500 mr-2 shrink-0" />
-                <p className="text-xs sm:text-sm text-amber-800">
-                  Source and target languages are identical. Choose a different target language to translate.
-                </p>
-              </div>
-            </div>
-          )}
+        <div className="flex items-center justify-center pb-1">
+          <button
+            type="button"
+            onClick={handleLanguageSwap}
+            aria-label="Swap source and target languages"
+            className="p-2.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl border border-transparent hover:border-indigo-100 transition-colors duration-150"
+            title={
+              sourceLanguage.code === 'auto'
+                ? 'Move target language to source (⌘⇧S)'
+                : 'Swap languages (⌘⇧S)'
+            }
+          >
+            <ArrowLeftRight size={18} />
+          </button>
         </div>
 
-        {/* Main Translation Areas */}
-        <div className="flex flex-col lg:flex-row min-h-0 lg:min-h-[320px]">
-          {/* Input Section */}
-          <div className="flex-1 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-200/80 relative">
-            <div className="flex items-center justify-between px-3 sm:px-4 py-2.5 border-b border-slate-100">
-              <span className="text-sm font-medium text-slate-700">Source text</span>
-              <div className="flex items-center gap-1.5">
-                {!inputText && (
-                  <button
-                    type="button"
-                    onClick={() => void handlePaste()}
-                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-indigo-600 transition-colors"
-                    title="Paste from clipboard"
-                  >
-                    <ClipboardPaste size={14} />
-                    <span>Paste</span>
-                  </button>
-                )}
+        <SearchableDropdown
+          label="To"
+          selectedLanguage={targetLanguage}
+          onLanguageSelect={handleSelectTarget}
+          isOpen={targetDropdownOpen}
+          setIsOpen={setTargetDropdownOpen}
+          searchTerm={targetSearchTerm}
+          setSearchTerm={setTargetSearchTerm}
+          dropdownRef={targetDropdownRef}
+          searchInputRef={targetSearchInputRef}
+          includeAutoDetect={false}
+          fallbackSourceLanguage={fallbackSourceLanguage}
+          quickPills={recentTargets}
+          align="right"
+        />
+      </div>
 
-                {sttSupported && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      toggleListening(sourceBcp47, (spoken) => {
-                        setInputText((prev) =>
-                          (prev ? `${prev.trimEnd()} ${spoken}` : spoken).slice(0, MAX_CHARS)
-                        );
-                      })
-                    }
-                    className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
-                      isListening
-                        ? 'bg-red-50 text-red-600 border border-red-200'
-                        : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
-                    }`}
-                    title={isListening ? 'Stop voice dictation' : 'Voice dictation'}
-                    aria-label={isListening ? 'Stop voice dictation' : 'Start voice dictation'}
-                  >
-                    {isListening ? <MicOff size={14} /> : <Mic size={14} />}
-                    <span className="hidden sm:inline">{isListening ? 'Listening...' : 'Speak'}</span>
-                  </button>
-                )}
-
-                {ttsSupported && inputText.trim() && (
-                  <button
-                    type="button"
-                    onClick={() => speak('source', inputText, sourceBcp47)}
-                    className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
-                      speakingId === 'source'
-                        ? 'bg-indigo-50 text-indigo-700'
-                        : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-600'
-                    }`}
-                    title="Listen to source text"
-                    aria-label="Listen to source text"
-                  >
-                    {speakingId === 'source' ? <VolumeX size={14} /> : <Volume2 size={14} />}
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isReadingFile || isTranslating}
-                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-indigo-600 disabled:text-slate-400 disabled:cursor-wait transition-colors"
-                  title={t('translationArea.upload.tooltip')}
-                >
-                  <Upload size={14} />
-                  <span>
-                    {isReadingFile ? t('translationArea.upload.reading') : t('translationArea.upload.button')}
-                  </span>
-                </button>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".txt,.md,.markdown,.pdf,text/plain,text/markdown,application/pdf"
-                  className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) void handleFile(f);
-                    e.target.value = '';
-                  }}
-                />
-
-                {inputText && (
-                  <button
-                    type="button"
-                    onClick={handleClearInput}
-                    aria-label="Clear source text"
-                    title="Clear all text"
-                    className="inline-flex items-center justify-center rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors"
-                  >
-                    <X size={15} />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {fileMessage && (
-              <p
-                role="status"
-                aria-live="polite"
-                className={`px-4 pt-2 text-xs sm:text-sm ${
-                  fileMessage.type === 'warn' ? 'text-amber-600' : 'text-red-500'
+      {/* Tone & Context Control Bar */}
+      <div className="mt-2.5 sm:mt-3 pt-2 sm:pt-2.5 border-t border-slate-200/70 flex items-center justify-between gap-2">
+        <div
+          className="flex items-center gap-1.5 flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap min-w-0 flex-1 py-0.5"
+          role="group"
+          aria-label="Translation tone"
+        >
+          <span className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-slate-500 mr-1 shrink-0">
+            <Sparkles size={13} className="text-indigo-500" />
+            Tone:
+          </span>
+          {TONE_OPTIONS.map((opt) => {
+            const active = tone === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => handleToneChange(opt.id)}
+                title={opt.hint}
+                className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium transition-all ${
+                  active
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'bg-white text-slate-600 border border-slate-200 hover:border-indigo-300 hover:text-indigo-700'
                 }`}
               >
-                {fileMessage.text}
-              </p>
+                {opt.label}
+              </button>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => setShowContext((v) => !v)}
+            className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium transition-all ${
+              showContext || contextHint.trim()
+                ? 'bg-amber-50 text-amber-800 border border-amber-300'
+                : 'bg-white text-slate-500 border border-dashed border-slate-300 hover:border-slate-400 hover:text-slate-700'
+            }`}
+          >
+            {contextHint.trim() ? '+ Context (active)' : '+ Context'}
+          </button>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setHistoryOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:border-indigo-300 hover:text-indigo-700 transition-colors"
+            title="View local translation history and saved phrases"
+            aria-label="Translation history"
+          >
+            <History size={13} />
+            <span className="hidden sm:inline">History</span>
+            {historyEntries.length > 0 && (
+              <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                {historyEntries.length}
+              </span>
             )}
+          </button>
+        </div>
+      </div>
 
-            <div className="flex-1 p-3 sm:p-4 flex flex-col relative">
-              <textarea
-                id="inputText"
-                dir={sourceRtl ? 'rtl' : 'ltr'}
-                value={inputText}
-                onChange={handleInputChange}
-                onKeyDown={(e) => {
-                  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-                    e.preventDefault();
-                    void handleTranslate();
-                  }
-                }}
-                aria-label="Source text to translate"
-                className="flex-1 w-full p-1 border-0 resize-none focus:outline-none text-base sm:text-lg leading-relaxed placeholder-slate-400 min-h-[115px] sm:min-h-[200px] lg:min-h-[210px] bg-transparent"
-                placeholder="Type, paste, or drop a .txt / .md / .pdf file here..."
-              />
+      {showContext && (
+        <div className="mt-2 flex items-center gap-2">
+          <input
+            type="text"
+            value={contextHint}
+            maxLength={200}
+            onChange={(e) => setContextHint(e.target.value)}
+            placeholder="Optional context to disambiguate meaning (e.g., SaaS checkout button, formal client apology)..."
+            className="flex-1 min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          />
+          {contextHint && (
+            <button
+              type="button"
+              onClick={() => setContextHint('')}
+              aria-label="Clear context hint"
+              className="rounded-md p-1 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
+            >
+              <X size={14} />
+            </button>
+          )}
+        </div>
+      )}
 
-              {/* Quick Sample Chips (when empty) */}
-              {!inputText && (
-                <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] font-medium text-slate-400 mr-0.5">Try:</span>
-                  {sampleChips.map((chip) => (
-                    <button
-                      key={chip.label}
-                      type="button"
-                      onClick={() => {
-                        if (chip.tone) setTone(chip.tone);
-                        setInputText(chip.text);
-                      }}
-                      className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs text-slate-600 hover:border-indigo-300 hover:bg-indigo-50/60 hover:text-indigo-700 transition-colors"
-                    >
-                      {chip.label}
-                    </button>
-                  ))}
-                </div>
-              )}
+      {isSameLanguage && (
+        <div className="mx-auto max-w-2xl mt-3 p-2.5 bg-amber-50 border border-amber-200 rounded-lg">
+          <div className="flex items-center">
+            <AlertCircle size={16} className="text-amber-500 mr-2 shrink-0" />
+            <p className="text-xs sm:text-sm text-amber-800">
+              Source and target languages are identical. Choose a different target language to translate.
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 
-              <div className="flex flex-wrap justify-between items-center gap-2 mt-3 pt-2 border-t border-slate-100">
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  {user ? (
-                    isPro ? (
-                      monthlyUsed !== undefined && monthlyLimit !== undefined ? (
-                        <span className="pro-gold-chip inline-flex items-center text-xs font-medium px-2.5 py-1 rounded-full">
-                          {monthlyUsed.toLocaleString()} / {monthlyLimit.toLocaleString()} characters this month
-                        </span>
-                      ) : null
-                    ) : (
-                      <>
-                        <QuotaBadge
-                          remaining={hourlyRemaining}
-                          limit={maxPerHour}
-                          isPro={false}
-                          onClick={() => openPricingModal()}
-                        />
-                        <span className="text-xs text-slate-500">
-                          Free: 3,000 chars · Pro: 6,000
-                        </span>
-                      </>
-                    )
-                  ) : null}
-                </div>
-                <div className="flex items-center gap-2 ml-auto text-xs text-slate-500 flex-wrap justify-end">
-                  {!isPro && deferredInputText.length >= 2100 && (
-                    <button
-                      type="button"
-                      onClick={() => openPricingModal()}
-                      className="pro-gold-chip inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold hover:brightness-95 transition"
-                    >
-                      Unlock 6,000 chars with Pro →
-                    </button>
-                  )}
-                  {deferredInputText.length >= MAX_CHARS && (
-                    <span className="text-red-500 font-medium">Limit reached</span>
-                  )}
-                  <span>
-                    {deferredWordCount > 0 ? `${deferredWordCount} words · ` : ''}
-                    {deferredInputText.length.toLocaleString()}/{MAX_CHARS.toLocaleString()}
-                  </span>
-                </div>
-              </div>
+  return (
+    <TranslatorShell
+      id="translator"
+      headerBar={headerBar}
+      isDraggingFile={isDraggingFile}
+      dragOverlayTitle="Drop .txt, .md, or .pdf to translate"
+      dragOverlaySubtitle="Layout-preserving PDF export included"
+      onDragEnter={(e) => {
+        e.preventDefault();
+        dragDepthRef.current += 1;
+        setIsDraggingFile(true);
+      }}
+      onDragOver={(e) => {
+        e.preventDefault();
+      }}
+      onDragLeave={(e) => {
+        e.preventDefault();
+        dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+        if (dragDepthRef.current === 0) setIsDraggingFile(false);
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        dragDepthRef.current = 0;
+        setIsDraggingFile(false);
+        const f = e.dataTransfer.files?.[0];
+        if (f) void handleFile(f);
+      }}
+      /* Left pane — source */
+      sourceLabel={<span className="text-sm font-medium text-slate-700">Source text</span>}
+      sourceActions={
+        <>
+          {!inputText && (
+            <IconButton
+              variant="ghost"
+              size="sm"
+              onClick={() => void handlePaste()}
+              title="Paste from clipboard"
+              aria-label="Paste from clipboard"
+            >
+              <ClipboardPaste size={15} />
+            </IconButton>
+          )}
+
+          {sttSupported && (
+            <IconButton
+              variant="ghost"
+              size="sm"
+              active={isListening}
+              onClick={() =>
+                toggleListening(sourceBcp47, (spoken) => {
+                  setInputText((prev) =>
+                    (prev ? `${prev.trimEnd()} ${spoken}` : spoken).slice(0, MAX_CHARS)
+                  );
+                })
+              }
+              title={isListening ? 'Stop voice dictation' : 'Voice dictation'}
+              aria-label={isListening ? 'Stop voice dictation' : 'Start voice dictation'}
+            >
+              {isListening ? <MicOff size={15} /> : <Mic size={15} />}
+            </IconButton>
+          )}
+
+          {ttsSupported && inputText.trim() && (
+            <IconButton
+              variant="ghost"
+              size="sm"
+              active={speakingId === 'source'}
+              onClick={() => speak('source', inputText, sourceBcp47)}
+              title="Listen to source text"
+              aria-label="Listen to source text"
+            >
+              {speakingId === 'source' ? <VolumeX size={15} /> : <Volume2 size={15} />}
+            </IconButton>
+          )}
+
+          <IconButton
+            variant="ghost"
+            size="sm"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isReadingFile || isTranslating}
+            title={t('translationArea.upload.tooltip')}
+            aria-label={
+              isReadingFile ? t('translationArea.upload.reading') : t('translationArea.upload.button')
+            }
+          >
+            <Upload size={15} />
+          </IconButton>
+        </>
+      }
+      sourceBody={
+        <>
+          {fileMessage && (
+            <p
+              role="status"
+              aria-live="polite"
+              className={`mb-2 text-xs sm:text-sm ${
+                fileMessage.type === 'warn' ? 'text-amber-600' : 'text-red-500'
+              }`}
+            >
+              {fileMessage.text}
+            </p>
+          )}
+
+          <textarea
+            id="inputText"
+            dir={sourceRtl ? 'rtl' : 'ltr'}
+            value={inputText}
+            onChange={handleInputChange}
+            onKeyDown={(e) => {
+              if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                e.preventDefault();
+                void handleTranslate();
+              }
+            }}
+            aria-label="Source text to translate"
+            className="flex-1 w-full min-w-0 p-1 border-0 resize-none focus:outline-none text-base sm:text-lg leading-relaxed placeholder-slate-400 min-h-[140px] sm:min-h-[220px] bg-transparent"
+            placeholder="Type, paste, or drop a .txt / .md / .pdf file here..."
+          />
+
+          {/* Quick Sample Chips (when empty) */}
+          {!inputText && (
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-medium text-slate-400 mr-0.5">Try:</span>
+              {sampleChips.map((chip) => (
+                <button
+                  key={chip.label}
+                  type="button"
+                  onClick={() => {
+                    if (chip.tone) setTone(chip.tone);
+                    setInputText(chip.text);
+                  }}
+                  className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs text-slate-600 hover:border-indigo-300 hover:bg-indigo-50/60 hover:text-indigo-700 transition-colors"
+                >
+                  {chip.label}
+                </button>
+              ))}
             </div>
+          )}
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".txt,.md,.markdown,.pdf,text/plain,text/markdown,application/pdf"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void handleFile(f);
+              e.target.value = '';
+            }}
+          />
+        </>
+      }
+      sourceFooter={
+        <>
+          <div className="flex items-center gap-2 min-w-0 flex-wrap">
+            {inputText && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handleClearInput}
+                aria-label="Clear source text"
+                title="Clear all text"
+              >
+                <X size={13} />
+                Clear
+              </Button>
+            )}
+            <span className="text-xs text-slate-500 whitespace-nowrap">
+              {deferredInputText.length >= MAX_CHARS && (
+                <span className="text-red-500 font-medium">Limit reached · </span>
+              )}
+              {deferredWordCount > 0 ? `${deferredWordCount} words · ` : ''}
+              {deferredInputText.length.toLocaleString()}/{MAX_CHARS.toLocaleString()}
+            </span>
+            {user ? (
+              isPro ? (
+                monthlyUsed !== undefined && monthlyLimit !== undefined ? (
+                  <span className="pro-gold-chip inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded-full whitespace-nowrap">
+                    {monthlyUsed.toLocaleString()} / {monthlyLimit.toLocaleString()} chars
+                  </span>
+                ) : null
+              ) : (
+                <QuotaBadge
+                  remaining={hourlyRemaining}
+                  limit={maxPerHour}
+                  isPro={false}
+                  onClick={() => openPricingModal()}
+                />
+              )
+            ) : null}
           </div>
 
-          {/* Mobile Action Bar */}
-          <div className="p-3 border-b border-slate-200 bg-slate-50/80 lg:hidden flex items-center gap-2">
-            {isTranslating ? (
-              <button
-                type="button"
-                onClick={handleStopTranslation}
-                className="flex-1 justify-center px-5 py-3 bg-slate-800 text-white rounded-xl hover:bg-slate-900 transition-colors flex items-center gap-2 text-sm font-semibold shadow-sm"
-              >
-                <Square size={15} className="fill-current" />
-                <span>Stop</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => void handleTranslate()}
-                disabled={!inputText.trim() || isSameLanguage || isReadingFile}
-                className="flex-1 justify-center px-6 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors disabled:bg-indigo-300 disabled:cursor-not-allowed flex items-center gap-2 text-sm font-semibold shadow-sm"
-              >
-                <span>{isSameLanguage ? 'Select Different Languages' : 'Translate'}</span>
-              </button>
-            )}
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={handleToggleAutoTranslate}
               aria-pressed={autoTranslate}
-              className={`rounded-xl border px-3 py-3 text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 h-7 text-[11px] font-medium transition-colors ${
                 autoTranslate
-                  ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
-                  : 'border-slate-200 bg-white text-slate-600'
+                  ? 'border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
+                  : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:text-slate-700'
               }`}
-              title="Automatically translate as you type"
+              title="Automatically translate after you pause typing"
             >
-              Auto {autoTranslate ? 'ON' : 'OFF'}
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  autoTranslate ? 'bg-indigo-500' : 'bg-slate-300'
+                }`}
+              />
+              Auto {autoTranslate ? 'on' : 'off'}
             </button>
+
+            {isTranslating ? (
+              <Button variant="dark" size="md" onClick={handleStopTranslation}>
+                <Square size={14} className="fill-current" />
+                Stop
+              </Button>
+            ) : (
+              <Button
+                variant="primary"
+                size="md"
+                onClick={() => void handleTranslate()}
+                disabled={!inputText.trim() || isSameLanguage || isReadingFile}
+                title={isSameLanguage ? 'Please select different languages' : 'Translate (⌘/Ctrl + Enter)'}
+              >
+                <span>{isSameLanguage ? 'Select different languages' : 'Translate'}</span>
+                <kbd className="hidden xl:inline-block rounded bg-indigo-500/50 px-1 py-0.5 text-[10px] font-mono text-indigo-50">
+                  ⌘↵
+                </kbd>
+              </Button>
+            )}
           </div>
-
-          {/* Output Section */}
-          <div
-            ref={outputRef}
-            className={`flex-1 flex flex-col bg-slate-50/50 relative scroll-mt-20 ${
-              translatedText || isTranslating ? 'min-h-[240px] lg:min-h-0' : 'min-h-[150px] lg:min-h-0'
+        </>
+      }
+      mobileActionBar={
+        <div className="p-3 flex items-center gap-2">
+          {isTranslating ? (
+            <Button variant="dark" size="lg" className="flex-1" onClick={handleStopTranslation}>
+              <Square size={15} className="fill-current" />
+              Stop
+            </Button>
+          ) : (
+            <Button
+              variant="primary"
+              size="lg"
+              className="flex-1"
+              onClick={() => void handleTranslate()}
+              disabled={!inputText.trim() || isSameLanguage || isReadingFile}
+            >
+              {isSameLanguage ? 'Select Different Languages' : 'Translate'}
+            </Button>
+          )}
+          <button
+            type="button"
+            onClick={handleToggleAutoTranslate}
+            aria-pressed={autoTranslate}
+            className={`h-11 shrink-0 rounded-xl border px-3 text-xs font-medium transition-colors ${
+              autoTranslate
+                ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
+                : 'border-slate-200 bg-white text-slate-600'
             }`}
+            title="Automatically translate as you type"
           >
-            <div className="flex items-center justify-between px-3 sm:px-4 py-2.5 border-b border-slate-200/70">
-              <span className="text-sm font-medium text-slate-700">Translation</span>
-              <div className="flex items-center gap-1 flex-wrap justify-end">
-                {ttsSupported && translatedText && (
-                  <button
-                    type="button"
-                    onClick={() => speak('target', translatedText, targetBcp47)}
-                    className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
-                      speakingId === 'target'
-                        ? 'bg-indigo-50 text-indigo-700'
-                        : 'text-slate-600 hover:bg-white hover:text-slate-900'
-                    }`}
-                    title="Listen to translation"
-                    aria-label="Listen to translation"
-                  >
-                    {speakingId === 'target' ? <VolumeX size={14} /> : <Volume2 size={14} />}
-                    <span className="hidden sm:inline">Listen</span>
-                  </button>
-                )}
+            Auto {autoTranslate ? 'ON' : 'OFF'}
+          </button>
+        </div>
+      }
+      /* Right pane — translation output */
+      outputRef={outputRef}
+      targetLabel={<span className="text-sm font-medium text-slate-700">Translation</span>}
+      targetActions={
+        <>
+          {ttsSupported && translatedText && (
+            <IconButton
+              variant="ghost"
+              size="sm"
+              active={speakingId === 'target'}
+              onClick={() => speak('target', translatedText, targetBcp47)}
+              title={speakingId === 'target' ? 'Stop listening' : 'Listen to translation'}
+              aria-label={speakingId === 'target' ? 'Stop listening to translation' : 'Listen to translation'}
+            >
+              {speakingId === 'target' ? <VolumeX size={15} /> : <Volume2 size={15} />}
+            </IconButton>
+          )}
 
-                {translatedText && (
-                  <button
-                    type="button"
-                    onClick={handleStarCurrent}
-                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-600 hover:bg-white hover:text-amber-600 transition-colors"
-                    title={currentHistoryEntry?.favorite ? 'Saved to favorites' : 'Save phrase to favorites'}
-                    aria-label="Save translation to favorites"
-                  >
-                    <Star
-                      size={14}
-                      className={
-                        currentHistoryEntry?.favorite
-                          ? 'text-amber-500 fill-amber-400'
-                          : undefined
-                      }
-                    />
-                  </button>
-                )}
+          {translatedText && (
+            <IconButton
+              variant="ghost"
+              size="sm"
+              active={!!currentHistoryEntry?.favorite}
+              onClick={handleStarCurrent}
+              className={
+                currentHistoryEntry?.favorite
+                  ? '!bg-amber-50 !text-amber-500 hover:!bg-amber-100 hover:!text-amber-600'
+                  : undefined
+              }
+              title={currentHistoryEntry?.favorite ? 'Saved to favorites' : 'Save phrase to favorites'}
+              aria-label="Save translation to favorites"
+            >
+              <Star
+                size={15}
+                className={currentHistoryEntry?.favorite ? 'fill-amber-400 text-amber-400' : undefined}
+              />
+            </IconButton>
+          )}
 
-                {translatedText &&
-                  orderExportFormats(inputFormat).map((fmt) => {
-                    const isPdf = fmt === 'pdf';
-                    const title = isPdf
-                      ? isExporting
-                        ? t('translationArea.output.layoutWorking')
-                        : t('translationArea.output.pdfTooltip')
-                      : fmt === 'md'
-                        ? t('translationArea.output.mdTooltip')
-                        : t('translationArea.output.txtTooltip');
-                    const label = fmt === 'txt' ? 'TXT' : fmt === 'md' ? 'MD' : 'PDF';
-                    return (
-                      <button
-                        key={fmt}
-                        type="button"
-                        onClick={() => void handleDownload(fmt)}
-                        disabled={isPdf && isExporting}
-                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-white hover:text-slate-900 disabled:opacity-40 disabled:cursor-not-allowed"
-                        title={title}
-                        aria-label={t('translationArea.output.downloadAs', { format: label })}
-                      >
-                        <Download size={13} />
-                        <span>{label}</span>
-                      </button>
-                    );
-                  })}
-
-                {translatedText && inputText.trim() && (
-                  <button
-                    type="button"
-                    onClick={handleCopyBilingual}
-                    className="hidden sm:inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-white hover:text-slate-900"
-                    title="Copy source and translation side by side"
-                  >
-                    {copiedBilingual ? <Check size={13} className="text-emerald-600" /> : <Columns2 size={13} />}
-                    <span>{copiedBilingual ? 'Copied!' : 'Bilingual'}</span>
-                  </button>
-                )}
-
-                {translatedText && !isTranslating && (
-                  <button
-                    type="button"
-                    onClick={() => void handleBackTranslate()}
-                    disabled={backTranslation?.loading}
-                    className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
-                      backTranslation?.text
-                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        : 'text-slate-600 hover:bg-white hover:text-indigo-600'
-                    }`}
-                    title="Translate back to source language to verify accuracy"
-                    aria-label="Verify translation via back-translation"
-                  >
-                    <CheckCircle2 size={13} />
-                    <span>{backTranslation?.loading ? 'Verifying…' : 'Verify'}</span>
-                  </button>
-                )}
-
-                {translatedText && (
-                  <button
-                    type="button"
-                    onClick={() => openShare({ context: shareContext })}
-                    className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50/80 px-2 py-1 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-100"
-                    title="Share this translator"
-                  >
-                    <Share2 size={13} />
-                    <span>Share</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  disabled={!translatedText}
-                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-white hover:text-slate-900 disabled:opacity-40 disabled:cursor-not-allowed"
-                  title="Copy translation (⌘⇧C)"
-                >
-                  {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
-                  <span>{copied ? 'Copied!' : 'Copy'}</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="flex-1 p-1 sm:p-2 relative flex flex-col">
-              {error && (
-                <div className="m-3 p-3.5 bg-red-50 border border-red-200 rounded-xl flex flex-col items-start">
-                  <div className="flex items-start justify-between gap-3 w-full">
-                    <div className="flex items-start">
-                      <AlertCircle size={18} className="text-red-500 mr-2 mt-0.5 shrink-0" />
-                      <p className="text-sm text-red-700">{error}</p>
-                    </div>
-                    {!isTranslating && !isSameLanguage && (
-                      <button
-                        type="button"
-                        onClick={() => void handleTranslate()}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-100/70 transition-colors"
-                      >
-                        <RefreshCw size={12} />
-                        Retry
-                      </button>
-                    )}
+          {translatedText && (
+            <DropdownMenu
+              align="right"
+              placement="bottom"
+              widthClass="w-56"
+              triggerLabel="More translation actions"
+              triggerClassName="h-8 px-2 gap-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              trigger={
+                <>
+                  <MoreHorizontal size={16} />
+                  <span>More</span>
+                  <ChevronDown size={12} />
+                </>
+              }
+            >
+              <MenuItem
+                icon={
+                  copiedBilingual ? (
+                    <Check size={14} className="text-emerald-600" />
+                  ) : (
+                    <Columns2 size={14} />
+                  )
+                }
+                disabled={!inputText.trim()}
+                onClick={handleCopyBilingual}
+              >
+                {copiedBilingual ? 'Copied!' : 'Copy bilingual text'}
+              </MenuItem>
+              <MenuItem
+                icon={<CheckCircle2 size={14} />}
+                disabled={isTranslating || backTranslation?.loading}
+                onClick={() => void handleBackTranslate()}
+              >
+                {backTranslation?.loading ? 'Verifying…' : 'Verify accuracy (back-translate)'}
+              </MenuItem>
+              <MenuItem
+                icon={<Share2 size={14} />}
+                onClick={() => openShare({ context: shareContext })}
+              >
+                Share translator
+              </MenuItem>
+            </DropdownMenu>
+          )}
+        </>
+      }
+      targetBody={
+        <>
+          {error && (
+            <NoticeBanner
+              variant="error"
+              className="mb-3"
+              action={
+                !isTranslating && !isSameLanguage ? (
+                  <Button variant="secondary" size="sm" onClick={() => void handleTranslate()}>
+                    <RefreshCw size={12} />
+                    Retry
+                  </Button>
+                ) : undefined
+              }
+            >
+              <p>{error}</p>
+              {!user && error.includes('Login to unlock more quota') && (
+                <div className="mt-3">
+                  <p className="text-xs text-slate-600 mb-2">
+                    Sign in to get higher translation limits:
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <LoginButton />
+                    <ShareButton variant="cta" context={shareContext} />
                   </div>
-
-                  {!user && error.includes('Login to unlock more quota') && (
-                    <div className="mt-3 ml-6">
-                      <p className="text-xs text-slate-600 mb-2">
-                        Sign in to get higher translation limits:
-                      </p>
-                      <div className="flex flex-wrap items-center gap-3">
-                        <LoginButton />
-                        <ShareButton variant="cta" context={shareContext} />
-                      </div>
-                      <p className="mt-2 text-xs text-slate-500">
-                        Or share it and keep translating for free.
-                      </p>
-                    </div>
-                  )}
+                  <p className="mt-2 text-xs text-slate-500">
+                    Or share it and keep translating for free.
+                  </p>
                 </div>
               )}
+            </NoticeBanner>
+          )}
 
-              <div className="flex-1 flex flex-col justify-between">
-                <LanguageOutputPane
-                  isTranslating={isTranslating}
-                  translatedText={translatedText}
-                  isRtl={targetRtl}
-                  shareContext={shareContext}
-                />
+          <LanguageOutputPane
+            isTranslating={isTranslating}
+            translatedText={translatedText}
+            isRtl={targetRtl}
+          />
 
-                {backTranslation && (
-                  <div className="mx-3 mb-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-slate-700">
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="font-semibold text-emerald-800 inline-flex items-center gap-1">
-                        <CheckCircle2 size={13} />
-                        Back-translation check (into {backTranslation.targetLabel})
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setBackTranslation(null)}
-                        aria-label="Close verification"
-                        className="rounded p-0.5 text-slate-400 hover:bg-emerald-100 hover:text-slate-700"
-                      >
-                        <X size={13} />
-                      </button>
-                    </div>
-                    {backTranslation.error ? (
-                      <p className="text-red-600">{backTranslation.error}</p>
-                    ) : (
-                      <p className="leading-relaxed whitespace-pre-wrap text-slate-800">
-                        {backTranslation.text || 'Verifying accuracy…'}
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                {translatedText && (
-                  <div className="mx-3 mb-1.5 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70 text-[11px] text-slate-500">
-                    <span>
-                      {targetWordCount} {targetWordCount === 1 ? 'word' : 'words'} ·{' '}
-                      {translatedText.length.toLocaleString()} chars
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      {translationLatency?.cached ? (
-                        <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 rounded-full px-2 py-0.5">
-                          <Zap size={11} />
-                          Instant
-                        </span>
-                      ) : translationLatency ? (
-                        <span className="text-slate-500">
-                          Done in {(translationLatency.ms / 1000).toFixed(1)}s
-                        </span>
-                      ) : isTranslating ? (
-                        <span className="text-indigo-600 font-medium animate-pulse">
-                          Streaming…
-                        </span>
-                      ) : null}
-                    </span>
-                  </div>
-                )}
-
-                {!isPro && translatedText && !isTranslating && !proNudgeDismissed && (
-                  <div className="mx-3 mb-2 flex items-center justify-between gap-2 rounded-lg border border-gold-200 bg-gold-50/75 px-3 py-1.5 text-xs text-gold-900">
-                    <span className="truncate">
-                      Go 100% ad-free + 6,000 chars + 50 PDF pages/day — <strong>$3.99/mo</strong>
-                    </span>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => openPricingModal()}
-                        className="font-semibold text-gold-800 hover:underline whitespace-nowrap"
-                      >
-                        Upgrade →
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setProNudgeDismissed(true);
-                          try {
-                            window.sessionStorage.setItem('tm:pro_nudge_dismissed', '1');
-                          } catch {
-                            /* ignore */
-                          }
-                        }}
-                        aria-label="Dismiss Pro tip"
-                        className="rounded p-0.5 text-gold-700/70 hover:bg-gold-100 hover:text-gold-900"
-                      >
-                        <X size={12} />
-                      </button>
-                    </div>
-                  </div>
-                )}
+          {backTranslation && (
+            <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-slate-700">
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className="font-semibold text-emerald-800 inline-flex items-center gap-1">
+                  <CheckCircle2 size={13} />
+                  Back-translation check (into {backTranslation.targetLabel})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setBackTranslation(null)}
+                  aria-label="Close verification"
+                  className="rounded p-0.5 text-slate-400 hover:bg-emerald-100 hover:text-slate-700"
+                >
+                  <X size={13} />
+                </button>
               </div>
+              {backTranslation.error ? (
+                <p className="text-red-600">{backTranslation.error}</p>
+              ) : (
+                <p className="leading-relaxed whitespace-pre-wrap break-words text-slate-800">
+                  {backTranslation.text || 'Verifying accuracy…'}
+                </p>
+              )}
             </div>
+          )}
+        </>
+      }
+      targetFooter={
+        <>
+          <div className="flex items-center gap-2 min-w-0 flex-wrap text-xs text-slate-500">
+            {translatedText ? (
+              <span className="whitespace-nowrap">
+                {targetWordCount} {targetWordCount === 1 ? 'word' : 'words'} ·{' '}
+                {translatedText.length.toLocaleString()} chars
+              </span>
+            ) : null}
+            {translationLatency?.cached ? (
+              <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 rounded-full px-2 py-0.5 whitespace-nowrap">
+                <Zap size={11} />
+                Instant
+              </span>
+            ) : translationLatency ? (
+              <span className="whitespace-nowrap">
+                Done in {(translationLatency.ms / 1000).toFixed(1)}s
+              </span>
+            ) : isTranslating ? (
+              <span className="text-indigo-600 font-medium animate-pulse whitespace-nowrap">
+                Streaming…
+              </span>
+            ) : null}
           </div>
-        </div>
 
-        {/* Rating bar */}
-        {translatedText && (
-          <div className="px-4 pb-3 pt-1">
+          <div className="flex items-center gap-2 shrink-0">
+            {translatedText && (
+              <DropdownMenu
+                align="right"
+                placement="top"
+                widthClass="w-40"
+                triggerLabel="Export translation"
+                triggerClassName="h-9 px-3 gap-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-medium shadow-sm hover:bg-slate-50 hover:border-slate-300"
+                trigger={
+                  <>
+                    <Download size={14} />
+                    <span>Export</span>
+                    <ChevronDown size={13} />
+                  </>
+                }
+              >
+                {orderExportFormats(inputFormat).map((fmt) => {
+                  const isPdf = fmt === 'pdf';
+                  const title = isPdf
+                    ? isExporting
+                      ? t('translationArea.output.layoutWorking')
+                      : t('translationArea.output.pdfTooltip')
+                    : fmt === 'md'
+                      ? t('translationArea.output.mdTooltip')
+                      : t('translationArea.output.txtTooltip');
+                  const label = fmt === 'txt' ? 'TXT' : fmt === 'md' ? 'MD' : 'PDF';
+                  return (
+                    <MenuItem
+                      key={fmt}
+                      icon={<Download size={14} />}
+                      disabled={isPdf && isExporting}
+                      onClick={() => void handleDownload(fmt)}
+                      title={title}
+                      aria-label={t('translationArea.output.downloadAs', { format: label })}
+                    >
+                      {label}
+                    </MenuItem>
+                  );
+                })}
+              </DropdownMenu>
+            )}
+
+            <Button
+              variant={copied ? 'success' : 'primary'}
+              size="md"
+              onClick={handleCopy}
+              disabled={!translatedText}
+              title="Copy translation (⌘⇧C)"
+            >
+              {copied ? <Check size={15} /> : <Copy size={15} />}
+              <span>{copied ? 'Copied!' : 'Copy'}</span>
+            </Button>
+          </div>
+        </>
+      }
+      postResultBar={
+        translatedText && !isTranslating ? (
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
             <TranslatorRating
               translatorId="home"
               resetKey={ratingResetKey}
               onTryAnother={handleTryAnother}
             />
+            {showProHint ? (
+              <div className="flex items-center justify-between gap-2 min-w-0 rounded-full border border-gold-200 bg-gold-50/75 px-3 py-1.5 text-xs text-gold-900 sm:max-w-md">
+                <span className="truncate">
+                  Need longer docs? Pro adds 6,000 chars &amp; ad-free — <strong>$3.99/mo</strong>
+                </span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => openPricingModal()}
+                    className="font-semibold text-gold-800 hover:underline whitespace-nowrap"
+                  >
+                    Upgrade →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDismissProNudge}
+                    aria-label="Dismiss Pro tip"
+                    className="rounded p-0.5 text-gold-700/70 hover:bg-gold-100 hover:text-gold-900"
+                  >
+                    <X size={12} />
+                  </button>
+                </div>
+              </div>
+            ) : null}
           </div>
-        )}
+        ) : null
+      }
+      modals={
+        <>
+          {upsellOpen ? (
+            <ProUpsellModal
+              open={upsellOpen}
+              variant={upsellVariant}
+              onClose={() => setUpsellOpen(false)}
+              resetAt={quotaResetAt}
+              monthlyLimit={monthlyLimit}
+            />
+          ) : null}
 
-        {/* Desktop Action Bar */}
-        <div className="px-4 py-3 border-t border-slate-200/80 bg-slate-50/70 rounded-b-2xl hidden lg:flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleToggleAutoTranslate}
-              aria-pressed={autoTranslate}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-                autoTranslate
-                  ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
-                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-              }`}
-              title="Automatically translate after you pause typing"
-            >
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  autoTranslate ? 'bg-indigo-600' : 'bg-slate-300'
-                }`}
-              />
-              Live auto-translate: {autoTranslate ? 'ON' : 'OFF'}
-            </button>
-            <span className="text-xs text-slate-400">or press ⌘/Ctrl + Enter</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {isTranslating ? (
-              <button
-                type="button"
-                onClick={handleStopTranslation}
-                className="px-8 py-2.5 bg-slate-800 text-white rounded-xl hover:bg-slate-900 transition-colors flex items-center gap-2 font-medium text-sm shadow-sm"
-              >
-                <Square size={15} className="fill-current" />
-                <span>Stop Generating</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => void handleTranslate()}
-                disabled={!inputText.trim() || isSameLanguage || isReadingFile}
-                className="px-9 py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors disabled:bg-indigo-300 disabled:cursor-not-allowed flex items-center gap-2 font-semibold text-sm shadow-sm"
-                title={isSameLanguage ? 'Please select different languages' : 'Translate (⌘/Ctrl + Enter)'}
-              >
-                <span>{isSameLanguage ? 'Select Different Languages' : 'Translate'}</span>
-                <kbd className="hidden xl:inline-block rounded bg-indigo-500/50 px-1.5 py-0.5 text-[10px] font-mono text-indigo-50">
-                  ⌘↵
-                </kbd>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {upsellOpen ? (
-          <ProUpsellModal
-            open={upsellOpen}
-            variant={upsellVariant}
-            onClose={() => setUpsellOpen(false)}
-            resetAt={quotaResetAt}
-            monthlyLimit={monthlyLimit}
-          />
-        ) : null}
-      </div>
-
-      {historyOpen ? (
-        <TranslationHistoryDrawer
-          open={historyOpen}
-          entries={historyEntries}
-          onClose={() => setHistoryOpen(false)}
-          onRestore={handleRestoreHistory}
-          onToggleFavorite={(id) => setHistoryEntries(toggleFavorite(id))}
-          onDelete={(id) => setHistoryEntries(deleteHistoryEntry(id))}
-          onClearNonFavorites={() => setHistoryEntries(clearHistory(true))}
-        />
-      ) : null}
-    </>
+          {historyOpen ? (
+            <TranslationHistoryDrawer
+              open={historyOpen}
+              entries={historyEntries}
+              onClose={() => setHistoryOpen(false)}
+              onRestore={handleRestoreHistory}
+              onToggleFavorite={(id) => setHistoryEntries(toggleFavorite(id))}
+              onDelete={(id) => setHistoryEntries(deleteHistoryEntry(id))}
+              onClearNonFavorites={() => setHistoryEntries(clearHistory(true))}
+            />
+          ) : null}
+        </>
+      }
+    />
   );
 };
 

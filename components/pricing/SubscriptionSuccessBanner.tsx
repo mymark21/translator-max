@@ -10,7 +10,7 @@ export default function SubscriptionSuccessBanner() {
   if (!subscriptionSuccess) return null;
 
   return (
-    <div className="relative border-b border-emerald-200/80 bg-emerald-50 text-emerald-900 text-xs py-2 px-4 shadow-2xs">
+    <div className="relative border-b border-emerald-200/80 bg-emerald-50 text-emerald-900 text-xs py-2 px-4 shadow-sm">
       <div className="mx-auto max-w-7xl flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Sparkles size={14} className="text-emerald-600 shrink-0" />
