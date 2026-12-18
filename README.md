@@ -93,4 +93,6 @@ npm run lint             # eslint
 
 ## License
 
-The Translator Max name, logo and site copy are proprietary. Source code in this repository is published for transparency; please open an issue before reusing it commercially.
+The Translator Max name, logo and site copy are proprietary and are not covered by the code license.
+
+The source code in this repository is released under the MIT License; see [LICENSE](LICENSE).
