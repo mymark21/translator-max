@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Translator Max — AI Document Translation for PDF, Word & Slides</title>
+<meta name="description" content="Translator Max is a free AI translator and document translation tool: 65+ languages, tone control, and layout-preserving PDF, Markdown and TXT translation. Translate documents without losing formatting.">
+<meta name="keywords" content="AI translator, document translation, translate PDF, layout preserving translation, AI document translation, 65 languages translator, free translator">
+<link rel="canonical" href="https://mymark21.github.io/translator-max/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Translator Max — AI Document Translation">
+<meta property="og:description" content="Free AI translation for 65+ languages plus layout-preserving PDF, Markdown and TXT document translation.">
+<meta property="og:url" content="https://mymark21.github.io/translator-max/">
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#12151d; --line:#222836; --txt:#e8ecf4; --dim:#96a0b5;
+    --accent:#5b8cff; --accent2:#22d3a6; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1100px 520px at 78% -12%,#1b2a52 0%,transparent 60%),
+               radial-gradient(900px 460px at 8% 8%,#12333a 0%,transparent 55%),var(--bg);
+    color:var(--txt);
+    font:16px/1.65 ui-sans-serif,-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+  header{display:flex;align-items:center;justify-content:space-between;padding:26px 0}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:-.2px;font-size:17px}
+  .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+        display:grid;place-items:center;color:#08111f;font-weight:800;font-size:15px}
+  nav a{color:var(--dim);text-decoration:none;margin-left:22px;font-size:14px}
+  nav a:hover{color:var(--txt)}
+  .hero{padding:64px 0 40px;max-width:780px}
+  .pill{display:inline-block;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;
+        color:#bcd0ff;background:#17203a;border:1px solid #26365e;border-radius:999px;padding:6px 12px;margin-bottom:22px}
+  h1{font-size:clamp(34px,5.4vw,58px);line-height:1.06;letter-spacing:-2px;margin:0 0 20px;font-weight:800}
+  h1 em{font-style:normal;background:linear-gradient(100deg,var(--accent),var(--accent2));
+        -webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{font-size:clamp(16px,2vw,19.5px);color:var(--dim);margin:0 0 32px;max-width:660px}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .btn{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:650;font-size:15.5px;
+       padding:13px 22px;border-radius:11px;transition:transform .15s ease,box-shadow .15s ease}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),#7aa2ff);color:#08111f;
+       box-shadow:0 10px 30px -12px var(--accent)}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 16px 36px -12px var(--accent)}
+  .btn-ghost{border:1px solid var(--line);color:var(--txt);background:#0f131c}
+  .btn-ghost:hover{border-color:#33405c}
+  .meta{margin-top:18px;font-size:13.5px;color:#76819a}
+  section{padding:46px 0}
+  h2{font-size:23px;letter-spacing:-.6px;margin:0 0 8px;font-weight:700}
+  .sub{color:var(--dim);margin:0 0 26px;font-size:15px}
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(232px,1fr))}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .card h3{margin:0 0 7px;font-size:15.5px;font-weight:650}
+  .card p{margin:0;color:var(--dim);font-size:14px}
+  .num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--accent2);display:block;margin-bottom:9px}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+  .steps li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+            padding:16px 18px 16px 56px;position:relative;color:var(--dim);font-size:14.6px}
+  .steps li::before{content:counter(s);position:absolute;left:18px;top:15px;width:24px;height:24px;border-radius:8px;
+            background:#17203a;border:1px solid #26365e;color:#bcd0ff;display:grid;place-items:center;font-size:12.5px;font-weight:700}
+  .steps b{color:var(--txt);font-weight:650}
+  table{width:100%;border-collapse:collapse;font-size:14.4px;background:var(--panel);
+        border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}
+  th{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:#8b96ad;font-weight:600;background:#0e121a}
+  tr:last-child td{border-bottom:0}
+  td:first-child{color:var(--dim)}
+  .yes{color:var(--accent2);font-weight:600}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:32px 0 56px;color:#76819a;font-size:13.6px}
+  footer a{color:#a9b6d0;text-decoration:none}
+  footer a:hover{color:#fff;text-decoration:underline}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand"><span class="logo">T</span> Translator Max</div>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="https://github.com/mymark21/translator-max">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <span class="pill">AI document translation</span>
+      <h1>Translate documents in <em>65+ languages</em> — without losing the layout.</h1>
+      <p class="lede">
+        Translator Max is a free AI translator and document translation workspace. Paste text or drop a
+        PDF, Markdown or TXT file, pick a tone, and get a translation that keeps headings, tables and page
+        structure intact. No account required.
+      </p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://translatormax.com">Open Translator Max →</a>
+        <a class="btn btn-ghost" href="https://github.com/mymark21/translator-max">View source</a>
+      </div>
+      <p class="meta">Layout-preserving PDF export · 5 tone modes · Context-aware disambiguation · 500+ specialty translators</p>
+    </div>
+
+    <section id="features">
+      <h2>What it does</h2>
+      <p class="sub">A translation workspace, not just a text box.</p>
+      <div class="grid">
+        <div class="card"><span class="num">01</span><h3>Document translation</h3>
+          <p>Upload <code>.pdf</code>, <code>.md</code> or <code>.txt</code> and export a layout-preserving PDF, Markdown or plain text file. Multi-page PDFs supported, with CJK font embedding.</p></div>
+        <div class="card"><span class="num">02</span><h3>65+ languages</h3>
+          <p>Automatic source-language detection with instant streaming output, so you read the translation as it is generated.</p></div>
+        <div class="card"><span class="num">03</span><h3>5 tone modes</h3>
+          <p>Standard, Natural, Formal, Casual and Concise — free, on every language pair. Formal for contracts, Natural for marketing copy.</p></div>
+        <div class="card"><span class="num">04</span><h3>Context hints</h3>
+          <p>Add a short hint like “SaaS checkout button” and the model resolves ambiguous terms the way a human translator would.</p></div>
+        <div class="card"><span class="num">05</span><h3>500+ specialty translators</h3>
+          <p>Dialect, historical and stylistic translators — plus a builder for your own rules, terminology and tone.</p></div>
+        <div class="card"><span class="num">06</span><h3>Local-first privacy</h3>
+          <p>History and favourites stay in your browser's local storage and can be wiped in one click. Nothing is synced behind your back.</p></div>
+      </div>
+    </section>
+
+    <section id="how">
+      <h2>How it works</h2>
+      <p class="sub">Four steps, no signup.</p>
+      <ol class="steps">
+        <li><b>Open the site.</b> Go to <a href="https://translatormax.com" style="color:#bcd0ff">translatormax.com</a> — source language auto-detects.</li>
+        <li><b>Add your content.</b> Paste text, or drop a PDF, Markdown or TXT file onto the editor.</li>
+        <li><b>Set tone and context.</b> Optional, but it is what separates a good translation from a literal one.</li>
+        <li><b>Export.</b> Copy the text, or download TXT, Markdown or a layout-preserving PDF.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>How it compares</h2>
+      <p class="sub">Free features that general translators charge for or lack.</p>
+      <table>
+        <thead><tr><th>Capability</th><th>Translator Max</th><th>DeepL</th><th>Google Translate</th></tr></thead>
+        <tbody>
+          <tr><td>Languages</td><td>65+</td><td>~33</td><td>130+</td></tr>
+          <tr><td>Free tone / formality control</td><td class="yes">5 modes</td><td>Pro only</td><td>—</td></tr>
+          <tr><td>Context disambiguation hint</td><td class="yes">Yes</td><td>—</td><td>—</td></tr>
+          <tr><td>Layout-preserving PDF / MD / TXT</td><td class="yes">Yes</td><td>File cap on free</td><td>Basic layout</td></tr>
+          <tr><td>Specialty &amp; dialect translators</td><td class="yes">500+</td><td>—</td><td>—</td></tr>
+          <tr><td>Custom translator builder</td><td class="yes">Yes</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Built for documents</h2>
+      <p class="sub">Where layout-preserving translation actually matters.</p>
+      <div class="grid">
+        <div class="card"><h3>Research papers</h3><p>Translate a multi-page PDF and keep its columns, captions and references in place.</p></div>
+        <div class="card"><h3>Technical docs</h3><p>Markdown in, Markdown out — headings, tables and code blocks survive the round-trip.</p></div>
+        <div class="card"><h3>Business &amp; legal</h3><p>Formal tone plus a domain hint keeps contracts and client emails consistent.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://translatormax.com">Start translating free →</a>
+        <a class="btn btn-ghost" href="https://translatormax.com/all-languages">See all 65 languages</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong style="color:#cfd8ea">Translator Max</strong> — AI translation &amp; document translation.
+       Website: <a href="https://translatormax.com">translatormax.com</a> ·
+       Source: <a href="https://github.com/mymark21/translator-max">github.com/mymark21/translator-max</a> ·
+       Contact: <a href="mailto:hello@translatormax.com">hello@translatormax.com</a></p>
+    <p>© 2026 Translator Max. This page is a static overview; the translator itself runs at <a href="https://translatormax.com">translatormax.com</a>.</p>
+  </footer>
+</div>
+</body>
+</html>
