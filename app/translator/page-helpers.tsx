@@ -232,70 +232,72 @@ export async function renderTranslatorPage(translatorId: string, locale: Transla
 
   const header = (
     <>
-      <nav aria-label="Breadcrumb" className="mb-3">
-        <ol className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-slate-500">
-          <li>
-            <Link href="/" className="hover:text-slate-900 transition-colors">
-              Home
-            </Link>
-          </li>
-          <li aria-hidden="true">
-            <ChevronRight size={14} className="text-slate-400" />
-          </li>
-          <li>
-            <Link href="/translators" className="hover:text-slate-900 transition-colors">
-              All Translators
-            </Link>
-          </li>
-          {experience.category.id !== 'general' && (
-            <>
-              <li aria-hidden="true">
-                <ChevronRight size={14} className="text-slate-400" />
-              </li>
-              <li>
-                <Link
-                  href={`/translators/category/${experience.category.slug}`}
-                  className="hover:text-slate-900 transition-colors"
-                >
-                  {experience.category.shortLabel}
-                </Link>
-              </li>
-            </>
-          )}
-          <li aria-hidden="true">
-            <ChevronRight size={14} className="text-slate-400" />
-          </li>
-          <li
-            aria-current="page"
-            className="font-medium text-slate-800 truncate max-w-[180px] sm:max-w-xs md:max-w-md"
-          >
-            {localizedTranslator.name}
-          </li>
-        </ol>
-      </nav>
-
-      <div className="flex items-start justify-between gap-4 mb-1.5">
-        <h1 className="text-2xl md:text-3xl font-bold text-slate-900 min-w-0 flex-1 break-words tracking-tight">
-          {localizedTranslator.name}
-        </h1>
-        <div className="shrink-0 pt-0.5 sm:pt-1">
-          <TranslatorLocaleSwitcher
-            translatorId={localizedTranslator.id}
-            availableLocales={availableLocales}
-          />
-        </div>
+      <div className="flex items-center justify-between gap-2 mb-2.5 sm:mb-3">
+        <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
+          <ol className="flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 whitespace-nowrap overflow-x-auto no-scrollbar">
+            <li className="shrink-0">
+              <Link href="/" className="hover:text-slate-900 transition-colors">
+                Home
+              </Link>
+            </li>
+            <li aria-hidden="true" className="shrink-0">
+              <ChevronRight size={14} className="text-slate-400" />
+            </li>
+            <li className="shrink-0">
+              <Link href="/translators" className="hover:text-slate-900 transition-colors">
+                All Translators
+              </Link>
+            </li>
+            {experience.category.id !== 'general' && (
+              <>
+                <li aria-hidden="true" className="shrink-0">
+                  <ChevronRight size={14} className="text-slate-400" />
+                </li>
+                <li className="shrink-0">
+                  <Link
+                    href={`/translators/category/${experience.category.slug}`}
+                    className="hover:text-slate-900 transition-colors"
+                  >
+                    {experience.category.shortLabel}
+                  </Link>
+                </li>
+              </>
+            )}
+            <li aria-hidden="true" className="hidden sm:inline-flex shrink-0">
+              <ChevronRight size={14} className="text-slate-400" />
+            </li>
+            <li
+              aria-current="page"
+              className="hidden sm:block font-medium text-slate-800 truncate max-w-[180px] sm:max-w-xs md:max-w-md"
+            >
+              {localizedTranslator.name}
+            </li>
+          </ol>
+        </nav>
+        <TranslatorLocaleSwitcher
+          translatorId={localizedTranslator.id}
+          availableLocales={availableLocales}
+        />
       </div>
 
-      <p className="text-sm text-slate-600 leading-relaxed mb-3">
+      <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 tracking-tight leading-snug break-words mb-1.5">
+        {localizedTranslator.name}
+      </h1>
+
+      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2 sm:line-clamp-none">
         {localizedTranslator.shortDescription}
       </p>
 
       {(experience.category.id !== 'general' || reverseTranslator) && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div
+          className={`flex flex-wrap items-center gap-2 ${
+            reverseTranslator ? 'mt-2.5' : 'sm:mt-2.5'
+          }`}
+        >
           {experience.category.id !== 'general' && (
             <Link
               href={`/translators/category/${experience.category.slug}`}
-              className="inline-flex items-center rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-colors"
+              className="hidden sm:inline-flex items-center rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-colors"
             >
               {experience.category.label}
             </Link>

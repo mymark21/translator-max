@@ -64,24 +64,24 @@ export default function ClientTranslatorPage({ translator, otherTranslators, ava
 
   const header = (
     <>
-      <Link
-        href="/"
-        className="inline-flex items-center text-sm text-slate-500 hover:text-slate-800 transition-colors mb-2.5"
-      >
-        <ArrowLeft size={16} className="mr-1.5" />
-        {t('common.backToHome')}
-      </Link>
-
-      <div className="flex items-start justify-between gap-4 mb-1.5">
-        <h1 className="text-2xl md:text-3xl font-bold text-slate-900 min-w-0 flex-1 break-words tracking-tight">
-          {translator.name}
-        </h1>
-        <div className="shrink-0 pt-0.5 sm:pt-1">
-          <TranslatorLocaleSwitcher translatorId={translator.id} availableLocales={availableLocales} />
-        </div>
+      <div className="flex items-center justify-between gap-2 mb-2.5 sm:mb-3">
+        <Link
+          href="/"
+          className="inline-flex items-center text-xs sm:text-sm text-slate-500 hover:text-slate-800 transition-colors"
+        >
+          <ArrowLeft size={16} className="mr-1.5" />
+          {t('common.backToHome')}
+        </Link>
+        <TranslatorLocaleSwitcher translatorId={translator.id} availableLocales={availableLocales} />
       </div>
 
-      <p className="text-sm text-slate-600 leading-relaxed">{translator.shortDescription}</p>
+      <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 tracking-tight leading-snug break-words mb-1.5">
+        {translator.name}
+      </h1>
+
+      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2 sm:line-clamp-none">
+        {translator.shortDescription}
+      </p>
     </>
   );
 
