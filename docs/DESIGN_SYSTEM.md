@@ -82,8 +82,21 @@ Both panes end with a matching footer bar:
   - **Unified top-strip placement on all translator pages**: ONE calm, centered
     `beforeToolAd` strip between the page Title/Description and the translator
     workspace, rendered via `ToolPageLayout` (or `FileWorkspace` for file pages).
-  - Exact fixed heights to guarantee zero CLS: `AD_SIZES.TOP_STRIP` — `320×50`
-    on mobile/tablet (`<1024px`) and `728×90` on desktop (`≥1024px`).
+  - Exact fixed sizes to guarantee zero CLS: `AD_SIZES.TOP_STRIP` — `320×100`
+    Large Mobile Banner on `<1024px`, `728×90` leaderboard at `lg` (`1024–1279px`),
+    and `970×90` large leaderboard at `xl` (`≥1280px`) for US/UK/CA/AU RPM.
+    The AdSlot frame uses a tight `4px` padding so the 320px creative fits inside
+    360px phones with `px-4` page padding without clipping.
+  - **AdSense script loading architecture**: a tiny synchronous inline
+    `<script id="tm-adsense-boot">` in `<head>` (`app/layout.tsx`, production
+    only) reads `tm:pro_hint` / `tm:auth_hint` / `tm:free_hint` from
+    `localStorage` and injects `adsbygoogle.js` at t = 0ms during HTML parse for
+    guests and verified-free returning users (free hint TTL 15 min). Pro hints
+    always bail; auth hints without a fresh free hint bail until
+    `SubscriptionContext` verifies. No server-side cookies/headers are read, so
+    Static SSG is preserved. `AdSenseScript` is the fail-closed client fallback
+    (`strategy="afterInteractive"`) and never mounts a duplicate script if the
+    `<head>` boot script already injected `#google-adsense`.
   - Keep a `mb-5 sm:mb-6` (20–24px) bottom gap between the ad strip and the
     workspace to protect against accidental clicks on the language selector /
     input bar, and tighten the header bottom margin to `mb-3 sm:mb-4`.

@@ -13,6 +13,13 @@ import OfflineBanner from "../components/OfflineBanner";
 import RouteProgressBar from "../components/RouteProgressBar";
 import Script from "next/script";
 import { SITE_NAME, SITE_TWITTER, SITE_URL } from "@/lib/siteConfig";
+import AD_CONFIG from "@/lib/adConfig";
+import {
+  AUTH_HINT_KEY,
+  FREE_HINT_KEY,
+  FREE_HINT_TTL_MS,
+  PRO_HINT_KEY,
+} from "@/lib/adGuard";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -108,6 +115,16 @@ export const viewport: Viewport = {
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
+/**
+ * Synchronous <head> boot script: starts the AdSense script download at t=0ms
+ * during HTML parse (removing the client hydration -> auth -> subscription ->
+ * next/script waterfall) for guests and recently verified free users. Fail-closed:
+ * Pro hints always bail, auth hints without a fresh (<15min) free hint bail until
+ * SubscriptionContext verifies. Pure client-side localStorage reads only — no
+ * cookies/headers on the server, so Static SSG is unaffected.
+ */
+const ADSENSE_BOOT_SCRIPT = `(function(){try{var ls=window.localStorage;if(ls.getItem(${JSON.stringify(PRO_HINT_KEY)})==='1'){return;}if(ls.getItem(${JSON.stringify(AUTH_HINT_KEY)})==='1'){var raw=ls.getItem(${JSON.stringify(FREE_HINT_KEY)});if(!raw){return;}var parsed=null;try{parsed=JSON.parse(raw);}catch(e){}var age=parsed&&typeof parsed.ts==='number'?Date.now()-parsed.ts:-1;if(!(age>=0&&age<${FREE_HINT_TTL_MS})){return;}}if(document.getElementById('google-adsense')||window.__tmAdsenseInjected){return;}window.__tmAdsenseInjected=true;var s=document.createElement('script');s.id='google-adsense';s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${AD_CONFIG.CLIENT_ID}';document.head.appendChild(s);}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -139,6 +156,14 @@ export default function RootLayout({
               `}
             </Script>
           </>
+        )}
+        <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://googleads.g.doubleclick.net" />
+        {!AD_CONFIG.ENABLE_MOCK && (
+          <script
+            id="tm-adsense-boot"
+            dangerouslySetInnerHTML={{ __html: ADSENSE_BOOT_SCRIPT }}
+          />
         )}
         <link rel="icon" type="image/x-icon" href={`${SITE_URL}/favicon.ico`} />
       </head>

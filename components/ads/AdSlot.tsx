@@ -53,6 +53,7 @@ function buildExactSizeCss(className: string, sizes: AdSizeSet): string {
   let css = `.${className}{${dims(sizes.base)}}`;
   if (sizes.md) css += `@media (min-width:768px){.${className}{${dims(sizes.md)}}}`;
   if (sizes.lg) css += `@media (min-width:1024px){.${className}{${dims(sizes.lg)}}}`;
+  if (sizes.xl) css += `@media (min-width:1280px){.${className}{${dims(sizes.xl)}}}`;
   return css;
 }
 
@@ -197,7 +198,9 @@ export default function AdSlot({
             maxWidth: "100%",
             overflow: "hidden",
             boxSizing: "border-box",
-            padding: 6,
+            // Tight 4px frame so a 320px mobile banner fits inside 360px phones
+            // with `px-4` page padding without clipping.
+            padding: 4,
           }}
         >
           <div

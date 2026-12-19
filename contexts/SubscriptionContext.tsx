@@ -11,7 +11,7 @@ import React, {
 } from 'react';
 import { useAuth } from './AuthContext';
 import { track } from '../utils/analytics';
-import { AUTH_HINT_KEY, PRO_HINT_KEY } from '../lib/adGuard';
+import { AUTH_HINT_KEY, FREE_HINT_KEY, PRO_HINT_KEY, hasFreshFreeHint } from '../lib/adGuard';
 
 interface SubscriptionContextType {
   /** Whether the currently signed-in user holds an active Translator Pro plan. */
@@ -64,12 +64,17 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
 
   // Optimistically shield returning Pro members immediately on mount while Firebase
   // auth restores the session, preventing any transient ad slot / script load.
+  // Returning signed-in free users with a fresh free hint skip the 2-4s Firebase +
+  // /api/subscription/status wait (isPro stays false); refreshSubscription still
+  // revalidates silently once auth restores.
   useEffect(() => {
     try {
       const hasProHint = window.localStorage.getItem(PRO_HINT_KEY) === '1';
       const hasAuthHint = window.localStorage.getItem(AUTH_HINT_KEY) === '1';
       if (hasProHint && hasAuthHint) {
         setIsPro(true);
+      } else if (hasAuthHint && !hasProHint && hasFreshFreeHint()) {
+        setResolved(true);
       }
     } catch {
       /* ignore storage errors */
@@ -105,6 +110,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
 
       try {
         window.localStorage.removeItem(PRO_HINT_KEY);
+        window.localStorage.removeItem(FREE_HINT_KEY);
       } catch {
         /* ignore storage errors */
       }
@@ -131,8 +137,10 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       try {
         if (activePro) {
           window.localStorage.setItem(PRO_HINT_KEY, '1');
+          window.localStorage.removeItem(FREE_HINT_KEY);
         } else {
           window.localStorage.removeItem(PRO_HINT_KEY);
+          window.localStorage.setItem(FREE_HINT_KEY, JSON.stringify({ ts: Date.now() }));
         }
       } catch {
         /* ignore storage errors */
@@ -141,6 +149,11 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       // Fail-closed for ads: flag statusError so ads stay hidden if we cannot verify Pro state.
       if (process.env.NODE_ENV === 'development') {
         console.warn('[Subscription] Failed to fetch status:', err);
+      }
+      try {
+        window.localStorage.removeItem(FREE_HINT_KEY);
+      } catch {
+        /* ignore storage errors */
       }
       setIsPro(false);
       setStatusError(true);

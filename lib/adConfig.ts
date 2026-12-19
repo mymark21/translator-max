@@ -7,6 +7,7 @@ export interface AdSizeSet {
   base: AdDimensions;
   md?: AdDimensions;
   lg?: AdDimensions;
+  xl?: AdDimensions;
 }
 
 export const AD_CONFIG = {
@@ -57,14 +58,15 @@ export type AdSlotName = keyof typeof AD_CONFIG.SLOTS;
  */
 export const AD_SIZES = {
   /**
-   * Compact single-strip banner placed between page description and translator
-   * workspace: 320x50 on mobile/tablet (<1024px) to keep the workspace above
-   * the fold and comply with Better Ads Standards, 728x90 standard leaderboard
-   * on desktop (>=1024px).
+   * Top banner placed between page description and translator workspace:
+   * 320x100 Large Mobile Banner on mobile/tablet (<1024px) for higher mobile RPM,
+   * 728x90 leaderboard on desktop (1024-1279px), 970x90 large leaderboard on
+   * wide desktop (>=1280px) for US/UK/CA/AU RPM.
    */
   TOP_STRIP: {
-    base: { width: 320, height: 50 },
+    base: { width: 320, height: 100 },
     lg: { width: 728, height: 90 },
+    xl: { width: 970, height: 90 },
   },
   /** Mobile/tablet 300x250 medium rectangle, desktop (>=1024px) 728x90 leaderboard. */
   BANNER: {
