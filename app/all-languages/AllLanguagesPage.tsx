@@ -124,35 +124,35 @@ export default function AllLanguagesPage() {
   return (
     <div className="bg-slate-50 min-h-screen pb-16">
       {/* Header Section */}
-      <section className="bg-white py-8 border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Link 
-            href="/" 
-            className="inline-flex items-center text-slate-500 hover:text-slate-800 mb-6 transition-colors"
+      <section className="bg-white py-6 sm:py-8 border-b border-slate-200/80">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Link
+            href="/"
+            className="inline-flex items-center text-slate-500 hover:text-slate-800 mb-3 sm:mb-5 text-xs sm:text-sm transition-colors"
           >
             <ArrowLeft size={16} className="mr-2" />
             Back to home
           </Link>
-          
+
           <div className="max-w-4xl">
-            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 mb-2 sm:mb-3 tracking-tight leading-snug">
               All Language AI Translators
             </h1>
-            <p className="text-xl text-slate-600 mb-6">
-              Complete directory of AI translator language pairs. Choose from over {allLanguagePairs.length} language combinations 
+            <p className="text-sm sm:text-base md:text-lg text-slate-600 leading-relaxed mb-4 sm:mb-5">
+              Complete directory of AI translator language pairs. Choose from over {allLanguagePairs.length} language combinations
               with instant, accurate translations powered by advanced AI.
             </p>
-            <div className="flex flex-wrap gap-4 text-sm">
-              <div className="flex items-center bg-slate-100 text-slate-700 border border-slate-200/80 px-3 py-1 rounded-full">
-                <Globe size={16} className="mr-2" />
+            <div className="flex flex-wrap gap-2 text-xs sm:text-sm">
+              <div className="flex items-center bg-slate-100 text-slate-700 border border-slate-200/80 px-2.5 py-1 rounded-full">
+                <Globe size={14} className="mr-1.5" />
                 {languages.languages.length} Languages Available
               </div>
-              <div className="flex items-center bg-slate-100 text-slate-700 border border-slate-200/80 px-3 py-1 rounded-full">
-                <Languages size={16} className="mr-2" />
+              <div className="flex items-center bg-slate-100 text-slate-700 border border-slate-200/80 px-2.5 py-1 rounded-full">
+                <Languages size={14} className="mr-1.5" />
                 {allLanguagePairs.length}+ Translation Pairs
               </div>
-              <div className="flex items-center bg-slate-100 text-slate-700 border border-slate-200/80 px-3 py-1 rounded-full">
-                <Star size={16} className="mr-2" />
+              <div className="flex items-center bg-slate-100 text-slate-700 border border-slate-200/80 px-2.5 py-1 rounded-full">
+                <Star size={14} className="mr-1.5" />
                 AI-Powered Accuracy
               </div>
             </div>
@@ -160,7 +160,7 @@ export default function AllLanguagesPage() {
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Popular Language Pairs Section - Always Visible */}
         <section className="mb-12">
           <h2 className="text-2xl font-bold text-slate-900 mb-6 flex items-center">

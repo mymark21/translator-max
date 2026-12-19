@@ -117,11 +117,11 @@ export default function SearchPage() {
   }, [searchTerm]);
 
   return (
-    <div className="bg-slate-50 py-14 min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-10">
-          <h1 className="text-3xl font-bold text-slate-900 mb-3">Find Your Perfect Translator</h1>
-          <p className="text-lg text-slate-600 max-w-3xl mx-auto mb-7">
+    <div className="bg-slate-50 py-8 sm:py-12 min-h-screen">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-7 sm:mb-10">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2 sm:mb-3 tracking-tight">Find Your Perfect Translator</h1>
+          <p className="text-sm sm:text-base md:text-lg text-slate-600 max-w-2xl mx-auto mb-5 sm:mb-7">
             Search 65+ languages (including native names like 日本語 or Español) and 500+ specialty AI translators
           </p>
 

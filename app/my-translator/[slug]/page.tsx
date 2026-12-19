@@ -34,27 +34,29 @@ function MyTranslatorContent({
       headerAlign="left"
       header={
         <>
-          <Link href="/profile" className="inline-flex items-center text-slate-500 hover:text-slate-800 mb-2 transition-colors">
-            <ArrowLeft size={16} className="mr-2" />
-            My Translators
-          </Link>
-          <div className="w-full">
-            <div className="flex flex-wrap items-center gap-3 mb-1">
-              <h1 className="text-2xl md:text-3xl font-bold text-slate-900">{translator.title}</h1>
-              {creatorIsPro && (
-                <span
-                  className="pro-gold-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm"
-                  title="This translator is hosted by a Pro creator — ads are 100% removed for all visitors."
-                >
-                  <Sparkles size={13} className="text-gold-600" />
-                  <span>Ad-Free by Creator Pro</span>
-                </span>
-              )}
-            </div>
-            {translator.description && (
-              <p className="text-sm text-slate-600 mb-2">{translator.description}</p>
+          <div className="flex items-center justify-between gap-2 mb-2.5 sm:mb-3">
+            <Link href="/profile" className="inline-flex items-center text-xs sm:text-sm text-slate-500 hover:text-slate-800 transition-colors">
+              <ArrowLeft size={16} className="mr-1.5" />
+              My Translators
+            </Link>
+            {creatorIsPro && (
+              <span
+                className="pro-gold-chip inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm shrink-0"
+                title="This translator is hosted by a Pro creator — ads are 100% removed for all visitors."
+              >
+                <Sparkles size={13} className="text-gold-600" />
+                <span>Ad-Free by Creator Pro</span>
+              </span>
             )}
           </div>
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 tracking-tight leading-snug break-words mb-1.5">
+            {translator.title}
+          </h1>
+          {translator.description && (
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2 sm:line-clamp-none">
+              {translator.description}
+            </p>
+          )}
         </>
       }
       beforeToolAd={{

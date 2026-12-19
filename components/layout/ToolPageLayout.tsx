@@ -49,7 +49,7 @@ export function ToolPageLayout({
   return (
     <div className={cn('w-full', className)}>
       <section className="bg-white border-b border-slate-200/80">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-10 sm:pb-12">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-7 pb-8 sm:pb-12">
           {header ? (
             <header
               className={cn(
@@ -67,7 +67,7 @@ export function ToolPageLayout({
               slot={beforeToolAd.slot}
               sizes={beforeToolAd.sizes ?? AD_SIZES.TOP_STRIP}
               suppressed={beforeToolAd.suppressed}
-              className="mb-5 sm:mb-6"
+              className="mb-4 sm:mb-6"
             />
           ) : null}
 

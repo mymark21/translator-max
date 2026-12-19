@@ -93,25 +93,27 @@ export const FileWorkspace: React.FC<FileWorkspaceProps> = ({
 
   return (
     <FileWorkspaceContext.Provider value={{ hasStickyBar, setHasStickyBar }}>
-      <div className={`bg-slate-50 pt-5 sm:pt-7 pb-12 sm:pb-16 ${hasStickyBar ? 'pb-24 sm:pb-16' : ''}`}>
+      <div className={`bg-slate-50 pt-4 sm:pt-7 pb-12 sm:pb-16 ${hasStickyBar ? 'pb-24 sm:pb-16' : ''}`}>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Link
-            href="/"
-            className="inline-flex items-center text-sm text-slate-500 hover:text-slate-800 transition-colors mb-2.5"
-          >
-            <ArrowLeft size={16} className="mr-1.5" />
-            Back to Home
-          </Link>
-
-          <div className="flex flex-wrap items-start justify-between gap-3 mb-3 sm:mb-4">
-            <div className="min-w-0 flex-1">
-              <h1 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">{title}</h1>
-              <p className="text-sm text-slate-600 leading-relaxed mt-1 max-w-3xl">{description}</p>
-            </div>
-            <div className="shrink-0 pt-0.5">
+          <div className="flex items-center justify-between gap-2 mb-2.5 sm:mb-3">
+            <Link
+              href="/"
+              className="inline-flex items-center text-xs sm:text-sm text-slate-500 hover:text-slate-800 transition-colors"
+            >
+              <ArrowLeft size={16} className="mr-1.5" />
+              Back to Home
+            </Link>
+            <div className="shrink-0">
               <QuotaChip format={format} />
             </div>
           </div>
+
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 tracking-tight leading-snug mb-1.5">
+            {title}
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-3xl line-clamp-2 sm:line-clamp-none mb-3 sm:mb-4">
+            {description}
+          </p>
 
           <AdSlot
             slot={AD_CONFIG.SLOTS.TRANSLATOR_BEFORE_TOOL}

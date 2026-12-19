@@ -39,10 +39,10 @@ export default function Home() {
         headerAlign="center"
         header={
           <>
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 mb-2 tracking-tight">
+            <h1 className="text-xl sm:text-3xl md:text-4xl font-bold text-slate-900 mb-1.5 sm:mb-2 tracking-tight leading-snug">
               Free AI Translator — Fast, Natural &amp; Context-Aware
             </h1>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto">
+            <p className="text-xs sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto line-clamp-2 sm:line-clamp-none">
               65+ languages with instant streaming, 5 AI tones, voice playback, and layout-preserving PDF, Markdown &amp; TXT file translation.
             </p>
           </>

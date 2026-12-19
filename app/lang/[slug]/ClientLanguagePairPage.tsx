@@ -50,24 +50,24 @@ export default function ClientLanguagePairPage({ languagePair }: ClientLanguageP
       headerAlign="left"
       header={
         <>
-          <nav aria-label="Breadcrumb" className="mb-2 flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 flex-wrap">
+          <nav aria-label="Breadcrumb" className="mb-2 flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 whitespace-nowrap overflow-x-auto no-scrollbar">
             <Link href="/" className="hover:text-slate-800 transition-colors">
               Home
             </Link>
-            <ChevronRight size={14} className="text-slate-400" />
+            <ChevronRight size={14} className="text-slate-400 shrink-0" />
             <Link href="/all-languages" className="hover:text-slate-800 transition-colors">
               All Languages
             </Link>
-            <ChevronRight size={14} className="text-slate-400" />
-            <span className="font-medium text-slate-800">
+            <ChevronRight size={14} className="text-slate-400 shrink-0 hidden sm:inline" />
+            <span className="font-medium text-slate-800 hidden sm:inline">
               {source.name} to {target.name}
             </span>
           </nav>
 
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 mb-1.5 tracking-tight">
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 mb-1.5 tracking-tight leading-snug break-words">
             {source.name} to {target.name} AI Translator
           </h1>
-          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2 sm:line-clamp-none">
             Instant AI translation from {formatWithNative(source.name, sourceMeta.nativeName)} to {formatWithNative(target.name, targetMeta.nativeName)} with 5 tone modes, context hints, voice playback, and document export.
           </p>
           <div className="hidden sm:flex flex-wrap gap-2 text-xs mt-3">

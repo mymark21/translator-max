@@ -63,11 +63,11 @@ export default function ClientAllTranslatorsPage({ translators }: ClientAllTrans
   const showSearchResults = searchTerm.trim() !== '';
 
   return (
-    <div className="bg-slate-50 py-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <h1 className="text-3xl font-bold text-slate-900 mb-4">All Translators</h1>
-          <p className="text-xl text-slate-600 max-w-3xl mx-auto mb-8">
+    <div className="bg-slate-50 py-8 sm:py-14">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-8 sm:mb-12">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2 sm:mb-3 tracking-tight">All Translators</h1>
+          <p className="text-sm sm:text-base md:text-lg text-slate-600 max-w-2xl mx-auto mb-5 sm:mb-7">
             Explore our full collection of translation tools for every language and purpose
           </p>
 

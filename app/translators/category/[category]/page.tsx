@@ -113,42 +113,42 @@ export default async function CategoryHubPage({ params }: CategoryPageProps) {
           __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c'),
         }}
       />
-      <div className="bg-slate-50 py-10 sm:py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav aria-label="Breadcrumb" className="mb-6">
-            <ol className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-slate-500">
+      <div className="bg-slate-50 py-6 sm:py-12">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <nav aria-label="Breadcrumb" className="mb-3 sm:mb-5">
+            <ol className="flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 whitespace-nowrap overflow-x-auto no-scrollbar">
               <li>
                 <Link href="/" className="hover:text-slate-900 transition-colors">
                   Home
                 </Link>
               </li>
               <li aria-hidden="true">
-                <ChevronRight size={14} className="text-slate-400" />
+                <ChevronRight size={14} className="text-slate-400 shrink-0" />
               </li>
               <li>
                 <Link href="/translators" className="hover:text-slate-900 transition-colors">
                   All Translators
                 </Link>
               </li>
-              <li aria-hidden="true">
-                <ChevronRight size={14} className="text-slate-400" />
+              <li aria-hidden="true" className="hidden sm:inline">
+                <ChevronRight size={14} className="text-slate-400 shrink-0" />
               </li>
-              <li aria-current="page" className="font-medium text-slate-800">
+              <li aria-current="page" className="font-medium text-slate-800 hidden sm:inline">
                 {cat.label}
               </li>
             </ol>
           </nav>
 
-          <header className="mb-8">
+          <header className="mb-6 sm:mb-8">
             <div className="flex flex-wrap items-center gap-3 mb-3">
-              <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 tracking-tight leading-snug">
                 {cat.label}
               </h1>
               <span className="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
                 {matchingTranslators.length} {matchingTranslators.length === 1 ? 'translator' : 'translators'}
               </span>
             </div>
-            <p className="text-base sm:text-lg text-slate-600 max-w-3xl leading-relaxed">
+            <p className="text-sm sm:text-base md:text-lg text-slate-600 max-w-3xl leading-relaxed">
               {cat.description}
             </p>
           </header>
